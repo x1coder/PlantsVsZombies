@@ -2,7 +2,7 @@
 
 日期：2026-11-02。开发时联网核对，正常游戏离线读取resources；没有新运行依赖。
 
-用户提供素材：`D:/桌面/植物大战僵尸素材/各项目素材/植物大战僵尸/graphics/`。
+素材来源为用户提供的 `graphics/` 目录。
 
 - `Plants/GatlingPea/GatlingPea.gif`、`Plants/Torchwood/Torchwood.gif`原样复制为运行目录各自`1.gif`。
 - `audio/tap.ogg`用已有NVorbis开发脚本转换为`resources/audio/seedremove.wav`。卡片入槽和退回都按原作`SOUND_TAP`映射；战斗拿起卡片仍为原有`seedlift`。

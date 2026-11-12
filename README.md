@@ -24,19 +24,11 @@ Java Swing + Java2D + Java Sound，中文界面和核心注释。只需JDK，无
 
 需要JDK17或以上，UTF-8编码。本机JDK25.0.2按Java17 API/字节码目标编译；尚未在独立JDK17运行时实测。
 
-外层工作区的PowerShell：
+在包含 `run.cmd` 的项目目录打开 PowerShell，运行 `.\run.cmd`，也可双击该文件。启动完成后进入主菜单。游戏从项目内读取可用素材，素材缺失时使用 Java2D 绘图并静音运行。
+
+手动编译运行：
 
 ```powershell
-cd D:\JAVA\PlantsVsZombies
-.\PlantsVsZombies\run.cmd
-```
-
-也可双击内层run.cmd。启动先显示中文加载窗口，后台准备图片，完成后进入主菜单。游戏只读取项目内资源，不访问原桌面素材目录，也不联网。
-
-内层手动编译运行：
-
-```powershell
-cd D:\JAVA\PlantsVsZombies\PlantsVsZombies
 .\build.cmd
 java -cp out pvz.Main
 ```
@@ -47,19 +39,23 @@ java -cp out pvz.Main
 New-Item -ItemType Directory -Force out | Out-Null
 $sourceFiles = @(Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName })
 javac -encoding UTF-8 --release 17 -Xlint:all -d out $sourceFiles
-Copy-Item -LiteralPath resources\graphics -Destination out -Recurse -Force
-Copy-Item -LiteralPath resources\audio -Destination out -Recurse -Force
+if (Test-Path resources\graphics) {
+    Copy-Item -LiteralPath resources\graphics -Destination out -Recurse -Force
+}
+if (Test-Path resources\audio) {
+    Copy-Item -LiteralPath resources\audio -Destination out -Recurse -Force
+}
 java -cp out pvz.Main
 ```
 
-CMD先用`cd /d`切换内层目录，再执行build.cmd和java命令。找不到javac时，请检查完整JDK及PATH。
+在 CMD 中先用 `cd /d` 进入项目目录，再执行 `build.cmd` 和 `java` 命令。找不到 `javac` 时，请检查 JDK 和 PATH。
 
 ## IDE启动
 
-1. IDEA打开内层D:\JAVA\PlantsVsZombies\PlantsVsZombies。
-2. 选择JDK17+，语言级别17，项目编码UTF-8；原工程SDK名称为25，换电脑需重新选择。
-3. src设为Sources Root，resources设为Resources Root；.iml已配置。
-4. 运行pvz.Main的main方法。Eclipse/VS Code也可建普通Java项目，把resources加入类路径，无需额外JAR。
+1. 在 IDEA 打开包含 `src` 和 `build.cmd` 的项目目录。
+2. 选择本机的 JDK 17 或以上版本，语言级别设为 17，项目编码设为 UTF-8。
+3. 将 `src` 设为 Sources Root。如果有 `resources` 目录，将它设为 Resources Root。
+4. 运行 `pvz.Main` 的 `main` 方法。Eclipse 或 VS Code 也可使用普通 Java 项目。
 
 ## 冒险：白天八关＋夜间2-1～2-5
 

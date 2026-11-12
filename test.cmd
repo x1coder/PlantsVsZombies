@@ -13,6 +13,9 @@ if errorlevel 1 exit /b 1
 )
 javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
 if errorlevel 1 exit /b 1
+if /i "%~1"=="source" goto source_checks
+if not exist "resources\graphics\" goto source_checks
+if not exist "resources\audio\" goto source_checks
 java -Djava.awt.headless=true -cp out pvz.GameModelTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ImitaterTest
@@ -217,3 +220,22 @@ if /i "%~1"=="audio" java -cp out pvz.audio.GardenAudioTest play
 if errorlevel 1 exit /b 1
 if /i "%~1"=="audio" java -cp out pvz.audio.NightTwoAudioTest play
 if errorlevel 1 exit /b 1
+exit /b 0
+
+:source_checks
+rem These checks run with only the Java source files and the JDK.
+java -Djava.awt.headless=true -cp out pvz.GameModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.CampaignModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.HordeAndTallZombieTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SaveGameTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.AssetLoadingTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.HordePresentationTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -Dpvz.audio.disabled=true -cp out pvz.UiSmokeTest
+if errorlevel 1 exit /b 1
+exit /b 0

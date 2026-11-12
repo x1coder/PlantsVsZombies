@@ -2,7 +2,7 @@
 
 2026-11-02。素材归原权利人所有；课程项目离线运行。
 
-本目录原作OGG来自用户目录 `D:/桌面/植物大战僵尸素材/各项目素材/植物大战僵尸/graphics/audio/`：splat1/2/3、plastichit、ignite/2、firepea、chompsoft、kernelpult2。下载补充plastichit2、throw2和melonimpact2的地址见downloads.txt，来自公开原作素材镜像 https://github.com/FregD156/PvZ_Assets/tree/main/sounds 。
+原作 OGG 来自用户提供的 `graphics/audio/` 目录，包括 splat1/2/3、plastichit、ignite/2、firepea、chompsoft 和 kernelpult2。plastichit2、throw2 和 melonimpact2 的镜像出处见 [PvZ_Assets](https://github.com/FregD156/PvZ_Assets/tree/main/sounds)。
 
 机制核对社区PC版重建 https://github.com/Patoke/re-plants-vs-zombies ：
 

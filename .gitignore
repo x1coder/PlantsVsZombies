@@ -1,3 +1,20 @@
+### 本地运行、编辑器和个人配置 ###
+/save/
+/.idea/
+*.class
+*.log
+*.bak
+Thumbs.db
+Desktop.ini
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
 ### IntelliJ IDEA ###
 out/
 !**/src/main/**/out/

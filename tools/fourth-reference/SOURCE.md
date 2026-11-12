@@ -2,7 +2,7 @@
 
 日期：2026-10-31。此目录用于来源记录，游戏不读取这里的文件。
 
-用户提供目录：D:/桌面/植物大战僵尸素材/各项目素材/植物大战僵尸/graphics/。
+素材来源为用户提供的 `graphics/` 目录。
 
 - Zombies/PoleVaultingZombie：持杆、丢杆走、啃食、两段跳跃、倒地、掉头7个GIF，复制到resources/graphics相同相对目录。
 - Plants/PotatoMine：1.gif、PotatoMine_mashed.gif、ExplosionSpudow.gif，及Cards/card_potatomine.png。

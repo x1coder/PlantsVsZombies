@@ -20,7 +20,7 @@
 
 核对FOLEY_THROW为throw/throw2，FOLEY_KERNEL_SPLAT为kernelpult/kernelpult2，BUTTER为butter，MELONIMPACT为melonimpact/2，ZAMBONI为zamboni，SQUISH为chomp/chomp2。本项目取各映射中的一段原声，分别转成lobthrow/kernelhit/butterhit/melonhit/zamboni/crush PCM16 WAV；crush复用原有chomp PCM，事件与啃食分开。
 
-用户原件来自`D:/桌面/植物大战僵尸素材/各项目素材/植物大战僵尸/graphics/Zombies/Zomboni/`：1.gif、ice.png、ice_cap.png原样复制到项目同名目录。
+1.gif、ice.png 和 ice_cap.png 来自用户提供的 `graphics/Zombies/Zomboni/` 目录。
 
 生成8组原骨骼图集、两张投手肖像和15组黑橄榄球完整状态：
 
