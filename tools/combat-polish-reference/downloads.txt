@@ -1,0 +1,3 @@
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/sounds/plastichit2.ogg|tools/combat-polish-reference/plastichit2.ogg
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/sounds/throw2.ogg|tools/combat-polish-reference/throw2.ogg
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/sounds/melonimpact2.ogg|tools/combat-polish-reference/melonimpact2.ogg

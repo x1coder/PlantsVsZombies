@@ -1,0 +1,514 @@
+[
+  {
+    "path": "resources/audio/bigchomp.wav",
+    "sha256": "44b6b3a283c1fd484de63635a93c4d9550eb782d0db4849d9d1a1f127c96d839"
+  },
+  {
+    "path": "resources/audio/paperhit.wav",
+    "sha256": "174404a35575aef126b1655698ed1786a7a6f231fa422947ab5c794523c944b6"
+  },
+  {
+    "path": "resources/audio/paperrage.wav",
+    "sha256": "8afc39fc17c7156e6ac21656f0f9ff5e3fec9cf61d77ceb9f1ea7693bc8188f7"
+  },
+  {
+    "path": "resources/audio/paperrip.wav",
+    "sha256": "f5a942829fd69b4bec4625b99b23c588f3520c449195c4d3d3a7d9458a5ad7ae"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-bite.png",
+    "sha256": "a71d31062a79952d47daa6f4ec8a44001a08d8bd723c0719cdc3e15d79de7f06"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-chew.png",
+    "sha256": "8ba30ac2ace97e8ac8c55c8e0c18678cdc864ed311fa2c1f8f1f832fc5170f4f"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-idle.png",
+    "sha256": "6cca2be32148e8bc5bcec7e4b62b41d590383bb8c0c8c4de7f757854a6ad7695"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-swallow.png",
+    "sha256": "dc7181d509a6215f9ba2bb5b8f265e71472e675b8dc3e38227a3e69904275423"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-arm.png",
+    "sha256": "a0e41ebe9719fc24aa6c16970fd6ff2515c1b67471694c49fb5cab415fd25db0"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-death-lost.png",
+    "sha256": "b216587d48abb4475b1893eedb6535b19f6058774d375b7346967aa2a4011f90"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-death.png",
+    "sha256": "1450764018e7cdc0a36e16c275b5d1a773cd99208cf0846f7a1d5649b332aa67"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-hand.png",
+    "sha256": "38301cfd76439eb1bf1ae9b507034e3b1bbd2a155d5071052a142db6c72b32b2"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-head.png",
+    "sha256": "fd042b1bc5513ab8e63677aed95b3b579c29b07fb1751c8091b189a534580fde"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-helmet.png",
+    "sha256": "a19be5d922f5b370e69b75f0671c0b68468d659e73c99c612f691fd390a2d720"
+  },
+  {
+    "path": "resources/graphics/Actors7/football-idle.png",
+    "sha256": "06b13b8bc72f0f1ab4e41f6055fdeaba087d796cff2be285f2b4cdbff556ef2b"
+  },
+  {
+    "path": "resources/graphics/Actors7/football0-eat.png",
+    "sha256": "a4d17dd2bb01e9cf5d28db59d9be6a6373e047ede7986bb8016dcceb1d1a7ad5"
+  },
+  {
+    "path": "resources/graphics/Actors7/football0-walk.png",
+    "sha256": "9d5906885a834cb4b07712c447761f100b1fb3a8466a4e9c0fa80e2f74b64411"
+  },
+  {
+    "path": "resources/graphics/Actors7/football1-eat.png",
+    "sha256": "713b2c578d637e63389241df4d9a3835c4bcc8b10755d38ebb2c027511f0ffa3"
+  },
+  {
+    "path": "resources/graphics/Actors7/football1-walk.png",
+    "sha256": "7477ff2715c56db74e3ac01ff90a18ed5753593676a76611ef7e527556e19b0c"
+  },
+  {
+    "path": "resources/graphics/Actors7/football2-eat.png",
+    "sha256": "93c2477c648951a38d5206732b4f7a26a77619db330205830afda73e0695a40f"
+  },
+  {
+    "path": "resources/graphics/Actors7/football2-walk.png",
+    "sha256": "f73596cfd963c6fe602fd577ba45e7149c1f9ebfc12134d159889769d470cf8a"
+  },
+  {
+    "path": "resources/graphics/Actors7/football3-eat.png",
+    "sha256": "ba7d5863e32b7367bef967ed2358653c865dc734e99a95492b8f0794d8dd79e0"
+  },
+  {
+    "path": "resources/graphics/Actors7/football3-walk.png",
+    "sha256": "42312537de934d7b790f69deff8e339860b5d1ed612af86d14649f22dfa1aafe"
+  },
+  {
+    "path": "resources/graphics/Actors7/football4-eat.png",
+    "sha256": "47f31dc3c76eda4229630aeedb7fccb442de3cc274988b3249a9b0d4168c6d57"
+  },
+  {
+    "path": "resources/graphics/Actors7/football4-walk.png",
+    "sha256": "7dc68f80602a0bbe607eecf9e372799ebbaece5d539d31eed3d2bcf8b7abc1c5"
+  },
+  {
+    "path": "resources/graphics/Actors7/football5-eat.png",
+    "sha256": "47f31dc3c76eda4229630aeedb7fccb442de3cc274988b3249a9b0d4168c6d57"
+  },
+  {
+    "path": "resources/graphics/Actors7/football5-walk.png",
+    "sha256": "7dc68f80602a0bbe607eecf9e372799ebbaece5d539d31eed3d2bcf8b7abc1c5"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-arm.png",
+    "sha256": "71c184366fd0fd859a6267181deafa5bfdd5300c827fe222a02126570d08bed9"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-death-lost.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-death.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-gasp-lost.png",
+    "sha256": "38abd3fcf5a9e3aaa57a6101ac912bb45310941ca3c8ca74bdf30212144ee45f"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-gasp.png",
+    "sha256": "ead4ea25c9149bd39a41a4a166df8ddc3fb7c7523ff9683136c48e502d7f8d8a"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-head.png",
+    "sha256": "c50cfa751ad54c2a2e01743cd560a2f65da60bac29cfe712489a0b8d294b209c"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-icon.png",
+    "sha256": "7defb822f337f3c09a1130e5b6341f1c27b6f2b89fa2f4c3a9f95f27c91c4ccc"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper-idle.png",
+    "sha256": "8b5eda19cb63b6ef092b5d570a8e0c67d3512a2189beb103c987f76812ffd9b7"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper0-eat.png",
+    "sha256": "5b66b3e179c8dc4cd5cfd566ef40ef1382953be2ae4a92e2f43ef7216b3d5ffd"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper0-walk.png",
+    "sha256": "97254309039a2ec2c6531490d0871c8ec951e7056bd63b5ee9a348eeb7e1b068"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper1-eat.png",
+    "sha256": "622be0c4242a78ac0c300d6c732bc9782f29b2b521358435531e9a49fac3ae57"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper1-walk.png",
+    "sha256": "6db79ffeefeec2636bbe5251820a759406a71ce87bb24c5850889ea04a94aa24"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper2-eat.png",
+    "sha256": "b365de9cef49ef815e03c8b0079a7a41fc77accf2a0c1e4dc326e8522cbaf2a6"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper2-walk.png",
+    "sha256": "3e9d39b24b773805fc0a80deff589ad34b17338783b05a6e7a502e918a2a7012"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper3-eat.png",
+    "sha256": "6c247797a93141723a422650de17b204cff87a15934473ddb28dffabb3a5197b"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper3-walk.png",
+    "sha256": "f05c64723610d51a9d47ed4eddc51aef406b59a49ba1f8a3add682ed3cf1f07b"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper4-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper4-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper5-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Actors7/paper5-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Actors7/seventh.properties",
+    "sha256": "55b505129df85d6f394d3534ab584f093642b25f88ff6321170eb66c1fa43f30"
+  },
+  {
+    "path": "resources/graphics/Cards/card_chomper.png",
+    "sha256": "8a3bce5bcb4ba84b25ba73631c22059d70c6ea5604df4c32ca596e1312b77af1"
+  },
+  {
+    "path": "resources/graphics/Cards/card_repeater.png",
+    "sha256": "5f73b99d548acf389d4e95bef9c91a8b9edd6f7ea230d844858aac55ef577269"
+  },
+  {
+    "path": "resources/graphics/Plants/Chomper/1.gif",
+    "sha256": "35e525a5a5ec3d439acf11b4bc081b8775295f7ca6705911637f1db8ce5e8505"
+  },
+  {
+    "path": "resources/graphics/Plants/Repeater/1.gif",
+    "sha256": "48bf4722b2a98b4ed41fba92ad3f61b9072936ac1fd7ccfd0aee07d7796657ea"
+  },
+  {
+    "path": "tools/seventh-reference/bigchomp.ogg",
+    "sha256": "9dc564fbbe730541817bb4c5a602d991ba6f5de4b59622ba9d9c464afb4683f3"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_bottomlip.png",
+    "sha256": "62edac9a2b5578050ab8a64a734302ba71f4294eeaaae3812b037eadeb06b46c"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf1.png",
+    "sha256": "e8da3da4804c1f3970bf8bb1e3d092b821f532a7348c6ba4930d248fdc229ad2"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf1tip.png",
+    "sha256": "b307d6207b3687e0b85fad2c84854a3081c3a98d5903666992e5729edafddf97"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf2.png",
+    "sha256": "0fd4d4f6fa938d36dbc69ea48266f82d52875ddd3c8fe3d85c0229cab441f871"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf2tip.png",
+    "sha256": "ba16dd1707328e3e07a7686f2e44fee696f0c17fdbd9afe966a0360e7e90d311"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf3.png",
+    "sha256": "4a92001a1cd170fa14ffcfbf797c2ce6431a6ccb725d4c0619168a907e33fa04"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_groundleaf4.png",
+    "sha256": "17e0bfde1a0e92b85d369b4ce620cd229bfefcc037d4d4cb6eb3ddeaafc4c316"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_Headleaf1.png",
+    "sha256": "5353c9d974ee721a45c4aac08399eaec2eb7e694c1762676379feeda5f7ae4b9"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_Headleaf2.png",
+    "sha256": "f392032de7f9f23e3a038a5dc3c52698a4f08e6df6d609dd132ff9c605492940"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_Headleaf3.png",
+    "sha256": "a07b39557c863cd7231190955f9825ba56ee4a11f3e4639c841e78f8f7b7a5d6"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_Headleaf4.png",
+    "sha256": "ed909ef9eea5af8a98b5cce0c0be3e4bf0237bbab0737fff125598a724bbfcaa"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_insidemouth.png",
+    "sha256": "0a1b79eaa2ab14feee9f329c6b0897f8b6542d66a92efa52c8c036c3c290aed0"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_spike.png",
+    "sha256": "854a02807becc12fddf7a3a3cbff4a39fde16edf4ab7c046aaa5511dcc0bfc1c"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_stem1.png",
+    "sha256": "9fb97f3a6c390545c0dc46d1d3c034a3cecb3df3fd0140684739e1be1f2c3124"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_stem2.png",
+    "sha256": "53e16b757f95407b2070f58e12e0aa69d2b1f83c5dfda710993dcd2eac78bf6d"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_stem3.png",
+    "sha256": "0f934e8b1a911afd9028fd3db80ae002ef5e008e914c858403341cfef3f309e7"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_stomach.png",
+    "sha256": "1e449aa5e51936e2fa5b5faf04c34c98cbed3c437aa5af96c70d52575b7737f3"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_tongue.png",
+    "sha256": "3ca17abb8e691cae8b69b975f4bafe8781199753e9897eec12a796e4c933e775"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_topjaw.png",
+    "sha256": "b905a429c6797aa80fe7a374ffbf67e753c07c9c769e1d535ef1f45a7376d7f5"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper_underjaw.png",
+    "sha256": "8a87f9fb8afb27e9040dd9b92db58ed492906663a65b83a0a74df5d8b7c553c6"
+  },
+  {
+    "path": "tools/seventh-reference/Chomper.reanim",
+    "sha256": "bc702667cb873c5f57bc1e43dc0547d6ddaceadcd307780d5de6eb5d44a4dca8"
+  },
+  {
+    "path": "tools/seventh-reference/newspaper_rarrgh2.ogg",
+    "sha256": "375ff146afe279caa639ad81b52ba4e8a219ff0d8a820986a98732daab3186e4"
+  },
+  {
+    "path": "tools/seventh-reference/newspaper_rip.ogg",
+    "sha256": "59afd196208f0a0ac2d17915bd4861d5f665f3f8adee1cc690e60698acbd0f2e"
+  },
+  {
+    "path": "tools/seventh-reference/paper.ogg",
+    "sha256": "9f12676be0fe133525d75bcad90fca2a529ae3d0063a2b500ca350fe49818cab"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_head.png",
+    "sha256": "fd042b1bc5513ab8e63677aed95b3b579c29b07fb1751c8091b189a534580fde"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_helmet.png",
+    "sha256": "a19be5d922f5b370e69b75f0671c0b68468d659e73c99c612f691fd390a2d720"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_helmet2.png",
+    "sha256": "e061eb87480bf1447d9792a784e22bdf053cd3996c2009831c0e8d7c71de1dbb"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_helmet3.png",
+    "sha256": "d06784d02db381b9b01f4d3cccf1a37f863674b8cb9173a150937abffab2a29e"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftarm_eatinghand.png",
+    "sha256": "354569cea7dcd52bd200f230c5eaefc216112466194ee66a2d5f7ec3eb99f4f1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftarm_eatinglower.png",
+    "sha256": "a0e41ebe9719fc24aa6c16970fd6ff2515c1b67471694c49fb5cab415fd25db0"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftarm_hand.png",
+    "sha256": "38301cfd76439eb1bf1ae9b507034e3b1bbd2a155d5071052a142db6c72b32b2"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftarm_lower.png",
+    "sha256": "a0e41ebe9719fc24aa6c16970fd6ff2515c1b67471694c49fb5cab415fd25db0"
+  },
+  {
+    "path": "tools/seventh-reference/zombie_football_leftarm_upper.png",
+    "sha256": "b551ee2527f7741dd5bba54cbe615bca4ff3239fb59c92f65ea584d1ea1d3ddb"
+  },
+  {
+    "path": "tools/seventh-reference/zombie_football_leftarm_upper2.png",
+    "sha256": "c55456db1316bd9c8d59eea6f4e014a9f6e6ddbc16dcfc0354a946230ddde76b"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftleg_foot.png",
+    "sha256": "b93e8a79b5f8abc01c19826e96d90d033e2a41c506ad7a86fef6fda50beec662"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftleg_lower.png",
+    "sha256": "b1b392c2be19e4289b058b7c6ff0ec5621fb16717812ab7f02960d1347632aba"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_leftleg_upper.png",
+    "sha256": "b091436d018bfdd96623330a68a992a5985af321f79610a3f63b089f4f08b663"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_lowerbody.png",
+    "sha256": "1d6f74bf3a9c4f8c5b37c8b8f4c3dd465c87229079086408ed8c1df346fdb071"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_outerarm_eatinghand.png",
+    "sha256": "55ee6a30aeda7a43e5efd62ab4617be9f61d0af83e7fb315a7ce11b1524e8c46"
+  },
+  {
+    "path": "tools/seventh-reference/zombie_football_rightarm_hand.png",
+    "sha256": "01b6386cc46df3fff39957413709dd96ec3e15ba46cb40cf5a427460c1a119fe"
+  },
+  {
+    "path": "tools/seventh-reference/zombie_football_rightarm_lower.png",
+    "sha256": "d4f394aa3e89abd9ba36d3ef16f6b129cd8eb5f38fdfeb5bc9e6d371e8fa3c38"
+  },
+  {
+    "path": "tools/seventh-reference/zombie_football_rightarm_upper.png",
+    "sha256": "af09fd1f70e51a46f67e56adc595ba755a1d12930010a5727cda3c191d2c0236"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_rightleg_foot.png",
+    "sha256": "68e536e3c6cd501337a54f6ac7d3cdb812a3965aecd78add65e65c71efc1667b"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_rightleg_lower.png",
+    "sha256": "d118a21f93854b8c78bc73453f5420d14d5e193698eddb73b6ccc167db83a7a1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_rightleg_upper.png",
+    "sha256": "2c67fd447a01a86d099e84822420c01fb1fe465b12e7bb03e3c1f1b044e706d3"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_upperbody.png",
+    "sha256": "e1b26f71e672b9e30fd2fa52cd800f558f4a18b4af3dcd307d8e7ec44f93a07f"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_upperbody2.png",
+    "sha256": "6a014f7efae009fc171a773ee422a991bcc59f1a1180860f4257fec6f6ffe6f1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football_upperbody3.png",
+    "sha256": "843ba1cf34decf24eafa75e722257a0fb6d368232fb18c3ea884d4d3d0e90c3b"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_football.reanim",
+    "sha256": "34f8baf9bf2863f242447286841a58134e084a935595fcf1549cb79c6a088f2d"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_body.png",
+    "sha256": "eab3ea48d6b2127a2fdfa7d5be73740ab503937ba259367ec1c15255f3f1db71"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_glasses.png",
+    "sha256": "6ff119bc55f29c257fc766243b52c5d9af4f932a97d2cdb7f3152b68886c1f14"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_hairpiece.png",
+    "sha256": "33ba3765399d0064c522b7e017e0e7bebea767f3a9303525461ba7ba82a122be"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_hands.png",
+    "sha256": "12a79242c83449b8366dff8a9c653f9f9fba9673423a601db9c07b14b30ec4fb"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_hands2.png",
+    "sha256": "1ffa567b0fae23f9f53943ddab2b87fe8c939e1d18e70884895e4d9900cb3345"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_hands3.png",
+    "sha256": "fc6fe26fbea006ef5234c852bbc91eaffeaf18a4cd2b099a03259ca2c5c12af6"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_head_look.png",
+    "sha256": "f976d2c11d7cfd32fc8bdd23d46fcee7b8cb1556134d0935678caec640ef6f28"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftarm_lower.png",
+    "sha256": "71c184366fd0fd859a6267181deafa5bfdd5300c827fe222a02126570d08bed9"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftarm_upper.png",
+    "sha256": "d7b8501ca50611558ab264db722139b908bac01e4031c86daa11b500ea63199f"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftarm_upper2.png",
+    "sha256": "c14299f6116e37d49a12f53ccb5967779a558b314c2dd28a705f84915f3f3596"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftfoot.png",
+    "sha256": "1e68983bbb07215d4644c316252eaf69a11de5473f1e4460e2feb2b118cc7c5d"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftleg_lower.png",
+    "sha256": "10d1a96351a38e00724f47fb54c90107f0b6c171dbe7ebf468e5d3dd98d4ec30"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_leftleg_upper.png",
+    "sha256": "db24d24fae657faad9a4dde901f173764b5d4abd0f6d62ef74425bd2986d6b7a"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_lowerbody1.png",
+    "sha256": "81ff0de141c477d82929197267b51cb1d72951ebfc30d99ea97fdd69e18e99e1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_lowerbody2.png",
+    "sha256": "4cbab7925b2bc8bdc7860b5ea86f0d0231d6fd7934e3b11f79e35557503051c5"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_madhead.png",
+    "sha256": "c50cfa751ad54c2a2e01743cd560a2f65da60bac29cfe712489a0b8d294b209c"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_paper1.png",
+    "sha256": "7defb822f337f3c09a1130e5b6341f1c27b6f2b89fa2f4c3a9f95f27c91c4ccc"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_paper2.png",
+    "sha256": "e9be7af593083f96a86b20d87387c2dda65dc14e515e095f271e26d9018364dd"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_paper3.png",
+    "sha256": "8703c32776d329e327f993ece926ac2e613ce11db951a2fbf3f469fb646bf142"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_rightarm_lower.png",
+    "sha256": "f6b1f75b96ac11394397caa8887c1525a9b14e95387dba98b3923cc135095b86"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_rightarm_upper.png",
+    "sha256": "217903fbb222bbd1cd6cd1d4ee7a1f6c00fb4191bc11ed8ee7ef8db3300f948a"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_rightfoot.png",
+    "sha256": "b33e58fae7e32652dd9fd85191c69104f7d555763e70537440286185902547f0"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_rightleg_lower.png",
+    "sha256": "fa8ee4b64aac76f87244d219afcba0baf7c5f4ba5e3a9f291bbcab8ae4ccadf1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper_rightleg_upper.png",
+    "sha256": "6aa4c83364339dbcf875be232458af272e603b860c568e56cc51771f4d8a3c7f"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_paper.reanim",
+    "sha256": "b44166daf83610880aab4803238963de5ee6ce263f7329e497ec12400aa73fb1"
+  },
+  {
+    "path": "tools/seventh-reference/Zombie_pupils.png",
+    "sha256": "02b71288ac6ed07918b1b5c57400adea990b56b0bcfa365c0dd70e6ebf0ad590"
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "path": "resources/graphics/Plants/CherryBomb/ExplosionCloud.png",
+    "sha256": "8d766423d2502ae0380a2f53c4bf4a1ddee249bd9e3713d1b574d847c59e28cc"
+  },
+  {
+    "path": "resources/graphics/Plants/CherryBomb/ExplosionPowie.png",
+    "sha256": "f971029705017be1ba1e486c672f76af7df5af5fffc048741df9d83c307f3481"
+  },
+  {
+    "path": "resources/graphics/Screen/NativeMini.png",
+    "sha256": "feead5437cdd73fdd031da3db61a151c710dda21ba4099592dffbaaf80911e21"
+  },
+  {
+    "path": "resources/graphics/Screen/NativePuzzle.png",
+    "sha256": "183221555db7c63967d1b124b86bb0bb10546423825d844258576c2d615cf60f"
+  },
+  {
+    "path": "resources/graphics/Screen/NativeSurvival.png",
+    "sha256": "c548c0481a6ec1af88c6fa081e2dd75a33bd1420d653f429640ec7f406010f32"
+  },
+  {
+    "path": "resources/graphics/Zombies/Stage/charred.png",
+    "sha256": "1d89f0feaddd45cf7395803cab6f0f6a3af51c76a12937a123e172428a4db04b"
+  },
+  {
+    "path": "resources/graphics/Zombies/Stage/cone-idle.png",
+    "sha256": "872e941f1c8dd790a8afd6a5f77675267144a464d3dadfff97be0245b83c8783"
+  },
+  {
+    "path": "resources/graphics/Zombies/Stage/flag-idle.png",
+    "sha256": "3f361f39c3f0f51da3286ad52b969002738c0f69435b7879061efd2b480ae6ae"
+  },
+  {
+    "path": "resources/graphics/Zombies/Stage/normal-idle.png",
+    "sha256": "2febdaf37e8a4bfaa8893334d8ae02dccb0062d82829fb2d884f38e0504a17f2"
+  },
+  {
+    "path": "resources/graphics/Zombies/Stage/normal-idle2.png",
+    "sha256": "024c4f5bc9487aaf0c2b4271853eaeaad9138ca220aab874f206ef9f70a885af"
+  },
+  {
+    "path": "tools/menu-reference/SelectorScreen_Adventure_button.png",
+    "sha256": "5bff8d37ec7144222a1e3f1c7fca0e32ddfbeecf14408c26f1935553ba5ff473"
+  },
+  {
+    "path": "tools/menu-reference/SelectorScreen_Challenges_button.png",
+    "sha256": "183221555db7c63967d1b124b86bb0bb10546423825d844258576c2d615cf60f"
+  },
+  {
+    "path": "tools/menu-reference/SelectorScreen_Survival_button.png",
+    "sha256": "c548c0481a6ec1af88c6fa081e2dd75a33bd1420d653f429640ec7f406010f32"
+  },
+  {
+    "path": "tools/menu-reference/SelectorScreen_Vasebreaker_button.png",
+    "sha256": "feead5437cdd73fdd031da3db61a151c710dda21ba4099592dffbaaf80911e21"
+  },
+  {
+    "path": "tools/stage-reference/ExplosionCloud.png",
+    "sha256": "8d766423d2502ae0380a2f53c4bf4a1ddee249bd9e3713d1b574d847c59e28cc"
+  },
+  {
+    "path": "tools/stage-reference/ExplosionPowie.png",
+    "sha256": "f971029705017be1ba1e486c672f76af7df5af5fffc048741df9d83c307f3481"
+  },
+  {
+    "path": "tools/stage-reference/Powie.xml",
+    "sha256": "7ef16df73573da222d4a28cba934e54e60027c6d832efc059afbb0be49f88432"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_eyes1.png",
+    "sha256": "81e4e7f60b87a74e4d3888613e2f4367f0009fcc91e67d2b4a9e5f9aaa75c96b"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_eyes2.png",
+    "sha256": "a2c7a4ec15b355bbf6ba75540e5d2d0df2a7942efd2367731f2a2fbccc8f22f2"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_head.png",
+    "sha256": "675d5504a0680406ce6a65f1dc70a44a05b239576872daeb4de01d0b8050a03f"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_pile1.png",
+    "sha256": "a4e78248e777db723849e278ff5189968d2fc7bc0287f424ad5a6502dc6bb910"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_pile2.png",
+    "sha256": "5ca23f5571518697ae111d973570a81bb61f5fcd10e330d3ea513fc12fa275c8"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred_tail.png",
+    "sha256": "a53d2e2bdce4edf4998cd82a72856a74fe132b062ee19e642a648cd4369848d5"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred.reanim",
+    "sha256": "320c4eeb05ae487680dcec40f721b71dc9f19cb96b4ad6683b6533ec4b359918"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred1.png",
+    "sha256": "d03e0b969c0fc9c13c4e69d1074c17431155795e313d87c8f260aab3b1951419"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred10.png",
+    "sha256": "d31eeaa9cb0f8ee7c9b857c7b925ea148850907bab94f993f128e2b4145e6b10"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred2.png",
+    "sha256": "b40562ac9a0196eefab6837e60617f72b7f933510a2515bed05e89efdf52e015"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred3.png",
+    "sha256": "66991d5de432f43c8b680404d8bc5e7560e555e61b575d2a0153179919514ab1"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred4.png",
+    "sha256": "732bbbcc52121a9e5377d662a12a11f59f82d01e77729d7edae67f007a4210d9"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred5.png",
+    "sha256": "27b7d3f2ef11cd09bd19da576eded3f1bd4f5791aac084372ae65176a8b8dda7"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred6.png",
+    "sha256": "cbfc50c00ce7b2c8610a3765f2ba0366d8acce2826a6f300c1174a40d7ab2b07"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred7.png",
+    "sha256": "f89c65ecff048ecff55cdf8af39baad6bc0fb08ee803da1f7af5772563932cac"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred8.png",
+    "sha256": "8e42ded2bdd0950a391b6cbeefc482860d4f1807d7b08b348a154e151016954c"
+  },
+  {
+    "path": "tools/stage-reference/Zombie_charred9.png",
+    "sha256": "7160311c1ae92767bc6b8d78cd625f2ec51027e9ac9bfab9e27cc2adc54c9de7"
+  },
+  {
+    "path": "tools/stage-reference/PotatoMine.xml",
+    "sha256": "5ef5e66e58acd809aa3498f062e57852ba998b5595107b96460410cc45ac70fd"
+  }
+]

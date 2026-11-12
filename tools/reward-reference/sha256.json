@@ -1,0 +1,170 @@
+[
+  {
+    "path": "tools/reward-reference/PotatoMine_blink1.png",
+    "sha256": "26b4a888b5e6b97073e0ab9719506c255797114c6e059411afa8540f07cef3c7"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerleg_lower.png",
+    "sha256": "06e8e23c571caba6f55d7c6411a74eb728ca87ea9aa2d6068b896015eedc92d6"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerleg_toe.png",
+    "sha256": "f80c29e2d7c0c67bc5a6a015f45b0dc013eba7db2e42666d6e43361424c7a750"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerleg_upper.png",
+    "sha256": "30336b52fa9a3dcb1bc713e79a3e6dfcdef4e99f495289c353634b48a05d2af1"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerarm_lower.png",
+    "sha256": "6f4d008ad16e952fa52e37d231380bf5185b008941b3309a425fd9ec34418521"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerarm_upper.png",
+    "sha256": "132545e5dc1b29a0dc1fc71bb0f726d09759996480b290e806a8ca0bf9c7706e"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerarm_upper2.png",
+    "sha256": "6ea79e2171802ef99c32e5893098b71bbd4c0e7ef021389ba4fe8c5a18bb5339"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerleg_foot.png",
+    "sha256": "27832c006dbeef13d8f687e99e9d042406948f5f22eda8538f02ef17591d3f3c"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerleg_lower.png",
+    "sha256": "115ee8aec5d98c2e716ec67ab57a1ec5f91e11064de09bd2225c19e155edd178"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerleg_toe.png",
+    "sha256": "332bdce3d6b78c157b3e62b930f87b8406bc52d9098e5ec1d0e716f47d0016e2"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_outerleg_upper.png",
+    "sha256": "86c8a1cd79637270c9912a7df1fbe2b17c9ef3cac8206d24141e2aa689e35e60"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_pole.png",
+    "sha256": "58ae9a35fcf7b8f11ea5c74864de456805a23fd225f75d3761c3191c69edb155"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_pole2.png",
+    "sha256": "ff6369ef70a1bb2e1a9e4bce2ef0efe977da036d477298fce379e77b9e4eae88"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter.reanim",
+    "sha256": "feec2e6c7a4e812e5f5f8be91899da106a2504672fd299bbf4111eb46e805dab"
+  },
+  {
+    "path": "resources/graphics/Reward/mine-armed.png",
+    "sha256": "f2119a9e065187835ae85619e7f9f3bc4366645e1d0b27e2f22197850d4ecd13"
+  },
+  {
+    "path": "resources/graphics/Reward/mine-buried.png",
+    "sha256": "df972cee37eb663396f2841f23743147cfdd570a5eaa855dd92a29e540b62381"
+  },
+  {
+    "path": "resources/graphics/Reward/mine-flash.png",
+    "sha256": "f12a8cd820881eddb81ad6b5e83929b722deeceab53c64d1fda8a5a92497649a"
+  },
+  {
+    "path": "resources/graphics/Reward/mine-rise.png",
+    "sha256": "9ca3ee8b169f4380460943e3e5dc8e22e5ebc40ebe9fbe6813ac1ae606619fbf"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerleg_foot.png",
+    "sha256": "af67eef37bd643026d195bd5496587d70f850f25de378a70f7db39f51d159580"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerhand.png",
+    "sha256": "a98d21e685f571deafeda9b39874a90d29ca829bfea0f318894f363303a59b11"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerarm_upper.png",
+    "sha256": "53ff04d645a6703ad39c65578e6a2adf8026ec02b75f016c16d81465cef44ad2"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_innerarm_lower.png",
+    "sha256": "f2ea44942838e4178393fef02acc3b45f43864a466215a86cb872488fab68e6c"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_blink2.png",
+    "sha256": "5864dc2277ed0211f7bed6cbd959154311673e6911321a7efb4bc65f1b12596e"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_body.png",
+    "sha256": "e38deced527935067462334d691052b46174d6a13f465b10d5319139e36713cb"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_eyes.png",
+    "sha256": "debb9c4a2a3185e0326aec553c922be3997ad84d52117740e26d536b31f40869"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_light1.png",
+    "sha256": "ae419f0f4353fff79553cc46961d5c8c3320babfa73b6e3e6d476e9cade3d2f0"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_light2.png",
+    "sha256": "15868d40bbf4f71a6b7daad094f7e3a8a2b70966dbe5acda2fcf8f8989a38552"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_mashed.png",
+    "sha256": "f9b8cccddb5757febb7aa12eb8b4b3d5107061436fd8bf650cb93631064b5060"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock1.png",
+    "sha256": "2fb3fd01b79c57a021050983d91dda64f66b5a0fbedcead25a83de512f5eab9b"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock2.png",
+    "sha256": "dda1a0df19ea1e39bec2876d76437bd9be98084852e57675b6a666e4478a319a"
+  },
+  {
+    "path": "resources/graphics/Reward/pole-idle.png",
+    "sha256": "953fd2e3a84c5dd3e1096396d74945167207441998c81f408ce3f7aae55dfa0a"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock3.png",
+    "sha256": "e4a06a3091ff00338ef7e526f92e962540c1f13d250a7834eee81fc97b8e83c0"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock5.png",
+    "sha256": "5c2c791ec9076900ae09173b3f07de61c5193a5aaa4a4a6e13c1cd6c48589b81"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock6.png",
+    "sha256": "13d11671381018992c47f5e025131e31f336fecb00c480e526c22f4933a048ce"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_stem.png",
+    "sha256": "da9882e156a7e5e2e7cadba4e9b393413c2801c8d486d5498065593b145172f2"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine.reanim",
+    "sha256": "c44210ac0676e5d63ca2cf76d47d3d6c5c928415aa47b68481ebe56a69f5582e"
+  },
+  {
+    "path": "tools/reward-reference/Sunflower_trophy.png",
+    "sha256": "bb85651541c45ba53e89a3f13bd740ff5f5177781b0c576f1b4c34264dae5ef6"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_body1.png",
+    "sha256": "9723491f09324e48c5f0cda8de81b66eccd60051fcc502e89e25064af07f3297"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_body2.png",
+    "sha256": "02d7e5c6ab109379ec294d1b424661445642b43c6ba59a812621dbfc217384ea"
+  },
+  {
+    "path": "tools/reward-reference/Zombie_polevaulter_hair.png",
+    "sha256": "2190e75689238309835ca82d3fd778a7277f1283139ca8e38ef6ac3ab19c677f"
+  },
+  {
+    "path": "tools/reward-reference/PotatoMine_rock4.png",
+    "sha256": "6c344eda6842c195fafc54a485e6b0dd4aeb6f55900ef05b3bdd674978a3532b"
+  },
+  {
+    "path": "resources/graphics/Screen/SunflowerTrophy.png",
+    "sha256": "bb85651541c45ba53e89a3f13bd740ff5f5177781b0c576f1b4c34264dae5ef6"
+  }
+]

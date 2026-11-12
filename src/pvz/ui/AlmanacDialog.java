@@ -1,0 +1,203 @@
+package pvz.ui;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import javax.swing.BorderFactory;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
+import javax.swing.ListSelectionModel;
+import pvz.model.FumePlant;
+
+/** 介绍集中在独立图鉴中，战斗画面只保留种植、阳光、波次等必要信息。 */
+public final class AlmanacDialog extends JDialog {
+    private static final long serialVersionUID = 1L;
+    private record Entry(String name, GameAssets.Key picture, boolean zombie, String details) { }
+
+    AlmanacDialog(JFrame owner, GameAssets assets, int initialTab) {
+        super(owner, "植物与僵尸图鉴", true);
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(new Font("Microsoft YaHei", Font.BOLD, 15));
+        // 模仿者同样进入统一图鉴；普通卡与模仿卡的冷却彼此独立。
+        tabs.addTab("植物", page(assets, new Entry[]{
+            new Entry("高坚果",GameAssets.Key.TALL_NUT,false,"生存模式直接可选\n花费：125阳光 · 冷却：30秒 · 生命：8000\n\n耐久是坚果的两倍，生命降低至约2/3和1/3时出现裂纹。\n阻挡撑杆和海豚骑士跳跃，也可以套南瓜。\n不能挡住地下矿工或空中气球；扶梯仍能架在高坚果上，巨人仍能一击砸毁。\n水中先放莲叶，模仿者可复制。"),
+            new Entry("叶子保护伞",GameAssets.Key.UMBRELLA,false,"生存模式直接可选\n花费：100阳光 · 冷却：7.5秒 · 生命：300\n\n保护自身与周围八格的3×3区域，撑开叶片挡走篮球、弹回正在降落的蹦极。\n不能阻止普通啃食。多颗篮球可连续挡下，不消耗植物。蹦极已经落地后再种伞来不及。水中需先种莲叶。"),
+            new Entry("窝瓜",GameAssets.Key.SQUASH,false,"生存模式直接可选\n花费：50阳光 · 冷却：30秒 · 生命：300\n\n发现同行近处僵尸后观察、蓄力，再跳起压击。\n落点范围内每只僵尸受到1800伤害，然后自身消失。可压中多只，巨人可能存活；不攻击地下、气球或蹦极。\n落下前可以压空；不会造成樱桃爆炸式烧焦。水中需先种莲叶，变身茄子也可以复制它。"),
+            new Entry("变身茄子（白色模仿者）",GameAssets.Key.IMITATER,false,"生存模式可选 · 一代规则\n\n选卡时先指定一种普通植物，占用一个卡槽。可同时携带该植物的原卡，二者冷却独立。\n阳光与卡片冷却等同复制目标。\n种下后约3.2秒变身，期间300生命，可被啃食、碾压或铲除。变身后获得目标的完整生命和能力，外观为灰白色。\n不能复制紫卡升级植物或自己。莲叶、南瓜头、咖啡豆仍遵守各自的放置规则。"),
+            new Entry("猫尾草",GameAssets.Key.CATTAIL,false,"生存紫卡 · 只能升级水中的空莲叶\n花费：225阳光 · 冷却：50秒 · 生命：300\n\n每轮发射两根20伤害的追踪尾刺，能攻击不同行和后方的目标。\n优先扎破气球；没有气球时选择距离自己最近的目标。\n不能攻击仍在地下的矿工。升级会消耗莲叶，铲除后需重新放莲叶。"),
+            new Entry("大喷菇",GameAssets.Key.FUME_SHROOM,false,"夜间2-2领取，2-3起可用；生存直接可选\n花费：75阳光 · 冷却：7.5秒 · 生命：300\n\n每约1.5秒向前喷一次紫雾，同行前方约四格内每只僵尸受到"+FumePlant.DAMAGE_PER_PULSE+"伤害。\n烟雾绕过铁门和报纸，铁桶等头部护甲仍生效。\n白天睡眠，咖啡豆可以唤醒。"),
+            new Entry("忧郁菇",GameAssets.Key.GLOOM_SHROOM,false,"生存紫卡 · 只能种在大喷菇上\n花费：150阳光 · 冷却：50秒 · 生命：300\n\n覆盖自身和周围八格，每轮喷四次，每段"+FumePlant.DAMAGE_PER_PULSE+"伤害，四段全中共"+(FumePlant.DAMAGE_PER_PULSE*FumePlant.GLOOM_PULSES)+"。\n烟雾绕过手持盾牌；白天睡眠。升级时保留底座的唤醒状态。"),
+            new Entry("墓碑吞噬者",GameAssets.Key.GRAVE_BUSTER,false,"夜间2-3领取，2-4起可用\n花费：75阳光 · 冷却：7.5秒\n\n只能种在墓碑上。落下后啃食约4秒，然后与墓碑一起消失。\n末波伏兵从仍在场上的墓碑破土。"),
+            new Entry("寒冰菇",GameAssets.Key.ICE_SHROOM,false,"夜间2-4领取，2-5起可用\n花费：75阳光 · 冷却：50秒\n\n醒着时蓄力1秒，冰冻全场符合条件的僵尸并造成20伤害，随后消失。解冻后仍会减速。\n白天需要咖啡豆唤醒。冰车和带车雪橇免疫。"),
+            new Entry("南瓜头",GameAssets.Key.PUMPKIN,false,"生存模式可选\n花费：125阳光 · 冷却：30秒 · 生命：4000\n\n可种在空格，或套在植物外侧，优先挡住啃食。外壳有两档破损；低于三分之二生命时可用新卡换壳。\n用铲子点击外壳边缘可单独铲壳。玉米加农炮不能套壳。"),
+            new Entry("莲叶",GameAssets.Key.LILY_PAD,false,"生存泳池使用\n花费：25阳光 · 冷却：7.5秒 · 生命：300\n\n只能种在空水格，普通植物可以种在它上面。僵尸先啃上层，空莲叶也会被吃。铲掉上层植物后，莲叶可以继续用。"),
+            new Entry("咖啡豆",GameAssets.Key.COFFEE_BEAN,false,"生存直接可选\n花费：75阳光 · 冷却：7.5秒\n\n种在睡着的蘑菇上，约2秒后消耗并唤醒这株蘑菇。\n不占额外草坪格。夜间或蘑菇已醒时不能重复使用。"),
+            new Entry("小喷菇",GameAssets.Key.PUFF_SHROOM,false,"夜间2-1胜利获得，2-2起可用；生存无需冒险解锁\n花费：0阳光\n冷却：7.5秒\n生命：300\n\n约三格射程内有目标才攻击。\n每约1.5秒喷出20伤害孢子，带原吐射和puff声音。\n原生待机、喷射、睡眠动作；白天睡觉不能攻击。\n孢子到射程尽头消失，不能被火炬点燃。\n这是初代小喷菇，不会因时间到期自行枯萎。"),
+            new Entry("阳光菇",GameAssets.Key.SUN_SHROOM,false,"白天第八关胜利后获得，夜间2-1起可用\n花费：25阳光\n冷却：7.5秒\n生命：300\n\n夜间醒着，先产生15点的小阳光。\n约120秒后通过原生骨骼动作长大，播放成长声。\n长大后每次产生25点阳光，生产间隔约24秒。\n首份约6秒，白天睡眠，不生产也不成长。\n夜间没有天空阳光，记得提前建立资源来源。\n夜间四关依次有九至十二种可选，均选八张，默认用它替换向日葵。"),
+            new Entry("金盏花",GameAssets.Key.MARIGOLD,false,"生存模式直接可选\n花费：50阳光\n冷却：30秒\n生命：300\n\n本项目自定义为阳光收集植物，不产金币。\n每0.4秒检查全场，自动收集已出现0.8秒的阳光。\n天空阳光仍为50，向日葵阳光仍为25。\n只收已有阳光，不额外产生资源，多株不会重复计钱。\n阳光飞向金盏花自身，到达时入账并播放收集音效；死亡后停止收集。"),
+            new Entry("豌豆射手", GameAssets.Key.PEASHOOTER, false,
+                    "花费：100阳光\n卡片冷却：4秒\n生命：120\n\n同一行前方有目标时，每1.3秒发射一颗豌豆。\n单颗伤害20，速度300像素/秒。\n用于阻止普通、路障与旗帜僵尸前进。"),
+            new Entry("向日葵", GameAssets.Key.SUNFLOWER, false,
+                    "花费：50阳光\n卡片冷却：4秒\n生命：100\n\n第一关胜利后获得，第二关起可用。\n首次6秒、之后每10秒产出25阳光。\n需要点击收集，不会自动入账。\n它是资源植物，不负责攻击。"),
+            new Entry("樱桃炸弹", GameAssets.Key.CHERRY, false,
+                    "花费：150阳光\n卡片冷却：50秒\n生命：300\n\n第二关胜利后获得，第三关起可用。\n种下约1秒后爆炸，自身消失。\n约3×3范围、相邻三行，造成1800伤害。\n可以同时炸到前后排和路障护甲，范围外不受伤。\n爆炸有原版蓄力、爆炸与附加音效，并显示烧焦死亡。\n适合僵尸密集时救场；暂停冻结引信和冷却。"),
+            new Entry("土豆地雷", GameAssets.Key.POTATO, false,
+                    "花费：25阳光\n卡片冷却：30秒\n生命：100\n\n第三关胜利后获得，第四关起可用。\n先埋在土里，约14秒准备后从地面冒出。\n待命时顶部红灯闪烁，僵尸靠近时闪得更快。\n只炸同一行附近地面目标，伤害1800，一次性。\n准备好之前会被吃掉，适合提前布防。\n持杆僵尸能跳过它；丢杆以后就会踩雷。\n爆炸使用独立音效，留下土豆碎块和SPUDOW。"),
+            new Entry("坚果",GameAssets.Key.WALL_NUT,false,"花费：50阳光\n冷却：30秒\n生命：4000\n\n第四关获胜获得，第五关可用。\n阻挡同行僵尸，不会主动攻击。\n生命低于约2/3、1/3时切换破损外观。\n撑杆仍能跳过它：坚果不是高坚果。"),
+            new Entry("寒冰射手",GameAssets.Key.SNOW_PEA,false,"花费：175阳光\n冷却：7.5秒\n生命：300\n伤害：20，约每1.5秒一颗\n\n第五关胜利获得，第六关可用。\n冰豌豆使移动、啃食速度降低50%，持续10秒。\n再次命中刷新时间，不叠加减速比例。\n路障和铁桶不能挡住减速；铁门未破时可以。\n发射有原版冰晶音效，初次受寒另有音效。"),
+            new Entry("大嘴花",GameAssets.Key.CHOMPER,false,"花费：150阳光\n冷却：7.5秒\n生命：300\n\n第六关胜利后获得，第七关可用。\n近距离吞掉一只地面僵尸，无视帽子和铁门。\n闭嘴咬合需要约0.7秒；目标离开会咬空。\n吞下后咀嚼40秒，期间不能再次攻击，仍会被吃。\n原版大口吞咬音效、咀嚼和吞咽动作。\n持杆或正在跳跃的撑杆僵尸可能躲过吞咬。"),
+            new Entry("双发射手",GameAssets.Key.REPEATER,false,"花费：200阳光\n冷却：7.5秒\n生命：300\n\n第七关胜利后获得，第八关可用。\n每约1.5秒发射两颗独立豌豆，相隔0.25秒。\n每颗伤害20，分别碰撞、挡弹和播放射击声。\n第一颗杀死前排时，第二颗可以继续命中后排。"),
+            new Entry("火炬树桩",GameAssets.Key.TORCHWOOD,false,"生存模式可选\n花费：175阳光\n冷却：7.5秒\n生命：300\n\n不主动发射子弹，将经过的普通豌豆点燃。\n火球直击伤害40，同行近处有小范围溅射。\n同一颗火球穿过更多树桩不会继续翻倍。\n冰豌豆经过一棵树桩只融化为普通豌豆，\n再经过另一棵树桩才会变成火球。\n火球命中身体会消除减速；铁门可挡火焰溅射。"),
+            new Entry("机枪豌豆",GameAssets.Key.GATLING,false,"生存模式可选 · 紫色升级卡\n升级花费：250阳光\n冷却：50秒\n生命：300\n\n必须种在现有双发射手上，占同一个格子。\n不能直接种在空地，也不能升级普通射手。\n原双发卡和阳光需要先投入，再支付250升级。\n每约1.5秒连续发射四颗独立豌豆，\n相邻发射约0.17秒，每颗伤害20。\n配合火炬树桩可把每颗豌豆变为40伤害火球。"),
+            new Entry("玉米投手",GameAssets.Key.CORN,false,"生存模式可选\n花费：100阳光\n冷却：7.5秒\n生命：300\n\n每约3秒蓄力后沿抛物线投掷。\n玉米粒20伤害，每次有1/4概率投出黄油。\n黄油40伤害，定住可受影响的目标4秒，\n移动、啃食、跳跃与愤怒动作均暂停。\n再次命中刷新时间；冰车免疫黄油定身。\n投掷物可以越过铁门和报纸击中身体。"),
+            new Entry("西瓜投手",GameAssets.Key.MELON,false,"生存模式可选\n花费：300阳光\n冷却：7.5秒\n生命：300\n\n每约3秒蓄力后抛出西瓜。\n主目标80伤害，邻近三行小范围26溅射。\n溅射不误伤植物，密集目标时限制总溅射伤害。\n可越过铁门；西瓜溅射也能损坏盾牌。\n没有寒冰减速，不会经过树桩后变火球。\n目标离开预判落点时可能打空。"),
+            new Entry("冰西瓜",GameAssets.Key.WINTER,false,"生存紫卡 · 需要西瓜投手底座\n升级花费：200阳光\n卡片冷却：50秒\n生命：300\n\n每约3秒抛出冰瓜。\n主目标80伤害，邻近三行26溅射。\n直击与溅射均减速50%，持续10秒；反复命中刷新。\n抛投越过正面铁门/报纸，仍可使本体减速。\n冰车免疫减速；升级后不能再次叠加升级。"),
+            new Entry("玉米加农炮",GameAssets.Key.COB,false,"生存紫卡 · 两格升级植物\n升级花费：500阳光\n卡片冷却：50秒\n生命：300\n\n先种同一行左右相邻的两株玉米投手，再升级。\n点击这对玉米的任意一格即可，占原来的两格。\n初始准备5秒，再装填约1.25秒。\n装填后点击炮，再点击草坪任意落点；右键取消瞄准。\n炮弹升空后垂直落下，附近三行范围1800伤害。\n发射动作结束后等30秒，再装填下一枚。\n铲除任意一格会移除整门炮，不退还底座或阳光。")
+        }));
+        tabs.addTab("僵尸", page(assets, new Entry[]{
+            new Entry("高坚果僵尸",GameAssets.Key.TALL_NUT_ZOMBIE,true,"生存第20天起 · 只走陆地\n高坚果护甲：8000 · 身体：270\n\n高坚果与普通僵尸身体结合，护甲和高坚果植物一样厚。\n护甲约2/3、1/3耐久时换裂纹，击碎后完整外壳掉下，露出普通僵尸头。\n护甲先受伤，溢出伤害传给身体；可以被减速、黄油定身、大嘴花吞掉或小推车消灭。\n护甲很厚，适合集中火力或用大嘴花处理。"),
+            new Entry("海豚骑士僵尸",GameAssets.Key.DOLPHIN,true,"泳池生存第20天起 · 仅在两条水路出现\n生命：500 · 跳跃一次\n\n抱着海豚入场，跳入泳池后快速骑行。\n遇到第一株植物便跳过，包括空莲叶；之后丢掉海豚，放慢游动并啃食。\n高坚果会把跳跃挡回，高坚果外的南瓜不会降低阻挡高度。\n可以减速、冰冻、黄油定身；骑行与跳跃时保持自己的动作和水花，不使用救生圈。"),
+            new Entry("投石车僵尸",GameAssets.Key.CATAPULT,true,"生存第18天起 · 只走陆路\n生命：850 · 篮球20颗 · 每颗75伤害\n\n开到右侧后停车，向同行最靠左的植物投篮球，绕过前排防线。\n优先打上层植物，不是先打南瓜；保护伞能拦截。弹药用尽或没有目标后继续碾压前进，不留下冰道。可以被冰冻、减速和黄油控制，大嘴花不能吞掉车辆。"),
+            new Entry("蹦极僵尸",GameAssets.Key.BUNGEE,true,"生存第19天起\n生命：450\n\n先出现红色落点，从绳子上下降，停留后抓住并吊走一株植物。\n保护伞在其落地前可弹走它；下降到低处可受到攻击。吊走途中将它消灭，植物回到原格。\n优先偷普通植物，其次南瓜和莲叶；不能偷玉米加农炮、正在吃墓碑的吞噬者或已经跃起的窝瓜。"),
+            new Entry("扶梯僵尸",GameAssets.Key.LADDER_ZOMBIE,true,"生存第17天起 · 只走陆路\n本体500生命，梯子500耐久\n\n拿梯时较快，梯子挡住正面豌豆和寒冰减速。\n喷雾和抛投可以越过梯子攻击本体。\n遇到坚果或南瓜头会架梯，后来的地面僵尸也能沿梯翻越。\n梯子被打碎或用掉后减速；已有梯子会随阵地保留到下一天。\n樱桃、玉米炮可以炸掉已架梯子，铲除或移走植物也会移除梯子。\n普通啃咬当前每口30点，寒冷减慢啃咬节奏。"),
+            new Entry("气球僵尸",GameAssets.Key.BALLOON,true,"生存第15天起\n本体：270生命 · 气球被一根尾刺扎破\n\n飞过植物和普通直射子弹；猫尾草优先瞄准气球。\n气球破裂后落地，变成会行走、啃食的僵尸。\n在水面失去气球会沉没；爆炸和小推车仍可消灭它。"),
+            new Entry("矿工僵尸",GameAssets.Key.DIGGER,true,"生存第16天起 · 只走陆路\n本体：270生命 · 矿工帽：100护甲\n\n从地下绕到草坪左侧，出土后短暂眩晕，再转身向右啃后排。\n地下躲过普通射击和地表爆炸，已准备好的土豆地雷可以炸到。\n出土后能被正常攻击，帽子分三档破损，受重伤会断左臂。"),
+            new Entry("雪橇车僵尸",GameAssets.Key.BOBSLED,true,"生存第13天起，仅在现存冰道上出场\n四名成员各270生命，雪橇300耐久\n乘车速度：60像素/秒\n下车：普通步速与啃食\n\n无冰道时先安排冰车铺路，车队不自己造冰。\n四人推车，约5秒后跳入雪橇滑行。\n冰道末端或雪橇耐久耗尽时车体损坏。\n成员下车后独立步行、啃食，可断臂、减速、黄油或吞噬。\n坐车时雪橇保护全队；爆炸和小推车可清除整队。\n暂停与存档保留车体、成员及同队关系。"),
+            new Entry("坚果墙僵尸",GameAssets.Key.NUT_ZOMBIE,true,"生存第12天起\n坚果护甲：4000（与坚果植物一样）\n身体生命：270\n速度：13像素/秒\n啃食：24伤害/秒\n\n植物僵尸式坚果头，继承普通僵尸的行走和啃食。\n护甲低于约2/3、1/3时出现两档裂纹。\n坚果破碎脱落后露出普通僵尸头。\n护甲先承受伤害，溢出伤害传给身体。\n护甲不挡寒冰减速；身体受伤后会断左臂。\n爆炸、大嘴花、小推车照常有效。"),
+            new Entry("舞王僵尸",GameAssets.Key.DANCER,true,"生存第6天加入\n本体生命：500\n\n滑步入场，停步打响指，召唤上下左右四名伴舞。\n舞王和伴舞跟随同一走舞节拍；遇植物停步啃食。\n伴舞被消灭后舞王会再次召唤空缺位置，不无限叠人。\n位于边缘行时只召唤合法行。\n舞王死后伴舞继续行动，不再补召。\n可减速、黄油定身，能被大嘴花吞掉。"),
+            new Entry("伴舞僵尸",GameAssets.Key.BACKUP,true,"由舞王召唤，不单独随机出场\n本体生命：270\n啃食：24/秒\n\n从土中钻出约1.5秒，再跟随舞王跳舞、行走。\n舞王或同队伴舞被植物挡住时队伍停步，\n接触植物者继续啃食。\n舞王死亡后独立行动；不能自行召唤其他僵尸。"),
+            new Entry("普通僵尸", GameAssets.Key.ZOMBIE_WALK, true,
+                    "生命：100\n平均速度：13像素/秒\n啃食：每秒"+pvz.model.NormalZombie.BITE_DAMAGE+"伤害，接触时立即啃一次\n\n5颗普通豌豆可以消灭。\n本体生命降到50或以下，切换完整断左臂状态。"),
+            new Entry("路障僵尸", GameAssets.Key.CONE_WALK, true,
+                    "护甲：140（帽子）\n本体生命：100\n平均速度、啃食与普通僵尸相同\n\n护甲外观：完整 → 折弯受损 → 重度破损。\n使用原版三张路障图，损坏时只切换状态。\n护甲耗尽后，最后的破损帽整体飞起落下。\n伤害先扣帽子，溢出部分才伤及本体。\n12颗普通豌豆可以消灭完整状态的路障僵尸。"),
+            new Entry("旗帜僵尸", GameAssets.Key.FLAG_WALK, true,
+                    "生命：120\n平均速度：13像素/秒\n啃食：每秒"+pvz.model.NormalZombie.BITE_DAMAGE+"伤害\n\n每次大波都作为第一只出现。\n先行2秒后其他僵尸跟进。\n6颗普通豌豆可以消灭，不提供全场增益。"),
+            new Entry("撑杆跳僵尸", GameAssets.Key.POLE_RUN, true,
+                    "生命：500\n持杆平均速度：26像素/秒\n丢杆平均速度：13像素/秒\n啃食：每秒"+pvz.model.NormalZombie.BITE_DAMAGE+"伤害\n\n第四关开始出现。\n跑到第一株植物前起跳，越过它并丢掉杆。\n之后只能慢走和啃食，不能再跳一次。\n起跳时有撑杆音效；空中越过豌豆和地雷。\n用前排便宜植物消耗它的杆，再用后排防守。\n樱桃炸弹的范围爆炸仍可炸到它。"),
+            new Entry("铁桶僵尸",GameAssets.Key.BUCKET1,true,"铁桶护甲：1100\n本体生命：270\n\n第五关出现。先扣铁桶，溢出伤害扣本体。\n受伤350、700后铁桶变形，1100后脱落。\n失去桶后按普通僵尸方式前进、啃食。\n樱桃炸弹和准备好的地雷可消灭它。\n项目原有普通僵尸为100生命的简化难度，\n本类型保留原版1100+270数值。"),
+            new Entry("铁门僵尸",GameAssets.Key.DOOR1,true,"铁门耐久：1100\n本体生命：270\n\n白天第六关、夜间2-3出现，握铁门挡住正面豌豆。\n铁门有完整、受损、重度受损三种外观。\n门没被打破时，冰豌豆不会使本体减速。\n破门后按普通僵尸行动，仍可被减速。\n门被打破时若有溢出伤害打中身体，也可减速。\n樱桃和地雷可以一次性消灭它。"),
+            new Entry("橄榄球僵尸",GameAssets.Key.FOOTBALL_HELMET,true,"头盔：1400耐久\n身体：270生命\n平均速度：32像素/秒\n\n第七关出现，快速跑步接近植物。\n头盔有完整、受损和重度受损三种外观。\n破盔后仍穿运动服、保持快速前进。\n可以被寒冰减速，也能被大嘴花直接吞掉。\n步行、啃食、断臂、掉盔和死亡使用原版骨骼。"),
+            new Entry("读报僵尸",GameAssets.Key.PAPER_ICON,true,"报纸：150耐久\n身体：270生命\n正常速度13，愤怒速度42像素/秒\n\n第八关出现，读报时缓慢前进。\n报纸被打烂后停下惊讶，再愤怒快跑。\n有独立报纸命中、撕裂和愤怒声音。\n报纸是盾牌，没破时挡住正面冰弹的寒冷。\n失去报纸后能减速，大嘴花可以直接吞掉它。"),
+            new Entry("黑橄榄球僵尸",GameAssets.Key.BLACK_HELMET,true,"生存第11天起\n头盔5600耐久 + 本体1080生命\n总耐久6680，普通橄榄球总耐久的4倍\n\n保持快速跑步、啃食、三档头盔与断臂动作。\n黑色头盔与球衣，断臂后仍有完整身体。\n可被寒冰减速、黄油定身或大嘴花吞噬。\n一颗樱桃或地雷不能秒杀满血状态。"),
+            new Entry("红眼读报僵尸",GameAssets.Key.RED_PAPER,true,"生存第10天起 · 强化变种\n报纸：450，普通读报的3倍\n本体：2700，普通读报的10倍\n\n红色眼睛，更大、更厚的报纸。\n报纸仍有三档损坏外观，撕破后惊讶并愤怒快跑。\n正面冰弹被报纸挡住；抛投冰瓜能越过报纸减速本体。\n可被黄油定身，也会断臂。\n此变种数值由本项目指定，非原版PC普通读报。"),
+            new Entry("伽刚特尔僵尸",GameAssets.Key.GARG,true,"生存第9天起\n本体：3000生命\n\n挥起电线杆砸扁前面的植物，不使用普通啃食。\n坚果也挡不住一次完整砸击，可趁抬杆时更换目标。\n生命低于一半、仍远离房屋时，投出背后小鬼一次。\n受伤有破损外观，投出后背上不再有小鬼。\n能被寒冰减速与黄油定身；大嘴花只能咬伤40。\n满血能承受一次1800爆炸，第二次会被消灭。"),
+            new Entry("红眼伽刚特尔僵尸",GameAssets.Key.RED_GARG,true,"生存第14天起\n本体：12000生命 · 普通巨人的四倍\n\n保留巨人的砸击动作。半血且仍远离房屋时，投掷一次背后的小鬼。\n受重伤时会换成破损的红眼头部。可以被寒冰菇冻结。"),
+            new Entry("小丑僵尸",GameAssets.Key.JACK,true,"生存第7天起 · 玩偶匣僵尸\n本体：500生命\n平均速度：32像素/秒\n\n边摇盒子边行走，全场共用一条摇盒旋律。\n经过随机时长后停下开盒，少数会提前开盒。\n有弹簧、惊吓声，随后紫烟爆炸并炸掉邻近植物。\n爆炸前击败或吞掉它，就能阻止爆炸。\n没有爆炸时仍可正常啃食，寒冰/黄油可控制它。"),
+            new Entry("小鬼僵尸",GameAssets.Key.IMP,true,"由伽刚特尔投出，不占固定波次名额\n本体：270生命\n\n被抛向后排，空中越过植物和地面豌豆。\n落地缓冲后独立行走、啃食，能被大嘴花吞掉。\n继承巨人投掷时的寒冷状态，也可被黄油定住。\n巨人只投出一只，消灭巨人不会连带消灭小鬼。"),
+            new Entry("冰车僵尸",GameAssets.Key.ZAMBONI,true,"生存第8天起\n生命：1350\n驶入后速度逐渐降低\n\n驾驶冰车直接碾过植物，不会停下啃食。\n车后留下冰道，冰道上暂时不能种植物。\n最后一次铺冰后约30秒融化，暂停不计时。\n免疫寒冰减速和黄油定身，也不会被大嘴花吞掉。\n大嘴花只能咬伤40，樱桃和地雷可摧毁车辆。\n受损车身两档变化，死亡使用车辆冒烟碎裂。")
+        }));
+        JTextArea help = text("生存模式与选卡\n\n主界面点生存模式，可选白天草坪或白天泳池，草坪二十天、泳池三十天。\n泳池中间两条水路先种莲叶，再放植物。\n从可用植物中选择八张，无需冒险解锁，点击上方卡片可以放回。\n每面旗帜结束后保留植物、阳光和小推车状态，\n重新选卡再开始下一轮；草坪第二十天、泳池第三十天获胜有奖杯。\n机枪豌豆是紫色升级卡，只能种在双发射手上。\n火炬树桩点燃普通豌豆；冰豌豆先融化。\n第一天仅普通、路障、铁桶；第二天起逐步加新类型。\n玉米投手有黄油，西瓜溅射；冰西瓜升级西瓜投手。\n玉米加农炮升级相邻两株玉米，装填后点击炮再点落点。\n紫卡选卡可不带底座，仅提示；真正种植时仍须底座。\n第6天舞王，第7天小丑，第8天冰车，第9天巨人。\n第10天红眼读报，第11天黑橄榄球，第12天坚果墙僵尸，第13天雪橇车队。\n金盏花会自动收集已有阳光，不产金币。\n第15天气球、第16天矿工；猫尾草升级水中莲叶。\n大波从每五天增加一波，最多四波，天数越高僵尸越多。\n冒险、草坪生存、泳池生存分别保存，退出后可各自继续。\n\n冒险模式\n\n白天八关依次解锁植物：向日葵、樱桃炸弹、土豆地雷、\n坚果、寒冰射手、大嘴花、双发射手、阳光菇。\n随后进入夜间2-1；夜间不掉天空阳光，获胜得到小喷菇进入2-2，通关后领取奖杯。\n第一关一行无车；第二关三行；后续五行九列。\n通关后主界面开放自由选关。\n第二关起开场可调整卡片顺序；已有植物不足八种时\n携带全部已解锁卡，多余槽位留空。\n\n操作\n\n点击顶部卡片，再点草坪种一株；右键取消。\n卡片种下后需要重新拿取，不会连续种植。\n点击铲子后点植物可以铲除。\n空格/Esc暂停，R重开，M切换声音，F调速，F11全屏。\n数字快捷键仍按植物种类：1射手、2向日葵、3铲子、\n4樱桃、5地雷、6坚果、7寒冰、8大嘴花、9双发。\n新增植物直接点击对应卡片使用。\n天空阳光50，向日葵阳光25，点击收集；8秒到期。\n暂停、选卡、开场预览不推进战斗与冷却。\n僵尸进房子才失败，每行小推车只能用一次。\n每3秒自动存档，关闭窗口也保存。\n每种植物与僵尸的详细属性见另外两个标签。");
+        help.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        tabs.addTab("操作说明", new JScrollPane(help));
+        tabs.setSelectedIndex(initialTab);
+        add(tabs);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        setSize(Math.min(780, owner.getWidth() - 30), Math.min(500, owner.getHeight() - 30));
+        setLocationRelativeTo(owner);
+    }
+
+    private JPanel page(GameAssets assets, Entry[] entries) {
+        JPanel page = new JPanel(new BorderLayout(20, 0));
+        page.setBorder(BorderFactory.createEmptyBorder(22, 20, 22, 20));
+        page.setBackground(new Color(246, 244, 222));
+        JList<String> list = new JList<>(java.util.Arrays.stream(entries).map(Entry::name).toArray(String[]::new));
+        list.setFont(new Font("Microsoft YaHei", Font.PLAIN, 16));
+        list.setFixedCellHeight(43);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.setBackground(new Color(235, 235, 208));
+        list.setSelectionBackground(new Color(184, 207, 151));
+        JScrollPane choices = new JScrollPane(list);
+        choices.setPreferredSize(new Dimension(142, 340));
+        page.add(choices, BorderLayout.WEST);
+        JLabel name = new JLabel();
+        name.setFont(new Font("Microsoft YaHei", Font.BOLD, 24));
+        name.setForeground(new Color(40, 70, 44));
+        Portrait picture = new Portrait(assets);
+        JTextArea details = text("");
+        JPanel information = new JPanel(new BorderLayout(12, 15));
+        information.setOpaque(false);
+        information.add(name, BorderLayout.NORTH);
+        information.add(picture, BorderLayout.WEST);
+        information.add(new JScrollPane(details), BorderLayout.CENTER);
+        page.add(information, BorderLayout.CENTER);
+        list.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting() && list.getSelectedIndex() >= 0) {
+                Entry entry = entries[list.getSelectedIndex()];
+                name.setText(entry.name()); details.setText(entry.details()); details.setCaretPosition(0);
+                picture.entry = entry; picture.repaint();
+            }
+        });
+        list.setSelectedIndex(0);
+        return page;
+    }
+
+    private JTextArea text(String content) {
+        JTextArea area = new JTextArea(content);
+        area.setEditable(false); area.setLineWrap(true); area.setWrapStyleWord(true);
+        area.setFont(new Font("Microsoft YaHei", Font.PLAIN, 14));
+        area.setBackground(new Color(250, 249, 232));
+        area.setForeground(new Color(45, 62, 42));
+        area.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        return area;
+    }
+
+    /** 图鉴复用实战角色的完整绘制，不能把特殊僵尸的图标交给普通僵尸骨骼。 */
+    static boolean drawPortrait(GameAssets assets,GameAssets.Key key,boolean zombie,Graphics2D g){
+        if(key==GameAssets.Key.CATAPULT || key==GameAssets.Key.BUNGEE || key==GameAssets.Key.DOLPHIN || key==GameAssets.Key.TALL_NUT_ZOMBIE){return assets.draw(key,g,7,30,122,170,0);}
+        if(key==GameAssets.Key.LADDER_ZOMBIE || key==GameAssets.Key.BALLOON || key==GameAssets.Key.DIGGER || key==GameAssets.Key.GARG || key==GameAssets.Key.RED_GARG || key==GameAssets.Key.JACK || key==GameAssets.Key.IMP || key==GameAssets.Key.DANCER || key==GameAssets.Key.BACKUP){return assets.draw(key,g,7,30,122,170,0);}
+        pvz.model.Zombie actor=switch(key){
+            case RED_PAPER->new pvz.model.RedEyeNewspaperZombie(0,75);
+            case BLACK_HELMET->new pvz.model.BlackFootballZombie(0,75);
+            case ZAMBONI->new pvz.model.Zomboni(0,76);
+            case FOOTBALL_HELMET->new pvz.model.FootballZombie(0,75);
+            case PAPER_ICON->new pvz.model.NewspaperZombie(0,75);
+            case DOOR1->new pvz.model.ScreenDoorZombie(0,75);
+            case BUCKET1->new pvz.model.BucketheadZombie(0,75);
+            case NUT_ZOMBIE->new pvz.model.WallNutZombie(0,75);
+            case BOBSLED->new pvz.model.BobsledZombie(0,75);
+            default->null;
+        };
+        if(actor!=null){
+            Graphics2D portrait=(Graphics2D)g.create();
+            // 冰车横向更宽，在图鉴框内单独缩放；实战比例不受影响。
+            if(actor instanceof pvz.model.BobsledZombie){portrait.translate(68,193);portrait.scale(.43,.43);portrait.translate(-142,-193);}
+            else if(actor instanceof pvz.model.Zomboni){portrait.translate(68,193);portrait.scale(.67,.67);portrait.translate(-76,-193);}
+            else if(actor instanceof pvz.model.FootballZombie){portrait.translate(68,193);portrait.scale(.80,.80);portrait.translate(-94,-193);}
+            boolean shown=assets.drawZombie(portrait,actor,193,0);portrait.dispose();return shown;
+        }
+        if(key==GameAssets.Key.POLE_RUN){return assets.drawPole(g,85,193,true,false,-1,.05);}
+        return zombie?assets.drawZombiePose(key,g,68,193,0,false,false,key==GameAssets.Key.CONE_WALK):assets.draw(key,g,16,55,104,110,0);
+    }
+
+    private static final class Portrait extends JPanel {
+        private static final long serialVersionUID = 1L;
+        @SuppressWarnings("serial") private final GameAssets assets;
+        @SuppressWarnings("serial") private Entry entry;
+        Portrait(GameAssets assets) { this.assets = assets; setPreferredSize(new Dimension(136, 230)); setOpaque(false); }
+        @Override protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(new Color(224, 232, 197)); g.fillRoundRect(0, 0, 135, 220, 18, 18);
+            if (entry != null) {
+                boolean shown=drawPortrait(assets,entry.picture(),entry.zombie(),g);
+                if (!shown) {
+                    g.setColor(new Color(61, 89, 43)); g.setFont(new Font("Microsoft YaHei", Font.BOLD, 17));
+                    g.drawString(entry.name(), 14, 105);
+                }
+            }
+            g.dispose();
+        }
+    }
+}
+

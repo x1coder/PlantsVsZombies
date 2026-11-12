@@ -1,0 +1,466 @@
+[
+  {
+    "path": "docs/功能验收清单.md",
+    "sha256": "34b22329a7013ad6f66a10743a12d9f6f1351913166ee8239a7cadca79002df1"
+  },
+  {
+    "path": "docs/紫卡植物与红眼读报讲解.md",
+    "sha256": "9e2eda22f53a1e60978d3c3af11528f917b65ac9948ffa32bd1d58fea01920a5"
+  },
+  {
+    "path": "README.md",
+    "sha256": "f71468a2d7dee3750686b7b7dc5e7cd579cf4e722e592100e0dcde6b87d9d813"
+  },
+  {
+    "path": "resources/audio/cobboom.wav",
+    "sha256": "d634d62dd15ae4c390618507bcdb7a4d9c2e33ecbb816e702a688645f764bf22"
+  },
+  {
+    "path": "resources/audio/coblaunch.wav",
+    "sha256": "7b20a809258f444a328b89e275d37bc7cd41763e9d942b55fd3a4277923b1e36"
+  },
+  {
+    "path": "resources/audio/cobload.wav",
+    "sha256": "952a3f34b0d5c26a94d34cafe823bb421ca07de3bdab2b2fe3267bdbe6582a60"
+  },
+  {
+    "path": "resources/graphics/Cards/card_cobcannon.png",
+    "sha256": "aee0a6e1c5d8f726153800e8ae79f7eb6d4f433ac9815ccf7230bd8230f22fad"
+  },
+  {
+    "path": "resources/graphics/Cards/card_wintermelon.png",
+    "sha256": "89dd4f25ec67bae12d868486a060bc2be7fdcb438c9e25084eb91f1433543b6d"
+  },
+  {
+    "path": "resources/graphics/Purple/BlastMark.png",
+    "sha256": "3e2b67bfddc9426a2c4b775352f02dccbc80d35871664223e0dd5e61f40f24c6"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-charge.png",
+    "sha256": "e77dfa10033524678c4116cf11ccd832f9dbce2850235be23beabd3a062cf9b2"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-idle.png",
+    "sha256": "ba69bc546cf5cd1623cd8d14916fefba55f3d451e9ba13ae31d2a54d70aaebf1"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-portrait.png",
+    "sha256": "b2f9d4fc51d2f02ff10f0d2149d2d7c7bdebaca488b0b165565898222fb8532b"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-shooting.png",
+    "sha256": "e2b69731f3ebd565500ae8ac108a308ddbab23001ca855320074f9f1741fae1e"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-unarmed_idle.png",
+    "sha256": "c20412d47cc2d4ff1395658480a987694e6c0f30e188d6950a7e40a17b37ee1e"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_cob.png",
+    "sha256": "08b652854444562397e285a1fd9ec513251f74734aa4537f7b2f508e0fd2d3b7"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_popcorn.png",
+    "sha256": "46bb113cf20c3781d1734d37cfc6820ca8219450d77ac6975d8a0f9301597cb7"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_target_shadow.png",
+    "sha256": "8c0381c26060696c1ce1d0dc613de7d46f06b1a7921bef8beba344361ea86ebb"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_target.png",
+    "sha256": "16376f21ea30d69537a637e6bb9597954014bbb3420c896e2711dc61972a9081"
+  },
+  {
+    "path": "resources/graphics/Purple/purple.properties",
+    "sha256": "27bdc33a81ec67e73ac37f667eeb0f6471ee94297c5889a253a9ce5757b8897e"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-death-lost.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-death.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-gasp-lost.png",
+    "sha256": "4be550af1c8d9e726e9444c4f9b507e5178c2237122e6e72d0855e004598a306"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-gasp.png",
+    "sha256": "6a6f823b52a30c30f61a65a0426a848beb1b026a994f2a072d5ae23a609d9658"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-head.png",
+    "sha256": "d67203c1560eb7033394edf13483a9455875cdfc191e709718c8c2d4beac6285"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-idle.png",
+    "sha256": "e147dc0065fb53d54097bb69c72b83c1bff36aac172d693e4b4b481f53eb93bc"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper0-eat.png",
+    "sha256": "581f78a970c570bc4e4ffa95129a33fed3e1e79e1b8caabbbec7b05b44bd97c8"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper0-walk.png",
+    "sha256": "c19feb9870a0437c0017a7ee8e89b6fb24bcc4a65ff8c80668c9729da29360ac"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper1-eat.png",
+    "sha256": "d108b0eeba7353f9a807e19f480b873f70bd3453a1d5924b344dcb58592fc6c4"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper1-walk.png",
+    "sha256": "5fd0135afbf780a0126507a569d8ec9fb268f716b94b364ad8ed531864909208"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper2-eat.png",
+    "sha256": "68476318aa01ff051967fcad10e8aed2cea3b378b9acec9fa2083fd42e7baf54"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper2-walk.png",
+    "sha256": "d6cec19cff3a92bf140f984e40e9388b97d3925ee79b822b97a60996ec397d60"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper3-eat.png",
+    "sha256": "6c247797a93141723a422650de17b204cff87a15934473ddb28dffabb3a5197b"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper3-walk.png",
+    "sha256": "f05c64723610d51a9d47ed4eddc51aef406b59a49ba1f8a3add682ed3cf1f07b"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper4-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper4-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper5-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper5-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Purple/SeedChooser_Button_Disabled.png",
+    "sha256": "1b829fab54001cdc452b38ab4a637978e64f991414f2aa5ff11c8300d18cf935"
+  },
+  {
+    "path": "resources/graphics/Purple/SeedChooser_Button_Glow.png",
+    "sha256": "03824d2bba0522845d67843b2fde10cdbef4c14d2faa71083269ebc0352deb65"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-idle.png",
+    "sha256": "be6724c296fb9f58ce71d84b0f57dad70e5df588e6abe79fb40bdc85fec21aac"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-portrait.png",
+    "sha256": "9766e24aef0fbc086eea42120d98f6c6aba62580a865a445915075a3ee771d57"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-shooting.png",
+    "sha256": "3fbce93457e6c7753b492e70b615254e838778037ee1f8540a86c05a7445a536"
+  },
+  {
+    "path": "resources/graphics/Purple/WinterMelon_particles.png",
+    "sha256": "43952dc23ab9d34d7ceda8e4f092b6e2405405986d33a80ac5f30dead796525c"
+  },
+  {
+    "path": "resources/graphics/Purple/WinterMelon_projectile.png",
+    "sha256": "18d34e8df6b1024e432a9325d2e2631acb26b17e6e5eb8dd3fc800ffc04303cc"
+  },
+  {
+    "path": "src/pvz/audio/AudioManager.java",
+    "sha256": "5dc19ebd8defd196ebfa2553e5e9a55626b26b819af833b16dad5f90660e1f9f"
+  },
+  {
+    "path": "src/pvz/audio/CombatSound.java",
+    "sha256": "03ed2eae83db02f4359bf38347a88f4ef0c9862e382e1c00f669d15aab14d1bc"
+  },
+  {
+    "path": "src/pvz/model/ActorGeometry.java",
+    "sha256": "3c24405e2ec6325dd17767dcbe87c84b002cdbe9d4107bc509b34676be0b653b"
+  },
+  {
+    "path": "src/pvz/model/CobCannon.java",
+    "sha256": "d57bada6f4f97afd13a7e20a53061efb9ee867d1eaffef7e5d99943b6e90c763"
+  },
+  {
+    "path": "src/pvz/model/CobProjectile.java",
+    "sha256": "f9eef072e9f96edd822706171e56bd8b42e79261fdd547e3156277b1ea695e72"
+  },
+  {
+    "path": "src/pvz/model/GameEvent.java",
+    "sha256": "6f72cc1b1ff6beb85dd66f079752ae44f663ea432b8db5c486951c1030f14377"
+  },
+  {
+    "path": "src/pvz/model/GameModel.java",
+    "sha256": "657dfd73ddc12ab88beddaccb0ea4cd6967f0ed95bb0aa077aeb1fab241c7075"
+  },
+  {
+    "path": "src/pvz/model/LobbedProjectile.java",
+    "sha256": "d4e0100226c61e10a4e544abc1f0f88eb5ef1a34088906a19c47ab5698d8502f"
+  },
+  {
+    "path": "src/pvz/model/NewspaperZombie.java",
+    "sha256": "472222c3f7fd39e18464cd58b3a762ed50c901843f35cc8c537385a5817c9cca"
+  },
+  {
+    "path": "src/pvz/model/Plant.java",
+    "sha256": "7c6355ba60a5d4c284d76c4d3ac18fc4aad827926a0529fafb88392b759c908b"
+  },
+  {
+    "path": "src/pvz/model/PlantType.java",
+    "sha256": "4926f0c4dd30873042645f1cf9bc3293c977bcec003caa0f9cf10e5b6171381e"
+  },
+  {
+    "path": "src/pvz/model/PoleVaultingZombie.java",
+    "sha256": "ad7de7b6e79ea0421ea6a9a7acc24cacf732f3e202ed8fe4d0ad1d8283d188c1"
+  },
+  {
+    "path": "src/pvz/model/PultPlant.java",
+    "sha256": "d46063b70fab35408596547dec9135b9903f88c58c07a95b4ffb66122d5b00b1"
+  },
+  {
+    "path": "src/pvz/model/RedEyeNewspaperZombie.java",
+    "sha256": "5afe3dbc7b52f10fc7430c6325096a2df40a63f777123e407140f2dfad3c5ede"
+  },
+  {
+    "path": "src/pvz/model/VisualEffect.java",
+    "sha256": "31000d363b14dfe4a573c6307505fc3b1eca7f1418b190598dd265b2a36b7bff"
+  },
+  {
+    "path": "src/pvz/model/WaveManager.java",
+    "sha256": "d4f9fb75c9d4fda79251963fbb12ca902263d8f0b663902b0b1ce32721d1286e"
+  },
+  {
+    "path": "src/pvz/model/WinterMelon.java",
+    "sha256": "7a503c55751d987a28fb57f9f6b294f193d3abfd1a7b69229dab9a1521e9b73f"
+  },
+  {
+    "path": "src/pvz/model/Zombie.java",
+    "sha256": "d83358c172903e53b0e07bd294432183fed98add61f94fd26cd15f9425d5aa17"
+  },
+  {
+    "path": "src/pvz/ui/AdvancedArt.java",
+    "sha256": "0da7880f4f72b9a3e82c2062356bbafd9ed934cc7edb59ff5d05a5fbc7bb3236"
+  },
+  {
+    "path": "src/pvz/ui/AlmanacDialog.java",
+    "sha256": "4c4c86d3e2015b6d8df4403dbf4a98ad019025c826444d230f739fb841cee5f5"
+  },
+  {
+    "path": "src/pvz/ui/GameAssets.java",
+    "sha256": "837ae01545a060e2c8667938ba24124c20a675ebaf1477a0d696492e88b4a8d9"
+  },
+  {
+    "path": "src/pvz/ui/GameFrame.java",
+    "sha256": "2e50a5b8bef38e911fbf7800057c6f9cd35b61b6d13cb57d8339d879033decd3"
+  },
+  {
+    "path": "src/pvz/ui/GamePanel.java",
+    "sha256": "416c6035aec0d9903107ef968a5101b123d39d79f7b92cbab2ce56f029579453"
+  },
+  {
+    "path": "src/pvz/ui/SeedChooserArt.java",
+    "sha256": "d74e13ac80cc10df38f1b4f8fcd44331620dcffc73a54525362a88e87d2858f0"
+  },
+  {
+    "path": "src/pvz/ui/UpgradeArt.java",
+    "sha256": "36a7110a37300520632fccfb251e159523ac6dd5cc781232719ca75cb8fe083e"
+  },
+  {
+    "path": "test.cmd",
+    "sha256": "64336b4e76704eaadb07ff1af86f038cf843651cf94996bcb733366187524f50"
+  },
+  {
+    "path": "tests/pvz/audio/PurpleAudioTest.java",
+    "sha256": "582f6630a878bb4b1c4cbddb15f987a4322fa5461c5843bf9427b464c72038f5"
+  },
+  {
+    "path": "tests/pvz/PurpleUpgradeTest.java",
+    "sha256": "e566b969c6d48ae6e4567a90a33dcc8120133c9d50d1f9069212af2132f86e38"
+  },
+  {
+    "path": "tests/pvz/ui/CrowdPerformanceTest.java",
+    "sha256": "6f27726146abd7020926a400f0c560a3e121c0360b84b27c3a39b6c5089a3c86"
+  },
+  {
+    "path": "tests/pvz/ui/PurplePresentationTest.java",
+    "sha256": "bf756a53b1d1221db80750b4c6b46f1dd0c16ca6dffa1532e6030e7bdf9a3b5f"
+  },
+  {
+    "path": "tools/BakeSurvivalCards.java",
+    "sha256": "87c203a89924f536e87a22164597de3db79196e3d26876f743dc0d0c5ea9162e"
+  },
+  {
+    "path": "tools/BakeZombieSprites.java",
+    "sha256": "5309716e32686aa5775ea5325d5134a608cb5c9e42b57556d938c1e844ebb5d5"
+  },
+  {
+    "path": "tools/purple-reference/BlastMark.png",
+    "sha256": "3e2b67bfddc9426a2c4b775352f02dccbc80d35871664223e0dd5e61f40f24c6"
+  },
+  {
+    "path": "tools/purple-reference/BlastMark.xml",
+    "sha256": "59703f6a4b99cc7c4ff4b975f645d7a252c70c6092e2f2d97acb2a0aec44e4e6"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_blink1.png",
+    "sha256": "3b290ac8d578914894dae15cbf7f70579dc01d03f19e8f952a4d29d894410ab4"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_blink2.png",
+    "sha256": "778e9850a60d2c00ee2b9874d0669fa802469e9613951aa28ab04819a450b915"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_cob.png",
+    "sha256": "08b652854444562397e285a1fd9ec513251f74734aa4537f7b2f508e0fd2d3b7"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_exhaust.png",
+    "sha256": "608d34d487ad7726a69c70aa7c466b69a2baea71b361e6f3032bfadfe017a931"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_fuse.png",
+    "sha256": "25efbbb790c8ee3c825018e9374f650eacfa178efc01cb6d16ce252dc68db69e"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk1.png",
+    "sha256": "33702c18c7cc8a34fcf9e476809a5500f7af1790f35cd40cc9813e02481be4da"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk2.png",
+    "sha256": "551e472ccf89c300ec7433fd8f8baf34269b56709642c8946e2d9f4a1e580ec6"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk3.2.png",
+    "sha256": "973210dabbb45cc59aad64ad8f733b92ad59e43966c5f7cfa00271f4537a994a"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk3.png",
+    "sha256": "bfb08fdae8a7968c62508ea8a9befabdbf1c84af2173c91ce6878f0e4e1d3e88"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk4.2.png",
+    "sha256": "55eb22e7a0f0215fac822e6be56829ff6c16542cfe0da05881a7e514bf40b87f"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_husk4.png",
+    "sha256": "9e1901abdc22dda3e1077ac871ccb4bc7bae055b794b2a3c33b5e87e02383d77"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_log.png",
+    "sha256": "08534418863cae853ad2f208f6ee891026c62c0ac1144eba16cb6d0b43ff4122"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_popcorn.png",
+    "sha256": "46bb113cf20c3781d1734d37cfc6820ca8219450d77ac6975d8a0f9301597cb7"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_target_shadow.png",
+    "sha256": "8c0381c26060696c1ce1d0dc613de7d46f06b1a7921bef8beba344361ea86ebb"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_target.png",
+    "sha256": "16376f21ea30d69537a637e6bb9597954014bbb3420c896e2711dc61972a9081"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon_wheel.png",
+    "sha256": "aebe24577b890a53ffbdb4fa5963241870b7b2307728498420ad3b3b575622e6"
+  },
+  {
+    "path": "tools/purple-reference/CobCannon.reanim",
+    "sha256": "0047e1ac62fb5cd85a6b28de3c0c6276de3fdf8ca4ad164dd231403d4016d335"
+  },
+  {
+    "path": "tools/purple-reference/coblaunch.ogg",
+    "sha256": "d818a56070f19b96b20b763ec2393eff7286f6d65070871a08204b96331edcb4"
+  },
+  {
+    "path": "tools/purple-reference/doomshroom.ogg",
+    "sha256": "bfadb20c3d8b6242a2728c85c968a08cc0a6db3b9700470ee2647b83811e23c4"
+  },
+  {
+    "path": "tools/purple-reference/downloads.txt",
+    "sha256": "49cd76e9f2d84b561bd31a414d91ef40284f2ad4e54189d310d3c1463841ff4d"
+  },
+  {
+    "path": "tools/purple-reference/frozen.ogg",
+    "sha256": "ee214bc334b7a6f57c77be491cc8490c5ffe1f31f0857d263dd857a63c317349"
+  },
+  {
+    "path": "tools/purple-reference/PopcornSplash.xml",
+    "sha256": "de881aca84d17c8a3828fa5f22fe1708b9a9be580e42c922fd29dc7d8c3ee4fd"
+  },
+  {
+    "path": "tools/purple-reference/potato_mine.ogg",
+    "sha256": "e25852420ba0e38e42b7a14e55de718dafbed38c2390a2cc525bcc99efb4a781"
+  },
+  {
+    "path": "tools/purple-reference/SeedChooser_Button_Disabled.png",
+    "sha256": "1b829fab54001cdc452b38ab4a637978e64f991414f2aa5ff11c8300d18cf935"
+  },
+  {
+    "path": "tools/purple-reference/SeedChooser_Button_Glow.png",
+    "sha256": "03824d2bba0522845d67843b2fde10cdbef4c14d2faa71083269ebc0352deb65"
+  },
+  {
+    "path": "tools/purple-reference/shoop.ogg",
+    "sha256": "f5f9a90058165438d8b4df6d3bfe3dee1b7a5b250dfd49e8bd66b8a263922e6a"
+  },
+  {
+    "path": "tools/purple-reference/SOURCE.md",
+    "sha256": "875239e7253563d0a5f382c3f847bfdd67ae1a2ed8ef623757cf1c0564d141cc"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_basket_overlay.png",
+    "sha256": "9f24665b9011678b395d7d9b265dc7cf5c198b3925f30ed370f01613fbfaef0c"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_basket.png",
+    "sha256": "ac867a831bd75d442c0d47c63429880ef8206a3ca34893db0542d18a12878ca7"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_blink1.png",
+    "sha256": "396e43b8c3e6e6e0cd53f5b3b535092a9c249d1864fc26c6998f60879180ee97"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_blink2.png",
+    "sha256": "6fbc981fccfb1453a1712803f1a4a4e0be46ea0cb7d091f988a4c948eaa61c65"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_eyebrow.png",
+    "sha256": "54b86578cfea73992d63fce6819a914c0af58743f25d22a37824f1821d1faef6"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_melon.png",
+    "sha256": "8603a6deaa0a4ff29be750d10413fa71a42d820d70a21402135917f426ad6f53"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_particles.png",
+    "sha256": "43952dc23ab9d34d7ceda8e4f092b6e2405405986d33a80ac5f30dead796525c"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_projectile.png",
+    "sha256": "18d34e8df6b1024e432a9325d2e2631acb26b17e6e5eb8dd3fc800ffc04303cc"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon_stalk.png",
+    "sha256": "9549d4c9d6d7e4a955220306944c3e8d9d037e7785ea3670dfb6859be226973e"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelon.reanim",
+    "sha256": "c2305a4e4b744a254b91b0751c9c79cca9b7d2648572ef30d563393289e57eaf"
+  },
+  {
+    "path": "tools/purple-reference/WinterMelonImpact.xml",
+    "sha256": "a598d88981d4a6a5415327c1a0ba7760b47cd7b0427734622777087ff02e1737"
+  }
+]

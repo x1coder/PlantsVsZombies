@@ -1,0 +1,1130 @@
+[
+  {
+    "path": "build.cmd",
+    "sha256": "d76d0bc5dc7280b46fb3bcd2af4311396d9cb0933d89a7c855029864a359f42c"
+  },
+  {
+    "path": "docs/功能验收清单.md",
+    "sha256": "57e098e1decbadeeb13b9dd1d389ee2539398a3aa91190fd9dc942ac843208ce"
+  },
+  {
+    "path": "docs/金盏花舞王与卡顿优化讲解.md",
+    "sha256": "c8e0f5099f09284d52b01ac01f0d046603612dba58254b930717cd4720114dc1"
+  },
+  {
+    "path": "README.md",
+    "sha256": "a0d335417906e2c14abef0c3a31c8304115759c6b7e68b1c9d21f2fc79b3c702"
+  },
+  {
+    "path": "resources/audio/dancer.wav",
+    "sha256": "fce78bad8e1c3097b80f4444f131069b7696c36fb683195069f7bb407c01b841"
+  },
+  {
+    "path": "resources/audio/dancerrise.wav",
+    "sha256": "db0e278961efc7992f39b4b2a260e37e554f0d8cf77a5a57ce1894ac174adaf9"
+  },
+  {
+    "path": "resources/graphics/Cards/card_marigold.png",
+    "sha256": "ef8b9d2833cc7c781ac7757b78aab433f51f3a1b9abe5e21ab1b215d406f1901"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-armraise-arm.png",
+    "sha256": "73c28d41e2b59fb907ca94abf934b02f8f9b08b992dd53f05733f8d798a89b9d"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-armraise-lost.png",
+    "sha256": "ac6ca0af01555dea9958a559aaaa46cd39631b6988512de2f304a452cd7adabf"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-armraise.png",
+    "sha256": "e6223a05dcc9c504243382509e41594ed65893f90dc8955c54d26cb643ca9c0a"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-death-arm.png",
+    "sha256": "088982bdb7d21cc3bc12ab0179607073f3f5bc4eebcc5bf8fe7f639fba3e3f00"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-death-lost.png",
+    "sha256": "af6fef0bf6815a735180ba1f4e07b719e2f686d8b71b51158dad7d6de50bb76c"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-death.png",
+    "sha256": "41dd33bcad6628b593906a6f4163a3fdd0c1734dc93c8a9f0f6a1da6a5d2dfe5"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-eat-arm.png",
+    "sha256": "5c10e060967e137d01f26997e47939f72185a0e477493d8d868283dfdd031d1d"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-eat-lost.png",
+    "sha256": "66fedb955cab0168558dbd93d5d42619ad8ae1f12f908d298446616bb19ef4d1"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-eat.png",
+    "sha256": "3cb03adec62d2558db5c7a63ecade81425f4b2df92151f9afc242f87cdf41661"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-head.gif",
+    "sha256": "95c4ef6ecdaef1bad1d91e06967141d3031bc6f936269efe710f73e4a33a5624"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-portrait.png",
+    "sha256": "9dc91a32f393f6e794bc153b4628f65446eb81cc5f31598fccd61409c79f6867"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-walk-arm.png",
+    "sha256": "29b9e86c082ec7eb0ac5ded5b81eef5094a4b8690cc523b27e493893a19a360f"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-walk-lost.png",
+    "sha256": "bc6337847704e6c1fa8dffae6903619fa430d904433ce169f6a58dc97c1a9545"
+  },
+  {
+    "path": "resources/graphics/Garden/backup-walk.png",
+    "sha256": "8ea409f8d1d8fff401a77a0bfd6c971eaa3718548d220095701a4c21926f858a"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-armraise-arm.png",
+    "sha256": "aa95241bb54599031e59eabe7ccbed9295409437eb9ca528a0499b3c0e7e225a"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-armraise-lost.png",
+    "sha256": "f5a6816f24624d1121e26ebf338c5016421c4f29615ba217bc8d9676d18c99f3"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-armraise.png",
+    "sha256": "9015317dcfe29aa75dbfef9bc787572fa2eaac272466825591c52d6013a3d4bd"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-death-arm.png",
+    "sha256": "088982bdb7d21cc3bc12ab0179607073f3f5bc4eebcc5bf8fe7f639fba3e3f00"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-death-lost.png",
+    "sha256": "a496c172641f433b1044473d44a907bb27690768aa114079797ba5662bd568aa"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-death.png",
+    "sha256": "c0431f7e014489f80e84250f2c4bb15b5bf18f5462588c84dd6af60a982b427b"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-eat-arm.png",
+    "sha256": "74c2eddae803f95f9207e4dd55ea7106ff4bfbf0476e04dbbab6d44ba9c798eb"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-eat-lost.png",
+    "sha256": "5f7278cc5732a605333de381ce1465c99657b08db002d8dbd03d00eb2cfe29e3"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-eat.png",
+    "sha256": "1d48bc8f06acc4b7093dfcf9a669918399b0b5fe5cbf641d639a6319890bb813"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-head.gif",
+    "sha256": "42a3e063f39ef80207148d3bb9599ccb8aa53d6f394249008c93d0ee8db13cd7"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-moonwalk-arm.png",
+    "sha256": "d96b09591289694bcaae678782b49a5297f34be65609d58cac40f0ebed99b350"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-moonwalk-lost.png",
+    "sha256": "18cb8ec9c964d9656309ff0be59639282efcbf862ccc206f7ace5e5ed4fad085"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-moonwalk.png",
+    "sha256": "35f2f2b3ab69ca36806cb449a7951e41ceebf78a4cf528a15ef8b72538e68165"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-point-arm.png",
+    "sha256": "9565f99166b9d64b369d4e95aca2e74c9d3a2cec21a907e062eabed4bec43894"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-point-lost.png",
+    "sha256": "f90f87ea890fd907ee2a6df662d977b0340d5ff03014588a01ff6742a36364f1"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-point.png",
+    "sha256": "27e9ce7adc785e0352cd948b8ed10b8e5adca59192e124e7f486d46a02243a92"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-portrait.png",
+    "sha256": "66c853bb4f64066b10ef842bbd57aa8fb44bc30be98fa4b45fe63f12fc69bb62"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-walk-arm.png",
+    "sha256": "a81da66ba4821a00726db9624e9192ba148d46a9e59738bd1669ad36270a89d7"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-walk-lost.png",
+    "sha256": "c67a424ea4d1f5aef3f3bd24ed629fbd8324c5ce5e106897273cf9a37f41cce4"
+  },
+  {
+    "path": "resources/graphics/Garden/dancer-walk.png",
+    "sha256": "2f99a9f30fc5159e4b5b308e25a7a4bff9da490c821f39719acf6e06a05aabde"
+  },
+  {
+    "path": "resources/graphics/Garden/garden.properties",
+    "sha256": "7ab673bdfe20c19703714c2ce71883c6bfec28cc6ecc4d868213fd09c0fae752"
+  },
+  {
+    "path": "resources/graphics/Garden/marigold-idle.png",
+    "sha256": "84ba5c54e6acaf93ac5f6c76af378c249ab880282158d88b735bd235661ff224"
+  },
+  {
+    "path": "resources/graphics/Garden/marigold-portrait.png",
+    "sha256": "c2ef2bffdbe555095a539d721cce387be7ef1dc7d6014c3ebd442ea33ad4f99a"
+  },
+  {
+    "path": "resources/graphics/Garden/Mound.gif",
+    "sha256": "c3afa9b1e9991a0fd3ef383d4b82ba28115534aacba9693ecec2277be9308342"
+  },
+  {
+    "path": "run.cmd",
+    "sha256": "7928a68066562b940f72532851051984ffb8f52eb4636c83b844b0942951200a"
+  },
+  {
+    "path": "src/pvz/audio/AudioManager.java",
+    "sha256": "dca9215b42d771d6ed972f248c3e005090f518c531abdb2d636e407a30fd20e2"
+  },
+  {
+    "path": "src/pvz/audio/CombatSound.java",
+    "sha256": "eb681b67aed4c43d64fb6909d9c0cb619a929fe581404ff03a4253159b88f18f"
+  },
+  {
+    "path": "src/pvz/Main.java",
+    "sha256": "b0bbbf6e4540179a08b885dff1ef334c6f6ff2945c98e86f8b7f4ae2fb9a2ba0"
+  },
+  {
+    "path": "src/pvz/model/ActorGeometry.java",
+    "sha256": "a59c26d6262c3ec9641c87df485206b8be0c078f030e365d49aebad510756d66"
+  },
+  {
+    "path": "src/pvz/model/BackupDancerZombie.java",
+    "sha256": "e43c135c3e7a6b3f95f0e6668e7eb3e6f50f3282a9c23812f7616007b9489ea7"
+  },
+  {
+    "path": "src/pvz/model/BlackFootballZombie.java",
+    "sha256": "da92b138cbb16687e91cc115b456b6383ab4c3828ff969ca46f5cccc1ec36956"
+  },
+  {
+    "path": "src/pvz/model/BucketheadZombie.java",
+    "sha256": "163bfda0ceb3a76f6ea95621a660c9921e7b54da7a8a2cc4cf3c25939e2060ce"
+  },
+  {
+    "path": "src/pvz/model/CherryBomb.java",
+    "sha256": "9a695c0aa42eecd948bcfb13ed2efefc600b079c214674d4c7af3e11f6810a1a"
+  },
+  {
+    "path": "src/pvz/model/Chomper.java",
+    "sha256": "9c90e14db9d340a237991ea46aec0ad26ce73dbc6c3f8c01e1023681c606646f"
+  },
+  {
+    "path": "src/pvz/model/CobCannon.java",
+    "sha256": "d57bada6f4f97afd13a7e20a53061efb9ee867d1eaffef7e5d99943b6e90c763"
+  },
+  {
+    "path": "src/pvz/model/CobProjectile.java",
+    "sha256": "82ef9c5ca0928ac67c3b0d2b24cefa5cc46a076b8541f49753963c4f1cb3eaf2"
+  },
+  {
+    "path": "src/pvz/model/ConeheadZombie.java",
+    "sha256": "d22ff059a70608541629af3da46a71b3f9e72c11261bae26de38c6208057cfb1"
+  },
+  {
+    "path": "src/pvz/model/DancingZombie.java",
+    "sha256": "ac8d76ab257c551dcce2ed458dff2c63849ec2d6ac601e5f5b82a71856d53d43"
+  },
+  {
+    "path": "src/pvz/model/FlagZombie.java",
+    "sha256": "7be676d83ed43b70f204e7cfcc25583a1c49111a1c3835105854c9c9528e81e5"
+  },
+  {
+    "path": "src/pvz/model/FootballZombie.java",
+    "sha256": "9afea811e187bbcdd4803201f0b7a2389b95112d42f0c4a9dd5b1684195329e3"
+  },
+  {
+    "path": "src/pvz/model/GameConfig.java",
+    "sha256": "bf2c5b41d06361da86c9cefa07f1956a316326c823e4e144aefe8ef15f38984d"
+  },
+  {
+    "path": "src/pvz/model/GameEvent.java",
+    "sha256": "107d623be7d34e1da7319c404f1e8cd16436cc71276f1296b3c316aca31c87c4"
+  },
+  {
+    "path": "src/pvz/model/GameModel.java",
+    "sha256": "cd9688568e97c08d52e819aa17efeedc5524fa9198eefc047999255ac128733a"
+  },
+  {
+    "path": "src/pvz/model/GameState.java",
+    "sha256": "258399de4e0d18bbb3491b0de55de1248edd6d1eed321720a74e46877f21691a"
+  },
+  {
+    "path": "src/pvz/model/GargantuarZombie.java",
+    "sha256": "a901b71d06945a9899e81320129e7947a8e29fce73758355eb917bf0462ca7c5"
+  },
+  {
+    "path": "src/pvz/model/GatlingPea.java",
+    "sha256": "fe58aead74a0ca480369b4feb85be3e1fcf924504e0262586bae99cbd88581cc"
+  },
+  {
+    "path": "src/pvz/model/ImpZombie.java",
+    "sha256": "19ddfdc8517c4c9fcee6dd6a8ecddb84ed7e41c81909979835ce99fb2b1314ee"
+  },
+  {
+    "path": "src/pvz/model/JackInTheBoxZombie.java",
+    "sha256": "e8e9c5998109712e7113cfab9d9ad2798c963b686a7e32ed5b6d3acafa16e5e0"
+  },
+  {
+    "path": "src/pvz/model/KernelPult.java",
+    "sha256": "d058ceb853af7482c90ba26602703ca7e90e6a16b881ba671193c86631072a4a"
+  },
+  {
+    "path": "src/pvz/model/LawnMower.java",
+    "sha256": "86bf6e822cd5aa1687560447fb4ac7b069fe3bd43bfd89ebc4cf02502cf36559"
+  },
+  {
+    "path": "src/pvz/model/LevelConfig.java",
+    "sha256": "9a1dc5165d3ca789aff4c1b0666a5abf5f51b020f9b9206d48097db1a01f2383"
+  },
+  {
+    "path": "src/pvz/model/LobbedProjectile.java",
+    "sha256": "d4e0100226c61e10a4e544abc1f0f88eb5ef1a34088906a19c47ab5698d8502f"
+  },
+  {
+    "path": "src/pvz/model/Marigold.java",
+    "sha256": "01be06e05838ca9395766d01a858dca4bf7a0670589a0850b4929a6af1f50737"
+  },
+  {
+    "path": "src/pvz/model/MelonPult.java",
+    "sha256": "3131feebacc86d498143e0a35fa49e119402df90c7659b1142a35dcc8d4255df"
+  },
+  {
+    "path": "src/pvz/model/NewspaperZombie.java",
+    "sha256": "472222c3f7fd39e18464cd58b3a762ed50c901843f35cc8c537385a5817c9cca"
+  },
+  {
+    "path": "src/pvz/model/NormalZombie.java",
+    "sha256": "7586ef05d598b640c09fe2bf7eb0065d7ebd86a20b6dce538dc53271e0801c1a"
+  },
+  {
+    "path": "src/pvz/model/Peashooter.java",
+    "sha256": "c99db3ed76d2f771b40ba26816b167aa0c06b14c0180a97574ed2cd955d014b8"
+  },
+  {
+    "path": "src/pvz/model/Plant.java",
+    "sha256": "7c6355ba60a5d4c284d76c4d3ac18fc4aad827926a0529fafb88392b759c908b"
+  },
+  {
+    "path": "src/pvz/model/PlantType.java",
+    "sha256": "1899845633449df542b92bc9b6066612bbb37794746f3e01eb7e7ceaf8d718c7"
+  },
+  {
+    "path": "src/pvz/model/PoleVaultingZombie.java",
+    "sha256": "ad7de7b6e79ea0421ea6a9a7acc24cacf732f3e202ed8fe4d0ad1d8283d188c1"
+  },
+  {
+    "path": "src/pvz/model/PotatoMine.java",
+    "sha256": "0d85a5820bef0fed1915558479b228e94c2313e46728beedf2682fda8fd53e2d"
+  },
+  {
+    "path": "src/pvz/model/Projectile.java",
+    "sha256": "66dba71f265e3b753a0743731ab7e91bab56c4aee9942021a8deaf4c3504a383"
+  },
+  {
+    "path": "src/pvz/model/PultPlant.java",
+    "sha256": "d46063b70fab35408596547dec9135b9903f88c58c07a95b4ffb66122d5b00b1"
+  },
+  {
+    "path": "src/pvz/model/RedEyeNewspaperZombie.java",
+    "sha256": "5afe3dbc7b52f10fc7430c6325096a2df40a63f777123e407140f2dfad3c5ede"
+  },
+  {
+    "path": "src/pvz/model/Repeater.java",
+    "sha256": "14f9a26965a7c1fb76d185489a3d6febd025760df6bfc59af1fc7e149677b615"
+  },
+  {
+    "path": "src/pvz/model/ScreenDoorZombie.java",
+    "sha256": "b2da99c7e33258e02841644478bc31249fe2fd3c8ee0cd49b676d84f8e9b6ac1"
+  },
+  {
+    "path": "src/pvz/model/SnowPea.java",
+    "sha256": "0e3365cb5b0a2ddaa8e465ba4ca0eafa3d58f1dc76a2498ff0c56095f5ec5b8b"
+  },
+  {
+    "path": "src/pvz/model/Sun.java",
+    "sha256": "93e72bb3ca7716e6a626156383cd36dfa690e4665062b2498304a57d0a3b5a28"
+  },
+  {
+    "path": "src/pvz/model/Sunflower.java",
+    "sha256": "4fa06d40a689de1a8d547657593f723bf95c1fd0558919966fbd162d48cb5e01"
+  },
+  {
+    "path": "src/pvz/model/SunPickup.java",
+    "sha256": "2da41643582cd68910a43b7ff3155ce467085c3c77458acaa2ee3fb5c7e7bf97"
+  },
+  {
+    "path": "src/pvz/model/SurvivalRoster.java",
+    "sha256": "13e93cf1618daa99bf5535952cb5530599d9433941f8d0fe53d635b3aef45b6f"
+  },
+  {
+    "path": "src/pvz/model/Torchwood.java",
+    "sha256": "7af66d6c44b07234e3de33b51cc9f9810d6309b5a5acfe3ddd4920f04c2761b0"
+  },
+  {
+    "path": "src/pvz/model/VisualEffect.java",
+    "sha256": "d4eae0af89a7c8df285c674e4764ca98fe85a048eb58db362a8a03c8900e4307"
+  },
+  {
+    "path": "src/pvz/model/WalkMotion.java",
+    "sha256": "ecc4b36263905d1d1088f438d54275b3fe3d3cdc1ca08c680e9986f5ecaccda9"
+  },
+  {
+    "path": "src/pvz/model/WallNut.java",
+    "sha256": "1593122bb523115225971f4992a1025001d9d67d54a884e49f524b690bdaba4e"
+  },
+  {
+    "path": "src/pvz/model/WaveManager.java",
+    "sha256": "5c247947214ce4021535c0bd478c8618f2b92eb53f1fc7d821db68093bf763b0"
+  },
+  {
+    "path": "src/pvz/model/WinterMelon.java",
+    "sha256": "7a503c55751d987a28fb57f9f6b294f193d3abfd1a7b69229dab9a1521e9b73f"
+  },
+  {
+    "path": "src/pvz/model/Zombie.java",
+    "sha256": "59f1f7bda4b3cbce73c0392da222a7499c03ac5a424557c38a4d5c309bf6dbe1"
+  },
+  {
+    "path": "src/pvz/model/Zomboni.java",
+    "sha256": "b35e0944821305fc0a115dfc96b685c6c900ae8365c47f47c53c104c11d172fa"
+  },
+  {
+    "path": "src/pvz/persistence/GameSaveStore.java",
+    "sha256": "be840ed4b0757047a7fea37d1a83413b13441d325c8ed085106a31b88a990c91"
+  },
+  {
+    "path": "src/pvz/ui/AdvancedArt.java",
+    "sha256": "0da7880f4f72b9a3e82c2062356bbafd9ed934cc7edb59ff5d05a5fbc7bb3236"
+  },
+  {
+    "path": "src/pvz/ui/AlmanacDialog.java",
+    "sha256": "57a42e33c3aa3cdcd40ce6cf82ce860008961a3beab1b31217db08234a4d7b48"
+  },
+  {
+    "path": "src/pvz/ui/BucketArt.java",
+    "sha256": "828a3a1ffa79636b43aa53e264a8323f5a2c84ba4bb51b05645f71ad5856704b"
+  },
+  {
+    "path": "src/pvz/ui/DeathArt.java",
+    "sha256": "3ad25b1c21363e928d598edcf1910f6083a6da13a469c1ea8882454fccd0d634"
+  },
+  {
+    "path": "src/pvz/ui/ExplosionArt.java",
+    "sha256": "81bcb0c87f6c61d4c24f006dbed4e245b6d1a5b6a71271a7a56315e98b38bd2f"
+  },
+  {
+    "path": "src/pvz/ui/FrameClock.java",
+    "sha256": "87ed335f29113641e747f8d7a25131be1b7f2d8e81e0951809af5ff687ab5da3"
+  },
+  {
+    "path": "src/pvz/ui/GameAssets.java",
+    "sha256": "80546d366bbc7830706a5d970a998ff985d1803bac8665ec564e868f89b2527c"
+  },
+  {
+    "path": "src/pvz/ui/GameButton.java",
+    "sha256": "105d9ce253b0c795f8d8c0e1c1c76982a9cbdc0820b39fa82f942508272f9615"
+  },
+  {
+    "path": "src/pvz/ui/GameFrame.java",
+    "sha256": "e7194fadbd7334ede2568019392c204981b0b4e6e99bb9cdc41c586dc912da34"
+  },
+  {
+    "path": "src/pvz/ui/GamePanel.java",
+    "sha256": "f0680e298238793d02c8f69d7a30223b80047d297144b7080d677ab38430b10d"
+  },
+  {
+    "path": "src/pvz/ui/GardenArt.java",
+    "sha256": "180d04300af97fe43da600829e814412ecc9d07be4ee0ce2d7bac8d6d6b744c3"
+  },
+  {
+    "path": "src/pvz/ui/HeavyZombieArt.java",
+    "sha256": "680c7d573b7343d2befe01d1c2e954b493552545c1b8acf444c4e950307f1383"
+  },
+  {
+    "path": "src/pvz/ui/ImmediateButton.java",
+    "sha256": "55e79a51104ab6680d859b3b6f9575f1f8962556c4f2571349c0900e54a56fa2"
+  },
+  {
+    "path": "src/pvz/ui/JackExplosionArt.java",
+    "sha256": "54c0419aaca438413e99b317e5ad1a5e210e1a711fe4d484c608bd919b05d2d9"
+  },
+  {
+    "path": "src/pvz/ui/LawnPatch.java",
+    "sha256": "f06e67bf369d736bae2bdd7d8b783d4aaf1096a1fd7177b51b51660d01bbc7bf"
+  },
+  {
+    "path": "src/pvz/ui/LawnSoil.java",
+    "sha256": "57dfa2887daf092b122b3dbbd6529ad05cd73f1b04d211fe0f93e0432d6e8a07"
+  },
+  {
+    "path": "src/pvz/ui/LevelSelectDialog.java",
+    "sha256": "2aac17b0abc222da06efbedd9e313d74ac36025bdb2043d9c238a02ceea74873"
+  },
+  {
+    "path": "src/pvz/ui/MenuPanel.java",
+    "sha256": "fc36f39b387d37f9631a3d856f57bec85b0e10375cfd5d5cd6977fa28a7534ca"
+  },
+  {
+    "path": "src/pvz/ui/PlantArt.java",
+    "sha256": "3764948c221e1d0bb42917e7840258bb003a70c026424ef95fd09ceb1f33bd2f"
+  },
+  {
+    "path": "src/pvz/ui/PlantMotion.java",
+    "sha256": "2fe95c84a38276776a5e6c42fedf0544852e1e2bf1acfd21e6bcc5b8de31f233"
+  },
+  {
+    "path": "src/pvz/ui/RewardArt.java",
+    "sha256": "d5561cbd7a6db6d2f22319c4f789db15fb21a2acaffb4d70d55e32f056f33fdf"
+  },
+  {
+    "path": "src/pvz/ui/ScreenDoorArt.java",
+    "sha256": "f63dc68f96b1f7dd86e8931755bf03afec12e57814c2b706a78e31b30d1c9284"
+  },
+  {
+    "path": "src/pvz/ui/SeedBankArt.java",
+    "sha256": "0bc325aada365d9edd0751b922357400de7be18b4225dfaf0ea4df71dd09dd36"
+  },
+  {
+    "path": "src/pvz/ui/SeedChooserArt.java",
+    "sha256": "8037ec32fa6c029ff372e5bc56b1ea18086b94cc612814e5beb1e06934cd6b85"
+  },
+  {
+    "path": "src/pvz/ui/ShooterMotion.java",
+    "sha256": "ee1ef3576cfb72febcf93bac7b8dd6dcce62e1aa8aba7c6f3079a5d5421059f5"
+  },
+  {
+    "path": "src/pvz/ui/Sprite.java",
+    "sha256": "11e58958ae90039e3e5547be9eccb4a9a0936fff475b8878e84af07eac904135"
+  },
+  {
+    "path": "src/pvz/ui/SpriteBlitter.java",
+    "sha256": "b1bf6c424d3d2f71b7dea16ea6f73e3317915b84fc39be75d631c4deb51ca22d"
+  },
+  {
+    "path": "src/pvz/ui/StageArt.java",
+    "sha256": "9c4c64586b0958303d7c40c2cb5777632db3aea35b50a2d660ea88158f48ae31"
+  },
+  {
+    "path": "src/pvz/ui/StoneFace.java",
+    "sha256": "e13f81908572baea9f02b0f7c178bb8b25ad74621f87c51dddbf4d7a64ff52d1"
+  },
+  {
+    "path": "src/pvz/ui/StoneSurface.java",
+    "sha256": "1ff1d96238f035670e610339e861d5db3aceea02d3ecfc7baf697b31f1c4733d"
+  },
+  {
+    "path": "src/pvz/ui/SurvivalArt.java",
+    "sha256": "b47f3a1cc45df092a7f7852023fe01848e925a5131a8a08c7bd94b84c500d3a7"
+  },
+  {
+    "path": "src/pvz/ui/UpgradeArt.java",
+    "sha256": "17cde9a1d7e14a90e9191059d30bfc209b28311b630545e14854c1323dd0c202"
+  },
+  {
+    "path": "src/pvz/ui/VehicleExplosionArt.java",
+    "sha256": "885ff93d7bf0c1d306f4898d416f988383bfabfbbadc738ba37013bee2507da8"
+  },
+  {
+    "path": "src/pvz/ui/WaveProgressView.java",
+    "sha256": "5392587833cb39d26c99ad0bc0f7c6bdcc927e761f286169d9294ef2fbd30028"
+  },
+  {
+    "path": "src/pvz/ui/ZombieArt.java",
+    "sha256": "a0c6685b569dc5a17629913a6da885f0f4ed2e5027b595cacd7ef934d3c18951"
+  },
+  {
+    "path": "test.cmd",
+    "sha256": "7c41f5524d2e5b50dd8fb6ce349d91350bb7f50f63d929aa7391051000b8d8a4"
+  },
+  {
+    "path": "tests/pvz/audio/AudioManagerTest.java",
+    "sha256": "e9200e99583c20816e49fa21e28c63c53b916d221eb68239521be70d276fce77"
+  },
+  {
+    "path": "tests/pvz/audio/CombatAudioTest.java",
+    "sha256": "3b6313286a5814dab305d81c5f48dfbc6e329ac41844e95f30fc79f312def72a"
+  },
+  {
+    "path": "tests/pvz/audio/GardenAudioTest.java",
+    "sha256": "27a55bcbb1443ab4072b0f8950f9d7cb5cef1356f135d38b0094d71970c977bb"
+  },
+  {
+    "path": "tests/pvz/audio/PurpleAudioTest.java",
+    "sha256": "582f6630a878bb4b1c4cbddb15f987a4322fa5461c5843bf9427b464c72038f5"
+  },
+  {
+    "path": "tests/pvz/audio/SurvivalFifteenAudioTest.java",
+    "sha256": "1dc1f5a4ee02fd01dbad6d511a83874776e2beae43e985fbe04653f03843ca56"
+  },
+  {
+    "path": "tests/pvz/CampaignModelTest.java",
+    "sha256": "38892341c9bc8f3c0dc006bcc2072db942cb4b6fec94b8a7cae9eff7a2e9b29f"
+  },
+  {
+    "path": "tests/pvz/CampaignUiTest.java",
+    "sha256": "abdce0906c6969d0518b6c993000d97dd8ca44b88173cf9d6bba32ff86ffd380"
+  },
+  {
+    "path": "tests/pvz/CherryBombTest.java",
+    "sha256": "3b2c66c6c8214123d46a4e07da463feb2a82b9523992c30b414a2c5555555e01"
+  },
+  {
+    "path": "tests/pvz/CombatFeedbackTest.java",
+    "sha256": "ec3a7206e81e086ad30556e9f59fd1f4b9b526d896237fc7ed028da16de800e1"
+  },
+  {
+    "path": "tests/pvz/DisplayModeTest.java",
+    "sha256": "77c511e72ec35112f5f73ddebda8edff83e9014713f113e43d4d9bcaa7b3994f"
+  },
+  {
+    "path": "tests/pvz/EighthProgressionTest.java",
+    "sha256": "2a65fa5e188c3c97ddf1f59e0908ad1ed63129097958c96861126e35b77b04f5"
+  },
+  {
+    "path": "tests/pvz/FifthLevelTest.java",
+    "sha256": "a7796fcca2e701ec6207d4fc896663da048840a02d7b264f00a44010408aef1a"
+  },
+  {
+    "path": "tests/pvz/FourthLevelTest.java",
+    "sha256": "de33eff4a2a48b14f30816a9a2b069330bee59d1997a0709edafbc7dfa3a78ac"
+  },
+  {
+    "path": "tests/pvz/GameConvenienceTest.java",
+    "sha256": "598c1ff5e0485d3181c5d0e6def027ad9ad32bd5a8aeb68b439aa1c2fd77191a"
+  },
+  {
+    "path": "tests/pvz/GameModelTest.java",
+    "sha256": "cad12eb9bcb3a6976ac4acbd92455c6c390b97836282faf40ff20f86c7156adb"
+  },
+  {
+    "path": "tests/pvz/GardenModelTest.java",
+    "sha256": "6e6485228ca3451fcc647ed18f7cf7ec536b9d25fb190e68e15f4f549591a91e"
+  },
+  {
+    "path": "tests/pvz/ProgressiveWavesTest.java",
+    "sha256": "1a19196651af5694f55bc77a97d15c80a6a0847f6a1aacf26f6579a33d34b947"
+  },
+  {
+    "path": "tests/pvz/PurpleUpgradeTest.java",
+    "sha256": "bae607339fffe2264689e495258e3707b4c06af4e46e1a8e80721d004ed517a8"
+  },
+  {
+    "path": "tests/pvz/RandomSpawnsTest.java",
+    "sha256": "2504617bcc24bbf9c802efb4d42792f52d54f4a7cb16ec0d206df83d90949c11"
+  },
+  {
+    "path": "tests/pvz/RewardFlowTest.java",
+    "sha256": "0204694613c868b85063b653d306e625f47a2f805a69b446c39e68a9289bcef1"
+  },
+  {
+    "path": "tests/pvz/SaveGameTest.java",
+    "sha256": "d9bfd7dcee86303128ae5b2bed73638c1e859a011418ae4b767aedae9b08c588"
+  },
+  {
+    "path": "tests/pvz/SaveUiTest.java",
+    "sha256": "474aa42b13732ea26eb0012722baf9ab469e8b251e2bda90776b3896217f3baa"
+  },
+  {
+    "path": "tests/pvz/SeventhLevelTest.java",
+    "sha256": "8cbb90c1a15c3663e1b9949492cbccacacdcf208d2dd6d7c11bb9dd1fb620646"
+  },
+  {
+    "path": "tests/pvz/SixthLevelTest.java",
+    "sha256": "52a1ffd6771aa82e46769b710e3fd728124cb008a80c18af7b727cb54f9594fb"
+  },
+  {
+    "path": "tests/pvz/SurvivalExpansionTest.java",
+    "sha256": "9e4bd52ce967067f2549ccbd4b8f748810627aee9da63e9a94740af986f4b8a0"
+  },
+  {
+    "path": "tests/pvz/SurvivalFifteenTest.java",
+    "sha256": "cf3e16f0f36bacb58d8d1d910137d52800484d258738f0ca0011e1c5e664246c"
+  },
+  {
+    "path": "tests/pvz/SurvivalModelTest.java",
+    "sha256": "98e69d305ba8db888c77a31427a98ca0b7735a4c74b2804dc4ea5c8e2a9a6d98"
+  },
+  {
+    "path": "tests/pvz/ui/AnimationReviewTest.java",
+    "sha256": "9f22f35d434e6a7574a4f27a70c166abac7cb3ff0e33e957e42e72e17c38340d"
+  },
+  {
+    "path": "tests/pvz/ui/AssetLoadingTest.java",
+    "sha256": "5fd566a7fe9c42cfe2392059c416a54457ac28f5431ce3f4412ca9045acb22ca"
+  },
+  {
+    "path": "tests/pvz/ui/BattlePresentationTest.java",
+    "sha256": "4dbe5f6c4c2f7208471e411525f6044e1a1027535696c046d97e33bb48627a38"
+  },
+  {
+    "path": "tests/pvz/ui/CampaignPresentationTest.java",
+    "sha256": "d4f6dc4d291a251e87fe730397fd7d22549d01cc5ab62ddc579a67ec4a037842"
+  },
+  {
+    "path": "tests/pvz/ui/CharacterMotionTest.java",
+    "sha256": "d077a143f3baafd82d8177d17ff4c96ba35dbdb372ce5bb65d5fdf3667f8c298"
+  },
+  {
+    "path": "tests/pvz/ui/CombatRenderTest.java",
+    "sha256": "873410d70fd329149405f6978da7da3c3ae24415f657bc95b526a3b90214bbae"
+  },
+  {
+    "path": "tests/pvz/ui/CompactAtlasTest.java",
+    "sha256": "1b3c395f094d77035ad8aeb5105281ee71a1498766ad8d62cf54aeb72c21f1f9"
+  },
+  {
+    "path": "tests/pvz/ui/CrowdPerformanceTest.java",
+    "sha256": "2d635193a240c3599ee069189ccb99feacc315da004328fe9d73112f7e790f0e"
+  },
+  {
+    "path": "tests/pvz/ui/DefensePresentationTest.java",
+    "sha256": "758c7932b12e42bf7df2aee9380cbad9f6b946e96ef85b9f435801ccd16e0f65"
+  },
+  {
+    "path": "tests/pvz/ui/DetachmentReviewTest.java",
+    "sha256": "f62cb50c7ee3fd5926a77a76a8a58ef05fdf79f7f62d5e4e6d886786bd5a2217"
+  },
+  {
+    "path": "tests/pvz/ui/EighthPresentationTest.java",
+    "sha256": "286a1dd04a3f723f122a8324c7121046f98354d1878250710a006b0faa96c66d"
+  },
+  {
+    "path": "tests/pvz/ui/FeatureRenderTest.java",
+    "sha256": "c1a99465110e393111ad15f1199434af22499da444d80426907c2db307abf4e2"
+  },
+  {
+    "path": "tests/pvz/ui/FifthPresentationTest.java",
+    "sha256": "3038ba3bc7564e6510484e3375be066cb305109af1d2be551d19d02dfa1806e3"
+  },
+  {
+    "path": "tests/pvz/ui/FinalPolishTest.java",
+    "sha256": "02eb14f3a34b9781eaf324b798edaf103197bcad555b425956d532625118eeb5"
+  },
+  {
+    "path": "tests/pvz/ui/FourthPresentationTest.java",
+    "sha256": "73a01b170427f1cf228eac68b4b2531552687431c2acc7aed71a4bd166823d15"
+  },
+  {
+    "path": "tests/pvz/ui/GardenPresentationTest.java",
+    "sha256": "fcb506875c4b100d9c12aba2c6041c6a3fced4ec5fe8c7dbf04ef1b788ed05a5"
+  },
+  {
+    "path": "tests/pvz/ui/InteractionPolishTest.java",
+    "sha256": "4564119242cda6255e66331bdd38b34bb4798b46e464dc13d12822687e328328"
+  },
+  {
+    "path": "tests/pvz/ui/NaturalPlantMotionTest.java",
+    "sha256": "b52ce529cc9dfb05455108e804bae578fb93986b4889927b0b959dd06e9432e4"
+  },
+  {
+    "path": "tests/pvz/ui/OriginalActionPolishTest.java",
+    "sha256": "92892fd8eadd6069d889f4a6668f1370416aaffdeeff43e4489016d851a5b673"
+  },
+  {
+    "path": "tests/pvz/ui/PolishPresentationTest.java",
+    "sha256": "fbf4e396709d333992d03f254bfd1397dc4c0f4de88e8039752007ae732d5e91"
+  },
+  {
+    "path": "tests/pvz/ui/PurplePresentationTest.java",
+    "sha256": "f264b2aff45e9fa14db1b5fa91616b99969cf818d4903f3023abdcdd45e2f938"
+  },
+  {
+    "path": "tests/pvz/ui/RewardPresentationTest.java",
+    "sha256": "62dfa26750aa29db716af80d0e3f04557aeaedeba0dd2ff1ed42b0e41c731fcd"
+  },
+  {
+    "path": "tests/pvz/ui/SeventhPresentationTest.java",
+    "sha256": "0461f52637625e662207106e7d9526abdbbe9117a241d588d626aeb9e8207672"
+  },
+  {
+    "path": "tests/pvz/ui/SixthPresentationTest.java",
+    "sha256": "bb1678f2525d00c353050e0601f5c9bb81aabca7c7c71c6d3e6183d0a48c34d1"
+  },
+  {
+    "path": "tests/pvz/ui/StartupMemoryProbe.java",
+    "sha256": "1fe880bd0dfbe9ebf791fdd91b114fdd635388aeb6ce0ed756eaee056fb8a6ae"
+  },
+  {
+    "path": "tests/pvz/ui/StartupPerformanceTest.java",
+    "sha256": "30f31a9647da9d19f5fcd10337db728884262412a8254f528ef0fa26343f0fdd"
+  },
+  {
+    "path": "tests/pvz/ui/SurvivalExpansionPresentationTest.java",
+    "sha256": "78b92273ed9e5ed3460b4dc16e67613e92f1521a270d51f292a4056217492acf"
+  },
+  {
+    "path": "tests/pvz/ui/SurvivalFifteenPresentationTest.java",
+    "sha256": "d801d4d8d9aebfb7d048f2ddd775bd748c012f9f71897f0a3ec05c66a58241d9"
+  },
+  {
+    "path": "tests/pvz/ui/SurvivalPresentationTest.java",
+    "sha256": "dcdc4b640ad259b88f654595335058218361a81f73aa03ce2fcfda8fb3191be8"
+  },
+  {
+    "path": "tests/pvz/ui/WaveShowcaseTest.java",
+    "sha256": "824b22726a1c06215a04383b80d69f13cd5ded5a0a3bad199d74005552417cfa"
+  },
+  {
+    "path": "tests/pvz/ui/ZamboniPolishTest.java",
+    "sha256": "fdef8b1ac84b6be9da31e6fd821ac5699ae926f564252ce718cabf51128f979d"
+  },
+  {
+    "path": "tests/pvz/UiSmokeTest.java",
+    "sha256": "20cfa7962fa91a5f05be6eba213330968bd66a4d6abe5284ea42c3d8aed832aa"
+  },
+  {
+    "path": "tools/BakeSurvivalCards.java",
+    "sha256": "9e306b8276c3007298a8d595f64cce8e56bc2a35911fa1fa0cd84efc38e87913"
+  },
+  {
+    "path": "tools/BakeZombieSprites.java",
+    "sha256": "446d0fd1fb0a6721552509d6a4134fea4d8ff528ea85acab6ab36ebb6c99a771"
+  },
+  {
+    "path": "tools/garden-reference/dancer.ogg",
+    "sha256": "c4234010fb77dd472a035404b3d2e5726b012b85cfee471d8d742788f6a5c7ce"
+  },
+  {
+    "path": "tools/garden-reference/DancerRise.xml",
+    "sha256": "c74b4ef1ef62ae22367ddf6fdcfa14dfac6b874d5101435d38b8f613a6a266d1"
+  },
+  {
+    "path": "tools/garden-reference/downloads.txt",
+    "sha256": "d9c9dec1766d518a703dba33a4af0b497bd77e25e9b7bd650b8e7e5e566bb2cb"
+  },
+  {
+    "path": "tools/garden-reference/gravestone_rumble.ogg",
+    "sha256": "92f39b33dfe54ad1f7e913e4abd92ac2bc82fe184071e03515d93a979c66a632"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_blink1.png",
+    "sha256": "6de3d560dc643a0766424cb9e11a156cbc912328802328eb664b48558d2dbc97"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_blink2.png",
+    "sha256": "cdf2440de0cbc97c9e45c4e3ab4ad6d9d17725f513a13307ff6b6d42e95ec8c6"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_eyebrow1.png",
+    "sha256": "9c9ed0044e59e9a5658f762b5a348594b359694cc477ef739971e8b5b2d80c0f"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_eyebrow2.png",
+    "sha256": "d474c7510418698ae2a9cad7bc73819276ee459579ef887845d18fb2e75bc4a8"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_head.png",
+    "sha256": "16837b91f14c0dbbb7e687373281bb367ec22a4aca7d89ec85381f9e7bf5f3a7"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_mouth.png",
+    "sha256": "0f6af23e1628f1f33add4e0d0ccc8f0b28d35e9ce53d3279dfc9667688a76db5"
+  },
+  {
+    "path": "tools/garden-reference/Marigold_petals.png",
+    "sha256": "c0e613e085ff647c7ead2a847c801225c6fd78d44d6cad17f457d3ff380a89dc"
+  },
+  {
+    "path": "tools/garden-reference/Marigold.reanim",
+    "sha256": "e4159d60be1d6fd36ab19ea197d5b6c5682707170a4068323e698e1ce6d4dd9f"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Background.png",
+    "sha256": "117925d429a82ee1ffdc5af280e1e03c31c0f14715b4bc8773d2e4d3efdc5a07"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Button_Disabled.png",
+    "sha256": "1b829fab54001cdc452b38ab4a637978e64f991414f2aa5ff11c8300d18cf935"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Button_Glow.png",
+    "sha256": "03824d2bba0522845d67843b2fde10cdbef4c14d2faa71083269ebc0352deb65"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Button.png",
+    "sha256": "ce77767b67e018581107bcfb6d08529f2a2beff7fdfa72162abf1260220f9a6e"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Button2_Glow.png",
+    "sha256": "44692ec116eaf9f791e012398c750d70a0cdfa5a5946516abacb2a047b2bd880"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_Button2.png",
+    "sha256": "a5f754aea1a0eb3bab01dc271d2eb60b50e60aa04ac5dd4b719a31fb294ee4f0"
+  },
+  {
+    "path": "tools/garden-reference/SeedChooser_ImitaterAddOn.png",
+    "sha256": "f06ba2f6d0ce7cb56409ea5d9ef182f94f4b5dce22252f7cf3a30352d7efeec4"
+  },
+  {
+    "path": "tools/garden-reference/SOURCE.md",
+    "sha256": "6633a99170cc09cdb1d2bd391e5a1b58a256f6827cf11438b73bc205cb2124fc"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_chops.png",
+    "sha256": "272fafbc7d79a58f76e74f67621935101ba4fee98e78c2403a8997fb06af1fbf"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_collar_overlay.png",
+    "sha256": "ed1e064147da5a84a673459d6bda6ac9708ea6f5e595f41c815e8a732d143e03"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerarm_lower.png",
+    "sha256": "da96fa545a8832b4c15768dd6176f08441f2f9e780f265792946ff9e844e0dc3"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerarm_upper.png",
+    "sha256": "1b723e7d4554ee9a94654776964290a4b8017fcdc0531827d925a4959b4587b7"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerfoot.png",
+    "sha256": "0069895709166f8dd35dd7562a75934ef874185f3f9381c770d3060aba17ed6d"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerhand_point.png",
+    "sha256": "c4fe10aec68bfe47e8694648d589bfddc39d71cd9ee9c39ddc9262ce137094a3"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerhand.png",
+    "sha256": "4bd4494b8f27bd4388c60457559cdeb0d9127fe76948ccd46cbba4ae964e36fb"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerleg_lower.png",
+    "sha256": "d4348850bb0b9a06006c8ea85594dc75ab76f16eafc95da969025a4562a3e16d"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_innerleg_upper.png",
+    "sha256": "8b35b5d4fca7c0bc7a5ea8dbae23e23ecddc29ad5c435381c0ec26831447a7fb"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_lowerbody.png",
+    "sha256": "80e42665837113d55fe6a16312890a54d3f7e22445ec9f2b0c929b8a62d747dc"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerarm_lower.png",
+    "sha256": "638afa31c67ed48d0660b79188a2e4dd13d22e15d5736c0618fc770bfe027449"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerarm_upper_bone.png",
+    "sha256": "1e6acd8dbac008a6eb8baa1658115339cf07f3091ec047bc875a0f3dfc16e08c"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerarm_upper.png",
+    "sha256": "2eeb5e4617d45f748d9bd3abdab5710db63cdd0fc46dcacbd1af97be628ae364"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerfoot_lower.png",
+    "sha256": "9e6b48a5c46de5df6159544b179df9949057cc495ed9b0f95ada7e7e67f48365"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerfoot_upper.png",
+    "sha256": "f03165f723fd2fe3c1f0345a65474f0b02edd89149872f8d06196d74b88ead12"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerhand.png",
+    "sha256": "1e4cb93554016d518e75d63b27029a34d002e0cfa2ec4c34153786468f2812c0"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerleg_lower.png",
+    "sha256": "e37eabe6b48b9070e5b93bcde5a3f338b6a4f1ab71d0a432f5e7774064fe3b1a"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_outerleg_upper.png",
+    "sha256": "3fb8b13439b0a0b08918ac2b3a4a4d9612f4b71782f52a4480535376f0391a29"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_stash.png",
+    "sha256": "8a7db8f5f450e1132e26774a7747604d1cfe53d49ea98ce99f9663d5ae88199f"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup_upperbody.png",
+    "sha256": "f16b1b236a34f93e013e80ef673badcf72800bc1e068611129bdb6b0b07a5112"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_backup.reanim",
+    "sha256": "aba7492c2692bce5de1b35de440da32abb0bf971aa59c0a884f77d4a9209ec58"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer__head.png",
+    "sha256": "13017eb70c9fc3f5ee3b632ce48e83b2f8f3d954dd7927492d38979c0dc789ec"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_belt.png",
+    "sha256": "dbe1c014932ab101d0907026d851346afa61760fb2fe1cbc568fdb31fcfd122f"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_body1.png",
+    "sha256": "548c6cc4b3a47ca2866a4ba17cf866953ca4f4213f38d832485e76ffd7218c6d"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_body2.png",
+    "sha256": "9fa1e5604e59bff6269b071e93bbec762531119f51e1bde2e867eb30b55f3879"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_colar.png",
+    "sha256": "3a79bb1a9f99dada487aabbf1b4b4b38a64453c9a9fdad0e5c2b75117f88962a"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_earing.png",
+    "sha256": "ec5f3b8390963668476a668a45881b07a38f8a834f4a5be0f409da1686bca703"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_hair.png",
+    "sha256": "c39afac9f2975a785a717f8a88db0b3de72702862493e6bafc26a878da0b8276"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerarm_hand.png",
+    "sha256": "3bc23b09dd9cd857868f27b9ac683862233e20665d643497bc118761233983b9"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerarm_lower.png",
+    "sha256": "224d11b7c558dcf543d1c97b6b582217393a576d584d3154e1223ae0c7c9e583"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerarm_upper.png",
+    "sha256": "f1c653b94345af5f37f4795a42020f1d1ce3a391fb0a0d5ffd2cced07cb14ca3"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerleg_foot.png",
+    "sha256": "25a9f875acb176fc435db583fa74ad81468d8fc17785864a0af11ccf19254310"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerleg_lower.png",
+    "sha256": "bd7138f0e8d7e103a20926a9c6650004543d1969ab7ec4b0b1314e93b55e42ab"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_innerleg_upper.png",
+    "sha256": "f7f3da5f12456bd0035c8ca49c3a3468a13cd2942b1b8e1c03057ebfa3a00a77"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerarm_hand.png",
+    "sha256": "9922464462fd0fb00c774bb5075b544dec307b5792934abadd3431df9b5b6fbe"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerarm_lower.png",
+    "sha256": "3ef9c442ef6de903ed10cf0ffbffe6130ffbc749217fe1778c259ef453a51e6b"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerarm_upper.png",
+    "sha256": "e5b9c2163cb99a26df79dd95d7dbfdab133692e68206fb71e4e832568c1fcc5a"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerleg_foot.png",
+    "sha256": "0328da847fe6b35c8209f049f11365b60d56781702a889990902a04ce55d1449"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerleg_lower.png",
+    "sha256": "f1d3dea7f8b383a34aa1b252b2c43ea6214bff6245b3e320344dd71645955386"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerleg_toe.png",
+    "sha256": "e86abf643ee458bf67d5a335235262b1a536b10fad2b4e2562369316c85b06d1"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer_outerleg_upper.png",
+    "sha256": "c3609ce03a3fa28451d5b71ccaf4709eef7097542c724dd30104b49b60e35fb3"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_dancer.reanim",
+    "sha256": "daae761602c6bb56d8fe78f1b22452a82ad558f9dfcb7eb22181102da8dcdc46"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_body1.png",
+    "sha256": "a7437ad203201ca17f243bc661c0ab17b5a0232400de24e258fdf738bbf2add5"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_body2.png",
+    "sha256": "5a60787ab7c6e7fd75fbb76bc0d865c6515a738739c887e10ee54ec3c0b716b1"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_colar.png",
+    "sha256": "2c9c620beb8058473b6a9e5e912af7d6cea69d055f5ace17e3c261e2a9f4e209"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_hair.png",
+    "sha256": "d5d8707c3c458a4971e11c5972bde4d4708eed52a92f8def35a170393aec08dc"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_jackson_head.png",
+    "sha256": "e3cbe59077c0595de5a311aa27577402a3a2ae49b5f215f48b4ddf497cdeeb51"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerarm_hand.png",
+    "sha256": "a170cf611908d46fa5f43e87bd4bc208804f11ff33d9d128ce95454bb37a8b1b"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerarm_hand2.png",
+    "sha256": "721735f6ae51a36384506a8c5de59b27516515aae3110fbd8f1bfa83cca4946f"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerarm_lower.png",
+    "sha256": "f1947a23a1f4d7d27d15e96d62184dcc8aeb2d2716d521927bf9a238d0d1e6dd"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerarm_upper.png",
+    "sha256": "056205b2f6ad9af128e1910e01b7be530a64dbe151846d310ba469b3f24d93b1"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerleg_foot.png",
+    "sha256": "7df0eb278e5b537d2b280c28d1b6bad5b489ab84f7f6e75a9de6de72b6c599be"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerleg_lower.png",
+    "sha256": "da30e1ab0b1de36d6c2d773f0e5229e6eb6f7111f47c3963ea5c9ff050b3d0fd"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerleg_toe.png",
+    "sha256": "6f2f06f7ca3fc9898897d5a7b0d2bac0ee04758ff3ce23c45df1d261e7aa0368"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_innerleg_upper.png",
+    "sha256": "9419ce13554a1d87ef6f77286d4237c240efba92b4f8cfd4deedd8337e2a6ab0"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerarm_hand.png",
+    "sha256": "83951b48cc5ccf52454851312ee0624921ac91a1d15b0741a79c948e2933900a"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerarm_lower.png",
+    "sha256": "524bc5f53afca35671b6cdfb3c06bb324a57c67e4ac30ab6fe6c401f9787ac16"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerarm_upper.png",
+    "sha256": "8290fb747e4eb424d358983b1b35e8b50d1d377708a581769b1d5acfadf4b8a5"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerarm_upper2.png",
+    "sha256": "338ec45e83cabe64a18772d8e9fcbfc085dc0c4ab895b6745987087ffc494ef0"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerleg_foot.png",
+    "sha256": "beae720838052af04dfb0f9e46b6c4b4c07ebe44b1065caf48629aa675edb748"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerleg_lower.png",
+    "sha256": "1c2f69ad554575c9cc3d0d765dcbe9c53e54224e661f61f7bc605374963f73a8"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerleg_toe.png",
+    "sha256": "e4e70337a17789d13fa3d56281d126ecbfdd9ae809d124122ab2bcb21c4e11d2"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson_outerleg_upper.png",
+    "sha256": "4bba61c7447af0c9371141330f1b147f70463750687563a913e6861ce25fb2ea"
+  },
+  {
+    "path": "tools/garden-reference/Zombie_Jackson.reanim",
+    "sha256": "29090cb3d7a50e39b7f32332238410bb8cd3dd814e8a5e8346ceb098e863e40b"
+  }
+]

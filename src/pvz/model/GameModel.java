@@ -1,0 +1,1257 @@
+package pvz.model;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.EnumMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Random;
+
+/** 游戏规则与数据，不依赖 Swing，因此可以脱离窗口进行规则检查。 */
+public final class GameModel implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+    private Plant[][] plants = new Plant[GameConfig.ROWS][GameConfig.COLS];
+    private final ArrayList<Zombie> zombies = new ArrayList<>();
+    private transient ArrayList<ArrayList<Zombie>> zombieLanes;
+    private transient boolean lanesDirty;
+    private final ArrayList<Projectile> projectiles = new ArrayList<>();
+    private ArrayList<LobbedProjectile> lobbedProjectiles=new ArrayList<>();
+    private ArrayList<CobProjectile> cobProjectiles=new ArrayList<>();
+    private ArrayList<Zombie> pendingZombies=new ArrayList<>();
+    private Random specialRandom;
+    private Random pultRandom;
+    private double[] iceRemaining=new double[GameConfig.ROWS];
+    private double[] iceMinX=new double[GameConfig.ROWS];
+    private final ArrayList<Sun> suns = new ArrayList<>();
+    private ArrayList<SunPickup> sunPickups=new ArrayList<>();
+    private final ArrayList<Sun> victorySuns = new ArrayList<>();
+    private int speedMultiplier = 1;
+    // 射击/咬击等战斗事件适当合并；收阳光、种植、每只撑杆起跳必须逐次保留。
+    private final ArrayList<GameEvent> events = new ArrayList<>();
+    private final EnumSet<GameEvent> coalesced = EnumSet.noneOf(GameEvent.class);
+    private WaveManager waves;
+    private Random random;
+    private Random encounterSeeds;
+    private GameState state;
+    private int sunshine;
+    private int defeated;
+    private double elapsed;
+    private final EnumMap<PlantType, Double> plantCooldowns = new EnumMap<>(PlantType.class);
+    private final ArrayList<VisualEffect> effects = new ArrayList<>();
+    private final ArrayList<LawnMower> mowers = new ArrayList<>();
+    // 声音随机数与阳光分开，增加嘶吼不能改变阳光落点或关卡难度。
+    private final Random voiceRandom = new Random();
+    private double groanCooldown;
+    private double sunTimer;
+    private String message;
+    private LevelConfig level;
+    private final EnumSet<PlantType> unlocked = EnumSet.noneOf(PlantType.class);
+    private double victoryTime;
+    private boolean awardPending;
+    private boolean rewardCollected;
+    private boolean campaignCompleted;
+    // 首次领取最终奖杯后开放选关；旧版已经通关的记录同样有效。
+    private int campaignRevision = 12;
+    // 与普通植物分层。旧存档没有这个字段，第一次种南瓜时才分配。
+    private Pumpkin[][] pumpkins;
+    private LilyPad[][] lilyPads;
+    private Graveyard graveyard;
+    private long graveLayoutSeed;
+    public boolean isCampaignCompleted() { return campaignCompleted; }
+    public boolean isLevelSelectionUnlocked() { return campaignCompleted; }
+    private double victoryAmbientTime;
+    private double rewardX = 600;
+    private int rewardRow = 2;
+    private double introTime, lostTime;
+    private GameState pausedFrom = GameState.RUNNING;
+    public static final double INTRO_SECONDS = 7.8;
+    private final ArrayList<Zombie> previewZombies = new ArrayList<>();
+    public static final int SEED_CAPACITY=8, SURVIVAL_ROUNDS=20, POOL_SURVIVAL_ROUNDS=30;
+    private static final PlantType[] PLANT_TYPES=PlantType.values();
+    private static final List<PlantType> ALL_PLANTS=List.of(PLANT_TYPES);
+    public static int survivalPrelude(int day){return 4+day*2;}
+    public static int survivalHorde(int day){return 10+day*4;}
+    /** 每五天增加一面大波旗帜，最多四面；第六天起每日额外增长，避免旗帜增加时数量突然翻倍。 */
+    public static int survivalHugeWaves(int day){return Math.min(4,1+(Math.max(1,day)-1)/5);}
+    public static int[] survivalWaveCounts(int day){
+        int flags=survivalHugeWaves(day),budget=survivalHorde(day)+2*Math.max(0,day-5);
+        int[] counts=new int[1+flags];counts[0]=survivalPrelude(day);
+        for(int i=1;i<=flags;i++){counts[i]=budget/flags+(i<=budget%flags?1:0);}return counts;
+    }
+    private boolean survival;
+    private boolean pool;
+    private int survivalRound=1;
+    private int survivalRevision=22;
+    private ArrayList<HomingSpike> spikes=new ArrayList<>();
+    private ArrayList<PlacedLadder> ladders=new ArrayList<>();
+    private ArrayList<BasketballProjectile> basketballs=new ArrayList<>();
+    public List<BasketballProjectile> getBasketballs(){return basketballs==null?List.of():Collections.unmodifiableList(basketballs);}
+    /** 伞不消耗次数，也不抵挡普通啃食；变身中或被吊走时尚不能保护。 */
+    public UmbrellaLeaf findUmbrella(int row,int col){
+        UmbrellaLeaf first=null;
+        for(int r=Math.max(0,row-1);r<=Math.min(getBoardRows()-1,row+1);r++){
+            for(int c=Math.max(0,col-1);c<=Math.min(GameConfig.COLS-1,col+1);c++){
+                if(plants[r][c] instanceof UmbrellaLeaf leaf && leaf.covers(row,col) && (first==null || leaf.getAnimationTime()>first.getAnimationTime())){first=leaf;}
+            }
+        }return first;
+    }
+    /** 空中攻击优先打上层植物，再外壳，最后莲叶；不等同于啃食先吃南瓜的顺序。 */
+    public Plant catapultPlantAt(int row,int col){
+        if(row<0 || row>=getBoardRows() || col<0 || col>=GameConfig.COLS){return null;}
+        Plant base=getPlant(row,col);if(base!=null && base.isAlive() && !base.isOffGround()){return base;}
+        Pumpkin shell=getPumpkin(row,col);if(shell!=null && shell.isAlive() && !shell.isOffGround()){return shell;}
+        LilyPad pad=getLilyPad(row,col);return pad!=null && pad.isAlive() && !pad.isOffGround()?pad:null;
+    }
+    public Plant findCatapultTarget(CatapultZombie source){
+        for(int col=0;col<GameConfig.COLS;col++){Plant plant=catapultPlantAt(source.getRow(),col);if(plant!=null && plant.getX()+100<source.getX()){return plant;}}return null;
+    }
+    public void launchBasketball(CatapultZombie source,Plant target){if(basketballs==null){basketballs=new ArrayList<>();}basketballs.add(new BasketballProjectile(source,target,this));recordEvent(GameEvent.BASKETBALL_THROW);}
+    private void updateBasketballs(double seconds){if(basketballs!=null){for(BasketballProjectile ball:basketballs){ball.update(seconds,this);}basketballs.removeIf(BasketballProjectile::isFinished);}}
+    public Plant findBungeePlant(int row,int col){
+        Plant target=catapultPlantAt(row,col);
+        return target instanceof CobCannon || target instanceof GraveBuster?null:target;
+    }
+    public int chooseBungeeColumn(int row){
+        if(specialRandom==null){specialRandom=new Random(encounterSeeds.nextLong());}int selected=-1,count=0;
+        for(int col=0;col<GameConfig.COLS;col++){if(findBungeePlant(row,col)!=null && specialRandom.nextInt(++count)==0){selected=col;}}
+        return selected<0?specialRandom.nextInt(GameConfig.COLS):selected;
+    }
+    public void releaseBungeePlant(Plant plant,boolean stolen){
+        plant.setCarried(false);if(!stolen || !plant.isAlive()){return;}
+        int row=plant.getRow(),col=plant.getCol();removeLadderAt(row,col);
+        if(plant instanceof Pumpkin){if(getPumpkin(row,col)==plant){pumpkins[row][col]=null;}}
+        else if(plant instanceof LilyPad){if(getLilyPad(row,col)==plant){lilyPads[row][col]=null;}}
+        else if(plants[row][col]==plant){plants[row][col]=null;if(plant instanceof Cattail && getPumpkin(row,col)!=null){lilyPads[row][col]=new LilyPad(row,col);}}
+        plant.takeDamage(plant.getHealth());
+    }
+    public Zombie findSquashTarget(Squash squash){
+        Zombie best=null;double closest=Double.POSITIVE_INFINITY;
+        for(Zombie z:zombiesInRow(squash.getRow())){
+            double distance=Math.abs(z.getX()-squash.getX());
+            if(z.isAlive() && !z.isAirborne() && !(z instanceof BungeeZombie) && !(z instanceof BobsledZombie sled && sled.hasSled())
+                    && distance<=GameConfig.CELL_WIDTH+(z.isEating()?40:10)){
+                if(z==squash.getLockedTarget()){return z;}if(distance<closest){best=z;closest=distance;}
+            }
+        }return best;
+    }
+    public void squashImpact(Squash squash,double x){
+        for(Zombie z:zombiesInRow(squash.getRow())){if(z.isAlive() && !z.isAirborne() && !(z instanceof BungeeZombie) && Math.abs(z.getX()-x)<=38+z.getProjectileRadius()){z.hitBySquash(Squash.DAMAGE);}}
+        effects.add(new VisualEffect(VisualEffect.Kind.SQUASH_DUST,x,squash.getRow(),PlantType.SQUASH));
+    }
+    public boolean hasPlacedLadders(){return ladders!=null && !ladders.isEmpty();}
+    public List<PlacedLadder> getLadders(){return ladders==null?List.of():Collections.unmodifiableList(ladders);}
+    /** 同一株、仍存活的陆路防御植物，才能继续支撑原来的梯子。 */
+    public boolean isLadderSupport(Plant plant){
+        return plant!=null && plant.isAlive() && !plant.isTransforming() && !plant.isOffGround() && !isWaterRow(plant.getRow())
+                && (plant instanceof WallNut || plant instanceof TallNut || plant instanceof Pumpkin)
+                && (getPlant(plant.getRow(),plant.getCol())==plant || getPumpkin(plant.getRow(),plant.getCol())==plant);
+    }
+    public PlacedLadder getLadderAt(int row,int col){
+        if(ladders!=null){for(PlacedLadder ladder:ladders){
+            if(ladder.getRow()==row && ladder.getCol()==col && isLadderSupport(ladder.getSupport())){return ladder;}
+        }}return null;
+    }
+    public boolean placeLadder(Plant support){
+        if(!isLadderSupport(support) || getLadderAt(support.getRow(),support.getCol())!=null){return false;}
+        if(ladders==null){ladders=new ArrayList<>();}ladders.add(new PlacedLadder(support));recordEvent(GameEvent.LADDER_PLACE);return true;
+    }
+    private void removeLadderAt(int row,int col){if(ladders!=null){ladders.removeIf(l->l.getRow()==row && l.getCol()==col);}}
+    private void clearLaddersInBlast(double x,double y,double radiusX,double radiusY){if(ladders!=null){ladders.removeIf(l->Math.abs(l.getX()-x)<=radiusX && Math.abs((l.getRow()+.5)*GameConfig.CELL_HEIGHT-y)<=radiusY);}}
+    public List<HomingSpike> getSpikes(){return spikes==null?List.of():Collections.unmodifiableList(spikes);}
+    public Zombie findSpikeTarget(double x,double y){
+        Zombie best=null;double bestScore=Double.NEGATIVE_INFINITY;
+        for(Zombie z:zombies){
+            if(!z.isAlive() || z.isUnderground() || z.isRisingFromGrave() || z.getX()>GameConfig.LAWN_WIDTH+55 || z.getX()<GameConfig.HOUSE_ENTRY_X){continue;}
+            double score=-Math.hypot(z.getX()-x,(z.getRow()+.5)*GameConfig.CELL_HEIGHT-y);
+            if(z instanceof BalloonZombie balloon && balloon.hasBalloon()){score+=10000;}
+            else if(z.isAirborne()){continue;}
+            if(score>bestScore){bestScore=score;best=z;}
+        }return best;
+    }
+    public void fireSpike(Cattail plant,Zombie target){if(spikes==null){spikes=new ArrayList<>();}spikes.add(new HomingSpike(plant,target,this));recordEvent(GameEvent.SHOOT);}
+    private void updateSpikes(double seconds){if(spikes!=null){for(HomingSpike spike:spikes){spike.update(seconds,this);}spikes.removeIf(HomingSpike::isFinished);}}
+    private ArrayList<PlantType> seedDeck;
+    private ArrayList<PlantType> seedChoices;
+    private boolean seedSelectionPending, choosingSeeds;
+    private double previewTime;
+    private PlantType imitaterTarget;
+    public PlantType getImitaterTarget(){return imitaterTarget;}
+    public PlantType effectivePlant(PlantType type){return type==PlantType.IMITATER?imitaterTarget:type;}
+    public int getPlantCost(PlantType type){PlantType target=effectivePlant(type);return target==null?0:target.getCost();}
+    public double getSeedRecharge(PlantType type){PlantType target=effectivePlant(type);return target==null?7.5:target.getCooldown();}
+    public List<PlantType> getImitaterChoices(){return getSelectablePlants().stream().filter(PlantType::canBeImitated).toList();}
+    public boolean chooseImitater(PlantType target){
+        if(!isChoosingSeeds() || target==null || !getImitaterChoices().contains(target)){return false;}
+        if(!seedChoices.contains(PlantType.IMITATER) && seedChoices.size()>=SEED_CAPACITY){message="卡槽已满，请先移除一张卡。";return false;}
+        imitaterTarget=target;
+        if(!seedChoices.contains(PlantType.IMITATER)){seedChoices.add(PlantType.IMITATER);}
+        message="变身茄子将复制"+target.getName()+"，使用独立冷却。";return true;
+    }
+
+    public static GameModel survival(){
+        return survival(new Random().nextLong());
+    }
+    /** 与冒险相同：正式入口每局随机，规则检查可指定种子复现。 */
+    public static GameModel survival(long seed){
+        GameModel game=new GameModel(LevelConfig.EIGHTH,seed);game.survival=true;game.reset();return game;
+    }
+    public static GameModel poolSurvival(){return poolSurvival(new Random().nextLong());}
+    public static GameModel poolSurvival(long seed){
+        GameModel game=new GameModel(LevelConfig.EIGHTH,seed);
+        game.survival=true;game.pool=true;
+        game.plants=new Plant[GameConfig.POOL_ROWS][GameConfig.COLS];
+        game.reset();return game;
+    }
+    public boolean isSurvival(){return survival;}
+    public boolean isPool(){return pool;}
+    public int getBoardRows(){return plants.length;}
+    public int getBoardHeight(){return getBoardRows()*GameConfig.CELL_HEIGHT;}
+    public boolean isWaterRow(int row){return pool && (row==2 || row==3);}
+    /** 同一个格子中的莲叶、植株和发射点使用同一画面高度。 */
+    public int plantSurfaceOffset(int row) { return isWaterRow(row)?-16:pool?-12:0; }
+    public int plantVisualOffset(PlantType type,int row,int col) {
+        int base=plantSurfaceOffset(row);
+        if(isWaterRow(row)){
+            double floatingColumn=col;
+            if(type==PlantType.COB_CANNON){floatingColumn+=.5;}
+            else if(type==PlantType.LILY_PAD && getPlant(row,col) instanceof CobCannon cannon){
+                floatingColumn=cannon.getCol()+.5;
+            }
+            base+=(int)Math.round(1.5*Math.sin(Math.PI*(elapsed+victoryAmbientTime+row+floatingColumn*.25)));
+        }
+        return base+ActorGeometry.plantRootAdjustment(type);
+    }
+    public boolean isSwimming(Zombie zombie) {
+        return !(zombie instanceof BalloonZombie) && !(zombie instanceof DiggerZombie) && !(zombie instanceof BungeeZombie) && isPoolWaterAt(zombie.getRow(),zombie.getX());
+    }
+    /** 南瓜套在高坚果外面也不能降低其高度；变身中的模仿者还没有阻跳能力。 */
+    public boolean isVaultBlocked(int row,int col){
+        Plant plant=getPlant(row,col);
+        return plant instanceof TallNut && plant.isAlive() && !plant.isTransforming() && !plant.isOffGround();
+    }
+    public boolean isPoolWaterAt(int row,double x) {
+        return isWaterRow(row) && x >= GameConfig.POOL_EXIT_X && x <= GameConfig.POOL_ENTRY_X;
+    }
+    public boolean isNight(){return !survival && level.isNight();}
+    public int getSurvivalRound(){return survivalRound;}
+    public int getSurvivalRounds(){return pool?POOL_SURVIVAL_ROUNDS:SURVIVAL_ROUNDS;}
+    public String getSurvivalMapName(){return pool?"泳池":"白天";}
+    public String getStageName(){return survival?"生存："+getSurvivalMapName()+" · 第"+survivalRound+"天 / "+getSurvivalRounds()+"天":"关卡"+level.getName()+(isNight()?" · 夜间":"");}
+    public List<PlantType> getSelectablePlants(){return survival?ALL_PLANTS:level.getPlants();}
+    /** 老存档没有牌组字段时，沿用当时关卡的全部卡片。 */
+    public List<PlantType> getSeedDeck(){return seedDeck==null?level.getPlants():Collections.unmodifiableList(seedDeck);}
+    public List<PlantType> getBankPlants(){return choosingSeeds && seedChoices!=null?Collections.unmodifiableList(seedChoices):getSeedDeck();}
+    public boolean isChoosingSeeds(){return choosingSeeds && state==GameState.INTRO;}
+    public double getPreviewTime(){return previewTime;}
+    public int getRequiredSeedCount(){return Math.min(SEED_CAPACITY,getSelectablePlants().size());}
+    public boolean toggleSeed(PlantType type){
+        if(!isChoosingSeeds() || !getSelectablePlants().contains(type)){return false;}
+        if(seedChoices.remove(type)){message="已移除"+type.getName();return true;}
+        if(type==PlantType.IMITATER && imitaterTarget==null){message="请先指定变身茄子要复制的植物。";return false;}
+        if(seedChoices.size()>=SEED_CAPACITY){message="卡槽已满，请先点击上方卡片移除。";return false;}
+        seedChoices.add(type);message="已选择"+type.getName();return true;
+    }
+    public boolean canConfirmSeeds(){
+        if(!isChoosingSeeds() || seedChoices.size()!=getRequiredSeedCount() || seedChoices.contains(PlantType.IMITATER) && imitaterTarget==null){return false;}
+        return true;
+    }
+    public String getSeedSelectionProblem(){
+        if(!isChoosingSeeds()){return "";}if(seedChoices.size()<getRequiredSeedCount()){return "还需选择 "+(getRequiredSeedCount()-seedChoices.size())+" 张植物卡片";}
+        if(!pool && seedChoices.contains(PlantType.CATTAIL)){return "提示：猫尾草只能升级水中的莲叶，本地图没有水路，仍可携带。";}
+        if(pool && !seedChoices.contains(PlantType.LILY_PAD)){return "提示：泳池水格需先放莲叶，建议携带莲叶。";}
+        String problem=seedUpgradeError();return problem==null?"":problem;
+    }
+    private String seedUpgradeError(){
+        for(PlantType upgrade:seedChoices){
+            PlantType base=upgrade.upgradeBase();if(base==null){continue;}
+            if(seedChoices.contains(base)){continue;}boolean found=false;
+            for(int row=0;row<getBoardRows();row++){for(int col=0;col<GameConfig.COLS;col++){
+                Plant plant=base==PlantType.LILY_PAD?getLilyPad(row,col):plants[row][col];if(plant!=null && plant.getType()==base && (upgrade!=PlantType.COB_CANNON || kernelPair(row,col))){found=true;}
+            }}
+            if(!found){return "提示："+upgrade.getName()+"种植需要"+(upgrade==PlantType.COB_CANNON?"相邻两株":"")+base.getName()+"底座，仍可直接携带此卡。";}
+        }return null;
+    }
+    public boolean confirmSeeds(){
+        if(!canConfirmSeeds()){
+            message="请选择"+getRequiredSeedCount()+"张植物卡片。";return false;
+        }
+        seedDeck=new ArrayList<>(seedChoices);choosingSeeds=false;seedSelectionPending=false;introTime=4.5;return true;
+    }
+    private WaveManager createWaves(){
+        return survival?new WaveManager(level,encounterSeeds.nextLong(),survivalWaveCounts(survivalRound))
+                :new WaveManager(level,encounterSeeds.nextLong());
+    }
+    private void continueSurvival(){
+        survivalRound++;waves=createWaves();projectiles.clear();if(basketballs!=null){basketballs.clear();}if(spikes!=null){spikes.clear();}effects.removeIf(e->e.getKind()!=VisualEffect.Kind.CRUSHED_PLANT);victorySuns.clear();
+        victoryTime=0;victoryAmbientTime=0;rewardCollected=false;awardPending=false;
+        if(lobbedProjectiles!=null){lobbedProjectiles.clear();}if(cobProjectiles!=null){cobProjectiles.clear();}preparePreview();
+        introTime=0;previewTime=0;choosingSeeds=false;state=GameState.READY;startIntro();
+        message="已守住上一面旗帜！保留阵地，重新选卡。";
+    }
+
+    public GameModel() { this(LevelConfig.FIRST); }
+    /** 可指定关卡供独立演示与规则检查；正式窗口默认从第一关开始。 */
+    public GameModel(LevelConfig level) {
+        this(level,new Random().nextLong());
+    }
+    /** 检查程序可以指定种子复现问题；每次重开仍消耗下一个种子，不重复上一局。 */
+    public GameModel(LevelConfig level,long seed) {
+        this.level = java.util.Objects.requireNonNull(level);
+        encounterSeeds=new Random(seed);
+        graveLayoutSeed=seed;
+        unlocked.addAll(level.getPlants());
+        reset();
+    }
+    public LevelConfig getLevel() { return level; }
+    public List<Graveyard.Grave> getGraves(){return graveyard==null?List.of():graveyard.graves();}
+    public int getGraveSpawned(){return graveyard==null?0:graveyard.spawned();}
+    public boolean hasGraveAt(int row,int col){return graveyard!=null && graveyard.hasAt(row,col);}
+    void scheduleGraveRise(){if(graveyard!=null){graveyard.schedule(elapsed);}}
+    void addGraveDust(Zombie zombie){
+        effects.add(new VisualEffect(VisualEffect.Kind.GRAVE_DUST,zombie.getX(),zombie.getRow(),null));
+    }
+    boolean clearGrave(int row,int col){
+        Graveyard.Grave grave=graveyard==null?null:graveyard.remove(row,col);
+        if(grave==null){return false;}
+        double x=(col+.5)*GameConfig.CELL_WIDTH+grave.offsetX();
+        double y=(row+.5)*GameConfig.CELL_HEIGHT+grave.offsetY();
+        effects.add(new VisualEffect(VisualEffect.Kind.GRAVE_CRUMBLE,x,row,PlantType.GRAVE_BUSTER).atY(y));
+        return true;
+    }
+    public int getSpeedMultiplier() { return speedMultiplier; }
+    public void cycleSpeed() { speedMultiplier = speedMultiplier % 3 + 1; }
+    /** 倍速增加固定小步的次数，保持碰撞稳定；预览、白光和失败声音仍按正常时间。 */
+    public void updateFrame(double realSeconds) {
+        int steps = state == GameState.RUNNING ? speedMultiplier : 1;
+        for (int i = 0; i < steps; i++) { update(realSeconds);if (state != GameState.RUNNING) { break; } }
+    }
+    public boolean isRowActive(int row) { return pool?row>=0 && row<getBoardRows():level.isRowActive(row); }
+    public boolean isPlantAvailable(PlantType type) { return getSeedDeck().contains(type); }
+    public boolean isSunflowerUnlocked() { return unlocked.contains(PlantType.SUNFLOWER); }
+    public boolean isCherryUnlocked() { return unlocked.contains(PlantType.CHERRY_BOMB); }
+    public boolean isPotatoUnlocked() { return unlocked.contains(PlantType.POTATO_MINE); }
+    public PlantType getAwardPlant() { return survival?null:level.getReward(); }
+    public List<PlantType> getAwardPlants(){return survival?List.of():level.getRewards();}
+    public boolean isUnlocked(PlantType type){return unlocked.contains(type);}
+    public double getIntroTime() { return introTime; }
+    public boolean isIntroPhase() { return state == GameState.INTRO || state == GameState.PAUSED && pausedFrom == GameState.INTRO; }
+    public List<Zombie> getPreviewZombies() { return Collections.unmodifiableList(previewZombies); }
+    public double getLostTime() { return lostTime; }
+    public boolean isLossInteractive() { return state == GameState.LOST && lostTime >= 11; }
+    /** 原版式右看、停留、返回。只移动镜头，不推进战斗时间。 */
+    public double getIntroPan() {
+        if (!isIntroPhase()) { return 0; }
+        double p = introTime < 1.5 ? 0 : introTime < 3.5 ? (introTime - 1.5) / 2
+                : introTime < 4.5 ? 1 : introTime < 6 ? 1 - (introTime - 4.5) / 1.5 : 0;
+        return -220 * p * p * (3 - 2 * p);
+    }
+    public double getVictoryTime() { return victoryTime; }
+    public double getVictoryAmbientTime() { return victoryAmbientTime; }
+    public double getRewardX() { return rewardX; }
+    public double getRewardY() { return (rewardRow + .5) * GameConfig.CELL_HEIGHT - 15; }
+    public boolean isRewardPacketVisible() { return state == GameState.WON && !rewardCollected; }
+    public boolean isRewardOnField() { return state == GameState.WON && !isResultRevealed(); }
+    public double getRewardTravelProgress() {
+        if (!rewardCollected) { return 0; }
+        double t = Math.min(1, victoryTime / GameConfig.REWARD_TRAVEL_SECONDS);
+        return 1 - (1 - t) * (1 - t);
+    }
+    public double getRewardScale() {
+        double t = Math.min(1, victoryTime / 4);return rewardCollected ? 1 + t * t * (3 - 2 * t) : 1;
+    }
+    /** 磁盘恢复后先在菜单等待玩家继续，防止读档时僵尸就已经开始前进。 */
+    public void prepareToResume() {
+        if(lobbedProjectiles==null){lobbedProjectiles=new ArrayList<>();}
+        if(cobProjectiles==null){cobProjectiles=new ArrayList<>();}
+        if(pendingZombies==null){pendingZombies=new ArrayList<>();}
+        // 旧泳池十天通关存档保留植物和资源，接着进入第十一天。
+        if(spikes==null){spikes=new ArrayList<>();}
+        if(survival && survivalRevision<22){
+            if(state==GameState.WON && survivalRound<getSurvivalRounds()){continueSurvival();}
+            survivalRevision=22;
+        }
+        events.clear();coalesced.clear();
+        if(campaignRevision < 8){
+            // 旧版第七关混合了读报和双发。尚在战斗时重建这一关，避免新第七关出现第八关角色。
+            if(level==LevelConfig.SEVENTH && state!=GameState.WON){reset();startIntro();}
+            unlocked.remove(PlantType.REPEATER);
+            campaignRevision=8;
+        }
+        if(campaignRevision<11){
+            // 老存档的蘑菇睡眠字段原在子类，恢复时按昼夜重算，避免暂停画面闪醒。
+            for(Plant[] row:plants){for(Plant plant:row){if(plant!=null){plant.shouldSleep(this);}}}
+        }
+        if(campaignRevision<12){
+            graveLayoutSeed=new Random().nextLong();
+            // 旧战斗可能已有植物占着预定墓位，保留阵地，下一局再生成墓碑。
+            if(isNight() && (state==GameState.READY || isIntroPhase())){graveyard=new Graveyard(level,graveLayoutSeed);}
+        }
+        campaignRevision=12; // 旧版奖杯与选关权限保留；结算页按新奖励补发蘑菇。
+        // 旧版最后一关曾以奖杯结尾；扩关后沿用领奖进度补发新增植物。
+        if(state==GameState.WON && !unlocked.containsAll(getAwardPlants())){
+            if(rewardCollected && victoryTime>=GameConfig.AWARD_REVEAL_AT){unlocked.addAll(getAwardPlants());awardPending=false;}
+            else {awardPending=true;}
+        }
+        if (state == GameState.RUNNING || state == GameState.INTRO) { pausedFrom = state;state = GameState.PAUSED; }
+    }
+    /** 获胜先把卡片留在草坪上，只有玩家领取才开始音乐与白光过场。 */
+    public boolean collectRewardPacket() {
+        if (!isRewardPacketVisible()) { return false; }
+        rewardCollected = true;
+        if(!survival && level.next()==null){campaignCompleted=true;}
+        victoryTime = 0;recordEvent(GameEvent.WIN);return true;
+    }
+    public boolean isResultRevealed() { return state == GameState.WON && rewardCollected && victoryTime >= GameConfig.AWARD_REVEAL_AT; }
+    public boolean isAwardVisible() { return isResultRevealed() && !getAwardPlants().isEmpty() && unlocked.containsAll(getAwardPlants()); }
+    public boolean isResultInteractive() { return isResultRevealed()
+            && victoryTime >= GameConfig.AWARD_REVEAL_AT + GameConfig.AWARD_FADE_SECONDS; }
+    public boolean canAdvanceLevel() { return isAwardVisible() && isResultInteractive(); }
+    public double getVictoryFlash() {
+        if (state != GameState.WON) { return 0; }
+        if (victoryTime < GameConfig.VICTORY_FADE_START) { return 0; }
+        if (victoryTime < GameConfig.VICTORY_WHITE_AT) {
+            return (victoryTime - GameConfig.VICTORY_FADE_START)
+                    / (GameConfig.VICTORY_WHITE_AT - GameConfig.VICTORY_FADE_START);
+        }
+        return victoryTime < GameConfig.AWARD_REVEAL_AT ? 1
+                : Math.max(0, 1 - (victoryTime - GameConfig.AWARD_REVEAL_AT) / GameConfig.AWARD_FADE_SECONDS);
+    }
+    public boolean advanceLevel() {
+        if (!canAdvanceLevel()) { return false; }
+        level = level.next();reset();startIntro();return true;
+    }
+    public void startNewCampaign() {
+        survival=false;
+        level = LevelConfig.FIRST;unlocked.clear();unlocked.add(PlantType.PEASHOOTER);reset();startIntro();
+    }
+    /** 首轮只能沿advanceLevel顺序前进；通关后的选关仍使用该关自己的卡片和出怪规则。 */
+    public boolean selectLevel(LevelConfig selected) {
+        if(selected==null || !isLevelSelectionUnlocked()){return false;}
+        level=selected;unlocked.clear();unlocked.addAll(selected.getPlants());reset();startIntro();return true;
+    }
+    public void pickShovel() {
+        if (state == GameState.RUNNING) { recordEvent(GameEvent.SHOVEL_PICK); }
+    }
+
+    public void reset() {
+        ladders=new ArrayList<>();
+        pumpkins=null;
+        lilyPads=pool?new LilyPad[getBoardRows()][GameConfig.COLS]:null;
+        if(survival){survivalRound=1;}
+        seedDeck=new ArrayList<>(survival?List.of(PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.REPEATER,PlantType.WALL_NUT,
+                PlantType.CHERRY_BOMB,pool?PlantType.LILY_PAD:PlantType.POTATO_MINE,PlantType.TORCHWOOD,PlantType.GATLING_PEA):level.getDefaultDeck());
+        seedChoices=new ArrayList<>();seedSelectionPending=false;choosingSeeds=false;previewTime=0;
+        for (int row = 0; row < getBoardRows(); row++) {
+            for (int col = 0; col < GameConfig.COLS; col++) { plants[row][col] = null; }
+        }
+        zombies.clear();
+        lanesDirty=true;
+        projectiles.clear();if(basketballs!=null){basketballs.clear();}if(spikes!=null){spikes.clear();}
+        lobbedProjectiles=new ArrayList<>();cobProjectiles=new ArrayList<>();pendingZombies=new ArrayList<>();specialRandom=null;pultRandom=null;iceRemaining=new double[getBoardRows()];iceMinX=new double[getBoardRows()];
+        java.util.Arrays.fill(iceMinX,GameConfig.LAWN_WIDTH);
+        suns.clear();
+        if(sunPickups!=null){sunPickups.clear();}
+        victorySuns.clear();
+        events.clear();
+        coalesced.clear();
+        if(encounterSeeds==null){encounterSeeds=new Random();}
+        waves = createWaves();
+        graveyard=isNight()?new Graveyard(level,graveLayoutSeed):null;
+        random = new Random(42);
+        state = GameState.READY;
+        sunshine = GameConfig.INITIAL_SUN;
+        defeated = 0;
+        elapsed = 0;
+        for (PlantType type : PLANT_TYPES) { plantCooldowns.put(type, 0.0); }
+        effects.clear();
+        mowers.clear();
+        for (int row = 0; row < getBoardRows(); row++) { if (isRowActive(row) && level.hasMowers()) { mowers.add(new LawnMower(row)); } }
+        victoryTime = 0;victoryAmbientTime = 0;rewardCollected = false;awardPending = false;rewardX = 600;rewardRow = 2;
+        introTime = 0;lostTime = 0;pausedFrom = GameState.RUNNING;
+        preparePreview();
+        groanCooldown = 0;
+        sunTimer = 4;
+        message = "点击“开始游戏”，选择顶部卡槽中的植物，再点击草坪种植。";
+    }
+    private void preparePreview(){
+        previewZombies.clear();
+        if(survival){
+            Random random=new Random(encounterSeeds.nextLong());int index=0;
+            for(SurvivalRoster.Kind kind:SurvivalRoster.unlocked(survivalRound,pool)){
+                int row=index%getBoardRows();double x=GameConfig.LAWN_WIDTH+128+index/getBoardRows()*32+random.nextDouble()*8;
+                if(kind==SurvivalRoster.Kind.GARGANTUAR){row=1;x=GameConfig.LAWN_WIDTH+128;}
+                if(kind==SurvivalRoster.Kind.RED_GARGANTUAR){row=3;x=GameConfig.LAWN_WIDTH+138;}
+                if(kind==SurvivalRoster.Kind.WALL_NUT){row=2;x=GameConfig.LAWN_WIDTH+145;}
+                if(kind==SurvivalRoster.Kind.BOBSLED){row=3;x=GameConfig.LAWN_WIDTH+5;}
+                if(kind==SurvivalRoster.Kind.DOLPHIN){row=2+random.nextInt(2);}
+                if(isWaterRow(row) && !SurvivalRoster.canSwim(kind)){row=SurvivalRoster.landLane(random);}
+                previewZombies.add(SurvivalRoster.create(kind,row,x,random));index++;
+            }if(survivalRound>=2){previewZombies.add(new FlagZombie(pool?3:4,GameConfig.LAWN_WIDTH+130));}return;
+        }
+        Random previewRandom=new Random(encounterSeeds.nextLong());
+        int[] previewRows=new int[level.getRowCount()],previewColumns=new int[GameConfig.ROWS];
+        for(int i=0;i<previewRows.length;i++){previewRows[i]=level.getFirstRow()+i;}
+        for (int i = 0; i < (level == LevelConfig.FIRST ? 3 : level.hasAdvancedZombies()?9:7); i++) {
+            if(i%previewRows.length==0){for(int j=previewRows.length-1;j>0;j--){int other=previewRandom.nextInt(j+1),swap=previewRows[j];previewRows[j]=previewRows[other];previewRows[other]=swap;}}
+            int row=previewRows[i%previewRows.length];
+            double x=GameConfig.LAWN_WIDTH+125+previewColumns[row]++*45+previewRandom.nextDouble()*20;
+            previewZombies.add(level.hasFootballZombies() && i==1?new FootballZombie(row,x):level.hasNewspaperZombies() && i==6?new NewspaperZombie(row,x):level.hasScreenDoors() && i==5?new ScreenDoorZombie(row,x):level.hasBucketheads() && i==4?new BucketheadZombie(row,x):level.hasPoleVaulters() && i == 2 ? new PoleVaultingZombie(row, x)
+                    : level.hasConeheads() && i % 3 == 1 ? new ConeheadZombie(row, x)
+                    : level.hasHugeWaves() && i == 0 ? new FlagZombie(row, x) : new NormalZombie(row, x));
+        }
+    }
+
+    public GameState getState() { return state; }
+    public int getSunshine() { return sunshine; }
+    public int getDefeated() { return defeated; }
+    public double getElapsed() { return elapsed; }
+    public double getPlantCooldown() { return getPlantCooldown(PlantType.PEASHOOTER); }
+    public double getPlantCooldown(PlantType type) { return plantCooldowns.getOrDefault(type,0.0); }
+    public List<VisualEffect> getEffects() { return Collections.unmodifiableList(effects); }
+    public void addPlantSun(Plant plant) { suns.add(Sun.fromPlant(plant)); }
+    public void addShroomSun(SunShroom plant,int value){suns.add(Sun.fromShroom(plant,value));}
+    public String getMessage() { return message; }
+    public WaveManager getWaves() { return waves; }
+    public Plant getPlant(int row, int col) {
+        Plant plant=plants[row][col];
+        return plant==null && col>0 && plants[row][col-1] instanceof CobCannon?plants[row][col-1]:plant;
+    }
+    public Pumpkin getPumpkin(int row,int col){
+        return pumpkins==null?null:pumpkins[row][col];
+    }
+    public LilyPad getLilyPad(int row,int col){
+        return lilyPads==null?null:lilyPads[row][col];
+    }
+    private Plant outerPlant(int row,int col){
+        Pumpkin shell=getPumpkin(row,col);
+        if(shell!=null && shell.isAlive() && !shell.isOffGround()){return shell;}
+        Plant base=plants[row][col];
+        if(base!=null && !base.isOffGround()){return base;}
+        // 炮的右格和左格共享碰撞，右格的莲叶不能抢在炮前成为啃食目标。
+        return col>0 && plants[row][col-1] instanceof CobCannon?null:getLilyPad(row,col);
+    }
+    public List<CobProjectile> getCobProjectiles(){return cobProjectiles==null?List.of():Collections.unmodifiableList(cobProjectiles);}
+    public void addCobProjectile(CobProjectile projectile){if(cobProjectiles==null){cobProjectiles=new ArrayList<>();}cobProjectiles.add(projectile);}
+    public boolean fireCobCannon(CobCannon cannon,double x,double y){
+        if(state!=GameState.RUNNING || cannon==null || getPlant(cannon.getRow(),cannon.getCol())!=cannon || !cannon.aim(x,y,getBoardHeight())){return false;}
+        message="玉米加农炮已瞄准，炮弹即将落下。";return true;
+    }
+    public List<Zombie> getZombies() { return Collections.unmodifiableList(zombies); }
+    public List<Projectile> getProjectiles() { return Collections.unmodifiableList(projectiles); }
+    public List<LobbedProjectile> getLobbedProjectiles(){return lobbedProjectiles==null?List.of():Collections.unmodifiableList(lobbedProjectiles);}
+    public boolean rollButter(){if(pultRandom==null){pultRandom=new Random(encounterSeeds.nextLong());}return pultRandom.nextInt(4)==0;}
+    public double getIceRemaining(int row){return iceRemaining==null?0:iceRemaining[row];}
+    public double getIceStartX(int row){return iceMinX==null?GameConfig.LAWN_WIDTH:iceMinX[row];}
+    public int chooseSledRow(Random rng){
+        int[] rows=new int[getBoardRows()];int count=0;
+        for(int row=0;row<getBoardRows();row++){if(getIceRemaining(row)>0 && getIceStartX(row)<GameConfig.LAWN_WIDTH-40){rows[count++]=row;}}
+        return count==0?-1:rows[rng.nextInt(count)];
+    }
+    public void keepIceForSled(int row){if(getIceRemaining(row)>0){iceRemaining[row]=Math.max(5,iceRemaining[row]);}}
+    public boolean isIced(int row,int col){return getIceRemaining(row)>0 && (col+1)*GameConfig.CELL_WIDTH>getIceStartX(row);}
+    public void layIce(int row,double fromX){
+        if(isWaterRow(row)){return;}
+        if(fromX>=GameConfig.LAWN_WIDTH){return;}
+        if(iceRemaining==null){iceRemaining=new double[getBoardRows()];iceMinX=new double[getBoardRows()];java.util.Arrays.fill(iceMinX,GameConfig.LAWN_WIDTH);}
+        iceMinX[row]=Math.min(iceRemaining[row]>0?iceMinX[row]:GameConfig.LAWN_WIDTH,Math.max(0,fromX));iceRemaining[row]=30;
+    }
+    private void updateIce(double seconds){if(iceRemaining!=null){for(int row=0;row<getBoardRows();row++){iceRemaining[row]=Math.max(0,iceRemaining[row]-seconds);}}}
+    public void crushPlants(Zombie car,double previousX){
+        for(int col=GameConfig.COLS-1;col>=0;col--){
+            int row=car.getRow();
+            Plant plant=outerPlant(row,col);
+            double overlap=plant==null?0:Math.min(previousX+62,plant.getContactX()+25)-Math.max(car.getX()-48,plant.getX()-25);
+            if(plant!=null && plant.isAlive() && overlap>=20){
+                if(plant instanceof Pumpkin shell){destroyPlant(shell,VisualEffect.Kind.CRUSHED_PLANT);recordEvent(GameEvent.CRUSH);}
+                Plant base=plants[row][col];
+                if(base!=null && base.isAlive()){
+                    if(!base.isTransforming() && base.onDriveOver(this)){if(!car.isAlive()){break;}continue;}
+                    destroyPlant(base,VisualEffect.Kind.CRUSHED_PLANT);if(!(plant instanceof Pumpkin)){recordEvent(GameEvent.CRUSH);}
+                }
+                break;
+            }
+        }
+    }
+    public List<Sun> getSuns() { return Collections.unmodifiableList(suns); }
+    public List<Sun> getVictorySuns() { return Collections.unmodifiableList(victorySuns); }
+    public List<LawnMower> getMowers() { return Collections.unmodifiableList(mowers); }
+
+    /** 铲除不退阳光、不重置卡片冷却，也不播放被吃掉的死亡效果。 */
+    public boolean shovel(int row, int col) {
+        return shovel(row,col,true);
+    }
+
+    public boolean shovel(int row,int col,boolean selectShell){
+        if (state != GameState.RUNNING || !isInside(row, col)) { return false; }
+        Plant target=getPlant(row,col);
+        if(getPumpkin(row,col)!=null && (selectShell || target==null)){
+            removeLadderAt(row,col);
+            pumpkins[row][col]=null;recordEvent(GameEvent.SHOVEL);message="南瓜头已铲除。";return true;
+        }
+        if(target==null){
+            if(getLilyPad(row,col)==null){return false;}
+            removeLadderAt(row,col);
+            lilyPads[row][col]=null;recordEvent(GameEvent.SHOVEL);message="莲叶已铲除。";return true;
+        }
+        if(target instanceof GraveBuster && !target.isTransforming()){message="墓碑吞噬者正在清理墓碑。";return false;}
+        removeLadderAt(row,col);
+        plants[row][target.getCol()] = null;
+        if(target instanceof Cattail && getPumpkin(row,col)!=null){lilyPads[row][col]=new LilyPad(row,col);}
+        recordEvent(GameEvent.SHOVEL);
+        message = "植物已铲除，这个格子可以重新种植。";
+        return true;
+    }
+
+    public void start() {
+        if (state == GameState.READY || state == GameState.INTRO) {
+            if(choosingSeeds){return;}
+            state = GameState.RUNNING;
+            message = isNight()?"夜间没有天空阳光，先种阳光菇建立阳光来源。":"先种豌豆射手，记得点击金色阳光补充资源。";
+        }
+    }
+
+    /** 正式窗口及切关统一从预览开始；start用于独立规则演示或过场结束。 */
+    public void startIntro() {
+        if(state==GameState.READY){
+            state=GameState.INTRO;introTime=0;seedSelectionPending=survival || level.getPlants().size()>1;
+            // 冒险不足八种时预放当前已解锁卡；生存第一轮由玩家从十种里挑八种。
+            seedChoices=new ArrayList<>(survival && survivalRound==1?List.of():getSeedDeck());
+        }
+    }
+
+    public void togglePause() {
+        if (state == GameState.RUNNING || state == GameState.INTRO) {
+            pausedFrom = state;
+            state = GameState.PAUSED;
+            message = "游戏已暂停，点击“继续游戏”恢复。";
+        } else if (state == GameState.PAUSED) {
+            state = pausedFrom;
+            message = "游戏继续。守住每一行！";
+        }
+    }
+
+    public boolean plantPeashooter(int row, int col) { return plant(PlantType.PEASHOOTER, row, col); }
+    public boolean plantSunflower(int row, int col) { return plant(PlantType.SUNFLOWER, row, col); }
+
+    public boolean plant(PlantType type, int row, int col) {
+        PlantType card=type;
+        if (state != GameState.RUNNING) { message = "请先开始或继续游戏。"; return false; }
+        if (!isPlantAvailable(type)) { message = "本关尚未解锁这种植物。";return false; }
+        type=effectivePlant(card);
+        if(type==null){message="请先在选卡界面指定复制植物。";return false;}
+        if (!isInside(row, col)) { message = "请点击草坪内的格子。"; return false; }
+        if(type==PlantType.LILY_PAD && !isWaterRow(row)){message="莲叶只能种在泳池水格。";return false;}
+        if(isWaterRow(row) && type!=PlantType.LILY_PAD && getLilyPad(row,col)==null && !(getPlant(row,col) instanceof Cattail && type==PlantType.PUMPKIN)){
+            message="先在水格放一片莲叶。";return false;
+        }
+        if(isWaterRow(row) && type==PlantType.POTATO_MINE){message="土豆地雷只能种在陆地上。";return false;}
+        if(!canPlantAt(type,row,col)){message=type==PlantType.GRAVE_BUSTER?"墓碑吞噬者只能种在空着的墓碑上。":hasGraveAt(row,col)?"这里有墓碑，先用墓碑吞噬者清理。":type==PlantType.PUMPKIN?"南瓜头需要无冰的可用格。外壳明显破损后才可换新，玉米炮不能套壳。":type==PlantType.GATLING_PEA?"机枪豌豆必须种在双发射手上。":type==PlantType.WINTER_MELON?"冰西瓜必须种在西瓜投手上。":type==PlantType.COB_CANNON?"玉米加农炮需要同行相邻两株没有南瓜外壳的玉米投手。":type==PlantType.GLOOM_SHROOM?"忧郁菇必须种在大喷菇上。":type==PlantType.COFFEE_BEAN?"咖啡豆只能种在还没喝过咖啡的睡眠蘑菇上。":"这里已有植物或冰道，暂时不能种植。";return false;}
+        col=upgradeColumn(type,row,col);
+        if (getPlantCooldown(card) > 0) { message = "这张植物卡片正在冷却，请稍等。"; return false; }
+        if (sunshine < type.getCost()) { message = "阳光不足，需要 " + type.getCost() + " 阳光。"; return false; }
+        // 僵尸不占植物格子：空格且资源充足就允许种植，重叠由啃食碰撞处理。
+        Plant base=plants[row][col];
+        Plant placed;
+        if(type==PlantType.COFFEE_BEAN){
+            base.addCoffee();
+            placed=base.getCoffee();
+        }else if(type==PlantType.LILY_PAD){
+            placed=lilyPads[row][col]=new LilyPad(row,col);
+        }else if(type==PlantType.PUMPKIN){
+            if(getPumpkin(row,col)!=null){removeLadderAt(row,col);}
+            if(pumpkins==null){pumpkins=new Pumpkin[getBoardRows()][GameConfig.COLS];}
+            placed=pumpkins[row][col]=new Pumpkin(row,col);
+        }else{
+            placed=type.create(row,col);
+            if(base!=null){removeLadderAt(row,col);}
+            if(type==PlantType.CATTAIL){lilyPads[row][col]=null;}
+            if(type==PlantType.GLOOM_SHROOM){placed.inheritCoffee(base);}
+            plants[row][col]=placed;
+            if(type.isMushroom() && card!=PlantType.IMITATER){placed.update(0,this);}
+            if(type==PlantType.COB_CANNON){plants[row][col+1]=null;}
+        }
+        if(card==PlantType.IMITATER){placed.imitate();}
+        sunshine -= type.getCost();
+        plantCooldowns.put(card, type.getCooldown());
+        recordEvent(isWaterRow(row)?GameEvent.PLANT_WATER:GameEvent.PLANT);
+        if (card!=PlantType.IMITATER && type == PlantType.CHERRY_BOMB) { recordEvent(GameEvent.BOMB_ARM); }
+        if (card!=PlantType.IMITATER && type == PlantType.GRAVE_BUSTER) { recordEvent(GameEvent.GRAVE_CHOMP); }
+        message = card==PlantType.IMITATER?"变身茄子正在变成"+type.getName()+"。":type==PlantType.COFFEE_BEAN?"咖啡豆正在唤醒这株蘑菇。":type.getName() + "种植成功。";
+        return true;
+    }
+    /** 两格只保存左锚点，右格通过getPlant解析；更新、绘制、死亡不会执行两遍。 */
+    public int upgradeColumn(PlantType type,int row,int col){
+        if(type==PlantType.COB_CANNON && !kernelPair(row,col) && col>0 && kernelPair(row,col-1)){return col-1;}return col;
+    }
+    private boolean kernelPair(int row,int col){return isInside(row,col) && col+1<GameConfig.COLS && plants[row][col] instanceof KernelPult && plants[row][col+1] instanceof KernelPult && !plants[row][col].isTransforming() && !plants[row][col+1].isTransforming() && !plants[row][col].isOffGround() && !plants[row][col+1].isOffGround()
+            && (!isWaterRow(row) || hasLiveLily(row,col) && hasLiveLily(row,col+1))
+            && getPumpkin(row,col)==null && getPumpkin(row,col+1)==null;}
+    private boolean hasLiveLily(int row,int col){
+        LilyPad pad=getLilyPad(row,col);
+        return pad!=null && pad.isAlive() && !pad.isTransforming() && !pad.isOffGround();
+    }
+    public boolean canPlantAt(PlantType type,int row,int col){
+        type=effectivePlant(type);if(type==null){return false;}
+        if(!isInside(row,col)){return false;}int start=upgradeColumn(type,row,col);
+        if(isIced(row,start) || type==PlantType.COB_CANNON && (start+1>=GameConfig.COLS || isIced(row,start+1))){return false;}
+        Plant existing=getPlant(row,start);
+        // 已被蹦极吊起的植物仍保留对象以支持救回，但不能再给它升级或喂咖啡。
+        if(existing!=null && existing.isCarried()){return false;}
+        LilyPad pad=getLilyPad(row,start);
+        if(type==PlantType.LILY_PAD){return isWaterRow(row) && pad==null && existing==null;}
+        if(type==PlantType.CATTAIL){return isWaterRow(row) && hasLiveLily(row,start) && existing==null;}
+        if(isWaterRow(row) && (pad==null || !pad.isAlive() || pad.isTransforming() || pad.isOffGround() || type==PlantType.POTATO_MINE) && !(existing instanceof Cattail && type==PlantType.PUMPKIN)){return false;}
+        boolean grave=hasGraveAt(row,start);
+        if(type==PlantType.GRAVE_BUSTER){return grave && existing==null;}
+        if(grave){return false;}
+        if(type==PlantType.PUMPKIN){
+            Pumpkin shell=getPumpkin(row,start);
+            return !(existing instanceof CobCannon) && (shell==null || !shell.isOffGround() && !shell.isTransforming() && shell.canReplace());
+        }
+        return switch(type){case GATLING_PEA->existing instanceof Repeater && !existing.isTransforming();case WINTER_MELON->existing instanceof MelonPult && !existing.isTransforming();case COB_CANNON->kernelPair(row,start);case GLOOM_SHROOM->existing instanceof FumeShroom && !existing.isTransforming();case COFFEE_BEAN->existing!=null && !existing.isTransforming() && existing.getType().isMushroom() && existing.isAlive() && existing.sleepsIn(this) && existing.getCoffee()==null;default->existing==null;};
+    }
+
+    private boolean isInside(int row, int col) {
+        return isRowActive(row) && col >= 0 && col < GameConfig.COLS;
+    }
+
+    public boolean collectSun(double x, double y) {
+        if (state != GameState.RUNNING) { return false; }
+        // 后生成的阳光画在上层，点击时也优先选中它。
+        for (int i = suns.size() - 1; i >= 0; i--) {
+            if (!suns.get(i).isExpired() && suns.get(i).contains(x, y)) {
+                Sun collected = suns.remove(i);
+                sunshine += collected.getValue();
+                recordEvent(GameEvent.COLLECT);
+                message = "收集阳光 +" + collected.getValue() + "。";
+                return true;
+            }
+        }
+        return false;
+    }
+    public List<SunPickup> getSunPickups(){return sunPickups==null?List.of():Collections.unmodifiableList(sunPickups);}
+    /** 多株金盏花仍从同一列表移走阳光，不可能重复加钱；收集后显示短暂飞行。 */
+    public boolean collectSunAutomatically(Marigold collector){
+        if(state!=GameState.RUNNING || collector==null || !collector.isAlive()){return false;}
+        for(int i=0;i<suns.size();i++){Sun sun=suns.get(i);if(!sun.canAutoCollect()){continue;}suns.remove(i);if(sunPickups==null){sunPickups=new ArrayList<>();}sunPickups.add(new SunPickup(sun,collector));return true;}return false;
+    }
+    private void updateSunPickups(double seconds){if(sunPickups!=null){for(Iterator<SunPickup> it=sunPickups.iterator();it.hasNext();){SunPickup pickup=it.next();pickup.update(seconds);if(pickup.isFinished()){if(pickup.getValue()>0){sunshine+=pickup.getValue();recordEvent(GameEvent.COLLECT);}it.remove();}}}}
+
+    public boolean hasZombieAhead(int row, double x) {
+        for (Zombie zombie : zombiesInRow(row)) {
+            if (zombie.isAlive() && !zombie.isUnderground() && !(zombie instanceof BalloonZombie b && b.isAirborne()) && zombie.getX() >= x) { return true; }
+        }
+        return false;
+    }
+
+    public void addProjectile(Projectile projectile) {
+        if(projectile.isFromPlant() || projectile.isPuff()){
+            int col=(int)(projectile.getSourceX()/GameConfig.CELL_WIDTH);
+            projectile.setPlantVisualOffset(plantVisualOffset(projectile.getSourceType(),projectile.getRow(),col));
+        }
+        projectiles.add(projectile);
+        recordEvent(projectile.isPuff()?GameEvent.PUFF_SHOOT:projectile.isIce()?GameEvent.ICE_SHOOT:GameEvent.SHOOT);
+    }
+    public Zombie findLobTarget(int row,double x){
+        Zombie nearest=null;for(Zombie z:zombiesInRow(row)){if(z.isAlive() && !z.isAirborne() && z.getX()>=x-20
+                && (nearest==null || z.getX()<nearest.getX())){nearest=z;}}return nearest;
+    }
+    public void addLobbedProjectile(LobbedProjectile shot){
+        if(lobbedProjectiles==null){lobbedProjectiles=new ArrayList<>();}lobbedProjectiles.add(shot);recordEvent(GameEvent.LOB_THROW);
+        if(shot.getKind()==LobbedProjectile.Kind.WINTER_MELON){recordEvent(GameEvent.WINTER_THROW);}
+    }
+    public void addZombie(Zombie zombie) {
+        if(zombie instanceof BungeeZombie bungee){bungee.initializeTarget(this);}
+        zombies.add(zombie);lanesDirty=true;
+        if(zombie instanceof BobsledZombie sled && sled.getSeat()==0){zombies.addAll(sled.getRiders());}
+    }
+    /** 保留每行的插入顺序。位置变化直接读实体，只有名单变化才重建索引。 */
+    List<Zombie> zombiesInRow(int row){
+        if(row<0 || row>=getBoardRows()){return List.of();}
+        return currentZombieLanes().get(row);
+    }
+    private ArrayList<ArrayList<Zombie>> currentZombieLanes(){
+        if(zombieLanes==null){
+            zombieLanes=new ArrayList<>(getBoardRows());
+            for(int i=0;i<getBoardRows();i++){zombieLanes.add(new ArrayList<>());}
+            lanesDirty=true;
+        }
+        if(lanesDirty){
+            for(var lane:zombieLanes){lane.clear();}
+            for(Zombie zombie:zombies){zombieLanes.get(zombie.getRow()).add(zombie);}
+            lanesDirty=false;
+        }
+        return zombieLanes;
+    }
+    /** 按前后距离选一只近处目标；吞噬不受帽子/铁门护甲影响。 */
+    public Zombie findChomperTarget(Chomper plant){
+        Zombie nearest=null;
+        for(Zombie zombie:zombiesInRow(plant.getRow())){
+            double distance=zombie.getX()-plant.getX();
+            if(zombie.isAlive() && !zombie.isAirborne()
+                    && distance>=-Zombie.RADIUS && distance<=GameConfig.CELL_WIDTH+Zombie.RADIUS
+                    && (nearest==null || zombie.getX()<nearest.getX())){nearest=zombie;}
+        }return nearest;
+    }
+
+    /** 只有正常出怪请求声音；概率与间隔限制避免大波时叠成一片。 */
+    public void spawnZombie(Zombie zombie) {
+        addZombie(zombie);
+        if(zombie instanceof BungeeZombie){return;}
+        if(zombie instanceof DolphinRiderZombie){recordEvent(GameEvent.DOLPHIN_APPEAR);return;}
+        if(zombie instanceof Zomboni){recordEvent(GameEvent.ZAMBONI);}
+        if (elapsed >= groanCooldown && voiceRandom.nextDouble() < .48) {
+            recordEvent(GameEvent.GROAN);
+            groanCooldown = elapsed + 4;
+        }
+    }
+
+    public void recordEvent(GameEvent event) {
+        if (event == GameEvent.COLLECT || event == GameEvent.BRAIN_BITE || event==GameEvent.PLANT || event==GameEvent.PLANT_WATER || event==GameEvent.POLE_VAULT || event==GameEvent.LADDER_PLACE || event==GameEvent.BUNGEE_SCREAM || event==GameEvent.SQUASH_HMM || event==GameEvent.SQUASH_THUMP || event==GameEvent.BUNGEE_BOUNCE || event==GameEvent.DOLPHIN_APPEAR || event==GameEvent.DOLPHIN_JUMP || event==GameEvent.VAULT_BLOCK || event==GameEvent.COB_LOAD || event==GameEvent.COB_LAUNCH || event==GameEvent.COB_EXPLOSION || coalesced.add(event)) { events.add(event); }
+    }
+
+    public List<GameEvent> drainEvents() {
+        List<GameEvent> result = List.copyOf(events);
+        events.clear();
+        coalesced.clear();
+        return result;
+    }
+
+    public Plant findBlockingPlant(Zombie zombie, double nextX) {
+        if(zombie.isWalkingRight()){
+            for(int col=0;col<GameConfig.COLS;col++){
+                Plant plant=outerPlant(zombie.getRow(),col);
+                if(plant!=null && plant.isAlive() && plant.blocksZombies() && zombie.getX()<=plant.getContactX()+47 && nextX>=plant.getX()-zombie.getAttackReach()){return plant;}
+            }return null;
+        }
+        // 从右向左找，僵尸会先遇到最靠右的植物，不能隔着它啃左边的植物。
+        for (int col = GameConfig.COLS - 1; col >= 0; col--) {
+            Plant plant = outerPlant(zombie.getRow(),col);
+            if (plant != null && plant.isAlive() && plant.blocksZombies()
+                    && zombie.getX() >= plant.getX() - 47
+                    && nextX <= plant.getContactX() + zombie.getAttackReach()) {
+                return plant;
+            }
+        }
+        return null;
+    }
+
+    public void update(double seconds) {
+        if (!Double.isFinite(seconds) || seconds <= 0 || seconds > 0.1) {
+            throw new IllegalArgumentException("每次更新必须在 (0, 0.1] 秒内");
+        }
+        // 胜利停止出怪和战斗规则，但植物动作、碎屑与已经启动的车仍然继续。
+        if (state == GameState.WON) {
+            updateSunPickups(seconds);
+            updateBasketballs(seconds);
+            victoryAmbientTime += seconds;
+            animatePumpkins(seconds);
+            for (Plant[] row : plants) { for (Plant plant : row) {
+                if (plant != null && plant.isAlive() && !plant.isCarried() && !plant.updateImitation(seconds,this)) { plant.advanceAnimation(seconds);plant.updateAmbient(seconds, this); }
+            } }
+            for (LawnMower mower : mowers) { mower.update(seconds); }
+            if(graveyard!=null){graveyard.update(this);}
+        updateProjectiles(seconds);
+            updateLobbedProjectiles(seconds);updateCobProjectiles(seconds);updateIce(seconds);
+            updateEffects(seconds);
+            removeDead();
+            if (rewardCollected) { victoryTime += seconds; }
+            if (awardPending && isResultRevealed()) {
+                awardPending = false;unlocked.addAll(getAwardPlants());recordEvent(GameEvent.UNLOCK);
+            }
+            return;
+        }
+        if (state == GameState.INTRO) {
+            previewTime+=seconds;
+            if(choosingSeeds){return;}
+            double previous = introTime;introTime += seconds;
+            if(seedSelectionPending && introTime>=3.5){introTime=3.5;choosingSeeds=true;return;}
+            if (previous < 6 && introTime >= 6) { recordEvent(GameEvent.READY); }
+            if (introTime >= INTRO_SECONDS) { start(); }
+            return;
+        }
+        if (state == GameState.LOST) {
+            double previous = lostTime;lostTime += seconds;
+            for (double biteAt : new double[]{5.1, 5.6}) {
+                if (previous < biteAt && lostTime >= biteAt) { recordEvent(GameEvent.BRAIN_BITE); }
+            }
+            if (previous < 6 && lostTime >= 6) { recordEvent(GameEvent.LOSE); }
+            return;
+        }
+        // 暂停与结束都不更新任何游戏时间，因此冷却、出怪、阳光也会一起停止。
+        if (state != GameState.RUNNING) { return; }
+        elapsed += seconds;
+        updateSunPickups(seconds);
+        updateIce(seconds);
+        for (PlantType type : PLANT_TYPES) {
+            double remaining=getPlantCooldown(type);
+            if(remaining>0){plantCooldowns.put(type, Math.max(0, remaining-seconds));}
+        }
+        updateEffects(seconds);
+        waves.update(seconds, this);
+        updateSuns(seconds);
+        animatePumpkins(seconds);
+        for (Plant[] row : plants) {
+            for (Plant plant : row) {
+                if (plant != null && plant.isAlive() && !plant.isCarried() && !plant.updateImitation(seconds,this)) { plant.advanceAnimation(seconds);plant.updateCoffee(seconds,this);plant.update(seconds, this); }
+            }
+        }
+        if(graveyard!=null){graveyard.update(this);}
+        updateProjectiles(seconds);
+        updateLobbedProjectiles(seconds);
+        updateCobProjectiles(seconds);
+        updateBasketballs(seconds);
+        for (Zombie zombie : zombies) {
+            if(zombie instanceof WallNutZombie nut && nut.isAlive() && nut.consumeNutBreak()){
+                effects.add(new VisualEffect(VisualEffect.Kind.NUT_DROP,nut.getX(),nut.getRow(),nut instanceof TallNutZombie?PlantType.TALL_NUT:PlantType.WALL_NUT).withActor(nut));recordEvent(GameEvent.NUT_BREAK);
+            }
+            if(zombie instanceof FootballZombie football && zombie.isAlive() && football.consumeHelmetDrop()){
+                effects.add(new VisualEffect(VisualEffect.Kind.FOOTBALL_HELMET,zombie.getX(),zombie.getRow(),null).withActor(zombie).withBlackFootball(zombie instanceof BlackFootballZombie));recordEvent(GameEvent.ARMOR_BREAK);
+            }
+            if(zombie instanceof ScreenDoorZombie door && zombie.isAlive() && door.consumeDoorDrop()){
+                effects.add(VisualEffect.doorDrop(zombie,elapsed));recordEvent(GameEvent.METAL_HIT);
+            }
+            if(zombie instanceof BucketheadZombie bucket && zombie.isAlive() && bucket.consumeBucketDrop()){
+                effects.add(VisualEffect.bucketDrop(zombie,elapsed));recordEvent(GameEvent.METAL_HIT);
+            }
+            if (zombie instanceof ConeheadZombie cone && !zombie.isBurned() && zombie.getDeathCause()==Zombie.DeathCause.NORMAL) {
+                if (cone.consumeConeDrop()) {
+                    effects.add(VisualEffect.coneDrop(zombie, elapsed));
+                    recordEvent(GameEvent.ARMOR_BREAK);
+                }
+            }
+            if (zombie.isAlive()) {
+                zombie.rememberDrawPosition();
+                if (!(zombie instanceof PoleVaultingZombie) && zombie.consumeArmDrop()) {
+                    effects.add(VisualEffect.armDrop(zombie, elapsed));
+                }
+                double acting=zombie.advanceButter(seconds);
+                if(acting>0 && !zombie.advanceGraveRise(acting)){
+                    double before=zombie.getX();
+                    if(!zombie.advanceLadderClimb(acting,this)){zombie.update(acting, this);}
+                    if(isWaterRow(zombie.getRow()) && !(zombie instanceof BalloonZombie) && !(zombie instanceof BungeeZombie) && !(zombie instanceof DolphinRiderZombie) && !zombie.isFrozen()){
+                        boolean wasSwimming=isPoolWaterAt(zombie.getRow(),before), swimming=isSwimming(zombie);
+                        zombie.advanceWaterTransition(acting*(zombie.isChilled()?.5:1),wasSwimming,swimming);
+                        if(swimming && !wasSwimming){recordEvent(GameEvent.ZOMBIE_SPLASH);}
+                    }
+                }
+            }
+        }
+        // 小推车先处理接触与清扫，再判失败，同一帧到左端也能被车救下。
+        if(pendingZombies!=null && !pendingZombies.isEmpty()){zombies.addAll(pendingZombies);pendingZombies.clear();lanesDirty=true;}
+        updateMowers(seconds);
+        boolean breached = zombies.stream().anyMatch(z -> z.isAlive() && z.getX() <= GameConfig.HOUSE_ENTRY_X);
+        removeDead();
+        // 同一帧既有突破也有死亡时，先清理死亡实体，避免尸体残留在战斗列表。
+        if (breached) {
+            state = GameState.LOST;
+            lostTime = 0;recordEvent(GameEvent.DEFEAT);
+            message = "僵尸进入了房子！点击“重新开始”再试一次。";
+            return;
+        }
+        // 必须同时满足“已全部生成”和“场上为空”，开局无僵尸不代表胜利。
+        if (waves.isFinished() && (graveyard==null || !graveyard.pending()) && zombies.isEmpty()
+                && effects.stream().noneMatch(effect -> effect.isZombieDeath() || effect.getKind() == VisualEffect.Kind.EXPLOSION)) {
+            if(survival && survivalRound<getSurvivalRounds()){continueSurvival();return;}
+            state = GameState.WON;
+            victoryTime = 0;
+            // 胜利只结算一次：天空和向日葵的现有阳光一起收集，画面继续显示飞回卡槽的过程。
+            int collected = 0;
+            for (Sun sun : suns) {
+                if (!sun.isExpired()) { collected += sun.getValue();victorySuns.add(sun); }
+            }
+            sunshine += collected;suns.clear();
+            if (collected > 0) { recordEvent(GameEvent.COLLECT); }
+            awardPending = !unlocked.containsAll(getAwardPlants());
+            message = survival?"守住了全部"+getSurvivalRounds()+"天！点击奖杯完成挑战。":"第" + level.getNumber() + "关胜利！点击草坪上的奖励继续。";
+        }
+    }
+
+    private void updateMowers(double seconds) {
+        for (LawnMower mower : mowers) {
+            if(mower.getState()==LawnMower.State.SPENT){continue;}
+            List<Zombie> lane=zombiesInRow(mower.getRow());
+            if(mower.isReady()){
+                for(Zombie zombie:lane){
+                    if(zombie.isAlive() && zombie.canBeMowed() && zombie.getX()<=18 && zombie.getX()>=LawnMower.START_X-LawnMower.RADIUS){
+                        mower.activate();recordEvent(isWaterRow(mower.getRow())?GameEvent.POOL_CLEANER:GameEvent.MOWER);break;
+                    }
+                }
+            }
+            if(!mower.isMoving()){continue;}
+            double previousX = mower.getX();
+            mower.update(seconds);
+            for (Zombie zombie : lane) {
+                // 覆盖完整移动区间，车快也不能跳过僵尸；只影响本行，穿过植物不伤害它。
+                if (zombie.isAlive() && zombie.canBeMowed()
+                        && zombie.getX() + zombie.getProjectileRadius() >= previousX - LawnMower.RADIUS
+                        && zombie.getX() - Zombie.RADIUS <= mower.getX() + LawnMower.RADIUS) {
+                    zombie.mowDown();
+                }
+            }
+        }
+    }
+
+    private void updateSuns(double seconds) {
+        if(isNight()){for(Sun sun:suns){sun.update(seconds);}suns.removeIf(Sun::isExpired);return;}
+        sunTimer -= seconds;
+        if (sunTimer <= 0) {
+            suns.add(new Sun(35 + random.nextInt(GameConfig.LAWN_WIDTH - 70),
+                    level.getFirstRow() * GameConfig.CELL_HEIGHT + 18
+                            + random.nextInt((pool?getBoardRows():level.getRowCount()) * GameConfig.CELL_HEIGHT - 36)));
+            sunTimer += GameConfig.SUN_INTERVAL;
+        }
+        for (Sun sun : suns) { sun.update(seconds); }
+        suns.removeIf(Sun::isExpired);
+    }
+
+    private void updateProjectiles(double seconds) {
+        updateSpikes(seconds);
+        if(projectiles.isEmpty()){return;}
+        var lanes=currentZombieLanes();
+        Iterator<Projectile> iterator = projectiles.iterator();
+        while (iterator.hasNext()) {
+            Projectile projectile = iterator.next();
+            double previousX = projectile.getX();
+            projectile.move(seconds);
+            Zombie nearest = null;
+            ArrayList<Zombie> lane=lanes.get(projectile.getRow());
+            for(int index=0;index<lane.size();index++){
+                Zombie zombie=lane.get(index);
+                // 按行检查整个移动区间；与列表插入顺序无关，左侧第一只活僵尸替后方挡弹。
+                // 子弹命中即移除，路障护甲也由同一只僵尸先承受，不会穿透给后排。
+                if (zombie.isAlive() && !zombie.isAirborne()
+                        && zombie.getX() + zombie.getProjectileRadius() >= previousX
+                        && zombie.getX() - zombie.getProjectileRadius() <= projectile.getX()
+                        && (nearest == null || zombie.getX() < nearest.getX())) {
+                    nearest = zombie;
+                }
+            }
+            // 先确定最先命中的僵尸，再按从左到右的树桩处理子弹路径；僵尸身后的树桩不能点燃已命中的弹。
+            double endX=nearest==null?projectile.getX():Math.min(projectile.getX(),Math.max(previousX,nearest.getX()-nearest.getProjectileRadius()));
+            for(Plant plant:plants[projectile.getRow()]){
+                if(plant instanceof Torchwood && plant.isAlive() && !plant.isOffGround() && !plant.isTransforming() && plant.getX()>=previousX && plant.getX()<=endX){
+                    if(projectile.passTorch(plant.getCol()) && projectile.isFire()){recordEvent(GameEvent.IGNITE);}
+                }
+            }
+            if (nearest != null) {
+                boolean metal=nearest instanceof LadderZombie ladder && ladder.hasLadder() || nearest instanceof DiggerZombie miner && miner.getArmor()>0 || nearest instanceof BucketheadZombie bucket && bucket.getArmor()>0
+                        || nearest instanceof ScreenDoorZombie door && door.getShield()>0;
+                boolean plastic=nearest instanceof ConeheadZombie cone && cone.getArmor()>0
+                        || nearest instanceof FootballZombie football && football.getArmor()>0;
+                boolean paperHit=nearest instanceof NewspaperZombie paper && paper.getPaper()>0;
+                boolean burningImpact=projectile.isFire() && !nearest.isFireResistant();
+                if(burningImpact){
+                    // 火球主目标40；同行前方约一格内的小范围溅射为13，合计最多40。
+                    ArrayList<Zombie> splash=new ArrayList<>();
+                    for(Zombie z:lane){if(z!=nearest && z.isAlive() && !z.isAirborne() && !z.isFireResistant()
+                            && z.getX()>=nearest.getX() && z.getX()-nearest.getX()<=100){splash.add(z);}}
+                    double damage=splash.size()*13>40?Math.max(1,40.0/splash.size()):13;
+                    for(Zombie z:splash){z.hitByFireball(damage);}
+                }
+                if(projectile.isFire()){nearest.hitByFireball(projectile.getDamage());}
+                else if(nearest.hitByProjectile(projectile.getDamage(),projectile.isIce())){recordEvent(GameEvent.CHILL);}
+                if(projectile.isIce()){effects.add(VisualEffect.iceHit(nearest));}
+                if(!(nearest instanceof Zomboni) && !(nearest instanceof CatapultZombie)){
+                    if(burningImpact){recordEvent(GameEvent.FIRE_HIT);}
+                    else if(metal){recordEvent(GameEvent.METAL_HIT);}
+                    else if(paperHit){recordEvent(GameEvent.PAPER_HIT);}
+                    else{if(plastic){recordEvent(GameEvent.PLASTIC_HIT);}recordEvent(GameEvent.HIT);}
+                }
+                iterator.remove();
+            } else if (projectile.isExpired() || projectile.getX() > GameConfig.LAWN_WIDTH + 100) {
+                iterator.remove();
+            }
+        }
+    }
+
+    private void updateLobbedProjectiles(double seconds){
+        if(lobbedProjectiles==null){return;}
+        var iterator=lobbedProjectiles.iterator();
+        while(iterator.hasNext()){
+            LobbedProjectile shot=iterator.next();shot.update(seconds);if(!shot.hasLanded()){continue;}
+            Zombie target=null;
+            for(Zombie z:zombiesInRow(shot.getRow())){if(z.isAlive() && !z.isAirborne()
+                    && Math.abs(z.getX()-shot.getEndX())<=z.getProjectileRadius()+35
+                    && (target==null || Math.abs(z.getX()-shot.getEndX())<Math.abs(target.getX()-shot.getEndX()))){target=z;}}
+            if(shot.getKind()==LobbedProjectile.Kind.MELON || shot.getKind()==LobbedProjectile.Kind.WINTER_MELON){
+                boolean ice=shot.getKind()==LobbedProjectile.Kind.WINTER_MELON;
+                double center=target==null?shot.getEndX():target.getX();ArrayList<Zombie> others=new ArrayList<>();
+                for(Zombie z:zombies){if(z!=target && z.isAlive() && !z.isAirborne() && Math.abs(z.getRow()-shot.getRow())<=1
+                        && Math.abs(z.getX()-center)<=GameConfig.CELL_WIDTH+z.getProjectileRadius()){others.add(z);}}
+                double splash=others.size()*26>182?Math.max(1,Math.floor(182.0/others.size())):26;
+                if(target!=null){target.hitByLobbed(80,true);if(ice && target.chillFromAbove()){recordEvent(GameEvent.CHILL);}}
+                for(Zombie z:others){z.hitByLobbed(splash,true);if(ice && z.chillFromAbove()){recordEvent(GameEvent.CHILL);}}
+                effects.add(new VisualEffect(VisualEffect.Kind.MELON_HIT,center,shot.getRow(),ice?PlantType.WINTER_MELON:PlantType.MELON_PULT));recordEvent(GameEvent.MELON_HIT);
+            }else{
+                boolean butter=shot.getKind()==LobbedProjectile.Kind.BUTTER;
+                if(target!=null){target.hitByLobbed(butter?40:20,false);if(butter){target.applyButter();}}
+                // 目标提前死亡时仍然有落地声音，不能把整次抛投的命中反馈吞掉。
+                recordEvent(butter?GameEvent.BUTTER_HIT:GameEvent.KERNEL_HIT);
+            }
+            iterator.remove();
+        }
+    }
+
+    public void addFumeCloud(FumePlant plant){
+        VisualEffect cloud=new VisualEffect(plant.isRadial()?VisualEffect.Kind.GLOOM_CLOUD:VisualEffect.Kind.FUME_CLOUD,
+                plant.getX(),plant.getRow(),plant.getType()).atY((plant.getRow()+.5)*GameConfig.CELL_HEIGHT
+                        +plantVisualOffset(plant.getType(),plant.getRow(),plant.getCol()));
+        if(!plant.isRadial()){
+            // 喷射起点落在两次更新之间时，补齐这一小段时间，和嘴部动作保持同步。
+            cloud.update(Math.max(0,plant.getActionAge()-FumePlant.FORWARD_CLOUD_START));
+        }
+        effects.add(cloud);
+    }
+
+    private void updateCobProjectiles(double seconds){
+        if(cobProjectiles==null){return;}var iterator=cobProjectiles.iterator();
+        while(iterator.hasNext()){
+            CobProjectile shot=iterator.next();shot.update(seconds);if(!shot.hasLanded()){continue;}
+            clearLaddersInBlast(shot.getTargetX(),shot.getTargetY(),115+Zombie.RADIUS,GameConfig.CELL_HEIGHT*1.5);
+            int row=Math.max(0,Math.min(getBoardRows()-1,(int)(shot.getTargetY()/GameConfig.CELL_HEIGHT)));
+            for(Zombie zombie:zombies){
+                if(zombie.isAlive() && !zombie.isUnderground() && Math.abs(zombie.getRow()-row)<=1 && Math.abs((zombie.getRow()+.5)*GameConfig.CELL_HEIGHT-shot.getTargetY())<=GameConfig.CELL_HEIGHT*1.5
+                        && Math.abs(zombie.getX()-shot.getTargetX())<=115+zombie.getProjectileRadius()){zombie.burn(1800);}
+            }
+            effects.add(new VisualEffect(VisualEffect.Kind.COB_EXPLOSION,shot.getTargetX(),row,PlantType.COB_CANNON).atY(shot.getTargetY()));
+            effects.add(new VisualEffect(VisualEffect.Kind.BLAST_MARK,shot.getTargetX(),row,PlantType.COB_CANNON).atY(shot.getTargetY()));recordEvent(GameEvent.COB_EXPLOSION);iterator.remove();
+        }
+    }
+
+    private void removeDead() {
+        for (Zombie zombie : zombies) {
+            if(zombie instanceof CatapultZombie car && car.consumeImpact()){recordEvent(GameEvent.VEHICLE_HIT);}
+            if(zombie instanceof LadderZombie ladder && !zombie.isBurned() && zombie.getDeathCause()!=Zombie.DeathCause.EATEN && ladder.consumeLadderDrop()){effects.add(VisualEffect.ladderDrop(ladder));recordEvent(GameEvent.METAL_HIT);}
+            if(zombie instanceof Zomboni car && car.consumeImpact()){recordEvent(GameEvent.VEHICLE_HIT);}
+            if (!zombie.isAlive()) {
+                if(zombie instanceof BungeeZombie bungee){bungee.releaseCargo(this,false);if(bungee.hasEscaped() || !bungee.isBurned()){effects.add(VisualEffect.vanished(zombie));continue;}}
+                if(zombie instanceof DolphinRiderZombie dolphin && (dolphin.hasDolphin() || dolphin.isBurned() && isSwimming(dolphin))){effects.add(VisualEffect.vanished(zombie));continue;}
+                if(zombie.getDeathCause()==Zombie.DeathCause.SQUASH){effects.add(VisualEffect.vanished(zombie));continue;}
+                if(zombie instanceof GargantuarZombie && !zombie.isBurned() && zombie.getDeathCause()==Zombie.DeathCause.NORMAL){recordEvent(GameEvent.GARG_DEATH);}
+                if(zombie instanceof Zomboni || zombie instanceof CatapultZombie){recordEvent(GameEvent.VEHICLE_EXPLOSION);}
+                if(zombie instanceof BobsledZombie sled && sled.isSledDestroyed() && sled.getSeat()!=0){continue;}
+                effects.add(zombie instanceof Zomboni?new VisualEffect(VisualEffect.Kind.ZAMBONI_DEATH,zombie.getX(),zombie.getRow(),null):zombie.getDeathCause()==Zombie.DeathCause.EATEN?new VisualEffect(VisualEffect.Kind.SWALLOWED,zombie.getX(),zombie.getRow(),null):zombie.isBurned() ? VisualEffect.charred(zombie)
+                        : VisualEffect.zombieDeath(zombie, elapsed));
+            }
+        }
+        int before = zombies.size();
+        if(zombies.removeIf(zombie -> !zombie.isAlive())){lanesDirty=true;}
+        defeated += before - zombies.size();
+        for (int row = 0; row < getBoardRows(); row++) {
+            for (int col = 0; col < GameConfig.COLS; col++) {
+                LilyPad pad=getLilyPad(row,col);
+                if(pad!=null && !pad.isAlive()){lilyPads[row][col]=null;}
+                Pumpkin shell=getPumpkin(row,col);
+                if(shell!=null && !shell.isAlive()){
+                    removeLadderAt(row,col);
+                    pumpkins[row][col]=null;
+                }
+                if (plants[row][col] != null && !plants[row][col].isAlive()) {
+                    Plant dead = plants[row][col];
+                    removeLadderAt(row,col);
+                    if (!(dead instanceof CherryBomb cherry && cherry.hasExploded())
+                            && !(dead instanceof IceShroom ice && ice.hasBurst())
+                            && !(dead instanceof PotatoMine mine && mine.hasExploded())
+                            && !(dead instanceof GraveBuster buster && buster.hasFinished()) && !(dead instanceof Squash squash && squash.hasLanded())) { effects.add(VisualEffect.plantDeath(dead, dead.getAnimationTime())); }
+                    plants[row][col] = null;
+                    if(dead instanceof Cattail && getPumpkin(row,col)!=null){lilyPads[row][col]=new LilyPad(row,col);}
+                }
+            }
+        }
+    }
+
+    void freezeLawn(IceShroom source){
+        if(specialRandom==null){specialRandom=new Random(encounterSeeds.nextLong());}
+        for(Zombie zombie:zombies){zombie.hitByIceShroom(specialRandom.nextDouble());}
+        effects.add(new VisualEffect(VisualEffect.Kind.ICE_BURST,source.getX(),source.getRow(),source.getType()));
+        recordEvent(GameEvent.ICE_BURST);
+    }
+
+    public void throwImp(GargantuarZombie source){
+        if(specialRandom==null){specialRandom=new Random(encounterSeeds.nextLong());}if(pendingZombies==null){pendingZombies=new ArrayList<>();}
+        pendingZombies.add(ImpZombie.thrown(source,260+specialRandom.nextDouble()*90));recordEvent(GameEvent.GARG_SWING);recordEvent(GameEvent.IMP_THROW);
+    }
+    public boolean canDanceGroupMove(DancingZombie leader){
+        if(leader.isImmobilized() || findBlockingPlant(leader,leader.getX()-1)!=null){return false;}
+        for(int i=0;i<4;i++){BackupDancerZombie follower=leader.getFollower(i);if(follower!=null && follower.isAlive() && (follower.isImmobilized() || follower.isRising() || findBlockingPlant(follower,follower.getX()-1)!=null)){return false;}}return true;
+    }
+    public void summonBackupDancers(DancingZombie source){
+        if(pendingZombies==null){pendingZombies=new ArrayList<>();}boolean added=false;
+        for(int i=0;i<4;i++){BackupDancerZombie old=source.getFollower(i);int row=source.getRow()+(i==0?-1:i==1?1:0);if(!isRowActive(row) || isWaterRow(row) || old!=null && old.isAlive()){continue;}
+            double x=source.getX()+(i==2?-GameConfig.CELL_WIDTH:i==3?GameConfig.CELL_WIDTH:0);BackupDancerZombie dancer=new BackupDancerZombie(row,x,source);source.setFollower(i,dancer);pendingZombies.add(dancer);added=true;
+        }if(added){if(source.consumeSummonVoice() && zombies.size()<=15){recordEvent(GameEvent.DANCER_SUMMON);}recordEvent(GameEvent.DANCER_RISE);}
+    }
+    public void smashPlant(GargantuarZombie source){
+        Plant target=findBlockingPlant(source,source.getX()-1);if(target==null || !target.isAlive()){return;}
+        if(target instanceof Pumpkin){
+            Plant base=plants[target.getRow()][target.getCol()];
+            if(base!=null){destroyPlant(base,VisualEffect.Kind.CRUSHED_PLANT);}
+        }
+        LilyPad pad=getLilyPad(target.getRow(),target.getCol());
+        if(pad!=null && pad!=target){destroyPlant(pad,VisualEffect.Kind.CRUSHED_PLANT);}
+        destroyPlant(target,VisualEffect.Kind.CRUSHED_PLANT);
+    }
+    public void explodeJack(JackInTheBoxZombie source){
+        for(int row=Math.max(0,source.getRow()-1);row<=Math.min(getBoardRows()-1,source.getRow()+1);row++){for(int col=0;col<GameConfig.COLS;col++){
+            Plant plant=outerPlant(row,col);if(plant==null){continue;}double nearest=Math.max(plant.getX()-25,Math.min(source.getX(),plant.getContactX()+25));
+            if(Math.abs(nearest-source.getX())<=115){
+                if(plant instanceof Pumpkin && plants[row][col]!=null){destroyPlant(plants[row][col],VisualEffect.Kind.BLASTED_PLANT);}
+                LilyPad pad=getLilyPad(row,col);
+                if(pad!=null && pad!=plant){destroyPlant(pad,VisualEffect.Kind.BLASTED_PLANT);}
+                destroyPlant(plant,VisualEffect.Kind.BLASTED_PLANT);
+            }
+        }}effects.add(new VisualEffect(VisualEffect.Kind.JACK_EXPLOSION,source.getX(),source.getRow(),null));recordEvent(GameEvent.JACK_EXPLOSION);
+    }
+    private void destroyPlant(Plant plant,VisualEffect.Kind effect){
+        removeLadderAt(plant.getRow(),plant.getCol());
+        effects.add(new VisualEffect(effect,plant.getX(),plant.getRow(),plant.getType()));
+        plant.takeDamage(plant.getHealth());
+        if(plant instanceof Pumpkin){pumpkins[plant.getRow()][plant.getCol()]=null;}
+        else if(plant instanceof LilyPad){lilyPads[plant.getRow()][plant.getCol()]=null;}
+        else{plants[plant.getRow()][plant.getCol()]=null;}
+    }
+    private void animatePumpkins(double seconds){
+        if(lilyPads!=null){for(LilyPad[] row:lilyPads){for(LilyPad pad:row){if(pad!=null && pad.isAlive() && !pad.isCarried() && !pad.updateImitation(seconds,this)){pad.advanceAnimation(seconds);}}}}
+        if(pumpkins==null){return;}
+        for(Pumpkin[] row:pumpkins){for(Pumpkin shell:row){if(shell!=null && shell.isAlive() && !shell.isCarried() && !shell.updateImitation(seconds,this)){shell.advanceAnimation(seconds);}}}
+    }
+
+    private void updateEffects(double seconds) {
+        VisualEffect last = null;
+        for (VisualEffect effect : effects) {
+            effect.update(seconds);
+            if (effect.isFinished() && effect.isZombieDeath()
+                    && (last == null || effect.getAge() - effect.getDuration() < last.getAge() - last.getDuration())) { last = effect; }
+        }
+        // 最后一段死亡动画结束的位置，可能属于更早被烧焦、但倒地更慢的那只僵尸。
+        if (last != null) { rewardX = last.getX();rewardRow = last.getRow(); }
+        effects.removeIf(VisualEffect::isFinished);
+    }
+
+    /** 爆炸是范围伤害，绕过前排挡弹，但仍通过僵尸的多态扣血方法处理护甲。 */
+    public void explode(CherryBomb bomb) {
+        clearLaddersInBlast(bomb.getX(),(bomb.getRow()+.5)*GameConfig.CELL_HEIGHT,GameConfig.CELL_WIDTH*1.5+Zombie.RADIUS,GameConfig.CELL_HEIGHT*1.5);
+        for (Zombie zombie : zombies) {
+            if (zombie.isAlive() && !zombie.isUnderground() && Math.abs(zombie.getRow() - bomb.getRow()) <= 1
+                    && Math.abs(zombie.getX() - bomb.getX()) <= GameConfig.CELL_WIDTH * 1.5 + Zombie.RADIUS) {
+                zombie.burn(CherryBomb.DAMAGE);
+            }
+        }
+        effects.add(new VisualEffect(VisualEffect.Kind.EXPLOSION, bomb.getX(), bomb.getRow(), PlantType.CHERRY_BOMB));
+        recordEvent(GameEvent.EXPLOSION);
+    }
+
+    /** 地雷只炸同一行、附近地面目标，不产生樱桃炸弹的烧焦状态。 */
+    public void explode(PotatoMine mine) {
+        for (Zombie zombie : zombies) {
+            if (zombie.isAlive() && (!zombie.isAirborne() || zombie.isUnderground()) && zombie.getRow() == mine.getRow()
+                    && Math.abs(zombie.getX() - mine.getX()) <= PotatoMine.BLAST_RADIUS + Zombie.RADIUS) {
+                zombie.hitByMine(PotatoMine.DAMAGE);
+            }
+        }
+        effects.add(new VisualEffect(VisualEffect.Kind.EXPLOSION, mine.getX(), mine.getRow(), PlantType.POTATO_MINE));
+        recordEvent(GameEvent.MINE_EXPLOSION);
+    }
+}

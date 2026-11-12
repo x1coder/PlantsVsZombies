@@ -1,0 +1,874 @@
+[
+  {
+    "path": "docs/功能验收清单.md",
+    "sha256": "48f62e749cd3e528ed0501dbaccf1cd8b19aa227813b65b908426c228b61b689"
+  },
+  {
+    "path": "docs/十五天生存与特殊僵尸讲解.md",
+    "sha256": "d9db3cefbfe626f36190cbe539fcd0aed9bf0cb0af57ff446cfed95a010e75c7"
+  },
+  {
+    "path": "README.md",
+    "sha256": "9eb54517eda68abd63ba7eb45345666e8ac0ed1bf4f8b84242cb7cae812340f4"
+  },
+  {
+    "path": "resources/audio/gargdeath.wav",
+    "sha256": "a5146b79f8d8ef253901c92f83e97d8f61993d493519cb623013e71f15046ed1"
+  },
+  {
+    "path": "resources/audio/garglift.wav",
+    "sha256": "19bd4cc7e200e2257a7bc258e5502546a6170ae238570f56dc0bba597e402dd5"
+  },
+  {
+    "path": "resources/audio/gargswing.wav",
+    "sha256": "2e8534d698349aef60cc318fd31acc6600a7c9fd16be72f16ca0bcc8eec71be6"
+  },
+  {
+    "path": "resources/audio/gargthump.wav",
+    "sha256": "d393c874e98d8ab185a36346bc6073844ef2614118e4f8aa778680fa4e598776"
+  },
+  {
+    "path": "resources/audio/impthrow.wav",
+    "sha256": "0c690c6adb96348951f4fb286fc9d6c59bf4ba2d467b673b3d6231a12af90737"
+  },
+  {
+    "path": "resources/audio/impthrow2.wav",
+    "sha256": "bb3d001ab3530524fc4b8b26434a25a9935e12798fa6104067ddd8c99a3a6505"
+  },
+  {
+    "path": "resources/audio/jackloop.wav",
+    "sha256": "8b77b84a524f47a0a5b248200fefdc9b623709a5633483f5f84c7688c0f4ad13"
+  },
+  {
+    "path": "resources/audio/jackpop.wav",
+    "sha256": "fbde6c35428c8b29226ac805d0c519755aa134147a4af3b5da03a07d19736272"
+  },
+  {
+    "path": "resources/audio/jacksurprise.wav",
+    "sha256": "538814d61047ce5f580bb798167b77755b7b12561b6692cf2af3c52a2c00ccf9"
+  },
+  {
+    "path": "resources/audio/jacksurprise2.wav",
+    "sha256": "ebfa0f6ca27da8a3caf5dc0c527cb7bb4e01cf23307d07e750118963ed19de25"
+  },
+  {
+    "path": "resources/graphics/Actors15/fifteen.properties",
+    "sha256": "4201acb522e375639b99092dfc0891f4672d6ca646097014f17cb53dadb9963e"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-charred-back.png",
+    "sha256": "52e5a8c4a08251f344ff03553257497a2faa1625f7c8888ea379315c1da246ca"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-charred-empty.png",
+    "sha256": "bc920656db4c1c16ce2638f27d54b6e65a5ee011d086acbd355ba7975761147f"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-death-back.png",
+    "sha256": "c566997c5af1d5876503669fe9b12d90c183877082eea3129bbcd510f0c27b20"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-death-empty.png",
+    "sha256": "1926fac9a24b1d6d642617036c407c04868bd47ad6bb36a0cf7482325ce3bfb5"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-idle.png",
+    "sha256": "a1ef7fd25a37bf1e7be391f1a6459b831f8409c38dbd45f36140e82fe10a0e98"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg-portrait.png",
+    "sha256": "d1d3f97a14eec9a13be33bbe5d6d6e3e7414c455fe834521888c79a85d73b95f"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg0-smash-back.png",
+    "sha256": "6b124131215d2ae41cc824d72d63d49152929064339f12774d3490e30390f6bb"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg0-smash-empty.png",
+    "sha256": "91fc5b7cb391918d8b96c5a338561fdef0cb3e47d35b010d75b1b66bb6de31eb"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg0-throw.png",
+    "sha256": "6921d053534fc459b1421cecbbf7ffdae068a513de018e186e9a7cc2388626fa"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg0-walk-back.png",
+    "sha256": "4a8df91e49d5867d27db9ed7465ce7763322faf9e6d83bef1e4d2ef59d46666a"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg0-walk-empty.png",
+    "sha256": "ccd9876acd0516fc91c4ee886c997accba5c3628b648f77be51b65024dc50770"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg1-smash-back.png",
+    "sha256": "10b6302791c64f850edd850e73431b4d23c07939b0a66053994a1e05a4bda980"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg1-smash-empty.png",
+    "sha256": "11ed808ee6fb961a1b86453c4273f3dcadc5bd3cfee48176ba8877c7429cfae4"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg1-throw.png",
+    "sha256": "7cf7ae40c54c1b930836cbc2c13ea45e2c0e5ea9e51042232f4d620bbd54c8e1"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg1-walk-back.png",
+    "sha256": "f23f571896347c7c169288ff2dcba04c657add1216f7f7cd8546501f64721798"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg1-walk-empty.png",
+    "sha256": "19b7bb900973fb409511e4dceaa885bd383aa1e8089c0610b099cb965f261626"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg2-smash-back.png",
+    "sha256": "c2494e0d72b301e22c4885b3c717b69589e7b4a38e7a8892788991edc1b99e94"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg2-smash-empty.png",
+    "sha256": "12bfca28c86d5d1d2a96e639bed8f3f366ebb1e52284df8bf993cb2de613dcb4"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg2-throw.png",
+    "sha256": "400a36905c19770d761cee99f70a2c151ae1bc11e58b2de5f5334e37b0fe6346"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg2-walk-back.png",
+    "sha256": "9e4770af5c28f1c0cf6bee0cea56eac22fb37079753d8d65e0ce21dcfe524a4d"
+  },
+  {
+    "path": "resources/graphics/Actors15/garg2-walk-empty.png",
+    "sha256": "cc175becee0ed24809ad4f4ed47297c1c7340c46aff0f97f061a69eba4244829"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-death-lost.png",
+    "sha256": "ead56c32c13748c8a2cb1e426a4b71886386646ff1c824cfa599c680860c5268"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-death.png",
+    "sha256": "ead56c32c13748c8a2cb1e426a4b71886386646ff1c824cfa599c680860c5268"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-eat-lost.png",
+    "sha256": "82c94daf3777482cbae4f4fc196a828d19846710269a38c4661b3bd05064a0c8"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-eat.png",
+    "sha256": "4256397e3bdaa2d7f6a4f9b9d96756025a81e2375544cbabc918be6a7a591b57"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-land-lost.png",
+    "sha256": "45eab78b97893023a9dcee21b3a489ccf00ecfdc1f1837f585e1bafb83aca860"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-land.png",
+    "sha256": "6a5bd4a78c96ba932e4722174ac0fc867f20e802d9f619c3962d5a9fe496454f"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-portrait.png",
+    "sha256": "4258d96e6f02d2eac45848e62304c7903d77cac94ffee45b1da9bf05dde9a951"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-thrown-lost.png",
+    "sha256": "32f15483b9c50615a73c5f93e1fe576b193bfe731f5b86b0b0b2ed5f6797d483"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-thrown.png",
+    "sha256": "701037fa9e6013493adced5964f375f632adbe10eab423a207c9fce491f50efb"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-walk-lost.png",
+    "sha256": "f9eef338bb6fdd526cdc2721b8de016bce544d170c628d9903c3dc9bf64befb6"
+  },
+  {
+    "path": "resources/graphics/Actors15/imp-walk.png",
+    "sha256": "34265b745f3b38fc10c6a5c4eacd46453fa274dee5443cb4923ec9c31e9be362"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-death-lost.png",
+    "sha256": "98763fc8b025e8efd339e59c7f092613534f55661e8948702c8645d3733ae668"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-death.png",
+    "sha256": "98763fc8b025e8efd339e59c7f092613534f55661e8948702c8645d3733ae668"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-eat-lost.png",
+    "sha256": "565b4744e15f0f49c9311634410ef9dc1c3dddb69f915e003839a1f653ccc6e1"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-eat.png",
+    "sha256": "3e0a66b95449ea86b02e8cdb83a7936ad30622d1215c9993e06e38996fcc0faf"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-idle.png",
+    "sha256": "20a0a1f16157ed5bd37cd82f0f041e558325f4ad8976a9192b3f35a1bded9d4d"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-pop-lost.png",
+    "sha256": "5b2483ebc3f922a168f412f790acce6490d9d5960922e14e2b30ba0f890b335a"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-pop.png",
+    "sha256": "eddd30839894ecaeb2289a2dec1d7bf6a449e06014564bc7db258dec3e1d7cfc"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-portrait.png",
+    "sha256": "df15c03339bc197ed543bf81d69c259b42bba736d1cc6a256c865b3ed491557d"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-walk-lost.png",
+    "sha256": "d0b0d02921b1099146f756ed42858e0b27d8c1e75bdafa2e2b3fdd7269ecd8d7"
+  },
+  {
+    "path": "resources/graphics/Actors15/jack-walk.png",
+    "sha256": "268145d48e2a412b060f72efcccbd07637f0ac4b0525c8276ce9af1512f5031b"
+  },
+  {
+    "path": "resources/graphics/Actors15/Sproing.png",
+    "sha256": "98105cd1f12c0c76261ddb98db0b9b75a9cd6e3ffff00c0463a4a7dbeca2d5fe"
+  },
+  {
+    "path": "resources/graphics/Purple/BlastMark.png",
+    "sha256": "3e2b67bfddc9426a2c4b775352f02dccbc80d35871664223e0dd5e61f40f24c6"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-charge.png",
+    "sha256": "3dc4b8579a99911504da09c8d8e0102168446b501df5743284366b3eb7efb9b6"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-idle.png",
+    "sha256": "5a3de4819182633a4bf48bf3c1bcc50c14502032b9e91b8b745367eafa4061b1"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-portrait.png",
+    "sha256": "683e10a710ec816a80196a7176cc48a13a621d64249d5388585cf720896fd225"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-shooting.png",
+    "sha256": "dbac5a8a4707f653ff9353f9f682c5001cf7ef7a844a5c4766ff76d0644ab15b"
+  },
+  {
+    "path": "resources/graphics/Purple/cob-unarmed_idle.png",
+    "sha256": "ca07261ad8defc9c2d7dd3997843f1100943c941ac56ab44e72f4a42b5664834"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_cob.png",
+    "sha256": "08b652854444562397e285a1fd9ec513251f74734aa4537f7b2f508e0fd2d3b7"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_popcorn.png",
+    "sha256": "46bb113cf20c3781d1734d37cfc6820ca8219450d77ac6975d8a0f9301597cb7"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_target_shadow.png",
+    "sha256": "8c0381c26060696c1ce1d0dc613de7d46f06b1a7921bef8beba344361ea86ebb"
+  },
+  {
+    "path": "resources/graphics/Purple/CobCannon_target.png",
+    "sha256": "16376f21ea30d69537a637e6bb9597954014bbb3420c896e2711dc61972a9081"
+  },
+  {
+    "path": "resources/graphics/Purple/purple.properties",
+    "sha256": "74d2e9ff0066b65f94cd6b84fa58bf6b695a1f0aa1f3757757be8712a985adac"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-death-lost.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-death.png",
+    "sha256": "428b96baeabee7c7fc9e34ed42f155860c4638d23af3ae15a4d9940ac9f98e0f"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-gasp-lost.png",
+    "sha256": "4be550af1c8d9e726e9444c4f9b507e5178c2237122e6e72d0855e004598a306"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-gasp.png",
+    "sha256": "6a6f823b52a30c30f61a65a0426a848beb1b026a994f2a072d5ae23a609d9658"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-head.png",
+    "sha256": "d67203c1560eb7033394edf13483a9455875cdfc191e709718c8c2d4beac6285"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper-idle.png",
+    "sha256": "e147dc0065fb53d54097bb69c72b83c1bff36aac172d693e4b4b481f53eb93bc"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper0-eat.png",
+    "sha256": "581f78a970c570bc4e4ffa95129a33fed3e1e79e1b8caabbbec7b05b44bd97c8"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper0-walk.png",
+    "sha256": "c19feb9870a0437c0017a7ee8e89b6fb24bcc4a65ff8c80668c9729da29360ac"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper1-eat.png",
+    "sha256": "d108b0eeba7353f9a807e19f480b873f70bd3453a1d5924b344dcb58592fc6c4"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper1-walk.png",
+    "sha256": "5fd0135afbf780a0126507a569d8ec9fb268f716b94b364ad8ed531864909208"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper2-eat.png",
+    "sha256": "68476318aa01ff051967fcad10e8aed2cea3b378b9acec9fa2083fd42e7baf54"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper2-walk.png",
+    "sha256": "d6cec19cff3a92bf140f984e40e9388b97d3925ee79b822b97a60996ec397d60"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper3-eat.png",
+    "sha256": "6c247797a93141723a422650de17b204cff87a15934473ddb28dffabb3a5197b"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper3-walk.png",
+    "sha256": "f05c64723610d51a9d47ed4eddc51aef406b59a49ba1f8a3add682ed3cf1f07b"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper4-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper4-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper5-eat.png",
+    "sha256": "08b457c0733681f9e793ca2e1418b130115c39046143f69132fa57fe14cb5788"
+  },
+  {
+    "path": "resources/graphics/Purple/redpaper5-walk.png",
+    "sha256": "db8892be3772872c518c7c75aaa29c9ff4f3671c484def15c7d86e52e9fe70d1"
+  },
+  {
+    "path": "resources/graphics/Purple/SeedChooser_Button_Disabled.png",
+    "sha256": "1b829fab54001cdc452b38ab4a637978e64f991414f2aa5ff11c8300d18cf935"
+  },
+  {
+    "path": "resources/graphics/Purple/SeedChooser_Button_Glow.png",
+    "sha256": "03824d2bba0522845d67843b2fde10cdbef4c14d2faa71083269ebc0352deb65"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-idle.png",
+    "sha256": "be6724c296fb9f58ce71d84b0f57dad70e5df588e6abe79fb40bdc85fec21aac"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-portrait.png",
+    "sha256": "9766e24aef0fbc086eea42120d98f6c6aba62580a865a445915075a3ee771d57"
+  },
+  {
+    "path": "resources/graphics/Purple/winter-shooting.png",
+    "sha256": "3fbce93457e6c7753b492e70b615254e838778037ee1f8540a86c05a7445a536"
+  },
+  {
+    "path": "resources/graphics/Purple/WinterMelon_particles.png",
+    "sha256": "43952dc23ab9d34d7ceda8e4f092b6e2405405986d33a80ac5f30dead796525c"
+  },
+  {
+    "path": "resources/graphics/Purple/WinterMelon_projectile.png",
+    "sha256": "18d34e8df6b1024e432a9325d2e2631acb26b17e6e5eb8dd3fc800ffc04303cc"
+  },
+  {
+    "path": "src/pvz/audio/AudioManager.java",
+    "sha256": "1a16f2ffe1aae07e62f88ba7733549a89f987a28ea485413e188b503bf353813"
+  },
+  {
+    "path": "src/pvz/model/ActorGeometry.java",
+    "sha256": "d0438d75564330fb136a0ffde193581a3db16ab01b11537f4fc901596d8270e0"
+  },
+  {
+    "path": "src/pvz/model/CobProjectile.java",
+    "sha256": "82ef9c5ca0928ac67c3b0d2b24cefa5cc46a076b8541f49753963c4f1cb3eaf2"
+  },
+  {
+    "path": "src/pvz/model/GameModel.java",
+    "sha256": "18795fda32982b592f13293cc13366229731d6838c6d45ae714270173456dff7"
+  },
+  {
+    "path": "src/pvz/model/GargantuarZombie.java",
+    "sha256": "a901b71d06945a9899e81320129e7947a8e29fce73758355eb917bf0462ca7c5"
+  },
+  {
+    "path": "src/pvz/model/ImpZombie.java",
+    "sha256": "19ddfdc8517c4c9fcee6dd6a8ecddb84ed7e41c81909979835ce99fb2b1314ee"
+  },
+  {
+    "path": "src/pvz/model/JackInTheBoxZombie.java",
+    "sha256": "e8e9c5998109712e7113cfab9d9ad2798c963b686a7e32ed5b6d3acafa16e5e0"
+  },
+  {
+    "path": "src/pvz/model/WaveManager.java",
+    "sha256": "751ad70f258cfb07fc222d95b66c4a70c78604764e1ddc32d704260c485c2d8d"
+  },
+  {
+    "path": "src/pvz/ui/AlmanacDialog.java",
+    "sha256": "046f2fe6d779b631e09b306f8abaf30e5c50fc472b381db3904a49284202919b"
+  },
+  {
+    "path": "src/pvz/ui/GameAssets.java",
+    "sha256": "71d774e36a6a7c8d1eb1e85feff156a91c2d8be8683086cb53cf6cbf0b0d390b"
+  },
+  {
+    "path": "src/pvz/ui/GamePanel.java",
+    "sha256": "073d0e1e893b88119752269affed5513add9e3a497440723538a70f0b1a694bb"
+  },
+  {
+    "path": "src/pvz/ui/HeavyZombieArt.java",
+    "sha256": "680c7d573b7343d2befe01d1c2e954b493552545c1b8acf444c4e950307f1383"
+  },
+  {
+    "path": "src/pvz/ui/JackExplosionArt.java",
+    "sha256": "54c0419aaca438413e99b317e5ad1a5e210e1a711fe4d484c608bd919b05d2d9"
+  },
+  {
+    "path": "src/pvz/ui/UpgradeArt.java",
+    "sha256": "17cde9a1d7e14a90e9191059d30bfc209b28311b630545e14854c1323dd0c202"
+  },
+  {
+    "path": "test.cmd",
+    "sha256": "386f4dc96125e496b6d49595d9e32be1e153e34703dd5194a860867900a330f2"
+  },
+  {
+    "path": "tests/pvz/audio/SurvivalFifteenAudioTest.java",
+    "sha256": "1dc1f5a4ee02fd01dbad6d511a83874776e2beae43e985fbe04653f03843ca56"
+  },
+  {
+    "path": "tests/pvz/SurvivalFifteenTest.java",
+    "sha256": "5543bfbf33e5eeff610d313bddefe5b9ad098e775e3c97267f4834d2f2a8b155"
+  },
+  {
+    "path": "tests/pvz/ui/SurvivalFifteenPresentationTest.java",
+    "sha256": "d801d4d8d9aebfb7d048f2ddd775bd748c012f9f71897f0a3ec05c66a58241d9"
+  },
+  {
+    "path": "tools/BakeZombieSprites.java",
+    "sha256": "6774866c0d51d6eb2f1905c7b0ec3081bf632d23bb9a8c2a51963fbc89effa3a"
+  },
+  {
+    "path": "tools/survival15-reference/boing.ogg",
+    "sha256": "563176fbe69eb430436cc451d8627107b907ad5a2d75f46a7da9a9452b5ba594"
+  },
+  {
+    "path": "tools/survival15-reference/downloads.txt",
+    "sha256": "829fd8b0ceb431dc6d64249e3092c352c1f24cd54b6395a3021ed7d872114aa0"
+  },
+  {
+    "path": "tools/survival15-reference/gargantuar_thump.ogg",
+    "sha256": "9fa4e6ccb94a4e4540fb6b2e2f53dd7b5a8eedb4eaea3d949c6ceb093556ceaf"
+  },
+  {
+    "path": "tools/survival15-reference/gargantudeath.ogg",
+    "sha256": "1c71cdab0792550bc15b42d829d1428c479ee80cadd7c904e82d02420a2fe300"
+  },
+  {
+    "path": "tools/survival15-reference/imp.ogg",
+    "sha256": "e25ae8a59f2460c3d324f1d21d1e50a33bc1b89ef9cfc11651cfa4c1141d532d"
+  },
+  {
+    "path": "tools/survival15-reference/imp2.ogg",
+    "sha256": "1b650907ff70ef56e05e0143d26bc661ec4837242379e8b90bbfef1e4a1bdd96"
+  },
+  {
+    "path": "tools/survival15-reference/jack_surprise.ogg",
+    "sha256": "d38102fa13b5692a2775033318430960cf511b26ba46ed73d72e8d517426798f"
+  },
+  {
+    "path": "tools/survival15-reference/jack_surprise2.ogg",
+    "sha256": "57d2faedf5d28e9f21ec46663b421bf721788f7d5e140bf1736bc85ee0446403"
+  },
+  {
+    "path": "tools/survival15-reference/JackExplode.xml",
+    "sha256": "23e95f16fa23fe91a5a816419863e7b42476fe6c71e3015ff2c480f59154b413"
+  },
+  {
+    "path": "tools/survival15-reference/jackinthebox.ogg",
+    "sha256": "e5e33c70e3ceb8d6d795ed7ee80c375615c4a49688ea5bfbfe640f15dc2fd188"
+  },
+  {
+    "path": "tools/survival15-reference/lowgroan.ogg",
+    "sha256": "2738c30ad580309fc3b0107300af02807fb101172c254ace47aee99dc85e07b0"
+  },
+  {
+    "path": "tools/survival15-reference/lowgroan2.ogg",
+    "sha256": "1bda96c503a33a21ed78bb8543a462c8b589c10b9adf206eb578931b884bb0b6"
+  },
+  {
+    "path": "tools/survival15-reference/SOURCE.md",
+    "sha256": "440075049de78fdc09fb63b1093019404f2852fb5db08913153b417646e4a8d5"
+  },
+  {
+    "path": "tools/survival15-reference/Sproing.png",
+    "sha256": "98105cd1f12c0c76261ddb98db0b9b75a9cd6e3ffff00c0463a4a7dbeca2d5fe"
+  },
+  {
+    "path": "tools/survival15-reference/swing.ogg",
+    "sha256": "2fb1510d6e5196eeac25fb03cd8bc42a72ec7c7f3fa4572a0159ee3bb9f954fa"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_arm.png",
+    "sha256": "d2b0f570dcd35e934f6b69a7d55428900160ad9c1aae3630d51731e6b520a523"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_blink1.png",
+    "sha256": "78472691acf9b5b82169bc15240780853035a10ca5b393a7fbfdb87917551dbe"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_blink2.png",
+    "sha256": "8b373505150085f3bdc069b173bee05696beacf4590083f321c719ad7d7e2c9c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_head.png",
+    "sha256": "9a29407b35d8862af2da3c8f328e4999a9bdee0022bead886b9c3691d9002fcb"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_impblink1.png",
+    "sha256": "d42ec23e7b6fb40f831c94c5e35377a8ab94a7c192395d5bcdba4eaf265fbc2d"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_impblink2.png",
+    "sha256": "df38b2aa77a7eb1d1a5ae69df227e0523d4e7bdc018a06bfabb9a2e02b3507d1"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar_imphead.png",
+    "sha256": "174a0131cf3754c5a5b99060067e4fe5ef1957381d588fdc0d4557806bd198ea"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar.reanim",
+    "sha256": "d355143f85bb745946665cfde77dedc3c990fdcaf838ca2b0364d1008d428606"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar1.png",
+    "sha256": "66d9c27d02ce615acbd8d6e6de38f1a291d9be080ac84ec52c94623818311c53"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar10.png",
+    "sha256": "05afb798a02f2ee72beec3f97b7c96ce35ae33211b1d0c6e00c8a60f30c0fcc0"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar11.png",
+    "sha256": "82cb1cabba31c4b59bbf59b7099e4a28dfdc4b582bd5ee3ee8e027b612ba063e"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar2.png",
+    "sha256": "f94f8796baa19267ab3aa9b40553dc2f7490f341bc7a74e56ae83b5a48bd2d83"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar3.png",
+    "sha256": "0cfbb8d6c195f8f817b28a4533c1de3c69a2e52ea5c905d76e0544f9dc9a24a5"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar4.png",
+    "sha256": "01e471980fd9957e8a9b2c51a97210dd86a779c98b90c8c22bfed1e3288e644b"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar5.png",
+    "sha256": "c15786ef8f84c62c200d1603e9f22b5549159719fe5eab745dc636c923571719"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar6.png",
+    "sha256": "ad9ab33d8d306678aad03ff63a7df558b3a9237bd96f63df536a170574bb60ed"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar7.png",
+    "sha256": "5da1f99e1240243e823c462a30afe9c8fed83454c9127cce92a6c00194f8a54f"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar8.png",
+    "sha256": "ca2e2fe57e86f8e519c1847f05fcab5c5eb85e4d6d28c1394a3526bf7367212c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_charred_gargantuar9.png",
+    "sha256": "280a41c6b1cea7642790b34be156a911ad44cebf649e6f86db53c763f71212cf"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_body1_2.png",
+    "sha256": "f8a4c41d9e7b0c1e1038bc59a2608c066d64de6a419ea00a7a9994a53d965cdf"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_body1_3.png",
+    "sha256": "7f05295770af48e8d61c26f406eb41a2bcac90dfa64f0c3061d99b87d26e7c20"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_body1.png",
+    "sha256": "9903ed5d57ae54d09d2fdba5be38d614d95f2cd9b2f668a7a4db9a86b55467a8"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_body2.png",
+    "sha256": "aaf4280b9049b762374b7179b6570eb4bba47a5a6e2d7ad5d3f4d6bba614622d"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_duckxing.png",
+    "sha256": "8e4e3070bac6a5356ee9626c3121d3a1bbb4e5c5e9ac29374e0ee941d3542b75"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_foot.png",
+    "sha256": "b64db52c50471c798300c075ef2132eb378a62e8c7cebdbf370b3013a4bbb9e9"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_foot2.png",
+    "sha256": "043d39618d5bf5e75c515ae339481fa6428de8c52802d13a4feb7978b959d926"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_head_redeye.png",
+    "sha256": "63a87c76d88d69a76503d0530be4ef185c40a28d1caf445231d4f901ebd52ae6"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_head.png",
+    "sha256": "f2c94e8aa7a04b56899365b076dac233e8e8794a0ff50ef489c857a630c204b4"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_head2_redeye.png",
+    "sha256": "79ddfd38ee12f1835e3aee1033ccac811365b3f65b5add330a95b2abefc940bc"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_head2.png",
+    "sha256": "11ca105ef81ce30982ca84353450cf846ba90f24b137785b62c175e0711ffd8b"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerarm_hand.png",
+    "sha256": "f2af71433525cc69f3df3b0db53142fd3b75b77bd539d4a74f2910fe8a0521f4"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerarm_lower.png",
+    "sha256": "f8f237332429de83822192e3f2805770e24bb4d3d6c29d42b11ab610ff55db2c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerarm_thumb.png",
+    "sha256": "26db7d50ce0d80be17ebc8dd65218fe98f06381bc475990a01b934f07e999111"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerarm_upper.png",
+    "sha256": "b6fecb0d5e35a55d32d051711f5b39ca88cab2e3a59debed196bb072abd64f03"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerleg_lower.png",
+    "sha256": "956f8b372e98c480cf8a797b1defbb36584d9a10ec6b57d63868529c44a9ad06"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_innerleg_upper.png",
+    "sha256": "18a238bc26d93b7f640d6bfc8e9fe382c7e4789bf4c26cf84b23ba6add696929"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_jaw.png",
+    "sha256": "36b2a1aab581b7bd4a5076c8cad14aed3dff26623d559e64c473614fc74cb2e6"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerarm_hand.png",
+    "sha256": "f6e4c49666b5c17eb4a7735ff562c6b543bb967761779eb230feaa470ca9ed25"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerarm_lower.png",
+    "sha256": "5db87d945ead8e03c102ee364db429969955f2f2e0672e349a88330573a5938a"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerarm_lower2.png",
+    "sha256": "e99f877023f21a5679bdfc072958e3675723e63b5ea64e8f197f63d54350b37b"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerarm_upper.png",
+    "sha256": "6026525eff0e46bad2f828244b4bd13842e13eed1f7bb5b134cafd7f9a0507a4"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerleg_lower.png",
+    "sha256": "b2bb27f76633a2d554d7e672ed58fa72592452e9d7e9d3d3d11120a092d891fe"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_outerleg_upper.png",
+    "sha256": "56312317bd09d78f40e439c777c88dd3c3adb9f5f2bd43586bab74f272aecacd"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_rope.png",
+    "sha256": "da0fa7af56aa09a2360b4f419175aa78ebb2ff62e42a95363a08bb2705f277b7"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_telephonepole.png",
+    "sha256": "c23092b732a501b9e3cef841d8c23dc708362cc6396cbd3ad96e507880fe1149"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_trashcan1.png",
+    "sha256": "89a907a3aed16c9448b14d41f382b9986ef5217db9161a190c805b38b6721dae"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_trashcan2.png",
+    "sha256": "2e066c2dcda2c5f2bfbad6095ff9ff3cea77384c10945936e27e1d00965b2ddf"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_whiterope.png",
+    "sha256": "0f2dfa9b6bed3f938363f966f22ca587d0d651356416d38be85bb5d1cbd7de18"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar_zombie.png",
+    "sha256": "ca16250bd0ebdd05f746683e85011fbdc7f2ebba0e3c0731e8f5ab11d3c9f73c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_gargantuar.reanim",
+    "sha256": "4b51097c66a302b1528af1651b2152d5f37cd129d04c88cb16f27d43a99ce030"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_arm1_bone.png",
+    "sha256": "6e83af80eda839ba4f6bb61865e4c4699e96781d600e5e123262c0296e741b86"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_arm1.png",
+    "sha256": "9bdd415cc1c4aa4a2a3ef6e2dfe9b3f969d41d657599fc9e39ada38e23e963c7"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_arm2.png",
+    "sha256": "9da497b6ac9261f08587760b5b73fae88cca5231fdf285929d05e88130df0362"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_body1.png",
+    "sha256": "ed9de28297a5157dd7270a67450baabf0d9a8393229deb9b1a5ce22c6a5449ee"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_body2.png",
+    "sha256": "183b2715bfe0e73e6798bfb4eaaf2210044c86db05d6922fe18749f1371c2d73"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_body3.png",
+    "sha256": "e95f4e1f2fef584c6f2d3afe351885affddbe296319a2978e0ac26e373fab197"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_body4.png",
+    "sha256": "087fee4d97ad27abe086aa841228e163804ec99dd82cc87da20e732fa2fbc790"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_head.png",
+    "sha256": "c7bcba56b4d9b2534e949b3ba4de40738cd0e5d10c5727d4548c628af928a58a"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_innerleg_foot.png",
+    "sha256": "b71b85ae4ca5534dce70c8e40dcdb7f5182d167f2c6e9382f0f3c6d713b3d5f8"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_innerleg_lower.png",
+    "sha256": "4fdbf2cffae168e191398a3a96dd6c411756ff8d122a58eff7d644c3248f44cd"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_innerleg_upper.png",
+    "sha256": "efd1fc3f3c08a80b3888fbef75f3ca17dfe4485907dc39b566c2c82bc59ccfbb"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_jaw.png",
+    "sha256": "c7ccae6fd989c98480453832e868b63bcc4ea1ab32583f064223ae299b975d6d"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_outerleg_foot.png",
+    "sha256": "394476c5a303cb73f2a6354792908b539b33f316b670b532c2f03d46f7a05f60"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_outerleg_lower.png",
+    "sha256": "bb6dd4cf635be8bd09bf7105667b63d30c789448ccd884bcc30aea5fe1a63bfc"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp_outerleg_upper.png",
+    "sha256": "c54832317aa95c554af409fcdb14b542f31e1745fb01f498216a28dab0f2a4d7"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_imp.reanim",
+    "sha256": "9552d5a911ff907889e3a1f4de75bff11d1fa6960a9c2dd01f231c49907a4c64"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_belt.png",
+    "sha256": "46b029908977a7f5c3190341189a3dc1eff8063c70c9bd129e8a2346a7ea7860"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_body1.png",
+    "sha256": "256a875de20c66be2979bc327a2b6a08bf81170b087048bc490606f85269a1cd"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_body2.png",
+    "sha256": "7c168a5e09fda20305b951380c80f133b8c1a732add0181302925b71767c2328"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_box.png",
+    "sha256": "d4fade2da5131b5be06435c0a91e730790c1a468fa99b858bccb3e94198fb3c4"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_box2.png",
+    "sha256": "26abcbe9a58b869958c39973419d565c995f8481edbcca294d1b41170656a730"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_clownhead.png",
+    "sha256": "f2eebdf481f809d282f105963afd7085b7208c1fe431e2c2837f246a3ee5516f"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_clownneck.png",
+    "sha256": "28fa491d88991fd45e368aa36e943f44d3ddb8f3f70c70cdc716ad1ff17d3543"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_handle.png",
+    "sha256": "030036f9117480efc3b753399dcd4e92f5d575480decf4969729408019d5714d"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_head.png",
+    "sha256": "15619cdcf72248e53f60f4200387b443271b90c7393c73fde5fc0dd7f98d17dc"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_head2.png",
+    "sha256": "8c73796a314b6fabaa7b3b431ac145f727327494d565a8c0c6c3f0295fe1f053"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_innerarm_lower.png",
+    "sha256": "5d80513b79e52895d08a4f9827805548267c30321f8ce57d6484c1e219186490"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_innerarm_upper.png",
+    "sha256": "56c407868af70b3467f7044d75c2aa0f5cd425d74cdf4b9209f2ead5df2f3898"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_innerleg_foot.png",
+    "sha256": "4acc0c4fba06331be93de44d7c21477f1193f5d2f606a2ca390a03d5383ee40c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_innerleg_lower.png",
+    "sha256": "b90d016a75cd5bc125db7b63a9f89eefc36a770107b131da739b3f5636bf52dc"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_innerleg_upper.png",
+    "sha256": "ec8007e593d637e0275578358a4ad191e1e37dc7c803b332a6d8a3a37445d7d9"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_jaw.png",
+    "sha256": "bb4b97b819d3c71a9093023f29f18d1d7fc21960b885cc8eb7cf2868117b8f5c"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerarm_lower.png",
+    "sha256": "ba055c3b7b6898935da8b73b4ea1489a130c1b1d29ea3ad328d2511831358289"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerarm_lower2.png",
+    "sha256": "f9b339c0eaf60211b45e68a7b6e22a382bb96724c026892688060120319d74bc"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerarm_upper.png",
+    "sha256": "17efb0ec1f399062b6174d866b29af19fe6502d024bc06053d04d04c38b442cd"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerleg_foot.png",
+    "sha256": "868bf6ed8571e8ec77a58233c68e3ad6f62f85f074999f1cf00c94c1c2dee3e0"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerleg_lower.png",
+    "sha256": "ad6258c55049061e8ad46f2fb4370d76519571b038cf673a34f87df1a45ca113"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_outerleg_upper.png",
+    "sha256": "15f6cb23b101b220ff1f83467e346086cf2d63f2326d1ddf99085f31d97ac7c6"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox_twitch.png",
+    "sha256": "91d67eb486d4b51a5e0e9fd52fe7e5b8ccdb558a47fe6654cc18d6c9dc9e2b42"
+  },
+  {
+    "path": "tools/survival15-reference/Zombie_jackbox.reanim",
+    "sha256": "86419f7941bfccc28837c2aa0b47a064082acab085408f7605e9077a9dd1f871"
+  },
+  {
+    "path": "tools/survival15-reference/ZombieJackboxArm.png",
+    "sha256": "650498385bbfbc7a58ed1adb800bf36cb0e0b035f5fff83a652b96d17034990b"
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "path": "tools/death-reference/AwardPickupArrow.xml",
+    "sha256": "43f6195f55a2d9d1bc1ac7b42bf9c0d998d4ed76636a408f0db64a7a174516c3"
+  },
+  {
+    "path": "tools/death-reference/ConstEnums.h",
+    "sha256": "790e757aa71ba12f8b42c85d4390867b65ebc6afa320f4ef0384fc0c17188050"
+  },
+  {
+    "path": "tools/death-reference/LawnMoweredZombie.reanim",
+    "sha256": "42faf6673cc01f0696ad22c2064b65f2badfc9508f65111123c6471018d78877"
+  },
+  {
+    "path": "tools/death-reference/MowerCloud.xml",
+    "sha256": "798b123d4c6903ecf0cc585cb12d2c851bf1b7086ef9ba435fec838d8ec9db20"
+  },
+  {
+    "path": "tools/death-reference/MoweredZombieArm.xml",
+    "sha256": "87ffd6ceff3ae4ec04849fadd12f34c8b6698711d37a007b7ce0234e760db849"
+  },
+  {
+    "path": "tools/death-reference/MoweredZombieHead.xml",
+    "sha256": "d4ad10b69b82ab194aa977f371240e76f5de6da39f1186e3c690cac5ec63fb55"
+  },
+  {
+    "path": "tools/death-reference/puff_1.png",
+    "sha256": "8a9dbad77e5d50fe167febe90b81a723bd5ffcfb4dd056ef3a9c2040c3e2765e"
+  },
+  {
+    "path": "tools/death-reference/puff_2.png",
+    "sha256": "6f32470ce57c90aaec4bba69cc0a557a15b46b25956821cbed4c5ee1cdac1e46"
+  },
+  {
+    "path": "tools/death-reference/puff_3.png",
+    "sha256": "c898dab791b75fa4672604d0e2fc53eca14577fb1cf8a3c287a1a688becc72b9"
+  },
+  {
+    "path": "tools/death-reference/puff_4.png",
+    "sha256": "66b83d45f8db68da1b91bcaac76d0ee071e8808c124f5e1e9fc3b05f6caafcdc"
+  },
+  {
+    "path": "tools/death-reference/puff_5.png",
+    "sha256": "f30024302ed68d6a2b0051fd795581c88606ab2e2ec002da069d6c2a20296055"
+  },
+  {
+    "path": "tools/death-reference/puff_6.png",
+    "sha256": "768af4a35314f34f8c0adfac6e31d5cee04f3ebbd15a9a4d49a069e5dd70e3c8"
+  },
+  {
+    "path": "tools/death-reference/puff_7.png",
+    "sha256": "4b365bcae1603acce3a7c4e895c4780c76dd980fd2600eb318c887ca098a8c29"
+  },
+  {
+    "path": "tools/death-reference/Puff.reanim",
+    "sha256": "78c446dd6f040edb2507573cc56861262f4b70211bc5fd982ce6b1b1dc82037d"
+  },
+  {
+    "path": "tools/death-reference/SeedPacket.xml",
+    "sha256": "57b3c8515b41841d92566243f87a13c441a8220c8d1fc9f854cb3e34608c5cf9"
+  },
+  {
+    "path": "tools/death-reference/SeedPacketGlow.png",
+    "sha256": "bece09b54f1c9d534ffdf213dd441e4a524f9809287cf17877763104a2d949fd"
+  },
+  {
+    "path": "tools/death-reference/ZombieArm.png",
+    "sha256": "de2c24d35e61ce005ba871cb045d568042ad40a0d6f17c2c874768034afa0b92"
+  },
+  {
+    "path": "tools/death-reference/ZombieHead.png",
+    "sha256": "5978ac33acdd2037164ecee0e49bc93a42f2416a828b150ac7db043191b70045"
+  },
+  {
+    "path": "resources/graphics/Death/cone1.png",
+    "sha256": "7056e4535348f06ee1b507adf0b98c8465117d6d41a55b3265e2856fa19f799e"
+  },
+  {
+    "path": "resources/graphics/Death/cone2.png",
+    "sha256": "34bdd357c61f7850ff138b84a79e828b1016c256828c3d79103ffd2149836e66"
+  },
+  {
+    "path": "resources/graphics/Death/cone3.png",
+    "sha256": "c3ddcd5c85ec9d96b60d26835a843e7fd074e41466ff9da323b00e8baf111367"
+  },
+  {
+    "path": "resources/graphics/Death/flag.png",
+    "sha256": "9d4ffe186dccff3d8324440d7155b5bb43653b1fa999cdc0a8bdb3c1c1518bde"
+  },
+  {
+    "path": "resources/graphics/Death/mowed.properties",
+    "sha256": "f82bfb2163e5ed731e78bade22bf66590f67ede2eca5ffe1755ee674f76cebf3"
+  },
+  {
+    "path": "resources/graphics/Death/mower-puff.png",
+    "sha256": "9115eef6f8f2ba3d6fbe141799128e3128b31aaf2e02830cc8b8ec26e0d503f8"
+  },
+  {
+    "path": "resources/graphics/Death/pole.png",
+    "sha256": "58ae9a35fcf7b8f11ea5c74864de456805a23fd225f75d3761c3191c69edb155"
+  },
+  {
+    "path": "resources/graphics/Death/ZombieArm.png",
+    "sha256": "de2c24d35e61ce005ba871cb045d568042ad40a0d6f17c2c874768034afa0b92"
+  },
+  {
+    "path": "resources/graphics/Death/ZombieHead.png",
+    "sha256": "5978ac33acdd2037164ecee0e49bc93a42f2416a828b150ac7db043191b70045"
+  },
+  {
+    "path": "resources/graphics/Screen/SeedPacketGlow.png",
+    "sha256": "bece09b54f1c9d534ffdf213dd441e4a524f9809287cf17877763104a2d949fd"
+  }
+]

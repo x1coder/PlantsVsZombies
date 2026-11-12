@@ -1,0 +1,166 @@
+[
+  {
+    "file": "Coffeebean_eyelid.png",
+    "sha256": "5fa05a109f88bc4b8c34b3ef2d6a666d1458f148bfcf67e9eb3e3231ea3a4aa5"
+  },
+  {
+    "file": "Coffeebean_eyelid2.png",
+    "sha256": "85c9be7010f01e4332c1003a9343fea490dfd63c464c709bec5fc3e71715f4c0"
+  },
+  {
+    "file": "Coffeebean_eyelid3.png",
+    "sha256": "744a7345e4dbd0ec3a5118fff215975065915f6f1287f9fbdf4a5c2dfcee69c5"
+  },
+  {
+    "file": "Coffeebean_head1.png",
+    "sha256": "8c95151404a675184b5180fd416961efd6bbf993f4b8956d94abfbe02c3473ce"
+  },
+  {
+    "file": "Coffeebean_head10.png",
+    "sha256": "c3d8c23778d5b0d79e51cb5fb029f8a41ddec29464071af921287087cf3faf12"
+  },
+  {
+    "file": "Coffeebean_head11.png",
+    "sha256": "82cae28864fb7784377d0d5dcd9ab8d38a867fd14b5d2775e91740c229b436bf"
+  },
+  {
+    "file": "Coffeebean_head12.png",
+    "sha256": "f45fabd622241a9888dbdb63dfc79310b43b608fdc5350c403b351bb69ac559b"
+  },
+  {
+    "file": "Coffeebean_head2.png",
+    "sha256": "ba00eff827a86ed794b406cb734c9dc573583e65395e43428efd9ebde0bfbc1f"
+  },
+  {
+    "file": "Coffeebean_head3.png",
+    "sha256": "13844ca7b4ec1f9150535da6ea0ed46d46ae1808c364bbf2b631d21bb39e57b9"
+  },
+  {
+    "file": "Coffeebean_head4.png",
+    "sha256": "5710e22e6755369554a79204c0e2511c652010b1fdd9d601495ab01a4fe2f722"
+  },
+  {
+    "file": "Coffeebean_head5.png",
+    "sha256": "49bc35faba8f827862f462de72b4b63172c4828b3608f21c1a4b4245ffa47d58"
+  },
+  {
+    "file": "Coffeebean_head6.png",
+    "sha256": "d092c6911d8e0ee06da643a625b6683d5dccd09852abf107bd2f29e4188cc852"
+  },
+  {
+    "file": "Coffeebean_head7.png",
+    "sha256": "eb77a5f969ff1271b42de38fbc503503e71de87c3222e3f3ec03138fc1793768"
+  },
+  {
+    "file": "Coffeebean_head8.png",
+    "sha256": "749718fa8be9212cdf5676e4612a94fb01355c2d5c6912c9e5c177726cb17f3e"
+  },
+  {
+    "file": "Coffeebean_head9.png",
+    "sha256": "8512f0f9b8aba207d188dc46de78ba6cda599341331aa5668010d2d4a6f58f16"
+  },
+  {
+    "file": "Coffeebean_leaf.png",
+    "sha256": "678b76fdcd26409847d8109e3763abc88b73f4281ef737e759c47457a9bbca36"
+  },
+  {
+    "file": "Coffeebean.reanim",
+    "sha256": "69fce9b1eca0a2c3ee67247abd808f71c1851933990ec74dfc15c20ede854cf8"
+  },
+  {
+    "file": "FumeCloud.xml",
+    "sha256": "3d40a22141f4b4559fce7c5b0b321c833e7f6688275b184caa1a549149876d7c"
+  },
+  {
+    "file": "FumeShroom_blink1.png",
+    "sha256": "b42d259aea5ecc041232f5e67cb83984dc1d2a5dc86bef511fa05bd11e020d96"
+  },
+  {
+    "file": "FumeShroom_blink2.png",
+    "sha256": "12c0afc0f0a392555dc21b62aae0536d0c81119cea97bd479c37830f8158f6c1"
+  },
+  {
+    "file": "FumeShroom_body.png",
+    "sha256": "7ed9351e106bc965a890dd240c9a191dae79cee38ecfee81c06b71275e3eacb6"
+  },
+  {
+    "file": "FumeShroom_head.png",
+    "sha256": "937b86792b9da31615d64772b8566803ef1e968a16cd4ac1f2a2ed0e12226723"
+  },
+  {
+    "file": "FumeShroom_spout.png",
+    "sha256": "1cbd7fd3576ca3fadad89c6d08b6ba6fda8fb66bce79c3e9d3400999dc4bed17"
+  },
+  {
+    "file": "FumeShroom_tip.png",
+    "sha256": "70a1c2e94de8eb4cf21d8e871df61776601806db84d5b86e3e927a25f6fca735"
+  },
+  {
+    "file": "FumeShroom.reanim",
+    "sha256": "6b0d71e3d5f1c0ca4dc5bbddfb244adb7f778ff0cb804f81ba12677cec4f2b02"
+  },
+  {
+    "file": "GloomCloud.xml",
+    "sha256": "ee9537aa83ca2c8d20016a6e00443d5d4f1dfc48b50b44b7f80d4b38bec2f11f"
+  },
+  {
+    "file": "GloomShroom_base.png",
+    "sha256": "fad8d76344fc879276e7ec696cf608fb81dad1840fd4635f97db9c17702a7403"
+  },
+  {
+    "file": "GloomShroom_blink1.png",
+    "sha256": "64a822e4f36ab3deeacf16cf5decc2cf4b52e2851c667410832151fc84433934"
+  },
+  {
+    "file": "GloomShroom_blink2.png",
+    "sha256": "bd5f20212c4b963ace994cfbd497c9ad55e17418548c247359cba20a816c1702"
+  },
+  {
+    "file": "GloomShroom_face1.png",
+    "sha256": "7d160d83ac1f20dcad019b934778e940912d9634553acdbccf6fcdf59a4691ff"
+  },
+  {
+    "file": "GloomShroom_face2.png",
+    "sha256": "e3d3f56d1e0e314789dc7ac89b10fec43b6d897431f17fd3fa35f570b2a24f7d"
+  },
+  {
+    "file": "GloomShroom_head.png",
+    "sha256": "b7fcc8ade3812f3e7f037526f86c01f50855a2482f11831f1091897a6a01ab78"
+  },
+  {
+    "file": "GloomShroom_shooter1.png",
+    "sha256": "4105bb75298c0ee28bd45a6f31b79fd46c3bcb8ea0ca69c0715248ad0d356c64"
+  },
+  {
+    "file": "GloomShroom_shooter2.png",
+    "sha256": "3f4eac28e83974430b5cf56bff5599aee7dd8591073271843176bd9747f350b1"
+  },
+  {
+    "file": "GloomShroom_shooter3.png",
+    "sha256": "af92fd99078ddb3031d0fe6c03e0986673ab8651a191572104ce7935cf58551d"
+  },
+  {
+    "file": "GloomShroom_shooter4.png",
+    "sha256": "06e13d914c42c31bc43791e9baccafa089b98d1c1c55796da071a7650a37b1d2"
+  },
+  {
+    "file": "GloomShroom_shooter5.png",
+    "sha256": "75bc972974cef39477c104d9b8f60a19737d0de4068c73b35ebb9aa9b5869dda"
+  },
+  {
+    "file": "GloomShroom_stem1.png",
+    "sha256": "7e2c51d72a33e697bfe8a1bc9f66cabdf5abae7836d09cd490709ec5cfd2cbc5"
+  },
+  {
+    "file": "GloomShroom_stem2.png",
+    "sha256": "b37710e7f1330a380bddd2288ab8bbf778f91aa8c499d8cd70d586d68f51b461"
+  },
+  {
+    "file": "GloomShroom_stem3.png",
+    "sha256": "607d3ba9218962b0fe699c56d82823a9196173fb41eba2a331f3688ee6fd9076"
+  },
+  {
+    "file": "GloomShroom.reanim",
+    "sha256": "0d581425268f100e876efe5ce5125f020202af76b82c8bc8de16881b6c14b825"
+  }
+]

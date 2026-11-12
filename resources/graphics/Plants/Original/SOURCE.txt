@@ -1,0 +1,4 @@
+Historical full-character peashooter atlases are retired in tools/retired-plant-atlases.
+Active rendering uses only graphics/Plants/Peashooter/1.gif with PlantArt's idle sway and head deformation.
+No idle/shoot atlases are loaded or overlaid in the running game.
+See docs/植物动画与两次大波讲解.md.

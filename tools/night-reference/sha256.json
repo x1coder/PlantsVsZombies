@@ -1,0 +1,146 @@
+[
+  {
+    "path": "resources/audio/shroomgrow.wav",
+    "sha256": "8d042a57282d612ae73d58988e691e5c81045ed9005f5e4a1d00077b04fe94be"
+  },
+  {
+    "path": "resources/graphics/Cards/card_sunshroom.png",
+    "sha256": "49a973c93dc1bde3e5e8a8a842a5ea6df9db26d8da87a3167389a5bd280540e0"
+  },
+  {
+    "path": "resources/graphics/Night/background2.jpg",
+    "sha256": "97deac6d25b295c92f3600b8848fabed83c3d1c6529e8dc4575094141f12d93f"
+  },
+  {
+    "path": "resources/graphics/Night/night.properties",
+    "sha256": "61ccfeacfd3a9e55de33e25f8bff8ff0cdcd1fb5aa094652c8dcbee146cd0299"
+  },
+  {
+    "path": "resources/graphics/Night/nut-portrait.png",
+    "sha256": "4f63ede701e16e708e896bb22eadecf414de7773e8df4fe837592bbbe7ee5dee"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-eat.png",
+    "sha256": "2181604745e00e5763936a1a4e7b85d5bc8e883ec1c58488e185fab726227e25"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-idle.png",
+    "sha256": "b890ef877370aadc16c5cc1934f74ef00296bcfe6e7718c195b4a082775c1b62"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-walk.png",
+    "sha256": "513c88f47ea30357f6fdd6c546470b8ccf8c2012f869e55300ad7ec6b2b07506"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-eat.png",
+    "sha256": "481a4cf3f9f037c29d9e038cf490290fc9cd136df9c54deb3cf81168d7689618"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-idle.png",
+    "sha256": "336fac793946058c3574668cec606067d08f3be256719ddb168ba28cc0b36e47"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-walk.png",
+    "sha256": "15c22d57fa5f1addae20cf032dcf5261409979553248f5b8e137b367526cf7b5"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-eat.png",
+    "sha256": "2a712f1657ec6cf117ae19322b96249206c265cb9f272a9be4d72a1f63a7a8e9"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-idle.png",
+    "sha256": "4602d294c1a8a1fcc76b3653c0b93acb68b8e5b3cda789162da01c938cd7fd21"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-walk.png",
+    "sha256": "1e2e320c520dcb71ecf4739eba6158dd572019638e1edeb42da894becba8194e"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-bigidle.png",
+    "sha256": "917c767eb1eb7b6fd630bb7db115b77d992f13ec525d69fc8893dc9f35f70228"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-bigsleep.png",
+    "sha256": "5cd427e9fb0d20221f07f60e2a91de36bdfbc8f827f55658c531dfcca641f9fb"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-grow.png",
+    "sha256": "cc5b96d491637d337552327176be2fc330a5b4b9ec98b7684f9ae33123f0d915"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-idle.png",
+    "sha256": "25de5dc70ab9f48cda5eb029fb079a03b3b3bfa8f6d305af47492c7ec3b53c6e"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-portrait.png",
+    "sha256": "39492504cb7be5bf11242b8554766e01b580d1f79277dda37774a22fed78bc8d"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-sleep.png",
+    "sha256": "48fed330293604c8c183101f1a9020c5307689c387786714f21bdc31d6d3797c"
+  },
+  {
+    "path": "tools/night-reference/background2.jpg",
+    "sha256": "97deac6d25b295c92f3600b8848fabed83c3d1c6529e8dc4575094141f12d93f"
+  },
+  {
+    "path": "tools/night-reference/downloads.txt",
+    "sha256": "e54d72906d54e2a03c564356da81c1833bb1b5339c812d60e02516245a2da7b3"
+  },
+  {
+    "path": "tools/night-reference/plantgrow.ogg",
+    "sha256": "b515e2be5644ff3a5c9e9753a84d5c85d5babd179ab92dcf198f6a0289232fff"
+  },
+  {
+    "path": "tools/night-reference/SunShroom_blink1.png",
+    "sha256": "a1af409c44ef55dda0154a7ee09f6040093568f32ad74552803207080e5b33ac"
+  },
+  {
+    "path": "tools/night-reference/SunShroom_blink2.png",
+    "sha256": "3bec01527e3555d45928d27f2b41e2ad5e0e2c004064e09aa8caa6d2d23f3837"
+  },
+  {
+    "path": "tools/night-reference/SunShroom_body.png",
+    "sha256": "3891ebddcd3316984f88f35bdfe335dd575b348e27a815fe98de6aff71ebc317"
+  },
+  {
+    "path": "tools/night-reference/SunShroom_head.png",
+    "sha256": "28773f73720dd0d1f7d1793531796e653f091b8ea13fcbbdd9babd31aa76039c"
+  },
+  {
+    "path": "tools/night-reference/SunShroom_sleep.png",
+    "sha256": "92fe83211f34a11ddfc1eb2afa3e0c1436d8a4ce902bf63116615312d33f2aed"
+  },
+  {
+    "path": "tools/night-reference/SunShroom.reanim",
+    "sha256": "fba1ba37de4b1d3885f397a7d3e434c853ae838a219ccd417d4df00e415e893c"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_blink1.png",
+    "sha256": "19a75af2f1cccadf95e5a318991882c1e9a7cc3ce7ad23ed7f90da4dd36161e7"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_blink2.png",
+    "sha256": "fef3eb2957946dbbb9cc0058e5de07fbdf0ed85056d48f5f1091eb98fb41cba7"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_body.png",
+    "sha256": "1947cf1eea3651e85c03c40878798193382c7ad1475307aad8ab3b36f8d5d846"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_cracked1.png",
+    "sha256": "033ef8e27222a2ec59a7d698c72393edf3858624abcfd383815ddd1cad367e26"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_cracked2.png",
+    "sha256": "016a0bd936b3bd441ca24222f3489e2a99564037c2707d61469fcc032663442e"
+  },
+  {
+    "path": "tools/night-reference/Wallnut_twitch.png",
+    "sha256": "1e0121b60fe17ffcffa150c15f150fb7eaf70a417b78912d3a5773228c7b7409"
+  },
+  {
+    "path": "tools/night-reference/Wallnut.reanim",
+    "sha256": "87eec99d61f3d639a6af34ace7cc2150bbb32a1ee47053da0b2f1c2a28323f6d"
+  }
+]

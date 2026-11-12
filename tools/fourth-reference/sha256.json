@@ -1,0 +1,98 @@
+[
+  {
+    "path": "resources/audio/bite2.wav",
+    "sha256": "3a3731f2cd1b9c511c964a1393527df240cb0cf6b4c500fecf906cfdd2037ee3"
+  },
+  {
+    "path": "resources/audio/dirt_rise.wav",
+    "sha256": "d2292c0b4c3b9c4c69553707cb8b8f38c0620525d6d9b1aa13d24361c8861365"
+  },
+  {
+    "path": "resources/audio/polevault.wav",
+    "sha256": "5faefa00b6ad4f9d892e7a4a993f18140a4a4df6b2030a2aad2e927fb3efad66"
+  },
+  {
+    "path": "resources/audio/potato_mine.wav",
+    "sha256": "f7e50c51af424869636ad61cf8690e6d15ade85687db92df5d96a9daeedd3e0c"
+  },
+  {
+    "path": "resources/graphics/Cards/card_potatomine.png",
+    "sha256": "63533d7cabf121baddeb8c68fcc0f84d0f673b2d5ced1dc5b211330cc96f0094"
+  },
+  {
+    "path": "resources/graphics/Plants/PotatoMine/1.gif",
+    "sha256": "5a9a120f6982e9db384ed3273a54ec5fdb686318fb7ed166e808c4afa6d0aaa8"
+  },
+  {
+    "path": "resources/graphics/Plants/PotatoMine/ExplosionSpudow.gif",
+    "sha256": "56d27f4ef67cdfb730fdd0ec392490684f16f796c78af5fe36233e89c72bc4ce"
+  },
+  {
+    "path": "resources/graphics/Plants/PotatoMine/PotatoMine_mashed.gif",
+    "sha256": "d218de7117ffa99a1ac8808cc5b74ef4f6b5ceea2a638ee15df679224d753550"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombie.gif",
+    "sha256": "2ddba9f53e88249c33d224e633567f80a9d88f1e9418069e34ed79196e22af03"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieAttack.gif",
+    "sha256": "0dcaa2863d3eab7cd3f0772cca89bd531f068d985db5a1893ccc00f41a2b35d6"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieDie.gif",
+    "sha256": "0b835e667f1a6ff29f1deb1769afa81e08e3049dfe0742a2d50002f902f38b4b"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieHead.gif",
+    "sha256": "b5e46096d4268c589dbbf492473cf698462004e416ee6d1df56ac0a5c50294b9"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieJump.gif",
+    "sha256": "c1523595bb197b4b002cf2b0033c47218eaf5c53d94c45b3bf58d759111922e1"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieJump2.gif",
+    "sha256": "8e0447aac7944ceefeb90b61938e27582a38aa3615ca70cfc5add36e9256c4b2"
+  },
+  {
+    "path": "resources/graphics/Zombies/PoleVaultingZombie/PoleVaultingZombieWalk.gif",
+    "sha256": "fa539a4ebb390fa43ee1c4c49f8a03aeb103b4424b6de64f7d0fa0c3d519c4a8"
+  },
+  {
+    "path": "tools/audio-reference/bite2.wav",
+    "sha256": "3a3731f2cd1b9c511c964a1393527df240cb0cf6b4c500fecf906cfdd2037ee3"
+  },
+  {
+    "path": "tools/audio-reference/chomp2.ogg",
+    "sha256": "eaee0ca371c3114039f3a77bf0fd63e3725a4e02abb3577de3cffaa5cc957c50"
+  },
+  {
+    "path": "tools/audio-reference/dirt_rise.ogg",
+    "sha256": "4a9a5ab4af583352b7c9a51c14ef284930884cd5e2eddd00a285525bd2b94976"
+  },
+  {
+    "path": "tools/audio-reference/dirt_rise.wav",
+    "sha256": "d2292c0b4c3b9c4c69553707cb8b8f38c0620525d6d9b1aa13d24361c8861365"
+  },
+  {
+    "path": "tools/audio-reference/polevault.ogg",
+    "sha256": "4a31f5087863b7893c7d2398e6e75076ece9ea57c038c002e526596d77d21636"
+  },
+  {
+    "path": "tools/audio-reference/polevault.wav",
+    "sha256": "5faefa00b6ad4f9d892e7a4a993f18140a4a4df6b2030a2aad2e927fb3efad66"
+  },
+  {
+    "path": "tools/audio-reference/potato_mine.ogg",
+    "sha256": "e25852420ba0e38e42b7a14e55de718dafbed38c2390a2cc525bcc99efb4a781"
+  },
+  {
+    "path": "tools/audio-reference/potato_mine.wav",
+    "sha256": "f7e50c51af424869636ad61cf8690e6d15ade85687db92df5d96a9daeedd3e0c"
+  },
+  {
+    "path": "tools/stage-reference/PotatoMine.xml",
+    "sha256": "5ef5e66e58acd809aa3498f062e57852ba998b5595107b96460410cc45ac70fd"
+  }
+]

@@ -1,0 +1,386 @@
+[
+  {
+    "path": "resources/audio/armorbreak.wav",
+    "sha256": "fa38a5895295c200bcf26e47ca63d6af3be959364be0890fbefbbb27766c5c20"
+  },
+  {
+    "path": "resources/audio/battle.wav",
+    "sha256": "0ffa9a870bf4936f424593d9395f3f704beeb7ffa240763a697a29ac23640a85"
+  },
+  {
+    "path": "resources/audio/bigchomp.wav",
+    "sha256": "44b6b3a283c1fd484de63635a93c4d9550eb782d0db4849d9d1a1f127c96d839"
+  },
+  {
+    "path": "resources/audio/bite.wav",
+    "sha256": "a1b46a9afe41027c291415d34b1cb17deb00d2a86bbb4cf207f3300b7132bc5f"
+  },
+  {
+    "path": "resources/audio/bite2.wav",
+    "sha256": "3a3731f2cd1b9c511c964a1393527df240cb0cf6b4c500fecf906cfdd2037ee3"
+  },
+  {
+    "path": "resources/audio/bitesoft.wav",
+    "sha256": "ddad865649e8a795434df639d71a529fe0d13b25aa32b9cff8b4adb0471fe8b7"
+  },
+  {
+    "path": "resources/audio/bombarm.wav",
+    "sha256": "8e0d901dc8b30b18dc148151546ccfecadfb5d93cfac8732bf9a382b90dec748"
+  },
+  {
+    "path": "resources/audio/brainbite.wav",
+    "sha256": "99d184230cd45e2722359367874aead923eb6c1f4d7278b57dad43cea4a978ca"
+  },
+  {
+    "path": "resources/audio/butterhit.wav",
+    "sha256": "34dedbe71b6cfeb6843370b431b5cf52199413cf29e507d412d3c756a94644fa"
+  },
+  {
+    "path": "resources/audio/choose.wav",
+    "sha256": "858242ae1674fd92170af2531de86cc9fc567532d1e010a914701e90aa0c8793"
+  },
+  {
+    "path": "resources/audio/click.wav",
+    "sha256": "4570f65e5f3aefc46b273a5b21c194012871ebad69c7a9e9c31eb21158d995cc"
+  },
+  {
+    "path": "resources/audio/collect.wav",
+    "sha256": "07d1fd3b6d8062272d93a361a936580256ddd54102e96f827e195e47f9d22b2b"
+  },
+  {
+    "path": "resources/audio/crush.wav",
+    "sha256": "a1b46a9afe41027c291415d34b1cb17deb00d2a86bbb4cf207f3300b7132bc5f"
+  },
+  {
+    "path": "resources/audio/defeat.wav",
+    "sha256": "a14907ebba72b6886658495cdb07f023fed468978bf6adf1c7c90b273bb89fff"
+  },
+  {
+    "path": "resources/audio/dirt_rise.wav",
+    "sha256": "d2292c0b4c3b9c4c69553707cb8b8f38c0620525d6d9b1aa13d24361c8861365"
+  },
+  {
+    "path": "resources/audio/explosion.wav",
+    "sha256": "e16faa1d3ca5b1dcdd6d9fe8f0700d6f85ea82c6a7a4460f3a3fbbd70cf50762"
+  },
+  {
+    "path": "resources/audio/finalwave.wav",
+    "sha256": "90f30bc0e9bce79b178aeb37af555ee2be7d3e1a5c7454f2495062ceab6a3b8e"
+  },
+  {
+    "path": "resources/audio/firepea.wav",
+    "sha256": "75fc79e7119760a3eca2e19b3d7e21044370051e4fc125d93dd42c6468aeeb26"
+  },
+  {
+    "path": "resources/audio/frozen.wav",
+    "sha256": "450755e50aa1c66e4bfd5b1bc1925ea03a0aadca32303a0c49dda02a8cf9a1e4"
+  },
+  {
+    "path": "resources/audio/gravebutton.wav",
+    "sha256": "058360eecd4e1d95063d636c82707b9ad71329a3fea103251c6d986a10d34799"
+  },
+  {
+    "path": "resources/audio/groan1.wav",
+    "sha256": "424ade02c98f1d687385d825d92550c6224f6b54c270de577de2790c9de6b192"
+  },
+  {
+    "path": "resources/audio/groan2.wav",
+    "sha256": "105f4dfa2ea0186ca66d49bd28bd1d38df9bfad30bd05ccff763cd42fb7a67f9"
+  },
+  {
+    "path": "resources/audio/groan3.wav",
+    "sha256": "78a76998f3ce9f9e9a5f5b1b7943e77d7a7fa8db609ce2366aec8b496c7a9b8a"
+  },
+  {
+    "path": "resources/audio/groan4.wav",
+    "sha256": "d75f9797b055117d3894b4757f691ae63deda8d03ecb6c069689451d6eddf005"
+  },
+  {
+    "path": "resources/audio/groan5.wav",
+    "sha256": "62b1776f8d595084e1f2654e1e56424f4481f08bb0490c4998730914682c33d0"
+  },
+  {
+    "path": "resources/audio/groan6.wav",
+    "sha256": "31c7dcce8d7c88d5eeb47205e95e3f87215eebedcef8086aba3677c24c96715b"
+  },
+  {
+    "path": "resources/audio/hit.wav",
+    "sha256": "9ba84b2c81a051bf051b26dfdfabc316d9b81600ea400144b3834ed19d5748b6"
+  },
+  {
+    "path": "resources/audio/hit2.wav",
+    "sha256": "54a1a0203927dc8aba6bc485e7334c94aacacf757b8f50b1760824af12506d0c"
+  },
+  {
+    "path": "resources/audio/hit3.wav",
+    "sha256": "0bf6369e8f7f531d7eef649458a1e340b61b6b950a6ffa3d2fcea9e64d8d910f"
+  },
+  {
+    "path": "resources/audio/hugewave.wav",
+    "sha256": "6d394138ae15e1e23f883ce59d394bb29b2e7b5716294f6617f643cf6c97f225"
+  },
+  {
+    "path": "resources/audio/iceshoot.wav",
+    "sha256": "43fc36babc4d2c80f3fa178f540ae3cdd0c84f908478ccd1de40bb03fa78f476"
+  },
+  {
+    "path": "resources/audio/ignite.wav",
+    "sha256": "fa3ab08dc0d6c13b7bd2841e32ca6870c8cc2926fde8c462cea3847fe449a0fb"
+  },
+  {
+    "path": "resources/audio/ignite2.wav",
+    "sha256": "9249a8bb9bf71ac0c29fc451bdd3ca2105fa8a532b7cf194ee45373643d0d11e"
+  },
+  {
+    "path": "resources/audio/juicy.wav",
+    "sha256": "54ce9446f7eb02529b3c6213ae8d720d9932b45f2720c7f6f4a5ce291c9b17de"
+  },
+  {
+    "path": "resources/audio/kernelhit.wav",
+    "sha256": "038818b68e55e34ade6bbc8e31d5cc8fd3a01c55a0808b55d2555fe427623278"
+  },
+  {
+    "path": "resources/audio/kernelhit2.wav",
+    "sha256": "67e7fbaf7f1206d6d4f1321d7564f74a48d59f16a369ad2992e4e5f2e3d8f680"
+  },
+  {
+    "path": "resources/audio/lobthrow.wav",
+    "sha256": "cc51bedeb26e8e9e950e6ddda578eac33ce270f9027020982cdf90c60bbc4a62"
+  },
+  {
+    "path": "resources/audio/lose.wav",
+    "sha256": "bf040ddcdd1204363e177d50c26fb30ab7f9a373cf3632a432dcd5148b6c6a20"
+  },
+  {
+    "path": "resources/audio/melonhit.wav",
+    "sha256": "11c91e4f8e0d912c8db4a1ee8cc0e7d462744930c931fd451d650dc2732a96a0"
+  },
+  {
+    "path": "resources/audio/melonhit2.wav",
+    "sha256": "05051342a2906a2f3acf94f13eecca79760b0ec12dd51c1ec01de621e461cce1"
+  },
+  {
+    "path": "resources/audio/menu.wav",
+    "sha256": "37c39fc3f9c2f11849ca97b115024b4328986e324a9cb6fd260344412f909d30"
+  },
+  {
+    "path": "resources/audio/metalhit.wav",
+    "sha256": "7202e894f863b65e3f892bbacda7c78753773645e1953b7ce44e29a5ac5b6bb2"
+  },
+  {
+    "path": "resources/audio/mower.wav",
+    "sha256": "6b345ab76ef1a6abd96330578f9c322de57ebdf133e05342a4afe7c5bea54f1c"
+  },
+  {
+    "path": "resources/audio/paperhit.wav",
+    "sha256": "174404a35575aef126b1655698ed1786a7a6f231fa422947ab5c794523c944b6"
+  },
+  {
+    "path": "resources/audio/paperrage.wav",
+    "sha256": "8afc39fc17c7156e6ac21656f0f9ff5e3fec9cf61d77ceb9f1ea7693bc8188f7"
+  },
+  {
+    "path": "resources/audio/paperrip.wav",
+    "sha256": "f5a942829fd69b4bec4625b99b23c588f3520c449195c4d3d3a7d9458a5ad7ae"
+  },
+  {
+    "path": "resources/audio/pause.wav",
+    "sha256": "bf13d20686c493d304cb6f81e9bd7b577dc150b551e57d4dba5e67e8d9acf60d"
+  },
+  {
+    "path": "resources/audio/plant.wav",
+    "sha256": "d2f2ddd3f6dfe6766d9f2f479a31f553138fffd5c73f79fd844157169aa13bc4"
+  },
+  {
+    "path": "resources/audio/plastichit.wav",
+    "sha256": "b70c3fc695a95144f648cec91f8dcd038b46c84a8494cb380c56699afddcfc18"
+  },
+  {
+    "path": "resources/audio/plastichit2.wav",
+    "sha256": "338f050340b1880bbc4abd5d4d5c857fc9d40558eb7c4f4133ef8613463d9441"
+  },
+  {
+    "path": "resources/audio/polevault.wav",
+    "sha256": "5faefa00b6ad4f9d892e7a4a993f18140a4a4df6b2030a2aad2e927fb3efad66"
+  },
+  {
+    "path": "resources/audio/potato_mine.wav",
+    "sha256": "f7e50c51af424869636ad61cf8690e6d15ade85687db92df5d96a9daeedd3e0c"
+  },
+  {
+    "path": "resources/audio/ready.wav",
+    "sha256": "291dc9a148a61cb9bff2a1474ccdde6e4b09c7d5813ce64c92750540ece47d35"
+  },
+  {
+    "path": "resources/audio/seedremove.wav",
+    "sha256": "82732c56fd3d81dad840bf7c996712e54623c022ec64f87d6e0162cb254a5565"
+  },
+  {
+    "path": "resources/audio/select.wav",
+    "sha256": "50f5b44c8e274b66fee89b25e4065a3106518b5ad52832b3d6511a256350e6ea"
+  },
+  {
+    "path": "resources/audio/shoot.wav",
+    "sha256": "cc51bedeb26e8e9e950e6ddda578eac33ce270f9027020982cdf90c60bbc4a62"
+  },
+  {
+    "path": "resources/audio/shovel.wav",
+    "sha256": "6427cd07f8b6b008d2ceaa5986c62a1ac3ad165e9f9afc6437ff673b09c2765a"
+  },
+  {
+    "path": "resources/audio/shovelpick.wav",
+    "sha256": "4d7f5f5183ac5e443de9cf136e267080903b43cff3726e1d0459a0ec82f66391"
+  },
+  {
+    "path": "resources/audio/swallow.wav",
+    "sha256": "ad605518444148d3d655d7bedf30ac1f45a35ac5473ffd4db3c5bf21eb926a73"
+  },
+  {
+    "path": "resources/audio/throw2.wav",
+    "sha256": "66a5a6610603404d077cd1f37188b1fcaa02c48a3fd4c7c83672349dc5dc7a19"
+  },
+  {
+    "path": "resources/audio/unlock.wav",
+    "sha256": "167cb8485a4cdff6d9b6ffc6755fd1dadd7d6e7c63be8272d3827f61b9449ecc"
+  },
+  {
+    "path": "resources/audio/vehicleexplode.wav",
+    "sha256": "845a5601e6311c0834976eaf8448b0bc734da7eb30d98c1f9a1d865d881fb51e"
+  },
+  {
+    "path": "resources/audio/vehiclehit1.wav",
+    "sha256": "7202e894f863b65e3f892bbacda7c78753773645e1953b7ce44e29a5ac5b6bb2"
+  },
+  {
+    "path": "resources/audio/vehiclehit2.wav",
+    "sha256": "5adc3698bead60ba5b2ad597be5f01d55d53011d7bf56b133abe75a570676ce9"
+  },
+  {
+    "path": "resources/audio/win.wav",
+    "sha256": "992dbe69b711a6c14090ac4b2b80860c291c6b4faefd9ee63027ecc99fae7773"
+  },
+  {
+    "path": "resources/audio/zamboni.wav",
+    "sha256": "53bf8e98c053187feaa17afa301d756fbc9fcd56735b3a37237296c7c5db8b13"
+  },
+  {
+    "path": "src/pvz/audio/AudioManager.java",
+    "sha256": "5dc19ebd8defd196ebfa2553e5e9a55626b26b819af833b16dad5f90660e1f9f"
+  },
+  {
+    "path": "src/pvz/audio/CombatSound.java",
+    "sha256": "03ed2eae83db02f4359bf38347a88f4ef0c9862e382e1c00f669d15aab14d1bc"
+  },
+  {
+    "path": "src/pvz/model/GameEvent.java",
+    "sha256": "6f72cc1b1ff6beb85dd66f079752ae44f663ea432b8db5c486951c1030f14377"
+  },
+  {
+    "path": "src/pvz/model/GameModel.java",
+    "sha256": "657dfd73ddc12ab88beddaccb0ea4cd6967f0ed95bb0aa077aeb1fab241c7075"
+  },
+  {
+    "path": "src/pvz/model/Zombie.java",
+    "sha256": "d83358c172903e53b0e07bd294432183fed98add61f94fd26cd15f9425d5aa17"
+  },
+  {
+    "path": "src/pvz/ui/FrameClock.java",
+    "sha256": "87ed335f29113641e747f8d7a25131be1b7f2d8e81e0951809af5ff687ab5da3"
+  },
+  {
+    "path": "src/pvz/ui/GameAssets.java",
+    "sha256": "837ae01545a060e2c8667938ba24124c20a675ebaf1477a0d696492e88b4a8d9"
+  },
+  {
+    "path": "src/pvz/ui/GameFrame.java",
+    "sha256": "2e50a5b8bef38e911fbf7800057c6f9cd35b61b6d13cb57d8339d879033decd3"
+  },
+  {
+    "path": "src/pvz/ui/GamePanel.java",
+    "sha256": "416c6035aec0d9903107ef968a5101b123d39d79f7b92cbab2ce56f029579453"
+  },
+  {
+    "path": "src/pvz/ui/Sprite.java",
+    "sha256": "9b920de8d5ca05c324f5f85e81ffd4c5996d23c3e67bb0824e0a5402834c32cf"
+  },
+  {
+    "path": "src/pvz/ui/SpriteBlitter.java",
+    "sha256": "c40d26a2237f2dcda71d48337d6f4c73b70bcdddb9bbe48d6c2bac0babfb97a6"
+  },
+  {
+    "path": "tests/pvz/audio/CombatAudioTest.java",
+    "sha256": "3b6313286a5814dab305d81c5f48dfbc6e329ac41844e95f30fc79f312def72a"
+  },
+  {
+    "path": "tests/pvz/CombatFeedbackTest.java",
+    "sha256": "ec3a7206e81e086ad30556e9f59fd1f4b9b526d896237fc7ed028da16de800e1"
+  },
+  {
+    "path": "tests/pvz/ui/CombatRenderTest.java",
+    "sha256": "873410d70fd329149405f6978da7da3c3ae24415f657bc95b526a3b90214bbae"
+  },
+  {
+    "path": "tools/audio-reference/pea-throw.wav",
+    "sha256": "cc51bedeb26e8e9e950e6ddda578eac33ce270f9027020982cdf90c60bbc4a62"
+  },
+  {
+    "path": "tools/combat-polish-reference/chompsoft.ogg",
+    "sha256": "52c94e19f28360998a66a2727e45f2cdbdfef377f8c78c59e3ae93cc4aa647e2"
+  },
+  {
+    "path": "tools/combat-polish-reference/downloads.txt",
+    "sha256": "282605bf29baa3e7b976bcdc1a851f789f1a79be25e5ba01cfdf23b830e023a1"
+  },
+  {
+    "path": "tools/combat-polish-reference/firepea.ogg",
+    "sha256": "f6c036974a031e952382926f6562b7a86d766a593e827502e37bc7dc85eec38a"
+  },
+  {
+    "path": "tools/combat-polish-reference/ignite.ogg",
+    "sha256": "764dd0046f8979d77cccd576bfe1cc293cf36afca8e542e95626e3d141c4860f"
+  },
+  {
+    "path": "tools/combat-polish-reference/ignite2.ogg",
+    "sha256": "91d20d67f88d7da09bf0bca853bf2cae663218a5278dc59b6dd5336f12cb24dc"
+  },
+  {
+    "path": "tools/combat-polish-reference/kernelpult2.ogg",
+    "sha256": "4f152b11ec89ec766bc728fbf36c7c64dcf0ade7ac6160c7b922519367d4fc8b"
+  },
+  {
+    "path": "tools/combat-polish-reference/melonimpact2.ogg",
+    "sha256": "6ecf19be4f88cdf9e492fd79483574284c28d7b6c42df5f88730703495f7aac4"
+  },
+  {
+    "path": "tools/combat-polish-reference/plastichit.ogg",
+    "sha256": "06286767bd85b0a53ed06833827b87bb9a19eb07d30e5030046cf319615dd167"
+  },
+  {
+    "path": "tools/combat-polish-reference/plastichit2.ogg",
+    "sha256": "a5d52d28ee4ae58d0cfa4e02f510da901026dca1e58c87a1211a22e59916bc63"
+  },
+  {
+    "path": "tools/combat-polish-reference/splat1.ogg",
+    "sha256": "a272d645ee67d775762bb7296941a06065b93523b947881466c9d16683bd436e"
+  },
+  {
+    "path": "tools/combat-polish-reference/splat2.ogg",
+    "sha256": "b5d5ce4b4652aa3adc78298ea650a57b97c24e0b2b4764a34cccd31bee80cf5a"
+  },
+  {
+    "path": "tools/combat-polish-reference/splat3.ogg",
+    "sha256": "b9f8f86070d702f7deb5efe3acd19862716706b67cd6419ab2ee56456089ceee"
+  },
+  {
+    "path": "tools/combat-polish-reference/throw2.ogg",
+    "sha256": "84cf22e288f143a0c6a42a6a481ee14d6753ecf0488dade3cbb3b442accf8935"
+  },
+  {
+    "path": "tools/Convert-Audio.ps1",
+    "sha256": "f2a50c973f4d8538ba8ff2868da52ec03de17686178926e267e42e38c70c0279"
+  },
+  {
+    "path": "tools/PrepareCombatAudio.ps1",
+    "sha256": "88b51bb402dbb3f4135d455137124e0eac0d0d0bbc2d8f472c328506c7172634"
+  }
+]

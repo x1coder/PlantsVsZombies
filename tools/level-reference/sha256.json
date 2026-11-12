@@ -1,0 +1,54 @@
+[
+  {
+    "path": "resources/graphics/Cards/card_cherrybomb.png",
+    "sha256": "80d7d927ac5baf1504313abf2d2839de1752dda26955d77b835ce5969b83320c"
+  },
+  {
+    "path": "resources/graphics/Map/background-unsodded.jpg",
+    "sha256": "5496f3a9b6c053aba81120aaf2d24819c417df0d9421841ccd8933a3da8e67f9"
+  },
+  {
+    "path": "resources/graphics/Map/one-row-lawn.png",
+    "sha256": "2d03bf47ff37023037b5182f01ebbc12b523939c217a8a0cc80ace506d8ce606"
+  },
+  {
+    "path": "resources/graphics/Map/three-row-lawn.png",
+    "sha256": "b859c7b406d53081ffe9925b522d13256e32d3d6ad4d53063a243c62fc4e9663"
+  },
+  {
+    "path": "resources/graphics/Plants/CherryBomb/1.gif",
+    "sha256": "dd7af1d96ac6e19e0f8f6cabf4b1f03f62e2702f45b0595ddb250f17897455e9"
+  },
+  {
+    "path": "resources/graphics/Plants/CherryBomb/Boom.gif",
+    "sha256": "196fb8e8cc0d3bf51ee1511466e02b26b8c30a13520f2b18ec4360cd3f61cb0f"
+  },
+  {
+    "path": "resources/graphics/Screen/AwardScreen_Back.jpg",
+    "sha256": "c5066c1f51935d9c0645227dd29cc03cf0efc80dac0758bb9e6c531ffee9a665"
+  },
+  {
+    "path": "resources/graphics/Screen/ZombiesWon.png",
+    "sha256": "ea1d9cd8a8171565ef0c664bd68445c38e021a192d411622935bc10a784a0ab4"
+  },
+  {
+    "path": "resources/graphics/Zombies/Zombie/BoomDie.gif",
+    "sha256": "41623f13de9ddff14fc6219db33c185b91e58acc95820d46d72852bee458dc92"
+  },
+  {
+    "path": "tools/level-reference/sod1row-mask.png",
+    "sha256": "b9b2e67c9b08135f85425fc58efa9d791be778e1af2a55cfde62015ef67ce963"
+  },
+  {
+    "path": "tools/level-reference/sod1row.jpg",
+    "sha256": "015688596ce7020b37bd6181bab560137725c8edca7b14f6b70b2a0af085ec1a"
+  },
+  {
+    "path": "tools/level-reference/sod3row-mask.png",
+    "sha256": "54a89ece9f802b0ef087cf997be309c31f7f417dd7acb221d41a2dccbcd5aba8"
+  },
+  {
+    "path": "tools/level-reference/sod3row.jpg",
+    "sha256": "c343c42fff604bacc091afdb5b48aeacdcdc11fa125f37e7b93da18dcdbdd887"
+  }
+]

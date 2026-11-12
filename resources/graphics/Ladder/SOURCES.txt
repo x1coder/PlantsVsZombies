@@ -1,0 +1,8 @@
+Native artwork and audio: https://github.com/FregD156/PvZ_Assets
+Rig and damaged shield parts: reanim/Zombie_ladder.reanim, reanim/Zombie_ladder*.png
+Detached head: particles/ZombieLadderHead.png
+Placement sound: sounds/ladder_zombie.ogg -> resources/audio/ladderplace.wav (PCM WAV)
+Gameplay references: https://github.com/Patoke/re-plants-vs-zombies/tree/main/Lawn (Zombie.cpp, Plant.cpp, GridItem.cpp)
+Offline baker: java tools/BakeZombieSprites.java --ladder tools/zombie-reference tools/ladder-reference resources/graphics/Ladder
+45 32-frame native sheets with shared anchors, shield damage/left arm variants, head points and two grounded walking curves.
+Runtime uses only bundled PNG/PCM resources and the JDK.

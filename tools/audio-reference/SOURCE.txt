@@ -1,0 +1,45 @@
+Original gulp sound: PopCap Plants vs. Zombies.
+Public source: https://github.com/FregD156/PvZ_Assets/blob/main/sounds/gulp.ogg
+Retrieved 2026-10-30. Original file: gulp.ogg; decoded offline: gulp.wav.
+Runtime resource: resources/audio/swallow.wav, PCM16 mono 44100 Hz.
+NVorbis 0.10.5 (Andrew Ward, MIT) is a development-only decoder, with LICENSE in decoder/LICENSE.
+Package source: https://www.nuget.org/packages/NVorbis/0.10.5
+Optional regeneration uses PowerShell 7: tools/Convert-Gulp.ps1.
+Normal Java game has no NVorbis, .NET, OGG, network or conversion dependency.
+Convert-Audio.ps1 copies the bundled gulp.wav for swallow so full regeneration does not revert to chompsoft.
+plantgrow.ogg: PopCap original sound from https://github.com/FregD156/PvZ_Assets/blob/main/sounds/plantgrow.ogg
+Decoded offline to plantgrow.wav with the existing developer-only NVorbis tool. Historical reference only; no longer used for the new-plant award.
+Shovel correction, verified 2026-10-31:
+Reference behavior: https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/Board.cpp
+Reference mapping: https://github.com/Patoke/re-plants-vs-zombies/blob/main/Sexy.TodLib/TodFoley.cpp
+PickUpTool calls FOLEY_SHOVEL -> SOUND_SHOVEL; MouseDownWithTool calls FOLEY_USE_SHOVEL -> SOUND_PLANT2.
+shovel-pick.wav preserves the user's original shovel.mp3 conversion previously assigned to digging.
+Runtime resources/audio/shovelpick.wav is an exact copy of shovel-pick.wav. seedlift is only used for seed cards.
+plant2.ogg: https://github.com/FregD156/PvZ_Assets/blob/main/sounds/plant2.ogg
+Decoded offline with tools/Convert-Gulp.ps1 to plant2.wav; exact copy at resources/audio/shovel.wav.
+Convert-Audio.ps1 copies both bundled references so regeneration preserves the corrected mapping.
+Award/loss correction, verified 2026-10-31:
+https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/Widget/AwardScreen.cpp uses MUSIC_TUNE_ZEN_GARDEN on the seed award screen.
+https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/Board.cpp uses FOLEY_WINMUSIC and a white fade before the award.
+https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/CutScene.cpp uses FOLEY_SCREAM for the zombies-won graphic.
+User material graphics/audio/plantsgarden.ogg -> plantsgarden.wav -> resources/audio/unlock.wav (award MUSIC scene, not plantgrow SFX).
+User material graphics/audio/scream.ogg -> scream.wav -> resources/audio/lose.wav (NO shout).
+Both decoded offline with Convert-Gulp.ps1, copied byte-for-byte and bundled for offline regeneration.
+The award scene stops WIN before starting its own music; leaving stops the award loop.
+Three-level / Cherry Bomb integration, 2026-10-31:
+Reference plant definition and explosion: https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/Plant.cpp
+Native planting uses FOLEY_REVERSE_EXPLOSION; native detonation uses FOLEY_CHERRYBOMB + FOLEY_JUICY.
+reverse_explosion.ogg: https://github.com/FregD156/PvZ_Assets/blob/main/sounds/reverse_explosion.ogg
+juicy.ogg: https://github.com/FregD156/PvZ_Assets/blob/main/sounds/juicy.ogg
+cherrybomb.ogg, losemusic.ogg and chomp.ogg are exact copies from the user's supplied graphics/audio directory.
+Decoded offline: reverse_explosion.wav -> bombarm.wav; cherrybomb.wav -> explosion.wav; juicy.wav -> juicy.wav.
+losemusic.wav -> defeat.wav; chomp.wav -> brainbite.wav; scream.wav remains lose.wav (the NO shout).
+CutScene.cpp reference: losemusic on house entry, chomp at 5.1s and 5.6s, scream at 6s, loss dialog at 11s.
+brainbite uses two independent clips, so the second chew does not truncate the first.
+All five new WAV files are bundled and copied by Convert-Audio.ps1, with SHA-256 in sha256.json.
+
+Fifth-level integration, 2026-11-01: user's graphics/audio/shieldhit.ogg -> tools/fifth-reference/shieldhit.ogg -> resources/audio/metalhit.wav (PCM16). Bundled copy metalhit.wav is used by Convert-Audio.ps1. Used for bucket armor hits and bucket break. Sources and hashes: tools/fifth-reference/.
+
+Sixth-level integration 2026-11-01: original snow_pea_sparkles.ogg -> iceshoot.wav; user's frozen.ogg -> frozen.wav. Both PCM16 decoded with Convert-Gulp.ps1. Sources and hashes in tools/sixth-reference. The snow shot plays firepea plus snow sparkles; cold onset plays frozen once, refresh does not restart it.
+
+Seventh level: bigchomp, paperhit, paperrip, paperrage PCM16 from original bigchomp.ogg, paper.ogg, newspaper_rip.ogg and user's newspaper_rarrgh2.ogg. Converted with Convert-Gulp.ps1, bundled for Convert-Audio.ps1. Sources and SHA-256: tools/seventh-reference/.

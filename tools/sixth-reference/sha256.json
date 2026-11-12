@@ -1,0 +1,94 @@
+[
+  {
+    "path": "tools/sixth-reference/frozen.ogg",
+    "sha256": "ee214bc334b7a6f57c77be491cc8490c5ffe1f31f0857d263dd857a63c317349"
+  },
+  {
+    "path": "tools/sixth-reference/PB10.gif",
+    "sha256": "14c97e3d1f4f8022b500d5db422bfd23b1e297ae7a2e279e027ef9a8c4a6467d"
+  },
+  {
+    "path": "tools/sixth-reference/PB11.gif",
+    "sha256": "460dbbd8cfd8bb0d32e6efb74731b83d5981dfbcd803bd0a977d8857895ad5cd"
+  },
+  {
+    "path": "tools/sixth-reference/snow_pea_sparkles.ogg",
+    "sha256": "051a76ba1444ccc9b436c4c753fea7fbcd7738b4779e788c4efb8e51e7217e4b"
+  },
+  {
+    "path": "tools/sixth-reference/Zombie_screendoor2.png",
+    "sha256": "386b9e4574b204bba799dcac2034e9340532529e452f746c25ab6f7e8627c604"
+  },
+  {
+    "path": "tools/sixth-reference/Zombie_screendoor3.png",
+    "sha256": "d0bc3eb441396fa2ea1280e5a776c3fefd5813d2c668911cc5b440c70e7119b1"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door-drop-eat.png",
+    "sha256": "203e4aaa37aa08d8cc56f90d10ce9ab08cefcf397b5c98de17bcb009b9a8e1d3"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door-drop-walk.png",
+    "sha256": "3d225efc471eef015668ce21cac8a64f9a3eca1bb023da6e6d3e3c2c5a73d750"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door-idle.png",
+    "sha256": "ead5240cca66e9b1d8ebe9d8d98bff51eb4de03cd87c2b582a17652b44ee39c5"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door0-eat.png",
+    "sha256": "b2dff95f5667354c84cdfcab3c977f78f8062d162a9ca69719e6eded9a436c5a"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door0-walk.png",
+    "sha256": "b3b2ae79197cf7970128e9d94532526b1cddc42f91e6ef371972f1c819535c59"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door1-eat.png",
+    "sha256": "025bab1c4122448ab9119bc237ff40db31bad797820cda8c3dc6757592562324"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door1-walk.png",
+    "sha256": "98a54b00fe633959cecb8f2cde1372d7b0b81e4a97ee2cf6d238f71f43d95d6c"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door2-eat.png",
+    "sha256": "607e7026a140b2bb94f15b39b27545f9f9f90a8fd41fbee14f81cd7bec0efc15"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/door2-walk.png",
+    "sha256": "a71a6e32fc14ede3df8f7b9a35bfd418cbe01c1bc3f8786de372bcb51b82f02a"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/Zombie_screendoor1.png",
+    "sha256": "9b400e089a2d5902d0e787593e6b89d767ed129301f46537b25ac07151dad4ef"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/Zombie_screendoor2.png",
+    "sha256": "386b9e4574b204bba799dcac2034e9340532529e452f746c25ab6f7e8627c604"
+  },
+  {
+    "path": "resources/graphics/Zombies/ScreenDoor/Zombie_screendoor3.png",
+    "sha256": "d0bc3eb441396fa2ea1280e5a776c3fefd5813d2c668911cc5b440c70e7119b1"
+  },
+  {
+    "path": "resources/graphics/Plants/SnowPea/1.gif",
+    "sha256": "e10d22e528a9f0559333b23c16f6c43fe97682dee4efaf967fc6344ccdc9ce91"
+  },
+  {
+    "path": "resources/graphics/Plants/IcePea.png",
+    "sha256": "28254c98c09ab626388f370a944eb151a14168da9073f7c57612ce785a660f1b"
+  },
+  {
+    "path": "resources/graphics/Cards/card_snowpea.png",
+    "sha256": "ca03b2fcd755dfd4e52f3e4757572e2aadd000380e6d9f03cef1f2e400f73d2a"
+  },
+  {
+    "path": "resources/audio/iceshoot.wav",
+    "sha256": "43fc36babc4d2c80f3fa178f540ae3cdd0c84f908478ccd1de40bb03fa78f476"
+  },
+  {
+    "path": "resources/audio/frozen.wav",
+    "sha256": "450755e50aa1c66e4bfd5b1bc1925ea03a0aadca32303a0c49dda02a8cf9a1e4"
+  }
+]

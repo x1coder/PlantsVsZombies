@@ -1,0 +1,214 @@
+[
+  {
+    "path": "resources/audio/vehicleexplode.wav",
+    "sha256": "845a5601e6311c0834976eaf8448b0bc734da7eb30d98c1f9a1d865d881fb51e"
+  },
+  {
+    "path": "resources/audio/vehiclehit1.wav",
+    "sha256": "7202e894f863b65e3f892bbacda7c78753773645e1953b7ce44e29a5ac5b6bb2"
+  },
+  {
+    "path": "resources/audio/vehiclehit2.wav",
+    "sha256": "5adc3698bead60ba5b2ad597be5f01d55d53011d7bf56b133abe75a570676ce9"
+  },
+  {
+    "path": "resources/graphics/Actors10/attachments.properties",
+    "sha256": "5e618124d370fdf5fe641f85adda117417a6d87b7ec33f4a9d61a13616fd152a"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-arm.png",
+    "sha256": "5a81552df9ba72f0d3fc3f05e8852069aeb85bd087557df2884a7b7b336905ac"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-death-lost.png",
+    "sha256": "a7fd8dc6978f402a4bf96671233d737d4943664c6fcdf061392afc2e6aa68c2b"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-death.png",
+    "sha256": "daa17405ec34234760c9eb9868935a49fb5566f4785bdd47a900231579d5b69a"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-hand.png",
+    "sha256": "209745d6d6c049b4b5297b0444391db036f9f72abb9484557f08437f10c42a71"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-head.png",
+    "sha256": "0bd77a0d4e5365f74f0b88e40c47f913352612cad44130b6367a943bb974d5bd"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-helmet.png",
+    "sha256": "3fd901f35ba22080990acc238464c8ed970686fb5a2dd991956291cf5be81065"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball-idle.png",
+    "sha256": "15e3b011a44bba8e0e041fa71214f45ebbfc133128fc1c31f5084347f879d7a1"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball.properties",
+    "sha256": "bc5832b54819a77072bd966ce52f33a50f9637283e651b8c36172f7d7d84b003"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball0-eat.png",
+    "sha256": "1442063a47b5f72124ea098970d164a426dce98fca737c2e20162aae728798c9"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball0-walk.png",
+    "sha256": "cafca76921cee982c83473f3e195564994241f3b4d1b2da7d274de6861692cfa"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball1-eat.png",
+    "sha256": "932d4cc05ebc39a71a4bd0b1466b23dec56cff5bcdc2759b2d1d95ffb816a78e"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball1-walk.png",
+    "sha256": "424f442c9e0c55fb2e80e04dcfe9fafb209bbd573e921156b2683ecd5a056b75"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball2-eat.png",
+    "sha256": "2b6b88f1e84cc9fab40252912630c8d92dc6683229234b9495ca76f41ae7fe85"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball2-walk.png",
+    "sha256": "d7b7ed72c455f7c84c0d8db531a309818f530554c63461774fcff782f107852a"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball3-eat.png",
+    "sha256": "a85945220f8a29c5b4066353a4dacc5fad02ce1693bb458ef77c9fc4e5330d6e"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball3-walk.png",
+    "sha256": "b7fc23bfb7c2c1ac1e5fcf1593c59e6dab893c2be6237122d845ed4aa901b087"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball4-eat.png",
+    "sha256": "5e9ca5cbd24d6f0c7b4c229a1f334ab0007dcab36e5e12e20530ce54ca280480"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball4-walk.png",
+    "sha256": "d0f01d41de19bc6de6067908528370b408add3fc7caf048ba2f6ecff82b2b82a"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball5-eat.png",
+    "sha256": "5e9ca5cbd24d6f0c7b4c229a1f334ab0007dcab36e5e12e20530ce54ca280480"
+  },
+  {
+    "path": "resources/graphics/Actors10/blackfootball5-walk.png",
+    "sha256": "d0f01d41de19bc6de6067908528370b408add3fc7caf048ba2f6ecff82b2b82a"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-idle.png",
+    "sha256": "75bb46438ff9439bbfca102e4a59d72739566452f6b4fef6f95f329d45b62dad"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-portrait.png",
+    "sha256": "fe4e96d6c8696f929c5b622e19441c759ab1c3535c465ae0c95a2acfbcfab25b"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-shooting-butter.png",
+    "sha256": "8dec24bce2dc0deeebcec9a3f2acecad479ac14120f6f21f550ad78682c9794a"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-shooting.png",
+    "sha256": "000bb4eed40ab2b5fe277ef3e2d9bb7642758fc9d7eecd59035dc48ec419948c"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-idle.png",
+    "sha256": "b0014d74e82ae648385867763b9cbd4b898c83714e8a8222c57e6a70625cfb4d"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-portrait.png",
+    "sha256": "71319a8360a9e91868c5bd9f5eb2b32697b5208fee19a039ba25c2ec646820d7"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-shooting.png",
+    "sha256": "fd30d1d345a7bf58ec304345cb7f09f519499e29b3c05d2954c1125ef31f3464"
+  },
+  {
+    "path": "resources/graphics/Actors10/survival10.properties",
+    "sha256": "17749a0f3a864a87344c4d9e46bdb825e14cbffaa59535527db090e6d155897b"
+  },
+  {
+    "path": "resources/graphics/Actors10/zamboni-drive0.png",
+    "sha256": "02f7d56a1589d8604555b155f0f3137d3654d319c7792fdf73c3d490815cc226"
+  },
+  {
+    "path": "resources/graphics/Actors10/zamboni-drive1.png",
+    "sha256": "402ecd6d5b0819509d05e19968b7fcfe913953b21d8ebe2233a8e1d645e5ecba"
+  },
+  {
+    "path": "resources/graphics/Actors10/zamboni-drive2.png",
+    "sha256": "1c6d32bf0f940fe0d9bfe84b52ba07e7229edfbfdec381df65fadd7f0ebe20f2"
+  },
+  {
+    "path": "resources/graphics/Cards/card_kernelpult.png",
+    "sha256": "7146d9252685a4a84b77bbfcbf29c40fecd5b9c324a3da377ae06e0e435c89b7"
+  },
+  {
+    "path": "resources/graphics/Cards/card_melonpult.png",
+    "sha256": "f7ebebc551d58da56332cfff8b909a529d09be61234e5e11b9e81749093c9d20"
+  },
+  {
+    "path": "resources/graphics/Plants/Melonpult_particles.png",
+    "sha256": "b17e37bc3a129db6f429f2db8b7617e694dcfb00db0f204f654940cf8b55ca36"
+  },
+  {
+    "path": "resources/graphics/Zombies/Zomboni/brush.png",
+    "sha256": "c26357804f097c711d0aee6b812e352a11c62caf460f7b2ff586135ff6f79c71"
+  },
+  {
+    "path": "resources/graphics/Zombies/Zomboni/hood.png",
+    "sha256": "f37cf187844157ebe6901bfc28061712c88ff66b2dace10c8b975e2bb9b2253b"
+  },
+  {
+    "path": "resources/graphics/Zombies/Zomboni/parts.png",
+    "sha256": "841a03fb7aee553aaff1fcd99b84e894eebd8546b9d3a744d7afa39996e5331c"
+  },
+  {
+    "path": "resources/graphics/Zombies/Zomboni/wheel.png",
+    "sha256": "590bc2c991df94c46019dfedc7c9fb6b2e2371d89074a7e879db5e3d2c567127"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/Board.cpp",
+    "sha256": "5048e046b9ae6da9a7566e0f5724f73c62a0fcb1b3fc22de7a47df9a71bd76f0"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/downloads.txt",
+    "sha256": "13957cf4aa309bbd0769a7f744c4fc72ea51e61a6af4d9218d42c65cdbc7fc70"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/explosion.ogg",
+    "sha256": "a47ab7015dccc3ddd813eee5e43e9d676bb747e4567bb9c377714f7dc08275f2"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/melonimpact.xml",
+    "sha256": "00b6abe9b6a83bbb59b1ae56f16e3c8b63b375c7a83bfc3f3e28f3426eee32b5"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/Melonpult_particles.png",
+    "sha256": "b17e37bc3a129db6f429f2db8b7617e694dcfb00db0f204f654940cf8b55ca36"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/shieldhit.ogg",
+    "sha256": "e4a64885abec080aaa964c3a4a00e9799f78f0e29ab7eb28ea42d3ac7b84f542"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/shieldhit2.ogg",
+    "sha256": "ecc450a13adcab2c126c817ab83218faf60a7ad97288ee3b21673d0dcf9e5bde"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/ZamboniExplosion.xml",
+    "sha256": "fdd3d3a81c1620abf2329c8357b65a737399379535f391ec3b3898b438c16d2f"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/ZamboniExplosion2.xml",
+    "sha256": "ad0aa8f99b5ed3dcbddc7f53d5fb7af3b0ad285c6e1b7eca16d7c698f7db94c3"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/ZamboniSmoke.png",
+    "sha256": "0941a94cc812a5765bcce88c327098efd44a254a5f6c519ef426c8f550a5dc46"
+  },
+  {
+    "path": "tools/zamboni-polish-reference/Zomboss_particles.png",
+    "sha256": "841a03fb7aee553aaff1fcd99b84e894eebd8546b9d3a744d7afa39996e5331c"
+  }
+]

@@ -1,0 +1,219 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+call build.cmd
+if errorlevel 1 exit /b 1
+>out\test-sources.txt (
+    for /r tests %%f in (*.java) do (
+        set "pvzSourcePath=%%f"
+        setlocal EnableDelayedExpansion
+        echo "!pvzSourcePath:\=/!"
+        endlocal
+    )
+)
+javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.GameModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ImitaterTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.RoofDefenseTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.PoolDefenseTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.HordeAndTallZombieTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.CannonConcurrencyTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.HordePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.HordePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PoolDefensePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PoolDefensePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.RoofThreatPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.RoofThreatPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.RandomHordeTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.ImitaterPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.ImitaterPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.CampaignModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.CherryBombTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.FourthLevelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.FifthLevelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SixthLevelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SeventhLevelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.EighthProgressionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ProgressiveWavesTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.RandomSpawnsTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.LadderZombieTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.LadderPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.LadderPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SurvivalThirtyTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalThirtyPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.SurvivalThirtyPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SurvivalModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SurvivalExpansionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.PurpleUpgradeTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SurvivalFifteenTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.GardenModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.NightGardenTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.NightTwoModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.NightThreeModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NightFourTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.IceShroomAndRedGiantTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PumpkinTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PoolSurvivalTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NightFourTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NightThreePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NightThreePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NightTwoPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NightTwoPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.TintBoundsTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NightGardenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NightGardenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.CompactAtlasTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.GardenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.GardenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalFifteenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.SurvivalFifteenPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PurplePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PurplePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.ZamboniPolishTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.CombatFeedbackTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.CombatRenderTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NaturalPlantMotionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.OriginalActionPolishTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.GameConvenienceTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.SaveGameTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.RewardFlowTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.AssetLoadingTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.AssetLoadingTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.CharacterMotionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.BattlePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.CampaignPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.FourthPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.RewardPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.FinalPolishTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.FifthPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SixthPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SeventhPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.EighthPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.InteractionPolishTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalExpansionPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.SurvivalExpansionPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.DefensePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PolishPresentationTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.UiSmokeTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -cp out pvz.CampaignUiTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.NightTwoWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -Dpvz.assets.disabled=true -cp out pvz.SaveUiTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.DisplayModeTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -cp out pvz.ui.PurplePresentationTest ui
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -cp out pvz.ui.SurvivalPresentationTest ui
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.AudioManagerTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.CombatAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.PurpleAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.SurvivalFifteenAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.GardenAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.NightTwoAudioTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.AudioManagerTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.CombatAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.PurpleAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.SurvivalFifteenAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.GardenAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.NightTwoAudioTest play
+if errorlevel 1 exit /b 1

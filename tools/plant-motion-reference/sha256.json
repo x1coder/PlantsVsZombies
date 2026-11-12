@@ -1,0 +1,238 @@
+[
+  {
+    "path": "docs/黄油与原版动作校准讲解.md",
+    "sha256": "b2fb7dccfa465c96ea59b36083f414af95138c66c40d8b5bf6b1767dc639b003"
+  },
+  {
+    "path": "resources/graphics/Actors10/attachments.properties",
+    "sha256": "5e618124d370fdf5fe641f85adda117417a6d87b7ec33f4a9d61a13616fd152a"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-idle.png",
+    "sha256": "75bb46438ff9439bbfca102e4a59d72739566452f6b4fef6f95f329d45b62dad"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-portrait.png",
+    "sha256": "fe4e96d6c8696f929c5b622e19441c759ab1c3535c465ae0c95a2acfbcfab25b"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-shooting-butter.png",
+    "sha256": "8dec24bce2dc0deeebcec9a3f2acecad479ac14120f6f21f550ad78682c9794a"
+  },
+  {
+    "path": "resources/graphics/Actors10/corn-shooting.png",
+    "sha256": "000bb4eed40ab2b5fe277ef3e2d9bb7642758fc9d7eecd59035dc48ec419948c"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-idle.png",
+    "sha256": "b0014d74e82ae648385867763b9cbd4b898c83714e8a8222c57e6a70625cfb4d"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-portrait.png",
+    "sha256": "71319a8360a9e91868c5bd9f5eb2b32697b5208fee19a039ba25c2ec646820d7"
+  },
+  {
+    "path": "resources/graphics/Actors10/melon-shooting.png",
+    "sha256": "fd30d1d345a7bf58ec304345cb7f09f519499e29b3c05d2954c1125ef31f3464"
+  },
+  {
+    "path": "resources/graphics/Actors10/survival10.properties",
+    "sha256": "17749a0f3a864a87344c4d9e46bdb825e14cbffaa59535527db090e6d155897b"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-bite.png",
+    "sha256": "a71d31062a79952d47daa6f4ec8a44001a08d8bd723c0719cdc3e15d79de7f06"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-chew.png",
+    "sha256": "8ba30ac2ace97e8ac8c55c8e0c18678cdc864ed311fa2c1f8f1f832fc5170f4f"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-idle.png",
+    "sha256": "6cca2be32148e8bc5bcec7e4b62b41d590383bb8c0c8c4de7f757854a6ad7695"
+  },
+  {
+    "path": "resources/graphics/Actors7/chomper-swallow.png",
+    "sha256": "dc7181d509a6215f9ba2bb5b8f265e71472e675b8dc3e38227a3e69904275423"
+  },
+  {
+    "path": "resources/graphics/Plants/GatlingPea/1.gif",
+    "sha256": "cd4aa4116de6d3c05ac3a4b6ca907ed7e21f10aef9cd052b3669732be1df800a"
+  },
+  {
+    "path": "resources/graphics/Plants/Peashooter/1.gif",
+    "sha256": "995201134e74963048653f6f329615f1bb55bcff6be792e71944cae3b03235de"
+  },
+  {
+    "path": "resources/graphics/Plants/Repeater/1.gif",
+    "sha256": "48bf4722b2a98b4ed41fba92ad3f61b9072936ac1fd7ccfd0aee07d7796657ea"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/GATLING.png",
+    "sha256": "2700891740bfdb5e89db7977549daa52dc74f624f2ae8bc0a876d8beaad73163"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/motion.properties",
+    "sha256": "434f87916e2c6b648bed6dfa0acb7dd0234992112aaaf311c380f93a327cc204"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/PEASHOOTER.png",
+    "sha256": "2bddccff1d30f878464aeca4c143c726392dbb063fe07aeb3223f4a0add99403"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/REPEATER.png",
+    "sha256": "cc77b7d09f225d70e37b9adfd51a9a25f29367d5eca739d941a8cd361febda7c"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/shooting.properties",
+    "sha256": "7aac73c3c108ee4e76c20c448e2e2d93a28d77250ad11d317af9df4a26245bab"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/SNOW_PEA.png",
+    "sha256": "a0ec094f8dcb6efd8f1078ede338aa8c807c0e21a4bf62ed7a869710c735437f"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/SUNFLOWER.png",
+    "sha256": "5f5a2d300a6ed49cb01147c2cb86cadef4e3d81caf24c85f562dfcac734e55db"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/TORCHWOOD.png",
+    "sha256": "94bbded3766113f82710c926b1a648b6f9985aa24b059d6dc3a3be45aa0f7d87"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/WALL_CRACK1.png",
+    "sha256": "88ecab23f8e3a317cd7111f1a53b987a0fb54cdcaa08a9bfb04f14691863e0ac"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/WALL_CRACK2.png",
+    "sha256": "7d1f703c150073c0eb3abb0f20e25b3d93afcad60b87948685876b420c39f1ac"
+  },
+  {
+    "path": "resources/graphics/Plants/SmoothMotion/WALL_NUT.png",
+    "sha256": "523a5bd6abb012d1206f66cf88d6e8ec242ab79ee8e14f867092f2777e7954d6"
+  },
+  {
+    "path": "resources/graphics/Plants/SnowPea/1.gif",
+    "sha256": "e10d22e528a9f0559333b23c16f6c43fe97682dee4efaf967fc6344ccdc9ce91"
+  },
+  {
+    "path": "resources/graphics/Plants/SunFlower/1.gif",
+    "sha256": "58bc70796856ff17330ae64dc2e4eb6ffe6ac78baaa104e235163c5be480c332"
+  },
+  {
+    "path": "resources/graphics/Plants/Torchwood/1.gif",
+    "sha256": "6823b6d0ca2ca658a9f483f080bdc22012a39fb3e1ee95017a008f285ec676f1"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/1.gif",
+    "sha256": "18af5c1363371c86b0cfd2f433be1895b86ceb43543f33ab28448b21bc1ba57b"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/Wallnut_cracked1.gif",
+    "sha256": "7de609503fe86de174e3bb19ddb08c83218e2d566a8ec710b3464ec2b67fd7b1"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/Wallnut_cracked2.gif",
+    "sha256": "8b2f877ac117c030b6342e53a2ba9dc5a1d2c4d1d1c5e2383eec48b186e90305"
+  },
+  {
+    "path": "src/pvz/model/ActorGeometry.java",
+    "sha256": "3c24405e2ec6325dd17767dcbe87c84b002cdbe9d4107bc509b34676be0b653b"
+  },
+  {
+    "path": "src/pvz/model/Peashooter.java",
+    "sha256": "c99db3ed76d2f771b40ba26816b167aa0c06b14c0180a97574ed2cd955d014b8"
+  },
+  {
+    "path": "src/pvz/model/PultPlant.java",
+    "sha256": "d46063b70fab35408596547dec9135b9903f88c58c07a95b4ffb66122d5b00b1"
+  },
+  {
+    "path": "src/pvz/model/Sunflower.java",
+    "sha256": "4fa06d40a689de1a8d547657593f723bf95c1fd0558919966fbd162d48cb5e01"
+  },
+  {
+    "path": "src/pvz/ui/AlmanacDialog.java",
+    "sha256": "4c4c86d3e2015b6d8df4403dbf4a98ad019025c826444d230f739fb841cee5f5"
+  },
+  {
+    "path": "src/pvz/ui/GameAssets.java",
+    "sha256": "837ae01545a060e2c8667938ba24124c20a675ebaf1477a0d696492e88b4a8d9"
+  },
+  {
+    "path": "src/pvz/ui/GamePanel.java",
+    "sha256": "416c6035aec0d9903107ef968a5101b123d39d79f7b92cbab2ce56f029579453"
+  },
+  {
+    "path": "src/pvz/ui/PlantArt.java",
+    "sha256": "3764948c221e1d0bb42917e7840258bb003a70c026424ef95fd09ceb1f33bd2f"
+  },
+  {
+    "path": "src/pvz/ui/PlantMotion.java",
+    "sha256": "5fa4e4a92d1b6d3a1d1f63e730843be3383f5050ca99ca73e8ebed9605c475dd"
+  },
+  {
+    "path": "src/pvz/ui/ShooterMotion.java",
+    "sha256": "ee1ef3576cfb72febcf93bac7b8dd6dcce62e1aa8aba7c6f3079a5d5421059f5"
+  },
+  {
+    "path": "src/pvz/ui/SpriteBlitter.java",
+    "sha256": "c40d26a2237f2dcda71d48337d6f4c73b70bcdddb9bbe48d6c2bac0babfb97a6"
+  },
+  {
+    "path": "src/pvz/ui/SurvivalArt.java",
+    "sha256": "b47f3a1cc45df092a7f7852023fe01848e925a5131a8a08c7bd94b84c500d3a7"
+  },
+  {
+    "path": "test.cmd",
+    "sha256": "64336b4e76704eaadb07ff1af86f038cf843651cf94996bcb733366187524f50"
+  },
+  {
+    "path": "tests/pvz/ui/CrowdPerformanceTest.java",
+    "sha256": "6f27726146abd7020926a400f0c560a3e121c0360b84b27c3a39b6c5089a3c86"
+  },
+  {
+    "path": "tests/pvz/ui/NaturalPlantMotionTest.java",
+    "sha256": "b52ce529cc9dfb05455108e804bae578fb93986b4889927b0b959dd06e9432e4"
+  },
+  {
+    "path": "tests/pvz/ui/OriginalActionPolishTest.java",
+    "sha256": "92892fd8eadd6069d889f4a6668f1370416aaffdeeff43e4489016d851a5b673"
+  },
+  {
+    "path": "tools/BakePlantMotion.java",
+    "sha256": "a8678447919adf210da67102146aae945608de4c81149a1a189d0e9f299465c5"
+  },
+  {
+    "path": "tools/BakeShooterMotion.java",
+    "sha256": "7833473a6ee02efab5535a88bc4a550d08a8a322d8a1b1ada2d43a717fead2ca"
+  },
+  {
+    "path": "tools/BakeZombieSprites.java",
+    "sha256": "5309716e32686aa5775ea5325d5134a608cb5c9e42b57556d938c1e844ebb5d5"
+  },
+  {
+    "path": "tools/plant-motion-reference/downloads.txt",
+    "sha256": "83ffbda08221d430c02d3dab999274c306fd2ffafc82e8d095b1ca263d28fac1"
+  },
+  {
+    "path": "tools/plant-motion-reference/GatlingPea.reanim",
+    "sha256": "0ff524b4c83b279c3f9eecbafcde8e4da9889d70117b329334260499b14775fc"
+  },
+  {
+    "path": "tools/plant-motion-reference/PeaShooterSingle.reanim",
+    "sha256": "644246af83d25f3588adf8714e4ee1281b04ae640b735349d01d88da37732bf6"
+  },
+  {
+    "path": "tools/plant-motion-reference/SnowPea.reanim",
+    "sha256": "e8f58d27df28a5ec20e7ce50f0f511ff2dd883f3f15aba7d982e7cbdabbe99fc"
+  },
+  {
+    "path": "tools/plant-motion-reference/SOURCE.md",
+    "sha256": "61b755e8ca4be01d308c06244263497994b6a2c9805e221fba4c3a690e0d86ac"
+  },
+  {
+    "path": "tools/plant-motion-reference/SunFlower.reanim",
+    "sha256": "c51e913bc1723cc8b9513a104cb1ee701892b3335a5bc6d14101d33d2e1d5425"
+  }
+]

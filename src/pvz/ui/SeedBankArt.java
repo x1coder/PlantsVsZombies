@@ -1,0 +1,72 @@
+package pvz.ui;
+
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.util.EnumMap;
+import pvz.model.*;
+
+/** 原素材种子袋保持比例，分别缓存可用、阳光不足与冷却外观；每帧只画冷却遮罩。 */
+final class SeedBankArt {
+    private static final boolean DIRECT=Boolean.getBoolean("pvz.ui.cache.disabled");
+    private static void image(Graphics2D g,BufferedImage image,int x,int y){
+        if(DIRECT){g.drawImage(image,x,y,null);}else{SpriteBlitter.draw(g,image,x,y,false);}
+    }
+    private final BufferedImage bank;
+    private PlantType copiedTarget;
+    private final EnumMap<PlantType,BufferedImage[]> packets=new EnumMap<>(PlantType.class);
+    private final java.util.EnumSet<PlantType> inFlight=java.util.EnumSet.noneOf(PlantType.class);
+    void setInFlight(PlantType type,boolean moving){if(moving){inFlight.add(type);}else{inFlight.remove(type);}}
+    SeedBankArt(GameAssets assets){
+        bank=new BufferedImage(674,GamePanel.BANK_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=bank.createGraphics();quality(g);
+        BufferedImage source=assets.image(GameAssets.Key.SEED_BANK);
+        if(source!=null){
+            // 左侧太阳圆框保持原比例，右侧木槽单独延长，避免把太阳和纸牌一起横向拉宽。
+            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)source.getHeight());
+            g.drawImage(source,0,0,left,GamePanel.BANK_HEIGHT,0,0,73,source.getHeight(),null);
+            g.drawImage(source,left,0,674,GamePanel.BANK_HEIGHT,73,0,source.getWidth(),source.getHeight(),null);
+        }else{g.setColor(new Color(122,64,28));g.fillRoundRect(0,0,674,GamePanel.BANK_HEIGHT,9,9);g.setColor(new Color(249,215,72));g.fillOval(12,8,48,48);}
+        g.dispose();
+        for(PlantType type:PlantType.values()){
+            BufferedImage ready=new BufferedImage(GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D card=ready.createGraphics();quality(card);
+            if(!assets.draw(GamePanel.cardKey(type),card,0,0,ready.getWidth(),ready.getHeight(),0)){
+                card.setColor(new Color(224,226,170));card.fillRect(0,0,ready.getWidth(),ready.getHeight());card.setColor(new Color(42,72,35));card.setFont(new Font("Microsoft YaHei",Font.BOLD,11));
+                String title=type.getName();card.drawString(title,Math.max(1,(ready.getWidth()-card.getFontMetrics().stringWidth(title))/2),34);card.drawString(Integer.toString(type.getCost()),16,72);
+            }card.dispose();packets.put(type,new BufferedImage[]{ready,shade(ready,.58),shade(ready,.35)});
+        }
+    }
+    void draw(Graphics2D g,GameModel model,PlantType selected){
+        refreshImitater(model);
+        image(g,bank,7,0);
+        g.setColor(new Color(249,242,195));g.fillRect(17,65,58,19);g.setFont(new Font("Serif",Font.BOLD,21));g.setColor(new Color(28,29,16));
+        String value=Integer.toString(model.getSunshine());g.drawString(value,46-g.getFontMetrics().stringWidth(value)/2,82);
+        for(int i=0;i<model.getBankPlants().size();i++){
+            PlantType type=model.getBankPlants().get(i);int x=GamePanel.CARD_X+i*GamePanel.CARD_SPACING,y=GamePanel.CARD_Y;
+            if(model.isChoosingSeeds() && inFlight.contains(type)){continue;}
+            double cooldown=model.getPlantCooldown(type);BufferedImage[] images=packets.get(type);boolean affordable=model.getSunshine()>=model.getPlantCost(type);
+            boolean choosing=model.isChoosingSeeds();image(g,images[choosing || affordable?0:1],x,y);
+            if(cooldown>0 && !choosing){
+                // 冷却条从上方逐渐退去，卡片保留原种子袋底色和价格，不用数字盖住植物。
+                int h=(int)Math.ceil(GamePanel.CARD_HEIGHT*Math.min(1,cooldown/model.getSeedRecharge(type)));
+                Graphics2D mask=(Graphics2D)g.create();mask.clipRect(x,y,GamePanel.CARD_WIDTH,h);image(mask,images[2],x,y);mask.dispose();
+            }
+            if(selected==type){g.setColor(new Color(245,239,153));g.setStroke(new BasicStroke(1.3f));g.drawRect(x-1,y-1,GamePanel.CARD_WIDTH+1,GamePanel.CARD_HEIGHT+1);}
+        }
+    }
+    void drawPacket(Graphics2D g,PlantType type,int x,int y,int width,int height,boolean dim){
+        g.drawImage(packets.get(type)[dim?1:0],x,y,width,height,null);
+    }
+    void refreshImitater(GameModel model){
+        PlantType target=model.getImitaterTarget();if(target==null || target==copiedTarget){return;}copiedTarget=target;
+        BufferedImage ready=SpriteBlitter.washed(packets.get(target)[0]);
+        BufferedImage card=new BufferedImage(ready.getWidth(),ready.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=card.createGraphics();g.drawImage(ready,0,0,null);
+        g.setColor(new Color(59,55,52));g.fillOval(2,2,20,20);g.setColor(new Color(250,247,231));g.setFont(new Font("Microsoft YaHei",Font.BOLD,13));g.drawString("仿",5,17);g.dispose();
+        packets.put(PlantType.IMITATER,new BufferedImage[]{card,shade(card,.58),shade(card,.35)});
+    }
+    private static BufferedImage shade(BufferedImage source,double strength){
+        BufferedImage output=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);int w=source.getWidth(),h=source.getHeight();int[] pixels=source.getRGB(0,0,w,h,null,0,w);
+        for(int i=0;i<pixels.length;i++){int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;int gray=(r*3+g*6+b)/10;
+            pixels[i]=(p&0xff000000)|((int)((r*.42+gray*.58)*strength)<<16)|((int)((g*.42+gray*.58)*strength)<<8)|(int)((b*.42+gray*.58)*strength);
+        }output.setRGB(0,0,w,h,pixels,0,w);return output;
+    }
+    private static void quality(Graphics2D g){g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);}
+}

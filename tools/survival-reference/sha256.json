@@ -1,0 +1,102 @@
+[
+  {
+    "path": "resources/audio/choose.wav",
+    "sha256": "858242ae1674fd92170af2531de86cc9fc567532d1e010a914701e90aa0c8793"
+  },
+  {
+    "path": "resources/audio/seedremove.wav",
+    "sha256": "82732c56fd3d81dad840bf7c996712e54623c022ec64f87d6e0162cb254a5565"
+  },
+  {
+    "path": "resources/graphics/Cards/card_gatlingpea.png",
+    "sha256": "17f113c2baa29955ef75efc259eddd5b4a1b51b2f6570be6e540cc35a90676be"
+  },
+  {
+    "path": "resources/graphics/Cards/card_torchwood.png",
+    "sha256": "9ed0618a2b3535e2da82079415453472d5ca3895c5d220334958aff31fe87384"
+  },
+  {
+    "path": "resources/graphics/Plants/FirePea_flame1.png",
+    "sha256": "e565e62db0bb2ed9d88ff1639811848e0f49d7032333b2870b65c5ed5be121b7"
+  },
+  {
+    "path": "resources/graphics/Plants/FirePea_flame2.png",
+    "sha256": "96392851fef200b666114de240002af818d14e5859ad2a17024655bc2c4a5835"
+  },
+  {
+    "path": "resources/graphics/Plants/FirePea_flame3.png",
+    "sha256": "f6aae3f983810060dc0f422f68613a9794e89f6ddcbd7832f78c1b37be492407"
+  },
+  {
+    "path": "resources/graphics/Plants/FirePea.png",
+    "sha256": "9a50f22fa85c30d20087e9d0b4e8ec197798a337a638e6ae4f7652762f52fd77"
+  },
+  {
+    "path": "resources/graphics/Plants/GatlingPea/1.gif",
+    "sha256": "cd4aa4116de6d3c05ac3a4b6ca907ed7e21f10aef9cd052b3669732be1df800a"
+  },
+  {
+    "path": "resources/graphics/Plants/Torchwood/1.gif",
+    "sha256": "6823b6d0ca2ca658a9f483f080bdc22012a39fb3e1ee95017a008f285ec676f1"
+  },
+  {
+    "path": "resources/graphics/Screen/SeedChooser.png",
+    "sha256": "117925d429a82ee1ffdc5af280e1e03c31c0f14715b4bc8773d2e4d3efdc5a07"
+  },
+  {
+    "path": "resources/graphics/Screen/SeedChooserButton.png",
+    "sha256": "ce77767b67e018581107bcfb6d08529f2a2beff7fdfa72162abf1260220f9a6e"
+  },
+  {
+    "path": "tools/survival-reference/Challenge.cpp",
+    "sha256": "913d57d49a3b26233242bcf92cf5f22adf77a7c4147406393b1af8e9e6e8bdba"
+  },
+  {
+    "path": "tools/survival-reference/chooseyourseeds.mp3",
+    "sha256": "62af733589aefb54bacad0c0969a28d3513a1199b6552df341becc73f099c5c2"
+  },
+  {
+    "path": "tools/survival-reference/FirePea_flame1.png",
+    "sha256": "e565e62db0bb2ed9d88ff1639811848e0f49d7032333b2870b65c5ed5be121b7"
+  },
+  {
+    "path": "tools/survival-reference/FirePea_flame2.png",
+    "sha256": "96392851fef200b666114de240002af818d14e5859ad2a17024655bc2c4a5835"
+  },
+  {
+    "path": "tools/survival-reference/FirePea_flame3.png",
+    "sha256": "f6aae3f983810060dc0f422f68613a9794e89f6ddcbd7832f78c1b37be492407"
+  },
+  {
+    "path": "tools/survival-reference/FirePea.png",
+    "sha256": "9a50f22fa85c30d20087e9d0b4e8ec197798a337a638e6ae4f7652762f52fd77"
+  },
+  {
+    "path": "tools/survival-reference/Music.cpp",
+    "sha256": "adf4d56f70a42796ed56d58bc73a92cfacd78d8a4a31897792eee7b22cd5d7b5"
+  },
+  {
+    "path": "tools/survival-reference/packet_plants.png",
+    "sha256": "b877e94492a3e55f3cf33acbf5f090f13f6b9dd855b235fca79cdf1b3857d7c1"
+  },
+  {
+    "path": "tools/survival-reference/Plant.cpp",
+    "sha256": "41850e03dc7fb997c57c3307460d8e9d038bc37ed26d17412ae7056419a9e34a"
+  },
+  {
+    "path": "tools/survival-reference/Projectile.cpp",
+    "sha256": "7775d18eb8857449902704d7c3750688b2acb37d33003d9049c0bb8a9dd60dc3"
+  },
+  {
+    "path": "tools/survival-reference/SeedChooserScreen.cpp",
+    "sha256": "12b18ab4864559e871b16fe79f3326d161947b2a372e526f0cbdbe7be33946c0"
+  },
+  {
+    "path": "tools/survival-reference/seeds.png",
+    "sha256": "8d4b0d62eaf2e464cd5070128871a4b69391ee6644129c9dcd7cb08425785c70"
+  },
+  {
+    "path": "tools/survival-reference/Zombie.cpp",
+    "sha256": "368e12d6a908e8a2d016935ffc0fd9d6f5b6261f28d769916068d3de00c4780d"
+  }
+]

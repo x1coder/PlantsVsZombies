@@ -1,0 +1,130 @@
+[
+  {
+    "path": "resources/audio/bombarm.wav",
+    "sha256": "8e0d901dc8b30b18dc148151546ccfecadfb5d93cfac8732bf9a382b90dec748"
+  },
+  {
+    "path": "resources/audio/brainbite.wav",
+    "sha256": "99d184230cd45e2722359367874aead923eb6c1f4d7278b57dad43cea4a978ca"
+  },
+  {
+    "path": "resources/audio/defeat.wav",
+    "sha256": "a14907ebba72b6886658495cdb07f023fed468978bf6adf1c7c90b273bb89fff"
+  },
+  {
+    "path": "resources/audio/explosion.wav",
+    "sha256": "e16faa1d3ca5b1dcdd6d9fe8f0700d6f85ea82c6a7a4460f3a3fbbd70cf50762"
+  },
+  {
+    "path": "resources/audio/juicy.wav",
+    "sha256": "54ce9446f7eb02529b3c6213ae8d720d9932b45f2720c7f6f4a5ce291c9b17de"
+  },
+  {
+    "path": "resources/audio/shovel.wav",
+    "sha256": "6427cd07f8b6b008d2ceaa5986c62a1ac3ad165e9f9afc6437ff673b09c2765a"
+  },
+  {
+    "path": "resources/audio/shovelpick.wav",
+    "sha256": "4d7f5f5183ac5e443de9cf136e267080903b43cff3726e1d0459a0ec82f66391"
+  },
+  {
+    "path": "resources/audio/swallow.wav",
+    "sha256": "ad605518444148d3d655d7bedf30ac1f45a35ac5473ffd4db3c5bf21eb926a73"
+  },
+  {
+    "path": "resources/audio/unlock.wav",
+    "sha256": "167cb8485a4cdff6d9b6ffc6755fd1dadd7d6e7c63be8272d3827f61b9449ecc"
+  },
+  {
+    "path": "tools/audio-reference/cherrybomb.ogg",
+    "sha256": "0a4ff684a5fd4e26060089125568f6b995a6414844c3ab943c42c994927a0203"
+  },
+  {
+    "path": "tools/audio-reference/cherrybomb.wav",
+    "sha256": "e16faa1d3ca5b1dcdd6d9fe8f0700d6f85ea82c6a7a4460f3a3fbbd70cf50762"
+  },
+  {
+    "path": "tools/audio-reference/chomp.ogg",
+    "sha256": "ec7c8b798bec182251011fc61c744474e7f263193ba92d2153bcb0cf8ff41c42"
+  },
+  {
+    "path": "tools/audio-reference/chomp.wav",
+    "sha256": "99d184230cd45e2722359367874aead923eb6c1f4d7278b57dad43cea4a978ca"
+  },
+  {
+    "path": "tools/audio-reference/gulp.ogg",
+    "sha256": "44d62581bbe4a07e86fc95cc26f9e833e85273edd9bc01016793872d2aff9759"
+  },
+  {
+    "path": "tools/audio-reference/gulp.wav",
+    "sha256": "ad605518444148d3d655d7bedf30ac1f45a35ac5473ffd4db3c5bf21eb926a73"
+  },
+  {
+    "path": "tools/audio-reference/juicy.ogg",
+    "sha256": "635d39c0732f429762a55467a9f7a9321e6244e457abd89180774acf9831c1a5"
+  },
+  {
+    "path": "tools/audio-reference/juicy.wav",
+    "sha256": "54ce9446f7eb02529b3c6213ae8d720d9932b45f2720c7f6f4a5ce291c9b17de"
+  },
+  {
+    "path": "tools/audio-reference/losemusic.ogg",
+    "sha256": "cc947d504e376d74e2b014ddea83906d566fc5d0485125b46e7867a420eb7103"
+  },
+  {
+    "path": "tools/audio-reference/losemusic.wav",
+    "sha256": "a14907ebba72b6886658495cdb07f023fed468978bf6adf1c7c90b273bb89fff"
+  },
+  {
+    "path": "tools/audio-reference/nvorbis.0.10.5.zip",
+    "sha256": "d432921dc2be29c062a95cae247e12955c9b709fd347823d01dfd68a16c5387a"
+  },
+  {
+    "path": "tools/audio-reference/plant2.ogg",
+    "sha256": "49afbb3413b2452797cfd57c4c92737baaf72d2376f2416b372f4bec6d3689b8"
+  },
+  {
+    "path": "tools/audio-reference/plant2.wav",
+    "sha256": "6427cd07f8b6b008d2ceaa5986c62a1ac3ad165e9f9afc6437ff673b09c2765a"
+  },
+  {
+    "path": "tools/audio-reference/plantgrow.ogg",
+    "sha256": "b515e2be5644ff3a5c9e9753a84d5c85d5babd179ab92dcf198f6a0289232fff"
+  },
+  {
+    "path": "tools/audio-reference/plantgrow.wav",
+    "sha256": "8d042a57282d612ae73d58988e691e5c81045ed9005f5e4a1d00077b04fe94be"
+  },
+  {
+    "path": "tools/audio-reference/plantsgarden.ogg",
+    "sha256": "2b678ae940103ef49d67eeed4938039c911603a92536aeeeabf28d8447704612"
+  },
+  {
+    "path": "tools/audio-reference/plantsgarden.wav",
+    "sha256": "167cb8485a4cdff6d9b6ffc6755fd1dadd7d6e7c63be8272d3827f61b9449ecc"
+  },
+  {
+    "path": "tools/audio-reference/reverse_explosion.ogg",
+    "sha256": "0d431b568dc026f58967d707309457ae41451fd7a41c3c5a01de57fb318d5cae"
+  },
+  {
+    "path": "tools/audio-reference/reverse_explosion.wav",
+    "sha256": "8e0d901dc8b30b18dc148151546ccfecadfb5d93cfac8732bf9a382b90dec748"
+  },
+  {
+    "path": "tools/audio-reference/scream.ogg",
+    "sha256": "47cdd75720750f8a067e91fd1f8551ac35bed2cf0fcef30370e1ea4eac9dbd3e"
+  },
+  {
+    "path": "tools/audio-reference/scream.wav",
+    "sha256": "bf040ddcdd1204363e177d50c26fb30ab7f9a373cf3632a432dcd5148b6c6a20"
+  },
+  {
+    "path": "tools/audio-reference/shovel-pick.wav",
+    "sha256": "4d7f5f5183ac5e443de9cf136e267080903b43cff3726e1d0459a0ec82f66391"
+  },
+  {
+    "path": "resources/audio/bite2.wav",
+    "sha256": "3a3731f2cd1b9c511c964a1393527df240cb0cf6b4c500fecf906cfdd2037ee3"
+  }
+]

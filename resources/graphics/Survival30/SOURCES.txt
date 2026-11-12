@@ -1,0 +1,10 @@
+Native animation references: https://github.com/FregD156/PvZ_Assets
+Gameplay reference: https://github.com/Patoke/re-plants-vs-zombies/tree/main/Lawn
+Source rigs/parts: tools/survival30-reference (Cattail, Zombie_balloon, Zombie_digger, Zombie_charred_digger).
+Shared charred piles: tools/stage-reference.
+Flying homing thorn: images/ProjectileCactus.png, distinct from the Cattail_spike tail attachment.
+Offline baker: tools/BakeZombieSprites.java --survival30
+Output: 32-frame, eight-column native atlases, consistent anchors; damaged helmet/left arm variants and exported head/muzzle attachments.
+Seed packet: tools/BakeSurvivalCards.java cattail (original packet template, purple upgrade style).
+Original sounds balloon_pop.ogg and digger_zombie.ogg converted offline by tools/Convert-Gulp.ps1 to PCM WAV in resources/audio.
+The game requires no downloads or asset-baking tools at runtime.

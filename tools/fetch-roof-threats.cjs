@@ -1,0 +1,8 @@
+const fs=require('fs'),path=require('path');
+const tree=JSON.parse(fs.readFileSync('tools/seventh-reference/tree.json','utf8')).tree;
+const wanted=tree.filter(x=>/^reanim\/(Squash[_.]|Umbrellaleaf[_.]|Zombie_(catapult[_.]|charred_catapult[_.]|bungi[_.]))/.test(x.path)||/^images\/Bungee(Cord|Target)\.png$/.test(x.path)||/^sounds\/(basketball|bungee_scream[23]?|squash_hmm2?|floop|boing|thump)\.ogg$/.test(x.path));
+(async()=>{const dir='tools/roof-threat-reference';fs.mkdirSync(dir,{recursive:true});const download=async p=>{const file=path.join(dir,path.basename(p));if(fs.existsSync(file))return;const r=await fetch('https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/'+p);if(!r.ok)throw Error(p+': '+r.status);fs.writeFileSync(file,Buffer.from(await r.arrayBuffer()));};let index=0;await Promise.all(Array.from({length:4},async()=>{while(index<wanted.length){await download(wanted[index++].path);}}));
+ const parts=new Map(tree.filter(x=>x.path.startsWith('reanim/')&&x.path.endsWith('.png')).map(x=>[path.basename(x.path,'.png').toUpperCase(),x.path]));
+ const known=new Set(['tools/zombie-reference',dir].flatMap(p=>fs.readdirSync(p).map(n=>path.basename(n,'.png').toUpperCase())));const extra=new Set();
+ for(const name of fs.readdirSync(dir).filter(n=>n.endsWith('.reanim'))){for(const match of fs.readFileSync(path.join(dir,name),'utf8').matchAll(/<i>IMAGE_REANIM_([^<]+)<\/i>/g)){const key=match[1].toUpperCase();if(!known.has(key)&&parts.has(key))extra.add(parts.get(key));}}
+ for(const p of extra)await download(p);console.log('Native roof-threat files ready: '+(wanted.length+extra.size));})().catch(e=>{console.error(e);process.exitCode=1;});

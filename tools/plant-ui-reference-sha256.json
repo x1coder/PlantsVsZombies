@@ -1,0 +1,102 @@
+[
+  {
+    "path": "tools/plant-reference/PeaShooter_backleaf_lefttip.png",
+    "sha256": "b7b1ea4dd999f376969663f4406601fcd56168037ccb5a772c18c1148746d4ba"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_backleaf_righttip.png",
+    "sha256": "82a3ee26f74294bc13b00c92ed2b06d70217fa7e699993ab51889056c418fad5"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_backleaf.png",
+    "sha256": "c58296328c404cfa7c54ee891c0e15ff0d40b731eb911133debb6f9fb28104b6"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_blink1.png",
+    "sha256": "80c42fa4b76a1a2022b8dd780b5b87e2bd4d883d7e00618a390d03054dc6f72c"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_blink2.png",
+    "sha256": "fc1b4c58bfe6e5edb30b847c81e3bd12508238569f7bb6a5470d2bf8e13c282c"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_eyebrow.png",
+    "sha256": "0adb126fc42795020cd26e87ed5bfbe2ba53fcf93416fb4fdfe11cd3b34a8c81"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_frontleaf_lefttip.png",
+    "sha256": "eaad6ab424a5bff8bf14e06b2e51a1328d7cb555930ad9d81a3a0ae209a044ee"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_frontleaf_righttip.png",
+    "sha256": "517ac45b5bd50982bb1c835ed01dc59ad937f41a4e5ddcf285ecd5640cad4cb6"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_frontleaf.png",
+    "sha256": "29c2d624b8a042523ef58b3205cf7b44ba38458b7f8d157498c9be55268ada0f"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_Head.png",
+    "sha256": "1db1b05532a7ab17e2f77bccf9acbbcbfb8e08b128e4952fc8e0cb41561234f7"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_2rdfarthest.png",
+    "sha256": "81c37fe5cafa5a68471168906eea7e4b1ce3af541aa455178ba4295016ab1ee6"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_3rdfarthest.png",
+    "sha256": "52f6912a74b91291d74f29cc7da962bad7187acff6fd90b27e8af966358262a9"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_farthest.png",
+    "sha256": "189b10d22e4be21fb63edc6e8ca5bbe7742df98d50acf7aca9e3ac0b05833a01"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_nearest.png",
+    "sha256": "c6a21539283fcc183627c81ca0c6489fca652639d22a31eb5bafa21b5c9b3603"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_tip_bottom.png",
+    "sha256": "9b553ee807fc170d08ac837f0235aa350d653a6230705a784bcceaf6d76dfd13"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_headleaf_tip_top.png",
+    "sha256": "99c76617a5e8a0519eca98fbd0e4115b6c3fea3cf3eb4add341103afa186a138"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_Lips.png",
+    "sha256": "0daf934ec1f850b35441b3a6a6083887c5937e26e53fcd131e39f6f60f6b5c6d"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_mouth.png",
+    "sha256": "7a082be48362876ea6e1173af02d5a8825d77f874f5007b2b7d3eadd28a4d3a6"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_sprout.png",
+    "sha256": "0a28d07ab3dec0c95848b094e34b13435e953da34bf66151ffc2d9d8c42ac25e"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_stalk_bottom.png",
+    "sha256": "c24574be2a65df85970097c250cbffa1504f3d15e7296afe3e2e7f3d3c64724f"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter_stalk_top.png",
+    "sha256": "9df3e47b1e4ad4325f3858a871bcdbe7c90b4753d04b689dbc8ce6ae678165fb"
+  },
+  {
+    "path": "tools/plant-reference/PeaShooter.reanim",
+    "sha256": "0fc45b74f7c1614c9b325eeb44db23087b1cceae3a49f8ce131ee4721091061f"
+  },
+  {
+    "path": "resources/graphics/Screen/FlagMeter.png",
+    "sha256": "2e6043954bc7e94cedbb6fb98b916abc21dea735431c94eff721c6c68a62276f"
+  },
+  {
+    "path": "resources/graphics/Screen/FlagMeterParts.png",
+    "sha256": "b493bf8a1118324fc1a9589cdc5704c970de279424a4546623955abb4ac404d9"
+  },
+  {
+    "path": "resources/graphics/Screen/FlagMeterLevelProgress.png",
+    "sha256": "9459abef46ec359e8439d5f7dc8123e636d8fc9941d5810ead05c165f670f835"
+  }
+]

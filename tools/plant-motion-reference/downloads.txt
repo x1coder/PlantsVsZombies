@@ -1,0 +1,4 @@
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/reanim/SunFlower.reanim|tools/plant-motion-reference/SunFlower.reanim
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/reanim/SnowPea.reanim|tools/plant-motion-reference/SnowPea.reanim
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/reanim/PeaShooterSingle.reanim|tools/plant-motion-reference/PeaShooterSingle.reanim
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/reanim/GatlingPea.reanim|tools/plant-motion-reference/GatlingPea.reanim

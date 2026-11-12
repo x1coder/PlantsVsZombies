@@ -1,0 +1,6 @@
+car.png, shovel.png, shovelSlot.png: copied from the user-provided graphics/Screen folder.
+FlagMeter.png, FlagMeterParts.png, FlagMeterLevelProgress.png: original PopCap game art, public mirror:
+https://github.com/FregD156/PvZ_Assets/tree/main/images
+Retrieved 2026-10-30. SHA256: tools/plant-ui-reference-sha256.json
+Other original menu and screen assets: see docs/素材接入说明.md and docs/native-zombie-sources.md.
+Runtime reads packaged resources only.

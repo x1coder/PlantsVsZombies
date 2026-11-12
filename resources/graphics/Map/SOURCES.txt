@@ -1,0 +1,6 @@
+map0.jpg: copied from the user's graphics/Map folder.
+background-unsodded.jpg: PopCap original art, public mirror:
+https://github.com/FregD156/PvZ_Assets/blob/main/images/background1unsodded.jpg
+three-row-lawn.png: baked from original sod3row.jpg and sod3row_.png using JDK tools/BakeThreeRowLawn.java.
+Sources, offline recipe and SHA256: tools/level-reference/SOURCE.md and sha256.json.
+Retrieved 2026-10-30. Normal runtime reads packaged images only.

@@ -1,0 +1,402 @@
+[
+  {
+    "path": "resources/audio/night.wav",
+    "sha256": "5a507d55ed55b1aefb98c0804dddb6ef08b69fce65e4b739b8a3c9a6a06e9870"
+  },
+  {
+    "path": "resources/audio/puff.wav",
+    "sha256": "8b8c725b2fb96367940d560ec36708a1afec3a4d255f620f79bcb2efbd60eb05"
+  },
+  {
+    "path": "resources/graphics/Cards/card_puffshroom.png",
+    "sha256": "5dc0ed9e9d64323762c23b09fa211049a0b7023f1842a4debd4faeb788f1191a"
+  },
+  {
+    "path": "resources/graphics/Night/background2.jpg",
+    "sha256": "97deac6d25b295c92f3600b8848fabed83c3d1c6529e8dc4575094141f12d93f"
+  },
+  {
+    "path": "resources/graphics/Night/night.properties",
+    "sha256": "61ccfeacfd3a9e55de33e25f8bff8ff0cdcd1fb5aa094652c8dcbee146cd0299"
+  },
+  {
+    "path": "resources/graphics/Night/nut-portrait.png",
+    "sha256": "4f63ede701e16e708e896bb22eadecf414de7773e8df4fe837592bbbe7ee5dee"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-eat.png",
+    "sha256": "2181604745e00e5763936a1a4e7b85d5bc8e883ec1c58488e185fab726227e25"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-idle.png",
+    "sha256": "b890ef877370aadc16c5cc1934f74ef00296bcfe6e7718c195b4a082775c1b62"
+  },
+  {
+    "path": "resources/graphics/Night/nut0-walk.png",
+    "sha256": "513c88f47ea30357f6fdd6c546470b8ccf8c2012f869e55300ad7ec6b2b07506"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-eat.png",
+    "sha256": "481a4cf3f9f037c29d9e038cf490290fc9cd136df9c54deb3cf81168d7689618"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-idle.png",
+    "sha256": "336fac793946058c3574668cec606067d08f3be256719ddb168ba28cc0b36e47"
+  },
+  {
+    "path": "resources/graphics/Night/nut1-walk.png",
+    "sha256": "15c22d57fa5f1addae20cf032dcf5261409979553248f5b8e137b367526cf7b5"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-eat.png",
+    "sha256": "2a712f1657ec6cf117ae19322b96249206c265cb9f272a9be4d72a1f63a7a8e9"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-idle.png",
+    "sha256": "4602d294c1a8a1fcc76b3653c0b93acb68b8e5b3cda789162da01c938cd7fd21"
+  },
+  {
+    "path": "resources/graphics/Night/nut2-walk.png",
+    "sha256": "1e2e320c520dcb71ecf4739eba6158dd572019638e1edeb42da894becba8194e"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-bigidle.png",
+    "sha256": "917c767eb1eb7b6fd630bb7db115b77d992f13ec525d69fc8893dc9f35f70228"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-bigsleep.png",
+    "sha256": "5cd427e9fb0d20221f07f60e2a91de36bdfbc8f827f55658c531dfcca641f9fb"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-grow.png",
+    "sha256": "cc5b96d491637d337552327176be2fc330a5b4b9ec98b7684f9ae33123f0d915"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-idle.png",
+    "sha256": "25de5dc70ab9f48cda5eb029fb079a03b3b3bfa8f6d305af47492c7ec3b53c6e"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-portrait.png",
+    "sha256": "39492504cb7be5bf11242b8554766e01b580d1f79277dda37774a22fed78bc8d"
+  },
+  {
+    "path": "resources/graphics/Night/shroom-sleep.png",
+    "sha256": "48fed330293604c8c183101f1a9020c5307689c387786714f21bdc31d6d3797c"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-death-arm.png",
+    "sha256": "088982bdb7d21cc3bc12ab0179607073f3f5bc4eebcc5bf8fe7f639fba3e3f00"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-death-lost.png",
+    "sha256": "d166d3b7ec8ac8aa5ccb12ba610cc49c41912a6029587dda3134c2292b6d40db"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-death.png",
+    "sha256": "6389e466a2a32344f76597305c59364ffcbb22c79baddf4ccd0dfa75436aede7"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-eat-arm.png",
+    "sha256": "ed463c79133e628cd96a5a260b060f4fe10cbf573d8019c0cf9705dd2347c955"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-eat-lost.png",
+    "sha256": "871ebc40204684acd842fdf917d7c541232d848c93e07e191d8e4b790d7a5d6f"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-eat.png",
+    "sha256": "e3824f5c39b30e52f2fd450ce6ad124467a157df3f58409b05777cbbe640aa3b"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-idle-arm.png",
+    "sha256": "48c53185a8293f776f35b200cfaab4ad53660aa636f2eee322ddb8b0005f57e0"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-idle-lost.png",
+    "sha256": "4d4aa5d4c39b2071171aef3ce6846b88e810fa723a3700b9478e5537c4b978d3"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-idle.png",
+    "sha256": "d1b73ea901a50758029a9f754203d56a15a0025d945c4a2fa0541dbf33c84d81"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-jump-arm.png",
+    "sha256": "13bd1a3d00ed2eb7989da0ab1dba6a718e732330b8f5bb528349f4b6eb203519"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-jump-lost.png",
+    "sha256": "c941df84fd0e16e69e037ede1107b88c1247a61e635b38b770b78faa499421e1"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-jump.png",
+    "sha256": "856f6e9294b61496858a5839ce00ebbf21573cab896a17d1f47cf17b63e52415"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-portrait.png",
+    "sha256": "98b95baf4ec29d170f359421055f5a7aca863c08a950e895a3cd2ddd71b609ab"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-push-arm.png",
+    "sha256": "30f803592b1fe563facc964a29e38243716431c30c5ff831c26f664e3d7032d4"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-push-lost.png",
+    "sha256": "ec97c70a6c4c0bfcef8d92b562dea2b5d2f28f3bfaa830435c0ded2195194ab6"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-push.png",
+    "sha256": "769f869001d2fdc5e162d03681ea1bb6a57f3689bec107f4e5706f5279cffbff"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-walk-arm.png",
+    "sha256": "f18165269ff3f8d96e3b1a09fed6055f12620262676d208b0fcbc164c9345f9f"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-walk-lost.png",
+    "sha256": "edb071373b50e7b3491fbc0e81f8fbb492ed04ac720ab29dba3e16bd6e911255"
+  },
+  {
+    "path": "resources/graphics/Night2/bobsled-walk.png",
+    "sha256": "2f5b456a01c138f96b8a3a475d0cc0e0ad772d9b3d12081144c03ad534755cc2"
+  },
+  {
+    "path": "resources/graphics/Night2/night2.properties",
+    "sha256": "8115bb258b4614152b46818350b449d3c6a52594cace60f1d8e38ff58be7feb0"
+  },
+  {
+    "path": "resources/graphics/Night2/puff-idle.png",
+    "sha256": "b6c725b7016b32a23ec64429a2011a9e27be13afec71b6ec007dd33ed7714e05"
+  },
+  {
+    "path": "resources/graphics/Night2/puff-portrait.png",
+    "sha256": "5275a7df201c0702de5b1c1496b25d3772d3053b256d1e6b98a3fcb23d7c01b2"
+  },
+  {
+    "path": "resources/graphics/Night2/puff-shooting.png",
+    "sha256": "e428de11ed376a80f9497cf980a9ae0e67a61391906268c8ed7480b4e88ff567"
+  },
+  {
+    "path": "resources/graphics/Night2/puff-sleep.png",
+    "sha256": "dc9545903415a52b101b78fe179cec7d1936d1bd16e75bca6895eb9dfbd82a91"
+  },
+  {
+    "path": "resources/graphics/Night2/PuffShroom_puff1.png",
+    "sha256": "117da4f610275c688f2a9c634503c4cd8d83e225283c1366de388fa2babbfcb2"
+  },
+  {
+    "path": "resources/graphics/Night2/PuffShroom_puff2.png",
+    "sha256": "126809d107a8f76b1e0c927bdd82e208338b3cf34855b0f0c4ddbd6d77bd8c75"
+  },
+  {
+    "path": "resources/graphics/Night2/Zombie_bobsled_inside.png",
+    "sha256": "233af752d08559a4ef43f32d2d0c63d5136e6df1803cfacf16038277e686855f"
+  },
+  {
+    "path": "resources/graphics/Night2/Zombie_bobsled1.png",
+    "sha256": "fdef77057c3b07cc54435c0b8dd21bb7483645ff65c43161eabc79f1e1b1aef2"
+  },
+  {
+    "path": "resources/graphics/Night2/Zombie_bobsled2.png",
+    "sha256": "7a272054e42ce3a01a9ffdef7b58e254ca6f3a01818743a5e04be91eca5c8e8a"
+  },
+  {
+    "path": "resources/graphics/Night2/Zombie_bobsled3.png",
+    "sha256": "4f6e81bbef604390865c7232b090dfbdfb1434cb99c681d755bb3946c08ecd34"
+  },
+  {
+    "path": "resources/graphics/Night2/Zombie_bobsled4.png",
+    "sha256": "564fad699d0f9c92fcd97b4250a4ccccbc0aff3a079f7d323533dc54c1568be8"
+  },
+  {
+    "path": "resources/graphics/Night2/ZombieBobsledHead.png",
+    "sha256": "3a0137146f26d12d1310eb477f4e5f2266efcc6fc71c32df0ff1a5e6f865cfb0"
+  },
+  {
+    "path": "tools/BakeZombieSprites.java",
+    "sha256": "c7a9baa02c2bb52b0f8e9afa6fed3f9bfc43d589b5f4c91f0af1af45c7413c99"
+  },
+  {
+    "path": "tools/night2-reference/downloads.txt",
+    "sha256": "3d2df993fd3242019f628b2e58e437c57fbab47b41ba90c082c3462f5e3f572a"
+  },
+  {
+    "path": "tools/night2-reference/mainmusic.mo3",
+    "sha256": "afbd1a0cd7fd9e641a425355b6560eb9bf25bf901e99f163ab3bb1c37db49f59"
+  },
+  {
+    "path": "tools/night2-reference/puff_1.png",
+    "sha256": "8a9dbad77e5d50fe167febe90b81a723bd5ffcfb4dd056ef3a9c2040c3e2765e"
+  },
+  {
+    "path": "tools/night2-reference/puff_2.png",
+    "sha256": "6f32470ce57c90aaec4bba69cc0a557a15b46b25956821cbed4c5ee1cdac1e46"
+  },
+  {
+    "path": "tools/night2-reference/puff_3.png",
+    "sha256": "c898dab791b75fa4672604d0e2fc53eca14577fb1cf8a3c287a1a688becc72b9"
+  },
+  {
+    "path": "tools/night2-reference/puff_4.png",
+    "sha256": "66b83d45f8db68da1b91bcaac76d0ee071e8808c124f5e1e9fc3b05f6caafcdc"
+  },
+  {
+    "path": "tools/night2-reference/puff_5.png",
+    "sha256": "f30024302ed68d6a2b0051fd795581c88606ab2e2ec002da069d6c2a20296055"
+  },
+  {
+    "path": "tools/night2-reference/puff_6.png",
+    "sha256": "768af4a35314f34f8c0adfac6e31d5cee04f3ebbd15a9a4d49a069e5dd70e3c8"
+  },
+  {
+    "path": "tools/night2-reference/puff_7.png",
+    "sha256": "4b365bcae1603acce3a7c4e895c4780c76dd980fd2600eb318c887ca098a8c29"
+  },
+  {
+    "path": "tools/night2-reference/Puff.reanim",
+    "sha256": "78c446dd6f040edb2507573cc56861262f4b70211bc5fd982ce6b1b1dc82037d"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_blink1.png",
+    "sha256": "9b0c8a007d874d3b05c5895f02303528be8076ce9eb35ccc0d0a991a5429af53"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_blink2.png",
+    "sha256": "c46d45e126929b6efa1a41aadca7cd91a310595edb4a1abf0620a376eb94ff68"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_body.png",
+    "sha256": "588aceddf470d68d91b37bad7fde08753e166eca03b26cbca467d69ac478acf5"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_head.png",
+    "sha256": "f3edb73b9e1e0c7a4e7e27c9356890ad39d639b123a1da8c96817d00d7268fe3"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_puff1.png",
+    "sha256": "117da4f610275c688f2a9c634503c4cd8d83e225283c1366de388fa2babbfcb2"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_puff2.png",
+    "sha256": "126809d107a8f76b1e0c927bdd82e208338b3cf34855b0f0c4ddbd6d77bd8c75"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_stem.png",
+    "sha256": "7e40167288b6afeba2030c2d0ef16630d6713b3531aeec330df9957003ab01a7"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom_tip.png",
+    "sha256": "9b2aa9c5b4baff22ca80b607fce2b81cd535140af0833afbb20252d97922a232"
+  },
+  {
+    "path": "tools/night2-reference/PuffShroom.reanim",
+    "sha256": "bdc802f805e8a7ec2cc9b4c4eee72a8c1d1105a8d9f8ab912a56871c71135a81"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_body1.png",
+    "sha256": "496e34b4ab81c1984ec4f6271191d209622f005cf2f64c646b93c0efdd8ed793"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_body2.png",
+    "sha256": "9c2f5d454ec86d74dc0bc63b46d4a80f833195545e5339b92d593fad0c2f8a7e"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerarm_hand.png",
+    "sha256": "1c0263d801390e3df8c355123a91b64624ed2a498a02b43561397eea76a7af8d"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerarm_hand2.png",
+    "sha256": "28a908d290a47c659e4d4f40e0202a0505f6f1d46fdf3c132622c40932f3c2ff"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerarm_lower.png",
+    "sha256": "53c0a4685ebe75936a50037eaea18bd3cd68ac4e36cc4f6ec2baa728478c702f"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerarm_upper.png",
+    "sha256": "600c59ab409faa0ccffd1c5e52b83b1454858b303bd81753b65b76925a74c672"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerleg_foot.png",
+    "sha256": "ddfba89266f9fb98fe8335ab5aa175ddb7c09384e08e050ede4d8207bff79e05"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerleg_lower.png",
+    "sha256": "2d86cbdf88cf3446cc81a3d70f7b4ff419df37d5f6e3d46f7c5afc66ab866735"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_innerleg_upper.png",
+    "sha256": "e6b89d76993e167763c615b00ea9f362bc62358f380ddbf2d6e23892a39a893f"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_inside.png",
+    "sha256": "233af752d08559a4ef43f32d2d0c63d5136e6df1803cfacf16038277e686855f"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_newhead.png",
+    "sha256": "af6f366919aa03df6e45419debb98bab7ad164cc848767a4e601226f3e35e364"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerarm_hand.png",
+    "sha256": "e67ef42435aefa97c75c861541567df4c40fd3f4ce5b3c2348c4280d08402b40"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerarm_hand2.png",
+    "sha256": "38b2260ecb346d23435844d85cd2e227dac39ec007669086b296c37b71910e80"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerarm_lower.png",
+    "sha256": "d1b7a49c0eaac9ce3ea51c928277f80e30d0dff70bf8e778e1c7f2eb23edea29"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerarm_upper.png",
+    "sha256": "b5cff90dde74a6dc3368f85c060aef30caae6453f85b2edf81f6d27320daa0df"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerarm_upper2.png",
+    "sha256": "f35271ebe465b8701baf3270331afd30c7dfa89fdeefbb96a374026709b468ef"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerleg_foot1.png",
+    "sha256": "bdbcd413563f058a6a6f76e5f6c88e240e6a09fbcbaf9d035977eebeba8b1070"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerleg_foot2.png",
+    "sha256": "091f5607c75896ff5587dbe59d0758271c29af74d1b8b0f99279a949401a16f5"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerleg_lower.png",
+    "sha256": "4a862fe2fdca695e4d81843cd4e1e08aa28a690af6d331b1382b52699e0315ff"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled_outerleg_upper.png",
+    "sha256": "66e3b99d7450e334779fb3aca079f0595e9520b2b884117b029044332d8fb6d9"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled.reanim",
+    "sha256": "47711d4ae2048b018a661827a75035cb98b265c00066c166f72f2b5deaa4bd8d"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled1.png",
+    "sha256": "fdef77057c3b07cc54435c0b8dd21bb7483645ff65c43161eabc79f1e1b1aef2"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled2.png",
+    "sha256": "7a272054e42ce3a01a9ffdef7b58e254ca6f3a01818743a5e04be91eca5c8e8a"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled3.png",
+    "sha256": "4f6e81bbef604390865c7232b090dfbdfb1434cb99c681d755bb3946c08ecd34"
+  },
+  {
+    "path": "tools/night2-reference/Zombie_bobsled4.png",
+    "sha256": "564fad699d0f9c92fcd97b4250a4ccccbc0aff3a079f7d323533dc54c1568be8"
+  },
+  {
+    "path": "tools/night2-reference/ZombieBobsledHead.png",
+    "sha256": "3a0137146f26d12d1310eb477f4e5f2266efcc6fc71c32df0ff1a5e6f865cfb0"
+  },
+  {
+    "path": "tools/Render-NightMusic.ps1",
+    "sha256": "682f194f1286ac86a5607682fe6833dd4005e18414f2f8e2b906de5a2d98606a"
+  }
+]

@@ -1,0 +1,9 @@
+Original art and animation data: PopCap Plants vs. Zombies.
+Public asset mirror: https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+Reference checked: 2026-10-30.
+This project bakes complete animation states with tools/BakeZombieSprites.java.
+Original PNG/reanim inputs: tools/zombie-reference/ (SHA256 manifest provided).
+Details and behavior references: docs/native-zombie-sources.md
+Runtime needs only the baked PNG atlases and motion.properties. No network access.
+Latest extension: 20 atlases total, including two 320x220 held-flag death states (anchor 200,175).
+Living states remain 166x160 (anchor 107,155). Details: docs/双关卡与植物解锁讲解.md

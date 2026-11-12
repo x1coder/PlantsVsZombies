@@ -1,0 +1,1257 @@
+import java.awt.*;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.nio.file.*;
+import java.util.*;
+import java.util.List;
+import javax.imageio.ImageIO;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.*;
+import org.xml.sax.InputSource;
+import java.io.StringReader;
+
+/** 开发工具：把原版骨骼、左臂断口及三种路障图烘焙为完整PNG帧。正常运行无需执行。 */
+public final class BakeZombieSprites {
+    private static final int W=166, H=160, COLS=8, WALK=64, EAT=48;
+    private static final double OX=62, OY=32;
+    private final Path source, output;
+    private final List<Track> body, flag;
+    private final Map<String,BufferedImage> images=new HashMap<>();
+    private final Properties metadata=new Properties();
+    private double stageFrame=Double.NaN;
+    private List<Track> nutRig;
+    private List<Track> tallNutRig;
+    private record Pose(double x,double y,double kx,double ky,double sx,double sy,double alpha,int show,String image) {
+        AffineTransform matrix() {
+            double a=Math.toRadians(kx), b=Math.toRadians(ky);
+            return new AffineTransform(Math.cos(a)*sx,Math.sin(a)*sx,-Math.sin(b)*sy,Math.cos(b)*sy,x,y);
+        }
+    }
+    private record Track(String name,List<Pose> poses) { }
+    private BakeZombieSprites(Path source,Path output)throws Exception {
+        this.source=source;this.output=output;Files.createDirectories(output);
+        try(var files=Files.list(source)) {
+            for(Path p:files.filter(p->p.toString().toLowerCase(Locale.ROOT).endsWith(".png")).toList()) {
+                images.put(p.getFileName().toString().replaceFirst("(?i)\\.png$","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+            }
+        }
+        body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
+    }
+    public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--tall-zombie")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeTallZombie(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--pool-defense")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePoolDefense(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--roof-threats")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeRoofThreats(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--imitater")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeImitater(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--ladder")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeLadder(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--survival30")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSurvivalThirty(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--pool")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePool(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--night4")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeGraves(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--night3")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeFumes(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--night2")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeNightTwo(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--night")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeNight(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--garden")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeGarden(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--fifteen")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeFifteen(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--red-garg")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeRedGarg(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--purple")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePurple(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--survival10")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSurvivalTen(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--seventh")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSeventh(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--door")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeDoor(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--bucket")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeBucket(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--death")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeDeath(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--reward")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeReward(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--stage")) {
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeStage(Path.of(args[2]));return;
+        }
+        if(args.length==3 && args[0].equals("--pea")) { bakePea(Path.of(args[1]),Path.of(args[2]));return; }
+        if(args.length!=2)throw new IllegalArgumentException("java tools/BakeZombieSprites.java 原版reanim目录 输出目录");
+        new BakeZombieSprites(Path.of(args[0]),Path.of(args[1])).bake();
+    }
+    private void loadParts(Path directory)throws Exception{
+        try(var files=Files.list(directory)){for(Path file:files.filter(p->p.toString().endsWith(".png")).toList()){
+            images.put(file.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(file.toFile()));
+        }}
+    }
+    private void bakeRoofThreats(Path extra)throws Exception{
+        loadParts(extra);
+        for(String type:new String[]{"squash","umbrella","catapult","bungee"}){
+            String file=type.equals("squash")?"Squash":type.equals("umbrella")?"Umbrellaleaf":type.equals("catapult")?"Zombie_catapult":"Zombie_bungi";
+            List<Track> rig=read(extra.resolve(file+".reanim"));var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],type);
+            boolean plant=type.equals("squash") || type.equals("umbrella");double scale=plant?.82:.76;
+            int w=type.equals("umbrella")?320:plant?192:type.equals("catapult")?320:208,h=type.equals("umbrella")?256:plant?192:256,ax=w/2,ay=h-16;
+            System.out.println(type+" native "+bounds+", scale "+scale);
+            String[] actions=switch(type){case "squash"->new String[]{"idle","lookleft","lookright","jumpup","jumpdown"};case "umbrella"->new String[]{"idle","block"};case "catapult"->new String[]{"walk","idle","shoot","bounce"};default->new String[]{"idle","drop","grab","hold","raise"};};
+            if(type.equals("umbrella")){
+                // 张开后叶片会越过待机根部。按所有动作的包围盒留白，不能在根部截平叶子。
+                java.awt.geom.Rectangle2D all=null;
+                for(String action:actions){int[] range=markerRange(rig,action);for(int i=0;i<32;i++){var frameBounds=heavyBounds(rig,range[0]+(range[1]-range[0])*i/31.0,type);all=all==null?frameBounds:all.createUnion(frameBounds);}}
+                int left=(int)Math.floor((all.getMinX()-bounds.getCenterX())*scale)-4,top=(int)Math.floor((all.getMinY()-bounds.getMaxY())*scale)-4;
+                w=(int)Math.ceil((all.getMaxX()-bounds.getCenterX())*scale)-left+4;h=(int)Math.ceil((all.getMaxY()-bounds.getMaxY())*scale)-top+4;ax=-left;ay=-top;
+                System.out.println("Umbrella complete block canvas "+w+"x"+h+" anchor "+ax+","+ay);
+            }
+            for(String action:actions){int[] range=markerRange(rig,action);int variants=type.equals("catapult")?3:1;
+                for(int damage=0;damage<variants;damage++){
+                    String name=type+"-"+action+(type.equals("catapult")?"-"+damage:"");
+                    BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+                    for(int i=0;i<32;i++){
+                        double frame=range[0]+(range[1]-range[0])*i/31.0;Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                        for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT),override=null;Pose p=at(tr,frame);
+                            if(type.equals("catapult")){
+                                if(n.startsWith("zombie_catapult_body_overlays")){
+                                    if(damage==0 || n.endsWith("2")!=(damage==2)){continue;}
+                                    p=new Pose(p.x,p.y,p.kx,p.ky,p.sx,p.sy,p.alpha,0,p.image);
+                                }
+                                if(damage>0 && n.contains("siding")){override="ZOMBIE_CATAPULT_SIDING_DAMAGE";}
+                            }
+                            draw(g,p,override);
+                            if(!plant && ((type.equals("catapult") && n.equals("zombie_catapult_driver_head")) || type.equals("bungee") && n.equals("anim_head1"))){
+                                BufferedImage image=images.get(p.image);if(image!=null){var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.4,4),null);metadata.setProperty("head."+type+"-"+action+".count","32");metadata.setProperty("head."+type+"-"+action+"."+i,((point.getX()-bounds.getCenterX())*scale)+","+((point.getY()-bounds.getMaxY())*scale));}
+                            }
+                        }
+                        if(type.equals("catapult") && action.equals("shoot") && i==17 && damage==0){
+                            for(Track tr:rig){if(tr.name.equalsIgnoreCase("Zombie_catapult_pole")){Pose p=at(tr,frame);BufferedImage image=images.get(p.image);if(image!=null){var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.5,5),null);metadata.setProperty("catapult.launch.x",""+((point.getX()-bounds.getCenterX())*scale));metadata.setProperty("catapult.launch.y",""+((point.getY()-bounds.getMaxY())*scale));}}}
+                        }g.dispose();
+                    }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+                    metadata.setProperty(name+".frames","32");metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
+                    if(type.equals("bungee")){
+                        // 原版蹦极烧焦时冻结自己的姿态，不替换成普通僵尸的灰烬骨架。
+                        BufferedImage charred=new BufferedImage(atlas.getWidth(),atlas.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);int[] pixels=atlas.getRGB(0,0,atlas.getWidth(),atlas.getHeight(),null,0,atlas.getWidth());
+                        for(int pixel=0;pixel<pixels.length;pixel++){int p=pixels[pixel],gray=4+(int)(((p>>16&255)*.3+(p>>8&255)*.6+(p&255)*.1)*.12);pixels[pixel]=(p&0xff000000)|gray<<16|gray<<8|gray;}
+                        charred.setRGB(0,0,atlas.getWidth(),atlas.getHeight(),pixels,0,atlas.getWidth());String burntName=name+"-charred";ImageIO.write(charred,"png",output.resolve(burntName+".png").toFile());
+                        for(String property:new String[]{"frames","width","height","anchorX","anchorY"}){metadata.setProperty(burntName+"."+property,metadata.getProperty(name+"."+property));}
+                    }
+                    if(action.equals("idle") && damage==0){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve(type+"-portrait.png").toFile());}
+                }
+            }
+        }
+        List<Track> burnt=read(extra.resolve("Zombie_charred_catapult.reanim"));var bounds=heavyBounds(burnt,0,"catapult");int count=burnt.stream().mapToInt(t->t.poses.size()).max().orElse(1),w=320,h=256,ax=160,ay=240;double scale=.76;
+        BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();for(int i=0;i<32;i++){Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());for(Track tr:burnt){draw(g,at(tr,(count-1)*i/31.0),null);}g.dispose();}canvas.dispose();ImageIO.write(atlas,"png",output.resolve("catapult-death.png").toFile());
+        for(String property:new String[]{"frames","width","height","anchorX","anchorY"}){metadata.setProperty("catapult-death."+property,""+switch(property){case "frames"->32;case "width"->w;case "height"->h;case "anchorX"->ax;default->ay;});}
+        for(String[] copy:new String[][]{{"BungeeTarget.png","target.png"},{"BungeeCord.png","cord.png"},{"Zombie_catapult_basketball.png","basketball.png"}}){Files.copy(extra.resolve(copy[0]),output.resolve(copy[1]),StandardCopyOption.REPLACE_EXISTING);}
+        try(var out=Files.newOutputStream(output.resolve("roof-threats.properties"))){metadata.store(out,"Original native roof actors, at fixed world scale");}
+    }
+    private void bakePoolDefense(Path extra)throws Exception{
+        loadParts(extra);
+        List<Track> tall=read(extra.resolve("Tallnut.reanim"));
+        var tallBounds=heavyBounds(tall,markerRange(tall,"idle")[0],"tallnut");
+        int[] idle=markerRange(tall,"idle");
+        for(int damage=0;damage<3;damage++){
+            String name="tallnut-"+damage;int w=160,h=192;BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D canvas=atlas.createGraphics();
+            for(int i=0;i<32;i++){
+                Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(w/2,h-16);g.scale(.84,.84);g.translate(-tallBounds.getCenterX(),-tallBounds.getMaxY());
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                for(Track tr:tall){Pose p=at(tr,idle[0]+(idle[1]-idle[0])*i/31.0);draw(g,p,damage>0 && p.image.equals("TALLNUT_BODY")?"TALLNUT_CRACKED"+damage:null);}g.dispose();
+            }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,32,w,h,w/2,h-16);
+            if(damage==0){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("tallnut-portrait.png").toFile());}
+        }
+        List<Track> rig=read(extra.resolve("Zombie_dolphinrider.reanim"));
+        int[] walk=markerRange(rig,"walk");var bounds=heavyBounds(rig,walk[0],"dolphin");
+        Track head=track(rig,"anim_head1");double baseHeadX=at(head,walk[0]).x;
+        System.out.println("Tall-nut "+tallBounds+"; Dolphin "+bounds);
+        for(String action:new String[]{"idle","walkdolphin","walk","jumpinpool","ride","dolphinjump","eat","swim","death"}){
+            int[] range=markerRange(rig,action);double startHeadX=at(head,range[0]).x,endHeadX=at(head,range[1]).x;
+            System.out.println(action+" "+Arrays.toString(range)+" headX "+startHeadX+".."+endHeadX+" bounds "+heavyBounds(rig,range[0],"dolphin"));
+            for(int lost=0;lost<2;lost++){
+                String name="dolphin-"+action+"-"+lost;int w=320,h=300;double scale=.76;
+                BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+                for(int i=0;i<32;i++){
+                    double phase=i/31.0,frame=range[0]+(range[1]-range[0])*phase;
+                    double rootX=bounds.getCenterX()+(action.equals("death")?0:startHeadX+(endHeadX-startHeadX)*phase-baseHeadX);
+                    Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(w/2,h-16);g.scale(scale,scale);g.translate(-rootX,-bounds.getMaxY());
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                    for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT);Pose p=at(tr,frame);String override=null;
+                        if(lost==1 && (n.equals("zombie_outerarm_lower") || n.equals("zombie_outerarm_hand"))){continue;}
+                        if(lost==1 && n.equals("zombie_dolphinrider_outerarm_upper")){override="ZOMBIE_DOLPHINRIDER_OUTERARM_UPPER2";}
+                        draw(g,p,override);
+                        if(lost==0 && n.equals("anim_head1")){
+                            BufferedImage image=images.get(p.image);if(image!=null){var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.35,4),null);metadata.setProperty("head.dolphin-"+action+".count","32");metadata.setProperty("head.dolphin-"+action+"."+i,((point.getX()-rootX)*scale)+","+((point.getY()-bounds.getMaxY())*scale));}
+                        }
+                    }g.dispose();
+                }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,32,w,h,w/2,h-16);
+                if(action.equals("idle") && lost==0){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("dolphin-portrait.png").toFile());}
+            }
+        }
+        for(String[] copy:new String[][]{{"Zombie_dolphinrider_outerarm_lower.png","dolphin-arm.png"},{"Zombie_dolphinrider_outerarm_hand.png","dolphin-hand.png"}}){Files.copy(extra.resolve(copy[0]),output.resolve(copy[1]),StandardCopyOption.REPLACE_EXISTING);}
+        for(String[] copy:new String[][]{{"ExplosionCloud.png","catapult-cloud.png"},{"Zombie_catapult_manhole.png","catapult-manhole.png"},{"Zombie_catapult_pole_damage.png","catapult-pole.png"},{"Zomboss_particles.png","catapult-parts.png"}}){Files.copy(extra.resolve(copy[0]),Path.of("resources/graphics/RoofThreats").resolve(copy[1]),StandardCopyOption.REPLACE_EXISTING);}
+        try(var out=Files.newOutputStream(output.resolve("pool-defense.properties"))){metadata.store(out,"Original Tall-nut, Dolphin Rider, fixed roots and head attachments");}
+    }
+    private void bakeTallZombie(Path extra)throws Exception{
+        loadParts(extra);tallNutRig=read(extra.resolve("Tallnut.reanim"));
+        for(int stage=0;stage<3;stage++){
+            for(boolean eat:new boolean[]{false,true}){String name="tallnut"+stage+(eat?"-eat":"-walk");sheet(name,6,false,stage,eat,"");nightMeta(name,eat?EAT:WALK,W,H+56,107,211);}
+            stageFrame=0;String name="tallnut"+stage+"-idle";sheet(name,6,false,stage,false,"");nightMeta(name,WALK,W,H+56,107,211);stageFrame=Double.NaN;
+        }
+        ImageIO.write(render(6,false,0,false,.2,""),"png",output.resolve("portrait.png").toFile());
+        try(var out=Files.newOutputStream(output.resolve("tall-zombie.properties"))){metadata.store(out,"Tall-nut head attached to intact native zombie torso, 3 damage stages");}
+    }
+    private void bakeImitater(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("Imitater.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"imitater");double scale=.82;
+        System.out.println("Imitater native bounds "+bounds);
+        for(String action:new String[]{"idle","explode"}){
+            int[] range=markerRange(rig,action);int w=144,h=144,ax=72,ay=128;
+            BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+            for(int i=0;i<32;i++){
+                Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                for(Track track:rig){draw(g,at(track,range[0]+(range[1]-range[0])*i/31.0),null);}g.dispose();
+            }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(action+".png").toFile());
+            if(action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("portrait.png").toFile());}
+        }
+        Files.copy(extra.resolve("ImitaterClouds.png"),output.resolve("clouds.png"),StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(extra.resolve("ImitaterSeed.png"),output.resolve("seed.png"),StandardCopyOption.REPLACE_EXISTING);
+    }
+    private void bakeSurvivalThirty(Path extra)throws Exception{
+        loadParts(Path.of("tools/stage-reference"));
+        loadParts(extra);
+        for(String type:new String[]{"cattail","balloon","digger"}){
+            List<Track> rig=read(extra.resolve(type.equals("cattail")?"Cattail.reanim":"Zombie_"+type+".reanim"));
+            boolean plant=type.equals("cattail");var bounds=heavyBounds(rig,markerRange(rig,plant?"idle":"walk")[0],type);
+            double scale=(plant?66:116)/bounds.getHeight();
+            if(!plant){
+                int[] walk=markerRange(rig,"walk");Track ground=track(rig,"_ground");double start=at(ground,walk[0]).x;
+                for(int i=0;i<=32;i++){metadata.setProperty(type+".ground."+i,""+(Math.abs(at(ground,walk[0]+(walk[1]-walk[0])*i/32.0).x-start)*scale));}
+            }
+            String[] actions=plant?new String[]{"idle","shooting"}:type.equals("balloon")?new String[]{"idle","pop","walk","eat","death"}:new String[]{"idle","dig","drill","landing","dizzy","walk","eat","death"};
+            for(String action:actions){
+                int[] range=markerRange(rig,action);int frames=32,w=plant?144:220,h=plant?144:260,ax=w/2,ay=h-16;
+                int helmets=type.equals("digger")?4:1;
+                for(int helmet=0;helmet<helmets;helmet++){for(int variant=0;variant<(plant?1:3);variant++){
+                    boolean lost=variant==1,arm=variant==2;
+                    String name=type+"-"+action+(type.equals("digger")?"-"+helmet:"")+(lost?"-lost":arm?"-arm":"");
+                    BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D a=atlas.createGraphics();
+                    for(int i=0;i<frames;i++){
+                        double frame=range[0]+(range[1]-range[0])*i/(frames-1.0);Graphics2D g=(Graphics2D)a.create();
+                        g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                        for(Track tr:rig){
+                            String n=tr.name.toLowerCase(Locale.ROOT);boolean lower=n.contains("outerarm_lower") || n.contains("outerarm_hand");
+                            if(arm && !lower || !arm && lost && lower || n.contains("hardhat") && helmet==3){continue;}
+                            String override=lost && n.contains("outerarm_upper")?type.equals("balloon")?"ZOMBIE_BALLOON_OUTERARM_UPPER2":"ZOMBIE_DIGGER_OUTERARM_UPPER2"
+                                    :n.contains("hardhat")?"ZOMBIE_DIGGER_HARDHAT"+(helmet==0?"":helmet+1):null;
+                            draw(g,at(tr,frame),override);
+                        }
+                        if(!plant && variant==0 && helmet==0){
+                            Track head=track(rig,"anim_head1");Pose pose=at(head,frame);if(pose.show<0){pose=at(track(rig,"anim_head2"),frame);}
+                            BufferedImage image=images.get(pose.image);
+                            if(image!=null){var point=pose.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.38,3),null);
+                                metadata.setProperty("head."+type+"-"+action+".count",""+frames);
+                                metadata.setProperty("head."+type+"-"+action+"."+i,((point.getX()-bounds.getCenterX())*scale)+","+((point.getY()-bounds.getMaxY())*scale));}
+                        }
+                        if(plant && action.equals("shooting") && i==20){
+                            Pose tip=at(track(rig,"Cattail_spike"),frame);BufferedImage image=images.get(tip.image);
+                            if(image!=null){var point=tip.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()/2.0,image.getHeight()/2.0),null);
+                                metadata.setProperty("cattail.launch.x",""+((point.getX()-bounds.getCenterX())*scale));metadata.setProperty("cattail.launch.y",""+((point.getY()-bounds.getMaxY())*scale));}
+                        }g.dispose();
+                    }a.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+                    metadata.setProperty(name+".frames",""+frames);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
+                    if(variant==0 && helmet==0 && action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve(type+"-portrait.png").toFile());}
+                }}
+                System.out.println(type+" "+action+" "+range[0]+".."+range[1]);
+            }
+        }
+        // 尾巴上的弯刺是骨骼零件，飞行物使用原版独立的水平红色针弹。
+        Files.copy(extra.resolve("ProjectileCactus.png"),output.resolve("spike.png"),StandardCopyOption.REPLACE_EXISTING);
+        for(String type:new String[]{"balloon","digger"}){Files.copy(extra.resolve("Zombie_"+type+"_head.png"),output.resolve(type+"-head.png"),StandardCopyOption.REPLACE_EXISTING);}
+        List<Track> burnt=read(extra.resolve("Zombie_charred_digger.reanim"));int[] range=markerRange(burnt,"crumble");
+        var bounds=heavyBounds(burnt,range[0],"digger");double scale=116/bounds.getHeight();int w=220,h=260,ax=110,ay=244;
+        BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+        for(int i=0;i<32;i++){
+            Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);double frame=range[0]+(range[1]-range[0])*i/31.0;
+            for(Track part:burnt){draw(g,at(part,frame),null);}g.dispose();
+        }canvas.dispose();ImageIO.write(atlas,"png",output.resolve("digger-charred.png").toFile());
+        metadata.setProperty("digger-charred.frames","32");metadata.setProperty("digger-charred.width",""+w);metadata.setProperty("digger-charred.height",""+h);metadata.setProperty("digger-charred.anchorX",""+ax);metadata.setProperty("digger-charred.anchorY",""+ay);
+        try(var file=Files.newOutputStream(output.resolve("survival30.properties"))){metadata.store(file,"Original native animation sheets");}
+    }
+    private void bakeLadder(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("Zombie_ladder.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"walk")[0],"ladder");double scale=116/bounds.getHeight();
+        for(String action:new String[]{"idle","ladderwalk","laddereat","placeladder","walk","eat","death"}){
+            boolean carrying=action.equals("idle") || action.startsWith("ladder") || action.equals("placeladder");
+            int[] range=markerRange(rig,action);int count=32,w=260,h=240,ax=140,ay=224;
+            if(action.equals("placeladder")){metadata.setProperty("ladder.place.seconds",""+((range[1]-range[0]+1)/24.0));}
+            for(int stage=carrying?0:3;stage<(carrying?3:4);stage++){for(int part=0;part<3;part++){
+                String name="ladder-"+action+"-"+stage+(part==1?"-lost":part==2?"-arm":"");
+                BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+                for(int i=0;i<count;i++){
+                    double frame=range[0]+(range[1]-range[0])*i/(count-1.0);Graphics2D g=(Graphics2D)canvas.create();
+                    g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT);boolean lower=n.contains("outerarm_lower") || n.contains("outerarm_hand");
+                        if(part==2 && !lower || part==1 && lower || !carrying && n.equals("zombie_ladder_1")){continue;}
+                        Pose pose=at(tr,frame);String override=part==1 && n.contains("outerarm_upper")?"ZOMBIE_LADDER_OUTERARM_UPPER2"
+                                :stage>0 && stage<3 && pose.image.equals("ZOMBIE_LADDER_1")?"ZOMBIE_LADDER_1_DAMAGE"+stage:null;
+                        draw(g,pose,override);
+                    }
+                    if(part==0 && stage==(carrying?0:3)){
+                        Pose head=at(track(rig,"anim_head1"),frame);if(head.show<0){head=at(track(rig,"anim_head2"),frame);}
+                        BufferedImage image=images.get(head.image);if(image!=null){var point=head.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.38,3),null);
+                            metadata.setProperty("head.ladder-"+action+".count",""+count);metadata.setProperty("head.ladder-"+action+"."+i,((point.getX()-bounds.getCenterX())*scale)+","+((point.getY()-bounds.getMaxY())*scale));}
+                    }g.dispose();
+                }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+                metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
+                if(action.equals("idle") && stage==0 && part==0){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("portrait.png").toFile());}
+            }}
+            System.out.println("ladder "+action+" "+range[0]+".."+range[1]);
+        }
+        for(String action:new String[]{"ladderwalk","walk"}){
+            int[] range=markerRange(rig,action);Track ground=track(rig,"_ground");double origin=at(ground,range[0]).x;
+            for(int i=0;i<=32;i++){metadata.setProperty((action.equals("walk")?"ladder-walk":"ladder-carry")+".ground."+i,""+(Math.abs(at(ground,range[0]+(range[1]-range[0])*i/32.0).x-origin)*scale));}
+        }
+        for(int stage=0;stage<3;stage++){Files.copy(extra.resolve("Zombie_ladder_1"+(stage==0?"":"_damage"+stage)+".png"),output.resolve("held"+stage+".png"),StandardCopyOption.REPLACE_EXISTING);}
+        Files.copy(extra.resolve("Zombie_ladder_5.png"),output.resolve("placed.png"),StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(extra.resolve("ZombieLadderHead.png"),output.resolve("head.png"),StandardCopyOption.REPLACE_EXISTING);
+        try(var file=Files.newOutputStream(output.resolve("ladder.properties"))){metadata.store(file,"Original ladder rig, shield stages, grounded gait and attachments");}
+    }
+    private void bakePool(Path extra)throws Exception {
+        loadParts(extra);
+        loadParts(Path.of("tools/fifth-reference"));
+        int width=144,height=146,columns=8;
+        for(String action:new String[]{"walk","swim","eat","waterdeath"}){
+            int[] range=markerRange(body,action);
+            int count=action.equals("swim")?32:16, rows=count/columns;
+            int states=action.equals("waterdeath")?4:10;
+            BufferedImage sheet=new BufferedImage(width*columns,height*states*rows,BufferedImage.TYPE_INT_ARGB);
+            Graphics2D atlas=sheet.createGraphics();
+            for(int index=0;index<states;index++){
+                int state=action.equals("waterdeath") && index>=2?index+6:index;
+                boolean isFlag=state>=8, lost=state==1 || state==9;
+                for(int i=0;i<count;i++){
+                    Graphics2D cell=(Graphics2D)atlas.create();
+                    cell.translate(i%columns*width,(index*rows+i/columns)*height);cell.clipRect(0,0,width,height);
+                    cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    cell.translate(50,24);
+                    double frame=range[0]+(range[1]-range[0])*i/(double)(action.equals("waterdeath")?count-1:count);
+                    for(Track tr:body){
+                        String n=tr.name;
+                        if(n.equals("anim_cone") && (state<2 || state>4) || n.equals("anim_bucket") && (state<5 || isFlag)){continue;}
+                        if((n.equals("Zombie_flaghand") || n.equals("Zombie_innerarm_screendoor")) && !isFlag
+                                || n.equals("anim_hair") && state>=2 && !isFlag || isFlag && n.startsWith("anim_innerarm")){continue;}
+                        if(isOptional(n) && !n.equals("Zombie_duckytube") && !n.equals("Zombie_whitewater") && !n.equals("anim_bucket")){continue;}
+                        if(action.equals("walk") && n.equals("Zombie_whitewater")){continue;}
+                        if(action.equals("eat") && (n.startsWith("Zombie_innerleg") || n.startsWith("Zombie_outerleg"))){continue;}
+                        if(lost && (n.equals("Zombie_outerarm_lower") || n.equals("Zombie_outerarm_hand"))){continue;}
+                        String image=n.equals("anim_cone")?"ZOMBIE_CONE"+(state-1):n.equals("anim_bucket")?"ZOMBIE_BUCKET"+(state-4)
+                                :lost && n.equals("Zombie_outerarm_upper")?"ZOMBIE_OUTERARM_UPPER2"
+                                :n.equals("Zombie_duckytube") && action.equals("eat")?"ZOMBIE_DUCKYTUBE_INWATER":null;
+                        draw(cell,at(tr,frame),image);
+                        if(isFlag && n.equals("Zombie_flaghand")){
+                            Graphics2D attachment=(Graphics2D)cell.create();
+                            AffineTransform transform=at(tr,frame).matrix();
+                            transform.concatenate(tr.poses.get(0).matrix().createInverse());
+                            attachment.transform(transform);
+                            for(Track part:flag){draw(attachment,at(part,i/(double)count*(part.poses.size()-1)),null);}
+                            attachment.dispose();
+                        }
+                    }
+                    cell.dispose();
+                }
+            }
+            atlas.dispose();
+            ImageIO.write(sheet,"png",output.resolve("duck-"+action+".png").toFile());
+        }
+        var lily=read(extra.resolve("LilyPad.reanim"));
+        var cleaner=read(extra.resolve("PoolCleaner.reanim"));
+        bakePoolProp(lily,"idle","lily-idle",12);
+        bakePoolProp(cleaner,"land","cleaner-idle",1);
+        bakePoolProp(cleaner,"water","cleaner-water",12);
+    }
+    private void bakePoolProp(List<Track> rig,String action,String name,int frames)throws Exception{
+        int[] range=markerRange(rig,action);
+        int cell=112,columns=Math.min(6,frames);
+        BufferedImage sheet=new BufferedImage(cell*columns,cell*((frames+columns-1)/columns),BufferedImage.TYPE_INT_ARGB);
+        Graphics2D atlas=sheet.createGraphics();
+        for(int i=0;i<frames;i++){
+            Graphics2D g=(Graphics2D)atlas.create();
+            g.translate(i%columns*cell,i/columns*cell);g.clipRect(0,0,cell,cell);
+            if(name.startsWith("cleaner")){g.translate(0,14);}
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            double frame=range[0]+(range[1]-range[0])*i/(double)frames;
+            for(Track tr:rig){draw(g,at(tr,frame),null);}
+            g.dispose();
+        }
+        atlas.dispose();
+        ImageIO.write(sheet,"png",output.resolve(name+".png").toFile());
+    }
+    private void bakeFumes(Path extra)throws Exception{
+        loadParts(extra);
+        String[] rigs={"FumeShroom","GloomShroom","Coffeebean"};
+        String[] names={"fume","gloom","coffee"};
+        for(int plant=0;plant<rigs.length;plant++){
+            List<Track> rig=read(extra.resolve(rigs[plant]+".reanim"));
+            var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],names[plant]);
+            double scale=(plant==0?70:plant==1?75:34)/bounds.getHeight();
+            for(String action:plant==2?new String[]{"idle","crumble"}:new String[]{"idle","shooting","sleep"}){
+                int[] range=markerRange(rig,action);
+                int count=action.equals("idle") && plant==2?8:48,w=128,h=128,ax=64,ay=112;
+                if(plant==0 && action.equals("shooting")){
+                    Track tipTrack=track(rig,"DoomShroom_tip");
+                    for(int i=0;i<count;i++){
+                        double frame=range[0]+(range[1]-range[0])*i/(count-1.0);
+                        Pose tip=at(tipTrack,frame);
+                        Rectangle pixels=visibleBounds(images.get(tip.image));
+                        var mouth=tip.matrix().transform(new java.awt.geom.Point2D.Double(pixels.getCenterX(),pixels.getCenterY()),null);
+                        double x=(mouth.getX()-bounds.getCenterX())*scale;
+                        double y=(mouth.getY()-bounds.getMaxY())*scale;
+                        metadata.setProperty("fume.muzzle."+i,x+","+y);
+                    }
+                }
+                BufferedImage atlas=new BufferedImage(w*8,h*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);
+                Graphics2D g=atlas.createGraphics();
+                for(int i=0;i<count;i++){
+                    Graphics2D cell=(Graphics2D)g.create();
+                    if(plant==2){cell.clipRect(i%8*w,i/8*h,w,h);}
+                    cell.translate(i%8*w+ax,i/8*h+ay);
+                    cell.scale(scale,scale);cell.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                    cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    for(Track tr:rig){draw(cell,at(tr,range[0]+(range[1]-range[0])*i/(count-1.0)),null);}
+                    cell.dispose();
+                }
+                g.dispose();String name=names[plant]+"-"+action;
+                ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,count,w,h,ax,ay);
+                if(action.equals("idle")){
+                    BufferedImage portrait=atlas.getSubimage(0,0,w,h);
+                    if(plant==2){
+                        // 卡面直接从原始骨骼生成较大的头像，避免放大低分辨率的战斗帧。
+                        portrait=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB_PRE);
+                        Graphics2D card=portrait.createGraphics();
+                        card.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                        card.translate(w/2.0,h-20);
+                        double portraitScale=68/bounds.getHeight();
+                        card.scale(portraitScale,portraitScale);
+                        card.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                        for(Track track:rig){draw(card,at(track,range[0]),null);}
+                        card.dispose();
+                    }
+                    ImageIO.write(portrait,"png",output.resolve(names[plant]+"-portrait.png").toFile());
+                }
+                System.out.println(name+" "+range[0]+".."+range[1]);
+            }
+        }
+        try(var out=Files.newBufferedWriter(output.resolve("fumes.properties"))){metadata.store(out,"Native fume-shroom, gloom-shroom and coffee bean");}
+    }
+    private void bakeGraves(Path extra)throws Exception{
+        loadParts(extra);
+        List<Track> rig=read(extra.resolve("Gravebuster.reanim"));
+        int idleStart=markerRange(rig,"idle")[0];
+        var bounds=heavyBounds(rig,idleStart,"grave-buster");
+        double scale=76/bounds.getWidth();
+        for(String action:new String[]{"land","idle"}){
+            int[] range=markerRange(rig,action);
+            int count=32,w=128,h=144;
+            BufferedImage atlas=new BufferedImage(w*8,h*4,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++){
+                Graphics2D cell=(Graphics2D)g.create();
+                cell.clipRect(i%8*w,i/8*h,w,h);
+                cell.translate(i%8*w+64,i/8*h+116);
+                cell.scale(scale,scale);
+                cell.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                double frame=range[0]+(range[1]-range[0])*i/(count-1.0);
+                for(Track track:rig){draw(cell,at(track,frame),null);}
+                cell.dispose();
+            }
+            g.dispose();
+            ImageIO.write(atlas,"png",output.resolve("buster-"+action+".png").toFile());
+            if(action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("buster-portrait.png").toFile());}
+            System.out.println("Grave Buster "+action+" "+range[0]+".."+range[1]);
+        }
+        BufferedImage color=ImageIO.read(extra.resolve("Tombstones.jpg").toFile());
+        BufferedImage alpha=ImageIO.read(extra.resolve("Tombstones_.png").toFile());
+        BufferedImage stones=new BufferedImage(color.getWidth(),color.getHeight(),BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<color.getHeight();y++){
+            for(int x=0;x<color.getWidth();x++){
+                stones.setRGB(x,y,((alpha.getRGB(x,y)&255)<<24)|(color.getRGB(x,y)&0xffffff));
+            }
+        }
+        ImageIO.write(stones,"png",output.resolve("stones.png").toFile());
+        Files.copy(extra.resolve("Tombstone_mounds.png"),output.resolve("mounds.png"),StandardCopyOption.REPLACE_EXISTING);
+        for(String name:new String[]{"RockSmall.png","dirtsmall.png"}){
+            Path image=extra.resolve(name);
+            if(Files.exists(image)){Files.copy(image,output.resolve(name),StandardCopyOption.REPLACE_EXISTING);}
+        }
+    }
+    private void bakeNightTwo(Path extra)throws Exception{
+        loadParts(extra);List<Track> puff=read(extra.resolve("PuffShroom.reanim"));var plantBounds=heavyBounds(puff,markerRange(puff,"idle")[0],"puff");double ps=43/plantBounds.getHeight();
+        for(String action:new String[]{"idle","shooting","sleep"}){
+            int[] range=markerRange(puff,action);int count=48,w=120,h=125;BufferedImage atlas=new BufferedImage(w*8,h*6,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++){Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*w+60,i/8*h+110);cell.scale(ps,ps);cell.translate(-plantBounds.getCenterX(),-plantBounds.getMaxY());cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);for(Track tr:puff){if(tr.name.equals("anim_blink")){continue;}draw(cell,at(tr,range[0]+(range[1]-range[0])*i/(count-1.0)),null);}cell.dispose();}
+            g.dispose();String name="puff-"+action;ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,count,w,h,60,110);if(action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("puff-portrait.png").toFile());}System.out.println(name+" "+range[0]+".."+range[1]);
+        }
+        int[] shoot=markerRange(puff,"shooting");Pose tip=at(track(puff,"PuffShroom_tip"),shoot[0]+(shoot[1]-shoot[0])*.29/(13.0/35));BufferedImage tipImage=images.get(tip.image);var muzzle=tip.matrix().transform(new java.awt.geom.Point2D.Double(tipImage.getWidth(),tipImage.getHeight()/2.0),null);
+        metadata.setProperty("puff.launch.x",""+(.9*(muzzle.getX()-plantBounds.getCenterX())*ps));metadata.setProperty("puff.launch.y",""+(35+.9*(muzzle.getY()-plantBounds.getMaxY())*ps));
+        List<Track> rig=read(extra.resolve("Zombie_bobsled.reanim"));var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"bobsled");double scale=116/bounds.getHeight();
+        for(String action:new String[]{"idle","walk","push","jump","eat","death"}){
+            gardenSheet(rig,"bobsled",action,false,false,scale,bounds);gardenSheet(rig,"bobsled",action,true,false,scale,bounds);gardenSheet(rig,"bobsled",action,false,true,scale,bounds);
+        }
+        int[] range=markerRange(rig,"walk");Track ground=track(rig,"_ground");double start=at(ground,range[0]).x;
+        for(int i=0;i<=32;i++){metadata.setProperty("bobsled.ground."+i,""+(Math.abs(at(ground,range[0]+(range[1]-range[0])*i/32.0).x-start)*scale));}
+        for(String file:new String[]{"Zombie_bobsled1.png","Zombie_bobsled2.png","Zombie_bobsled3.png","Zombie_bobsled4.png","Zombie_bobsled_inside.png","ZombieBobsledHead.png","PuffShroom_puff1.png","PuffShroom_puff2.png"}){Files.copy(extra.resolve(file),output.resolve(file),StandardCopyOption.REPLACE_EXISTING);}
+        try(var out=Files.newBufferedWriter(output.resolve("night2.properties"))){metadata.store(out,"Native puff-shroom and four-member bobsled actors");}
+    }
+    private void bakeNight(Path extra)throws Exception{
+        loadParts(extra);List<Track> mushroom=read(extra.resolve("SunShroom.reanim"));
+        var adult=heavyBounds(mushroom,markerRange(mushroom,"bigidle")[0],"shroom");
+        double scale=64/adult.getHeight();int w=120,h=125,ax=60,ay=110;
+        for(String action:new String[]{"idle","sleep","grow","bigidle","bigsleep"}){
+            int[] range=markerRange(mushroom,action);int count=action.equals("grow")?48:64;
+            BufferedImage atlas=new BufferedImage(w*8,h*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++){Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*w+ax,i/8*h+ay);cell.scale(scale,scale);cell.translate(-adult.getCenterX(),-adult.getMaxY());cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                for(Track tr:mushroom){if(tr.name.equals("anim_blink")){continue;}draw(cell,at(tr,range[0]+(range[1]-range[0])*i/(count-1.0)),null);}cell.dispose();
+            }g.dispose();String name="shroom-"+action;ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,count,w,h,ax,ay);
+            if(action.equals("bigidle")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve("shroom-portrait.png").toFile());}
+            System.out.println(name+" "+range[0]+".."+range[1]);
+        }
+        nutRig=read(extra.resolve("Wallnut.reanim"));
+        for(int stage=0;stage<3;stage++){for(boolean eat:new boolean[]{false,true}){
+            String name="nut"+stage+(eat?"-eat":"-walk");sheet(name,5,false,stage,eat,"");nightMeta(name,eat?EAT:WALK,W,H,107,155);
+        }
+            stageFrame=0;String name="nut"+stage+"-idle";sheet(name,5,false,stage,false,"");nightMeta(name,WALK,W,H,107,155);stageFrame=Double.NaN;
+        }
+        ImageIO.write(render(5,false,0,false,.2,""),"png",output.resolve("nut-portrait.png").toFile());
+        try(var out=Files.newBufferedWriter(output.resolve("night.properties"))){metadata.store(out,"Native sun-shroom and wall-nut-head plant zombie");}
+    }
+    private void nightMeta(String name,int frames,int w,int h,int ax,int ay){metadata.setProperty(name+".frames",""+frames);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);}
+    private void bakeGarden(Path extra)throws Exception{
+        loadParts(Path.of("tools/plant-reference"));loadParts(Path.of("tools/stage-reference"));loadParts(extra);
+        // 原花瓣是可染色的白底；金盏花显示金橙色，五官、叶子和黑色轮廓保持原图。
+        BufferedImage petals=images.get("MARIGOLD_PETALS");int[] petalPixels=petals.getRGB(0,0,petals.getWidth(),petals.getHeight(),null,0,petals.getWidth());for(int i=0;i<petalPixels.length;i++){int p=petalPixels[i],r=p>>16&255,g=p>>8&255,b=p&255;if((p>>>24)>0 && r>55 && Math.abs(r-g)<35 && Math.abs(g-b)<35){petalPixels[i]=(p&0xff000000)|(r<<16)|((int)(g*.63+15)<<8)|(int)(b*.11+8);}}petals.setRGB(0,0,petals.getWidth(),petals.getHeight(),petalPixels,0,petals.getWidth());
+        for(String type:new String[]{"dancer","backup","marigold"}){
+            List<Track> rig=read(extra.resolve(type.equals("dancer")?"Zombie_Jackson.reanim":type.equals("backup")?"Zombie_dancer.reanim":"Marigold.reanim"));
+            boolean plant=type.equals("marigold");String idle=plant?"idle":"walk";var bounds=heavyBounds(rig,markerRange(rig,idle)[0],type);double scale=(plant?79:116)/bounds.getHeight();
+            String[] actions=plant?new String[]{"idle"}:type.equals("dancer")?new String[]{"moonwalk","point","walk","armraise","eat","death"}:new String[]{"walk","armraise","eat","death"};
+            for(String action:actions){gardenSheet(rig,type,action,false,false,scale,bounds);if(!plant){gardenSheet(rig,type,action,true,false,scale,bounds);gardenSheet(rig,type,action,false,true,scale,bounds);}}
+            if(!plant){int[] range=markerRange(rig,"walk");Track ground=track(rig,"_ground");double start=at(ground,range[0]).x;for(int i=0;i<=32;i++){metadata.setProperty(type+".ground."+i,""+(Math.abs(at(ground,range[0]+(range[1]-range[0])*i/32.0).x-start)*scale));}}
+            System.out.println("Garden "+type+" bounds "+bounds);
+        }
+        try(var out=Files.newBufferedWriter(output.resolve("garden.properties"))){metadata.store(out,"Native marigold/Jackson/backup, independent feet and left-arm states");}
+    }
+    private void gardenSheet(List<Track> rig,String type,String action,boolean lost,boolean arm,double scale,java.awt.geom.Rectangle2D bounds)throws Exception{
+        boolean plant=type.equals("marigold");int w=plant?120:200,h=plant?130:220,ax=w/2,ay=h-15,count=plant?72:48;int[] range=markerRange(rig,action);String name=type+"-"+action+(arm?"-arm":lost?"-lost":"");
+        BufferedImage atlas=new BufferedImage(w*8,h*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=atlas.createGraphics();
+        if(!lost && !arm && !plant){metadata.setProperty("head."+type+"-"+action+".count",""+count);}
+        for(int i=0;i<count;i++){
+            double frame=range[0]+(range[1]-range[0])*i/(count-1.0);Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*w,i/8*h);cell.clipRect(0,0,w,h);cell.translate(ax,ay);cell.scale(scale,scale);cell.translate(-bounds.getCenterX(),-bounds.getMaxY());
+            cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT);boolean lower=n.contains("outerarm_lower") || n.contains("outerarm_hand");if(arm && !lower || !arm && lost && lower){continue;}String override=null;
+                if(lost && n.contains("outerarm_upper")){override=type.equals("bobsled")?"ZOMBIE_BOBSLED_OUTERARM_UPPER2":type.equals("dancer")?"ZOMBIE_JACKSON_OUTERARM_UPPER2":"ZOMBIE_OUTERARM_UPPER2";}
+                draw(cell,at(tr,frame),override);
+            }
+            if(!lost && !arm && !plant){Pose head=at(track(rig,"anim_head1"),frame);BufferedImage image=images.get(head.image);var point=head.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.38,3),null);metadata.setProperty("head."+type+"-"+action+"."+i,((point.getX()-bounds.getCenterX())*scale)+","+((point.getY()-bounds.getMaxY())*scale));}
+            cell.dispose();
+        }g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
+        if(!lost && !arm && action.equals(plant?"idle":"walk")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve(type+"-portrait.png").toFile());}
+        System.out.println(name+" native range "+range[0]+".."+range[1]);
+    }
+    private void bakeFifteen(Path extra)throws Exception{
+        loadParts(Path.of("tools/stage-reference"));loadParts(extra);
+        for(String type:new String[]{"garg","jack","imp"}){
+            List<Track> rig=read(extra.resolve(type.equals("garg")?"Zombie_gargantuar.reanim":type.equals("jack")?"Zombie_jackbox.reanim":"Zombie_imp.reanim"));
+            int[] idle=markerRange(rig,type.equals("imp")?"walk":"idle");var bounds=heavyBounds(rig,idle[0],type);
+            double scale=(type.equals("garg")?160:type.equals("jack")?118:65)/bounds.getHeight(),cx=bounds.getCenterX(),floor=bounds.getMaxY();metadata.setProperty(type+".scale",""+scale);
+            String[] actions=type.equals("garg")?new String[]{"idle","walk","smash","throw","death"}:type.equals("jack")?new String[]{"idle","walk","eat","pop","death"}:new String[]{"walk","eat","thrown","land","death"};
+            for(String action:actions){
+                if(type.equals("garg")){
+                    if(action.equals("idle")){heavySheet(rig,"garg-idle",action,type,0,true,false,scale,cx,floor);}
+                    else if(action.equals("death")){for(boolean carry:new boolean[]{true,false}){heavySheet(rig,"garg-death-"+(carry?"back":"empty"),action,type,0,carry,false,scale,cx,floor);}}
+                    else{for(int damage=0;damage<3;damage++){if(action.equals("throw")){heavySheet(rig,"garg"+damage+"-throw",action,type,damage,true,false,scale,cx,floor);}else{for(boolean carry:new boolean[]{true,false}){heavySheet(rig,"garg"+damage+"-"+action+"-"+(carry?"back":"empty"),action,type,damage,carry,false,scale,cx,floor);}}}}
+                }else{
+                    heavySheet(rig,type+"-"+action,action,type,0,false,false,scale,cx,floor);
+                    if(!action.equals("idle")){heavySheet(rig,type+"-"+action+"-lost",action,type,0,false,true,scale,cx,floor);}
+                }
+            }
+            int[] walk=markerRange(rig,"walk");Track ground=track(rig,"_ground");double start=at(ground,walk[0]).x;
+            for(int i=0;i<=32;i++){metadata.setProperty(type+".ground."+i,""+(Math.abs(at(ground,walk[0]+(walk[1]-walk[0])*i/32.0).x-start)*scale));}
+            System.out.println("Baked "+type+" resting bounds "+bounds+", scale "+scale);
+        }
+        List<Track> giant=read(extra.resolve("Zombie_gargantuar.reanim")),imp=read(extra.resolve("Zombie_imp.reanim"));
+        var giantBounds=heavyBounds(giant,markerRange(giant,"idle")[0],"garg");var impBounds=heavyBounds(imp,markerRange(imp,"walk")[0],"imp");
+        int[] throwRange=markerRange(giant,"throw");Pose parent=at(track(giant,"Zombie_imp_body1"),throwRange[0]+(throwRange[1]-throwRange[0])*.74),child=at(track(imp,"Zombie_imp_body1"),markerRange(imp,"thrown")[0]);
+        BufferedImage impBody=images.get(parent.image);var localCenter=new java.awt.geom.Point2D.Double(impBody.getWidth()/2.0,impBody.getHeight()/2.0);var parentCenter=parent.matrix().transform(localCenter,null);var childCenter=child.matrix().transform(localCenter,null);
+        double gs=Double.parseDouble(metadata.getProperty("garg.scale")),is=Double.parseDouble(metadata.getProperty("imp.scale"));
+        metadata.setProperty("imp.release.x",""+((parentCenter.getX()-giantBounds.getCenterX())*gs-(childCenter.getX()-impBounds.getCenterX())*is));
+        metadata.setProperty("imp.release.altitude",""+((childCenter.getY()-impBounds.getMaxY())*is-(parentCenter.getY()-giantBounds.getMaxY())*gs));
+        List<Track> charred=read(extra.resolve("Zombie_charred_gargantuar.reanim"));var bounds=heavyBounds(charred,0,"garg");double scale=160/bounds.getHeight();
+        for(boolean carry:new boolean[]{true,false}){heavySheet(charred,"garg-charred-"+(carry?"back":"empty"),"charred","garg",0,carry,false,scale,bounds.getCenterX(),bounds.getMaxY());}
+        try(var writer=Files.newBufferedWriter(output.resolve("fifteen.properties"))){metadata.store(writer,"Native giant/jack/imp rigs, fixed feet, original ground/head tracks");}
+        Files.copy(extra.resolve("Sproing.png"),output.resolve("Sproing.png"),StandardCopyOption.REPLACE_EXISTING);
+    }
+    private java.awt.geom.Rectangle2D heavyBounds(List<Track> rig,double frame,String type){
+        java.awt.geom.Rectangle2D bounds=null;
+        for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT);if(type.equals("garg") && (n.contains("trashcan") || n.contains("telephonepole") || n.contains("duckxing") || n.startsWith("zombie_imp") || n.endsWith("_zombie"))){continue;}
+            Pose p=at(tr,frame);
+            BufferedImage image=images.get(p.image);
+            if(p.show<0 || p.alpha<=0 || image==null){continue;}
+            // 咖啡豆的头部贴图下方有大块透明留白，按可见像素计算尺寸和落点。
+            Rectangle pixels=type.equals("coffee")?visibleBounds(image):new Rectangle(0,0,image.getWidth(),image.getHeight());
+            if(pixels.isEmpty()){continue;}
+            var rectangle=p.matrix().createTransformedShape(pixels).getBounds2D();
+            bounds=bounds==null?rectangle:bounds.createUnion(rectangle);
+        }if(bounds==null){throw new IllegalStateException("Empty monster bounds "+type);}return bounds;
+    }
+    private static Rectangle visibleBounds(BufferedImage image){
+        int left=image.getWidth(),top=image.getHeight(),right=-1,bottom=-1;
+        for(int y=0;y<image.getHeight();y++){
+            for(int x=0;x<image.getWidth();x++){
+                if((image.getRGB(x,y)>>>24)>16){
+                    left=Math.min(left,x);
+                    top=Math.min(top,y);
+                    right=Math.max(right,x);
+                    bottom=Math.max(bottom,y);
+                }
+            }
+        }
+        return new Rectangle(left,top,right-left+1,bottom-top+1);
+    }
+    private void bakeRedGarg(Path extra)throws Exception{
+        loadParts(Path.of("tools/stage-reference"));loadParts(extra);
+        List<Track> rig=read(extra.resolve("Zombie_gargantuar.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"garg");
+        double scale=160/bounds.getHeight(),cx=bounds.getCenterX(),floor=bounds.getMaxY();
+        heavySheet(rig,"red-garg-idle","idle","garg",0,true,false,scale,cx,floor);
+        for(boolean carry:new boolean[]{true,false}){
+            String suffix=carry?"-back":"-empty";
+            heavySheet(rig,"red-garg-death"+suffix,"death","garg",0,carry,false,scale,cx,floor);
+            for(int damage=0;damage<3;damage++){
+                for(String action:new String[]{"walk","smash"}){
+                    heavySheet(rig,"red-garg"+damage+"-"+action+suffix,action,"garg",damage,carry,false,scale,cx,floor);
+                }
+            }
+        }
+        for(int damage=0;damage<3;damage++){heavySheet(rig,"red-garg"+damage+"-throw","throw","garg",damage,true,false,scale,cx,floor);}
+        try(var writer=Files.newBufferedWriter(output.resolve("redeye.properties"))){metadata.store(writer,"Original red Gargantuar head, per-frame color overlays");}
+    }
+    private void heavySheet(List<Track> rig,String name,String action,String type,int damage,boolean carry,boolean lost,double scale,double cx,double floor)throws Exception{
+        int[] range=action.equals("charred")?new int[]{0,rig.stream().mapToInt(t->t.poses.size()).max().orElseThrow()-1}:markerRange(rig,action);
+        int count=action.equals("walk") || action.equals("idle")?48:action.equals("death") || action.equals("charred")?48:36;
+        int width=type.equals("garg")?action.equals("death")?320:260:type.equals("jack")?200:140,height=type.equals("garg")?260:type.equals("jack")?190:150,ax=width/2,ay=height-20;
+        BufferedImage atlas=new BufferedImage(width*8,height*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=atlas.createGraphics();
+        boolean red=name.startsWith("red-");
+        boolean headExport=!red && !lost && (type.equals("garg")?damage==0 && carry: true) && !action.equals("death") && !action.equals("charred");String headKey="head."+type+"-"+action;
+        if(headExport){metadata.setProperty(headKey+".count",""+count);}
+        for(int i=0;i<count;i++){
+            double phase=i/(double)(count-1),frame=range[0]+(range[1]-range[0])*phase;Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*width,i/8*height);cell.clipRect(0,0,width,height);cell.translate(ax,ay);cell.scale(scale,scale);cell.translate(-cx,-floor);cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(Track tr:rig){String n=tr.name,lower=n.toLowerCase(Locale.ROOT);String override=null;
+                if(type.equals("garg")){
+                    if(lower.contains("trashcan") || lower.contains("duckxing") || lower.endsWith("_zombie")){continue;}
+                    if((!carry || action.equals("throw") && phase>=.74) && (lower.startsWith("zombie_imp") || lower.endsWith("whiterope") || lower.contains("imphead") || lower.contains("impblink"))){continue;}
+                    if(damage>0){if(lower.equals("zombie_gargantua_body1")){override="ZOMBIE_GARGANTUAR_BODY1_"+(damage+1);}if(lower.equals("zombie_gargantuar_outerarm_lower")){override="ZOMBIE_GARGANTUAR_OUTERARM_LOWER2";}}
+                    if(damage==2){if(lower.equals("zombie_gargantuar_outerleg_foot")){override="ZOMBIE_GARGANTUAR_FOOT2";}if(n.equals("anim_head1")){override="ZOMBIE_GARGANTUAR_HEAD2";}}
+                    if(red && n.equals("anim_head1")){override=damage==2?"ZOMBIE_GARGANTUAR_HEAD2_REDEYE":"ZOMBIE_GARGANTUAR_HEAD_REDEYE";}
+                }else if(lost){
+                    if(type.equals("jack") && lower.equals("zombie_jackbox_outerarm_lower")){override="ZOMBIE_JACKBOX_OUTERARM_LOWER2";}
+                    if(type.equals("imp") && lower.equals("zombie_imp_outerarm_lower")){continue;}
+                    if(type.equals("imp") && lower.equals("zombie_imp_outerarm_upper")){override="ZOMBIE_IMP_ARM1_BONE";}
+                }
+                draw(cell,at(tr,frame),override);
+            }
+            if(headExport){Track head=track(rig,"anim_head1");Pose p=at(head,frame);BufferedImage image=images.get(p.image);if(image==null){image=images.get("ZOMBIE_HEAD");}var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.38,3),null);metadata.setProperty(headKey+"."+i,((point.getX()-cx)*scale)+","+((point.getY()-floor)*scale));}
+            cell.dispose();
+        }g.dispose();
+        if(name.equals("red-garg-idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve("red-garg-portrait.png").toFile());}
+        if(red){atlas=redHeadPatch(atlas,name,count,width,height);}
+        ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+width);metadata.setProperty(name+".height",""+height);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
+        if(name.equals("garg-idle") || name.equals("jack-idle") || name.equals("imp-walk")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve(type+"-portrait.png").toFile());}
+    }
+    // 只保存原头部与红眼头部有差异的区域，保留原图的半透明边缘。
+    private BufferedImage redHeadPatch(BufferedImage red,String name,int count,int cellW,int cellH)throws Exception{
+        BufferedImage base=ImageIO.read(output.resolve(name.substring(4)+".png").toFile());
+        // 两组先做同样的PNG色彩转换，避免预乘透明边缘的舍入误差被误判为部件变化。
+        var encoded=new java.io.ByteArrayOutputStream();
+        ImageIO.write(red,"png",encoded);
+        red=ImageIO.read(new java.io.ByteArrayInputStream(encoded.toByteArray()));
+        int left=cellW,top=cellH,right=0,bottom=0;
+        for(int i=0;i<count;i++){
+            int x=i%8*cellW,y=i/8*cellH;
+            int[] original=base.getRGB(x,y,cellW,cellH,null,0,cellW),pixels=red.getRGB(x,y,cellW,cellH,null,0,cellW);
+            for(int p=0;p<pixels.length;p++){
+                if(original[p]==pixels[p]){continue;}
+                left=Math.min(left,p%cellW);right=Math.max(right,p%cellW+1);
+                top=Math.min(top,p/cellW);bottom=Math.max(bottom,p/cellW+1);
+            }
+        }
+        int w=right-left,h=bottom-top;
+        metadata.setProperty(name+".patch",left+","+top+","+w+","+h);
+        BufferedImage overlay=new BufferedImage(w*8,h*((count+7)/8),BufferedImage.TYPE_INT_ARGB);
+        for(int i=0;i<count;i++){
+            int[] pixels=red.getRGB(i%8*cellW+left,i/8*cellH+top,w,h,null,0,w);
+            overlay.setRGB(i%8*w,i/8*h,w,h,pixels,0,w);
+        }
+        return overlay;
+    }
+    private void bakePurple(Path extra)throws Exception{
+        for(Path directory:List.of(Path.of("tools/plant-reference"),Path.of("tools/survival10-reference"),Path.of("tools/seventh-reference"),extra)){loadParts(directory);}
+        for(String type:new String[]{"winter","cob"}){
+            List<Track> rig=read(extra.resolve(type.equals("winter")?"WinterMelon.reanim":"CobCannon.reanim"));boolean cob=type.equals("cob");
+            String[] actions=cob?new String[]{"unarmed_idle","charge","idle","shooting"}:new String[]{"idle","shooting"};
+            int width=cob?280:220,height=cob?350:180,anchorX=width/2,anchorY=height-15;int[] rest=markerRange(rig,cob?"unarmed_idle":"idle");
+            java.awt.geom.Rectangle2D bounds=null;
+            for(Track track:rig){Pose p=at(track,rest[0]);BufferedImage image=images.get(p.image);if(p.show<0 || image==null || track.name.toLowerCase(Locale.ROOT).contains("blink")){continue;}
+                var rectangle=p.matrix().createTransformedShape(new Rectangle(0,0,image.getWidth(),image.getHeight())).getBounds2D();bounds=bounds==null?rectangle:bounds.createUnion(rectangle);
+            }
+            if(bounds==null){throw new IllegalStateException("空升级骨骼 "+type);}
+            double ox=anchorX-bounds.getCenterX(),oy=anchorY-bounds.getMaxY();
+            if(!cob){Track face=track(rig,"anim_face");Pose p=at(face,rest[0]);BufferedImage image=images.get(p.image);if(image!=null){var center=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()/2.0,image.getHeight()/2.0),null);ox=anchorX-center.getX();}}
+            if(!cob){int[] range=markerRange(rig,"shooting");Pose p=at(track(rig,"Melonpult_mellon"),range[0]+(range[1]-range[0])/3.0);BufferedImage part=images.get(p.image);var center=p.matrix().transform(new java.awt.geom.Point2D.Double(part.getWidth()/2.0,part.getHeight()/2.0),null);
+                metadata.setProperty("winter.scale","1");metadata.setProperty("winter.launch.x",""+(.9*(ox+center.getX()-anchorX)));metadata.setProperty("winter.launch.y",""+(35+.9*(oy+center.getY()-anchorY)));metadata.setProperty("winter.launch.angle",""+p.kx);
+            }
+            if(cob){int[] range=markerRange(rig,"shooting");Pose p=at(track(rig,"CobCannon_cob"),range[0]+(range[1]-range[0])*2.06/3.5);BufferedImage part=images.get(p.image);var transform=p.matrix();var center=transform.transform(new java.awt.geom.Point2D.Double(part.getWidth()/2.0,part.getHeight()/2.0),null);
+                metadata.setProperty("cob.launch.x",""+(.9*(ox+center.getX()-anchorX)));metadata.setProperty("cob.launch.y",""+(35+.9*(oy+center.getY()-anchorY)));
+                metadata.setProperty("cob.launch.width",""+(part.getWidth()*Math.hypot(transform.getScaleX(),transform.getShearY())*.9));metadata.setProperty("cob.launch.height",""+(part.getHeight()*Math.hypot(transform.getScaleY(),transform.getShearX())*.9));metadata.setProperty("cob.launch.angle",""+Math.atan2(transform.getShearY(),transform.getScaleX()));
+            }
+            for(String action:actions){int[] range=markerRange(rig,action);int count=action.contains("idle")?96:72;
+                BufferedImage atlas=new BufferedImage(width*8,height*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=atlas.createGraphics();
+                for(int i=0;i<count;i++){Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*width,i/8*height);cell.clipRect(0,0,width,height);cell.translate(ox,oy);cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    double f=range[0]+(range[1]-range[0])*i/(count-1.0);
+                    for(Track tr:rig){if(tr.name.toLowerCase(Locale.ROOT).contains("blink") || !cob && action.equals("shooting") && i>=count/3 && tr.name.equals("Melonpult_mellon") || cob && action.equals("shooting") && tr.name.equals("CobCannon_cob") && i>=(int)(count*2.06/3.5)){continue;}draw(cell,at(tr,f),null);}
+                    cell.dispose();
+                }g.dispose();String name=type+"-"+action;ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+width);metadata.setProperty(name+".height",""+height);
+                if(action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve(type+"-portrait.png").toFile());}
+            }System.out.println("Baked "+type+" native resting bounds "+bounds);
+        }
+        for(String key:new String[]{"ZOMBIE_HEAD","ZOMBIE_PAPER_HEAD_LOOK","ZOMBIE_PAPER_MADHEAD"}){BufferedImage image=images.get(key);if(image!=null){images.put("RED_"+key,redEyes(image));}}
+        List<Track> paper=read(Path.of("tools/seventh-reference/Zombie_paper.reanim"));
+        for(int state=0;state<6;state++){for(String action:new String[]{"walk","eat"}){specialSheet(paper,"redpaper"+state+"-"+action,state>=3?action+"_nopaper":action,state,"redpaper");}}
+        for(String action:new String[]{"idle","death","gasp"}){specialSheet(paper,"redpaper-"+action,action,action.equals("idle")?0:3,"redpaper");if(!action.equals("idle")){specialSheet(paper,"redpaper-"+action+"-lost",action,4,"redpaper");}}
+        ImageIO.write(redEyes(ImageIO.read(Path.of("resources/graphics/Actors7/paper-head.png").toFile())),"png",output.resolve("redpaper-head.png").toFile());
+        try(var writer=Files.newBufferedWriter(output.resolve("purple.properties"))){metadata.store(writer,"Original purple upgrade rigs and user-defined red-eyed enlarged newspaper variant");}
+        for(String name:new String[]{"WinterMelon_projectile","WinterMelon_particles","CobCannon_cob","CobCannon_popcorn","CobCannon_target","CobCannon_target_shadow","SeedChooser_Button_Glow","SeedChooser_Button_Disabled","BlastMark"}){Files.copy(extra.resolve(name+".png"),output.resolve(name+".png"),StandardCopyOption.REPLACE_EXISTING);}
+    }
+    private static BufferedImage redEyes(BufferedImage source){
+        BufferedImage image=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB);int w=image.getWidth(),h=image.getHeight();Graphics2D g=image.createGraphics();g.drawImage(source,0,0,null);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+        int alreadyRed=0;for(int y=(int)(h*.18);y<h*.67;y++){for(int x=0;x<w;x++){int p=source.getRGB(x,y);if((p>>>24)>100 && (p>>16&255)>180 && (p>>8&255)<110 && (p&255)<140){alreadyRed++;}}}
+        // 保留白色眼球和原生愤怒眼睛，只让普通头部的瞳孔发红，不涂红整只眼球。
+        if(alreadyRed<3){for(double[] eye:new double[][]{{.14,.56,.036},{.62,.52,.045}}){double cx=w*eye[0],cy=h*eye[1],radius=w*eye[2];g.setColor(new Color(222,45,38));g.fill(new java.awt.geom.Ellipse2D.Double(cx-radius,cy-radius,radius*2,radius*2));g.setColor(new Color(93,13,16));g.fill(new java.awt.geom.Ellipse2D.Double(cx-.6,cy-.6,1.2,1.2));}}
+        g.dispose();return image;
+    }
+    private void bakeSurvivalTen(Path extra)throws Exception{
+        Properties attachments=new Properties();
+        for(Path directory:List.of(extra,Path.of("tools/plant-reference"))){
+            try(var files=Files.list(directory)){for(Path p:files.filter(p->p.toString().endsWith(".png")).toList()){
+                images.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+            }}
+        }
+        for(String type:new String[]{"corn","melon","zamboni"}){
+            List<Track> rig=read(extra.resolve(type.equals("corn")?"Cornpult.reanim":type.equals("melon")?"Melonpult.reanim":"Zombie_zamboni.reanim"));
+            String[] actions=type.equals("zamboni")?new String[]{"drive"}:new String[]{"idle","shooting"};
+            java.awt.geom.Rectangle2D bounds=null;
+            for(String action:actions){int[] range=markerRange(rig,action);
+                for(int i=0;i<24;i++){double f=range[0]+(range[1]-range[0])*i/23.0;
+                    for(Track tr:rig){Pose p=at(tr,f);BufferedImage image=images.get(p.image);if(p.show<0 || p.alpha<=0 || image==null){continue;}
+                        var r=p.matrix().createTransformedShape(new Rectangle(0,0,image.getWidth(),image.getHeight())).getBounds2D();
+                        if(bounds==null){bounds=r;}else{bounds= bounds.createUnion(r);}
+                    }
+                }
+            }
+            if(bounds==null){throw new IllegalStateException("空骨骼 "+type);}
+            int width=type.equals("zamboni")?300:220,height=type.equals("zamboni")?200:180,anchorX=width/2,anchorY=height-15;
+            double originX=anchorX-bounds.getCenterX(),originY=anchorY-bounds.getMaxY();
+            if(!type.equals("zamboni")){
+                String imageName=type.equals("corn")?"CORNPULT_BODY":"MELONPULT_BODY";
+                Pose face=rig.stream().flatMap(t->t.poses.stream()).filter(p->p.image.equals(imageName) && p.show>=0).findFirst().orElseThrow();
+                BufferedImage faceImage=images.get(imageName);
+                var torso=face.matrix().createTransformedShape(new Rectangle(0,0,faceImage.getWidth(),faceImage.getHeight())).getBounds2D();
+                // 以植株本体居中，不能把向左伸出的篮子/抛投范围也算进中心。
+                originX=anchorX-torso.getCenterX();
+                double scale=type.equals("corn")?.92:.96;attachments.setProperty(type+".scale",""+scale);
+                int[] shoot=markerRange(rig,"shooting");double releaseFrame=shoot[0]+(shoot[1]-shoot[0])/3.0;
+                for(String item:type.equals("corn")?new String[]{"kernel","butter"}:new String[]{"melon"}){
+                    String trackName=item.equals("melon")?"Melonpult_mellon":item.equals("butter")?"Cornpult_butter":"Cornpult_kernal";
+                    Track weapon=track(rig,trackName);Pose p=at(weapon,releaseFrame);
+                    if(p.image.isEmpty()){p=weapon.poses.stream().filter(v->!v.image.isEmpty()).findFirst().orElseThrow();}
+                    BufferedImage part=images.get(p.image);var center=p.matrix().transform(new java.awt.geom.Point2D.Double(part.getWidth()/2.0,part.getHeight()/2.0),null);
+                    attachments.setProperty(item+".launch.x",""+(.9*scale*(originX+center.getX()-anchorX)));
+                    attachments.setProperty(item+".launch.y",""+(35+.9*scale*(originY+center.getY()-anchorY)));
+                    attachments.setProperty(item+".launch.angle",""+p.kx);
+                }
+            }
+            for(String action:actions){for(int variant=0;variant<(type.equals("zamboni")?3:type.equals("corn") && action.equals("shooting")?2:1);variant++){
+                String name=type+"-"+action+(type.equals("zamboni")?variant:variant==1?"-butter":"");int[] range=markerRange(rig,action);int count=type.equals("zamboni")?24:action.equals("idle")?96:60;
+                BufferedImage atlas=new BufferedImage(width*8,height*((count+7)/8),BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+                for(int i=0;i<count;i++){
+                    Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*width,i/8*height);cell.clipRect(0,0,width,height);cell.translate(originX,originY);
+                    cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);double f=range[0]+(range[1]-range[0])*i/(count-1.0);boolean released=action.equals("shooting") && i>=count/3;
+                    for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT),override=null;
+                        Pose pose=at(tr,f);
+                        if(type.equals("corn")){
+                            if(n.contains("kernal") && (variant==1 || released)){continue;}
+                            if(n.contains("butter")){
+                                if(variant!=1 || released){continue;}
+                                if(pose.image.isEmpty()){pose=tr.poses.stream().filter(p->!p.image.isEmpty()).findFirst().orElseThrow();}
+                                pose=new Pose(pose.x,pose.y,pose.kx,pose.ky,pose.sx,pose.sy,1,0,pose.image);
+                            }
+                        }
+                        if(type.equals("melon") && n.contains("mellon") && released){continue;}
+                        if(type.equals("zamboni") && variant>0 && (n.equals("zombie_zamboni_1") || n.equals("zombie_zamboni_2"))){override=n.toUpperCase(Locale.ROOT)+"_DAMAGE"+variant;}
+                        draw(cell,pose,override);
+                    }cell.dispose();
+                }g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+                metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+width);metadata.setProperty(name+".height",""+height);
+                if(action.equals("idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve(type+"-portrait.png").toFile());}
+            }}
+            System.out.println("Baked "+type+" original bounds "+bounds);
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("survival10.properties"))){metadata.store(writer,"Corn, melon and Zomboni original rigs");}
+        exportHead(attachments,body,"normal-walk","anim_head1",44,90,64,62,32,107,155,.92);
+        exportHead(attachments,body,"normal-eat","anim_head1",138,177,48,62,32,107,155,.92);
+        for(String type:new String[]{"football","paper"}){
+            List<Track> rig=read(Path.of("tools/seventh-reference/Zombie_"+type+".reanim"));
+            for(String action:type.equals("football")?new String[]{"walk","eat"}:new String[]{"walk","eat","walk_nopaper","eat_nopaper","gasp"}){
+                int[] range=markerRange(rig,action);exportHead(attachments,rig,type+"-"+action,action.equals("gasp")?"anim_head_look":"anim_head1",range[0],range[1],action.startsWith("walk")?32:24,65,32,110,155,type.equals("football")?1:.92);
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("attachments.properties"))){attachments.store(writer,"Body-centred pults, basket release and original head tracks");}
+        Properties football=new Properties();try(var input=Files.newInputStream(Path.of("resources/graphics/Actors7/seventh.properties"))){football.load(input);}
+        Properties black=new Properties();
+        for(String key:football.stringPropertyNames()){
+            if(!key.startsWith("football")){continue;}black.setProperty("black"+key,football.getProperty(key));
+            if(key.endsWith(".frames")){String name=key.substring(0,key.length()-7);ImageIO.write(blackKit(ImageIO.read(Path.of("resources/graphics/Actors7/"+name+".png").toFile())),"png",output.resolve("black"+name+".png").toFile());}
+        }
+        for(String name:new String[]{"football-arm","football-hand","football-head"}){ImageIO.write(blackKit(ImageIO.read(Path.of("resources/graphics/Actors7/"+name+".png").toFile())),"png",output.resolve("black"+name+".png").toFile());}
+        ImageIO.write(blackKit(ImageIO.read(Path.of("resources/graphics/Actors7/football-helmet.png").toFile())),"png",output.resolve("blackfootball-helmet.png").toFile());
+        try(var writer=Files.newBufferedWriter(output.resolve("blackfootball.properties"))){black.store(writer,"Four-times-health black football, full torso retained");}
+    }
+    private void exportHead(Properties data,List<Track> rig,String key,String headName,double first,double last,int count,double rootX,double rootY,double anchorX,double anchorY,double scale){
+        Track head=track(rig,headName);data.setProperty(key+".count",""+count);
+        for(int i=0;i<count;i++){
+            Pose p=at(head,first+(last-first)*i/(key.startsWith("normal")?(double)count:count-1.0));if(p.image.isEmpty()){p=head.poses.stream().filter(v->!v.image.isEmpty()).findFirst().orElseThrow();}
+            BufferedImage image=images.get(p.image);if(image==null){try{image=ImageIO.read(Path.of("tools/seventh-reference/"+p.image.toLowerCase(Locale.ROOT)+".png").toFile());}catch(Exception ignored){image=images.get("ZOMBIE_HEAD");}}
+            var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.48,3),null);
+            data.setProperty(key+"."+i,(rootX+point.getX()-anchorX)*scale+","+(rootY+point.getY()-anchorY)*scale);
+        }
+    }
+    private static int[] markerRange(List<Track> rig,String action){
+        Track marker=track(rig,"anim_"+action);int first=0;while(first<marker.poses.size()-1 && at(marker,first).show<0){first++;}int last=first;
+        while(last+1<marker.poses.size() && at(marker,last+1).show>=0){last++;}return new int[]{first,last};
+    }
+    private static BufferedImage blackKit(BufferedImage image){
+        int w=image.getWidth(),h=image.getHeight();int[] data=image.getRGB(0,0,w,h,null,0,w);
+        for(int i=0;i<data.length;i++){int p=data[i],r=p>>16&255,g=p>>8&255,b=p&255;
+            if((p>>>24)>0 && r>65 && r>g*1.28 && r>b*1.25){int value=(r+g+b)/9;data[i]=(p&0xff000000)|(value<<16)|((value+3)<<8)|(value+9);}
+        }BufferedImage result=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);result.setRGB(0,0,w,h,data,0,w);return result;
+    }
+    private void bakeDeath(Path extra)throws Exception {
+        try(var files=Files.list(extra)) {
+            for(Path p:files.filter(p->p.toString().endsWith(".png")).toList())
+                images.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+        }
+        List<Track> curve=read(extra.resolve("LawnMoweredZombie.reanim"));Track locator=track(curve,"locator");
+        Properties motion=new Properties();motion.setProperty("fps","8");
+        for(int i=0;i<locator.poses.size();i++) {
+            Pose p=at(locator,i);motion.setProperty("frame."+i,p.x+","+p.y+","+p.kx+","+p.ky+","+p.sx+","+p.sy);
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("mowed.properties"))){motion.store(writer,"Original LawnMoweredZombie locator");}
+        List<Track> puff=read(extra.resolve("Puff.reanim"));Track marker=track(puff,"anim_puff");
+        int first=0,last=marker.poses.size()-1;while(first<last && at(marker,first).show<0){first++;}last=first;while(last+1<marker.poses.size() && at(marker,last+1).show>=0){last++;}
+        int count=32,width=192,height=192;BufferedImage sheet=new BufferedImage(width*8,height*4,BufferedImage.TYPE_INT_ARGB);Graphics2D atlas=sheet.createGraphics();
+        for(int i=0;i<count;i++) {
+            Graphics2D g=(Graphics2D)atlas.create();g.translate(i%8*width,i/8*height);g.clipRect(0,0,width,height);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(Track tr:puff){if(!tr.name.startsWith("anim_")){draw(g,at(tr,first+(last-first)*i/(double)(count-1)),null);}}g.dispose();
+        }
+        atlas.dispose();ImageIO.write(sheet,"png",output.resolve("mower-puff.png").toFile());
+        BufferedImage droppedFlag=new BufferedImage(W,H,BufferedImage.TYPE_INT_ARGB);Graphics2D fg=droppedFlag.createGraphics();fg.translate(OX,OY);
+        for(Track tr:flag){draw(fg,at(tr,0),null);}fg.dispose();ImageIO.write(droppedFlag,"png",output.resolve("flag.png").toFile());
+        System.out.println("Baked original 8-frame mower locator and puff frames "+first+".."+last);
+    }
+    /** 原版地雷的完整地下/出土/待命状态和撑杆街道待机，离线烘焙，不在游戏中解析XML。 */
+    private void bakeReward(Path extra)throws Exception {
+        try(var files=Files.list(extra)) {
+            for(Path p:files.filter(p->p.toString().endsWith(".png")).toList())
+                images.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+        }
+        List<Track> mine=read(extra.resolve("PotatoMine.reanim")),pole=read(extra.resolve("Zombie_polevaulter.reanim"));
+        for(String name:new String[]{"mine-buried","mine-rise","mine-armed","mine-flash","pole-idle"}) {
+            boolean vaulter=name.equals("pole-idle");int width=vaulter?348:96,height=vaulter?218:96,count=name.equals("mine-buried")?1:48;
+            BufferedImage atlas=new BufferedImage(width*8,height*((count+7)/8),BufferedImage.TYPE_INT_ARGB);Graphics2D sheet=atlas.createGraphics();
+            for(int i=0;i<count;i++) {
+                double p=i/(double)Math.max(1,count-1),frame=vaulter?p*14:name.equals("mine-buried")?0:name.equals("mine-rise")?1+p*18:20+p*9;
+                Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*width,i/8*height);g.clipRect(0,0,width,height);g.translate(vaulter?180:12,vaulter?30:8);
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                for(Track tr:vaulter?pole:mine) {
+                    String n=tr.name;
+                    if(!vaulter && (n.equals("anim_blink") || n.equals("anim_mashed")))continue;
+                    if(n.equals("anim_glow")) {
+                        if(!name.equals("mine-flash"))continue;
+                        // 灯的发光单独附在正在摆动的灯泡上，不把整株地雷染红。
+                        Pose light=at(track(mine,"anim_light"),frame), glow=at(tr,20);
+                        draw(g,new Pose(light.x-7,light.y-7,light.kx,light.ky,glow.sx,glow.sy,1,0,glow.image),null);continue;
+                    }
+                    draw(g,at(tr,frame),null);
+                }
+                g.dispose();
+            }
+            sheet.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+        }
+        System.out.println("Baked original potato buried/rise/armed/flash and pole idle atlases.");
+    }
+    /** 共用骨骼解析器，额外烘焙射手完整待机/发射动作；正常游戏不解析骨骼。 */
+    private static void bakePea(Path source,Path output)throws Exception {
+        Files.createDirectories(output);
+        List<Track> rig=read(source.resolve("PeaShooter.reanim"));
+        Map<String,BufferedImage> parts=new HashMap<>();
+        try(var files=Files.list(source)) {
+            for(Path p:files.filter(p->p.toString().endsWith(".png")).toList())
+                parts.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+        }
+        for(boolean shoot:new boolean[]{false,true}) {
+            BufferedImage sheet=new BufferedImage(8*96,4*88,BufferedImage.TYPE_INT_ARGB);
+            Graphics2D atlas=sheet.createGraphics();
+            for(int i=0;i<32;i++) {
+                Graphics2D g=(Graphics2D)atlas.create();g.translate(i%8*96,i/8*88);
+                g.clipRect(0,0,96,88);g.translate(4,5);
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                boolean head=false;
+                for(Track tr:rig) {
+                    if(tr.name.equals("anim_stem")) { head=true;continue; }
+                    if(tr.name.equals("anim_blink") || tr.name.equals("PeaShooter_eyebrow"))continue;
+                    Pose pose=at(tr,(head?(shoot?54:29):4)+i/32.0*24);
+                    if(pose.show<0 || pose.alpha<=0 || pose.image.isEmpty())continue;
+                    BufferedImage part=parts.get(pose.image);
+                    if(part==null)throw new IllegalStateException("缺少射手部件: "+pose.image);
+                    Graphics2D layer=(Graphics2D)g.create();layer.transform(pose.matrix());
+                    layer.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,(float)Math.min(1,pose.alpha)));
+                    layer.drawImage(part,0,0,null);layer.dispose();
+                }
+                g.dispose();
+            }
+            atlas.dispose();ImageIO.write(sheet,"png",output.resolve(shoot?"pea-shoot.png":"pea-idle.png").toFile());
+        }
+        System.out.println("Baked 2 original peashooter atlases, 32 frames each, 96x88.");
+    }
+    private static List<Track> read(Path file)throws Exception {
+        var factory=DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
+        var doc=factory.newDocumentBuilder().parse(new InputSource(new StringReader("<root>"+Files.readString(file)+"</root>")));
+        List<Track> tracks=new ArrayList<>();
+        for(Node node=doc.getDocumentElement().getFirstChild();node!=null;node=node.getNextSibling()) {
+            if(!(node instanceof Element track)||!track.getTagName().equals("track"))continue;
+            String name=track.getElementsByTagName("name").item(0).getTextContent();
+            var poses=new ArrayList<Pose>();
+            double x=0,y=0,kx=0,ky=0,sx=1,sy=1,a=1;int f=0;String image="";
+            for(Node child=track.getFirstChild();child!=null;child=child.getNextSibling()) {
+                if(!(child instanceof Element t)||!t.getTagName().equals("t"))continue;
+                for(Node value=t.getFirstChild();value!=null;value=value.getNextSibling()) {
+                    if(!(value instanceof Element e))continue;
+                    String text=e.getTextContent();
+                    switch(e.getTagName()) {
+                        case "x"->x=Double.parseDouble(text);case "y"->y=Double.parseDouble(text);
+                        case "kx"->kx=Double.parseDouble(text);case "ky"->ky=Double.parseDouble(text);
+                        case "sx"->sx=Double.parseDouble(text);case "sy"->sy=Double.parseDouble(text);
+                        case "a"->a=Double.parseDouble(text);case "f"->f=Integer.parseInt(text);
+                        case "i"->image=text.replace("IMAGE_REANIM_","");default->{ }
+                    }
+                }
+                poses.add(new Pose(x,y,kx,ky,sx,sy,a,f,image));
+            }
+            tracks.add(new Track(name,poses));
+        }
+        return tracks;
+    }
+    private static double lerp(double a,double b,double p){return a+(b-a)*p;}
+    private static double angle(double a,double b,double p){double d=(b-a+540)%360-180;return a+d*p;}
+    private static Pose at(Track track,double frame) {
+        int i=Math.max(0,Math.min(track.poses.size()-1,(int)frame)),j=Math.min(i+1,track.poses.size()-1);
+        Pose a=track.poses.get(i),b=track.poses.get(j);double p=frame-i;
+        return new Pose(lerp(a.x,b.x,p),lerp(a.y,b.y,p),angle(a.kx,b.kx,p),angle(a.ky,b.ky,p),
+                lerp(a.sx,b.sx,p),lerp(a.sy,b.sy,p),lerp(a.alpha,b.alpha,p),a.show,a.image);
+    }
+    private static Track track(List<Track> tracks,String name){return tracks.stream().filter(t->t.name.equals(name)).findFirst().orElseThrow();}
+    private void draw(Graphics2D graphics,Pose pose,String override) {
+        if(pose.show<0||pose.alpha<=0)return;
+        BufferedImage image=images.get(override==null?pose.image:override);
+        if(image==null) { if(!pose.image.isEmpty())throw new IllegalStateException("缺少图片: "+pose.image);return; }
+        Graphics2D g=(Graphics2D)graphics.create();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER,(float)Math.min(1,pose.alpha)));
+        g.transform(pose.matrix());g.drawImage(image,0,0,null);g.dispose();
+    }
+    private static boolean isOptional(String n) {
+        return n.equals("anim_bucket")||n.equals("anim_screendoor")||n.equals("Zombie_duckytube")
+                ||n.equals("Zombie_whitewater")||n.equals("anim_tongue")||n.equals("Zombie_mustache")
+                ||n.equals("Zombie_innerarm_screendoor_hand")||n.equals("Zombie_outerarm_screendoor");
+    }
+    /** 新角色继续使用完整原版骨骼，避免GIF独立裁边造成变身和死亡跳位。 */
+    private void bakeSeventh(Path extra)throws Exception {
+        try(var files=Files.list(extra)){for(Path p:files.filter(p->p.toString().endsWith(".png")).toList()){
+            images.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+        }}
+        for(String type:new String[]{"football","paper","chomper"}){
+            List<Track> rig=read(extra.resolve(type.equals("football")?"Zombie_football.reanim":type.equals("paper")?"Zombie_paper.reanim":"Chomper.reanim"));
+            if(type.equals("chomper")){
+                for(String action:new String[]{"idle","bite","chew","swallow"}){specialSheet(rig,type+"-"+action,action,0,type);}
+                continue;
+            }
+            for(int state=0;state<6;state++){
+                specialSheet(rig,type+state+"-walk",type.equals("paper")&&state>=3?"walk_nopaper":"walk",state,type);
+                specialSheet(rig,type+state+"-eat",type.equals("paper")&&state>=3?"eat_nopaper":"eat",state,type);
+            }
+            specialSheet(rig,type+"-idle","idle",0,type);
+            specialSheet(rig,type+"-death","death",3,type);
+            specialSheet(rig,type+"-death-lost","death",4,type);
+            if(type.equals("paper")){
+                specialSheet(rig,"paper-gasp","gasp",3,type);
+                specialSheet(rig,"paper-gasp-lost","gasp",4,type);
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("seventh.properties"))){metadata.store(writer,"Native seven-level actors");}
+        System.out.println("Baked "+metadata.stringPropertyNames().stream().filter(k->k.endsWith(".frames")).count()+" seventh actor atlases");
+    }
+    private void specialSheet(List<Track> rig,String name,String action,int state,String type)throws Exception{
+        boolean plant=type.equals("chomper"),death=action.equals("death"),paperType=type.endsWith("paper"),red=type.equals("redpaper");
+        int first=0,last=type.equals("football")?20:24;
+        if(!action.equals("idle")){
+            Track marker=track(rig,"anim_"+action);first=0;
+            while(first<marker.poses.size()-1 && at(marker,first).show<0){first++;}last=first;
+            while(last+1<marker.poses.size() && at(marker,last+1).show>=0){last++;}
+        }
+        int count=plant?72:death?36:action.startsWith("walk")?32:24,width=plant?160:death?256:200,height=plant?145:death?190:180;
+        if(!plant && state==0 && action.equals("walk") || type.equals("paper") && state==3 && action.equals("walk_nopaper")){
+            Track ground=track(rig,"_ground");String prefix=type+(action.equals("walk_nopaper")?"-mad":"");double origin=at(ground,first).x;
+            for(int i=0;i<=32;i++){metadata.setProperty(prefix+".ground."+i,Double.toString(Math.abs(at(ground,first+(last-first)*i/32.0).x-origin)));}
+        }
+        BufferedImage atlas=new BufferedImage(width*8,height*((count+7)/8),BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+        for(int i=0;i<count;i++){
+            Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*width,i/8*height);cell.clipRect(0,0,width,height);
+            cell.translate(plant?20:65,plant?30:32);cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            double f=first+(last-first)*i/(double)(count-1);
+            for(Track tr:rig){String n=tr.name;String override=null;
+                if(n.equals("anim_hair") && type.equals("football") && state<3){continue;}
+                if(n.equalsIgnoreCase("zombie_football_helmet")){
+                    if(state>=3){continue;}override="ZOMBIE_FOOTBALL_HELMET"+(state==0?"":state+1);
+                }
+                if(n.equals("Zombie_paper_paper") && state<3){override="ZOMBIE_PAPER_PAPER"+(state+1);}
+                if(paperType && action.endsWith("nopaper") && n.equals("anim_head1")){override="ZOMBIE_PAPER_MADHEAD";}
+                Pose pose=at(tr,f);
+                if(red && (n.equals("anim_head1") || n.equals("anim_head_look"))){String imageKey=override==null?pose.image:override;if(images.containsKey("RED_"+imageKey)){override="RED_"+imageKey;}}
+                if(state>=4){
+                    // 原版SetupReanimForLostArm同时隐藏前臂和这个手掌轨道；hands2是另一只手，必须保留。
+                    if(paperType && n.equals("Zombie_paper_hands")){continue;}
+                    if(n.equalsIgnoreCase("zombie_football_leftarm_lower") || n.equalsIgnoreCase("zombie_football_leftarm_hand")
+                            || n.equalsIgnoreCase("zombie_football_leftarm_eatinglower") || n.equalsIgnoreCase("zombie_football_leftarm_eatinghand") || n.equals("Zombie_paper_leftarm_lower")){continue;}
+                    if(n.equalsIgnoreCase("zombie_football_leftarm_upper")){override="ZOMBIE_FOOTBALL_LEFTARM_UPPER2";}
+                    if(n.equals("Zombie_paper_leftarm_upper")){override="ZOMBIE_PAPER_LEFTARM_UPPER2";}
+                    // upperbody2/3是原骨骼单独绘制的肩甲部件，不能替换upperbody整件球衣。
+                    // 断臂只换断袖并隐藏前臂/手掌；完整躯干、肩甲仍按原轨道绘制。
+                }
+                if(red && n.equals("Zombie_paper_paper") && state<3 && pose.show>=0){
+                    BufferedImage sheet=images.get(override);Graphics2D larger=(Graphics2D)cell.create();larger.transform(pose.matrix());larger.translate(-sheet.getWidth()*.09,-sheet.getHeight()*.06);larger.scale(1.18,1.12);
+                    larger.drawImage(sheet,2,3,null);larger.drawImage(sheet,0,0,null);larger.dispose();
+                }else{draw(cell,pose,override);}
+            }
+            cell.dispose();
+        }
+        g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+        metadata.setProperty(name+".frames",Integer.toString(count));metadata.setProperty(name+".width",Integer.toString(width));metadata.setProperty(name+".height",Integer.toString(height));
+    }
+    private BufferedImage render(int kind,boolean lost,int stage,boolean eating,double phase,String part)throws Exception {
+        BufferedImage result=new BufferedImage(W,kind==6?H+56:H,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=result.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.translate(OX,OY+(kind==6?56:0));
+        double frame=Double.isNaN(stageFrame)?(eating?138:44)+phase*(eating?39:46):stageFrame;
+        for(Track tr:body) {
+            String n=tr.name;
+            if((kind==5 || kind==6) && (n.startsWith("anim_head") || n.equals("anim_hair") || n.contains("tongue") || n.contains("jaw") || n.contains("tie"))){continue;}
+            if(part.equals("arm")&&!n.equals("Zombie_outerarm_lower")&&!n.equals("Zombie_outerarm_hand"))continue;
+            if(part.equals("cone")&&!n.equals("anim_cone"))continue;
+            if(part.isEmpty()) {
+                if(isOptional(n) && !(kind==3 && n.equals("anim_bucket"))
+                        && !(kind==4 && (n.equals("anim_screendoor") || n.equals("Zombie_innerarm_screendoor_hand") || n.equals("Zombie_outerarm_screendoor"))))continue;
+                if(n.equals("anim_cone")&&kind!=1)continue;
+                if(n.equals("anim_hair")&&(kind==1 || kind==3))continue;
+                if(n.equals("Zombie_flaghand")&&kind!=2)continue;
+                if(n.equals("Zombie_innerarm_screendoor")&&kind!=2 && kind!=4)continue;
+                if(kind==2&&n.startsWith("anim_innerarm"))continue;
+                if(kind==4 && (n.startsWith("anim_innerarm") || n.equals("Zombie_outerarm_upper") || n.equals("Zombie_outerarm_lower") || n.equals("Zombie_outerarm_hand")))continue;
+                if(lost&&(n.equals("Zombie_outerarm_lower")||n.equals("Zombie_outerarm_hand")))continue;
+            }
+            String override=n.equals("Zombie_outerarm_upper")&&lost?"ZOMBIE_OUTERARM_UPPER2"
+                    :n.equals("anim_cone")?"ZOMBIE_CONE"+(stage+1):n.equals("anim_bucket")&&kind==3?"ZOMBIE_BUCKET"+(stage+1)
+                    :n.equals("anim_screendoor")&&kind==4?"ZOMBIE_SCREENDOOR"+(stage+1):null;
+            draw(g,at(tr,frame),override);
+            if((kind==5 || kind==6) && n.equals("Zombie_body")){
+                // 课程项目的身体画布原点与引擎附件原点不同，向上校准到颈部，避免坚果落在胸前。
+                Graphics2D head=(Graphics2D)g.create();head.transform(at(tr,frame).matrix());head.translate(52,kind==6?-27:-43);head.rotate(kind==6?.2:.12);head.scale(kind==6?-.8:-1,kind==6?.8:1);
+                List<Track> headRig=kind==6?tallNutRig:nutRig;
+                int[] idle=markerRange(headRig,"idle");double f=idle[0]+(idle[1]-idle[0])*phase;
+                for(Track nt:headRig){if(nt.name.contains("blink")){continue;}Pose p=at(nt,f);String damaged=stage<=0?null:kind==6 && p.image.equals("TALLNUT_BODY")?"TALLNUT_CRACKED"+stage:kind==5 && nt.name.equals("anim_face")?"WALLNUT_CRACKED"+stage:null;draw(head,p,damaged);}head.dispose();
+            }
+            if(part.isEmpty()&&kind==2&&n.equals("Zombie_flaghand")) {
+                Graphics2D attachment=(Graphics2D)g.create();
+                AffineTransform attach=at(tr,frame).matrix();attach.concatenate(tr.poses.get(0).matrix().createInverse());
+                attachment.transform(attach);
+                for(Track ft:flag) {draw(attachment,at(ft,phase*(ft.poses.size()-1)),lost&&ft.name.equals("Zombie_flag")?"ZOMBIE_FLAG3":null);}
+                attachment.dispose();
+            }
+        }
+        g.dispose();return result;
+    }
+    private void sheet(String name,int kind,boolean lost,int stage,boolean eating,String part)throws Exception {
+        int count=eating?EAT:WALK;
+        int height=kind==6?H+56:H;
+        BufferedImage atlas=new BufferedImage(COLS*W,((count+COLS-1)/COLS)*height,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=atlas.createGraphics();
+        for(int i=0;i<count;i++)g.drawImage(render(kind,lost,stage,eating,i/(double)count,part),i%COLS*W,i/COLS*height,null);
+        g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+        metadata.setProperty(name+".frames",Integer.toString(count));
+    }
+    private void bakeBucket(Path extra)throws Exception {
+        for(int i=1;i<=3;i++){images.put("ZOMBIE_BUCKET"+i,ImageIO.read(extra.resolve("Zombie_bucket"+i+".png").toFile()));}
+        for(boolean eating:new boolean[]{false,true}) {
+            for(int stage=0;stage<3;stage++){sheet("bucket"+stage+(eating?"-eat":"-walk"),3,false,stage,eating,"");}
+            int count=eating?EAT:WALK;BufferedImage atlas=new BufferedImage(W*8,H*((count+7)/8),BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++) {
+                Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*W,i/8*H);cell.clipRect(0,0,W,H);cell.translate(OX,OY);
+                draw(cell,at(track(body,"anim_bucket"),(eating?138:44)+i/(double)count*(eating?39:46)),"ZOMBIE_BUCKET3");cell.dispose();
+            }
+            g.dispose();ImageIO.write(atlas,"png",output.resolve(eating?"bucket-drop-eat.png":"bucket-drop-walk.png").toFile());
+        }
+        BufferedImage idle=new BufferedImage(W*8,H*6,BufferedImage.TYPE_INT_ARGB);Graphics2D g=idle.createGraphics();
+        for(int i=0;i<48;i++){stageFrame=i/47.0*28;g.drawImage(render(3,false,0,false,0,""),i%8*W,i/8*H,null);}g.dispose();
+        ImageIO.write(idle,"png",output.resolve("bucket-idle.png").toFile());System.out.println("Baked 9 original bucket states.");
+    }
+    private void bakeDoor(Path extra)throws Exception {
+        for(int i=1;i<=3;i++){images.put("ZOMBIE_SCREENDOOR"+i,ImageIO.read(extra.resolve("Zombie_screendoor"+i+".png").toFile()));}
+        for(boolean eating:new boolean[]{false,true}){
+            for(int stage=0;stage<3;stage++){sheet("door"+stage+(eating?"-eat":"-walk"),4,false,stage,eating,"");}
+            int count=eating?EAT:WALK;BufferedImage atlas=new BufferedImage(W*8,H*((count+7)/8),BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++){
+                Graphics2D cell=(Graphics2D)g.create();cell.translate(i%8*W,i/8*H);cell.clipRect(0,0,W,H);cell.translate(OX,OY);
+                draw(cell,at(track(body,"anim_screendoor"),(eating?138:44)+i/(double)count*(eating?39:46)),"ZOMBIE_SCREENDOOR3");cell.dispose();
+            }
+            g.dispose();ImageIO.write(atlas,"png",output.resolve(eating?"door-drop-eat.png":"door-drop-walk.png").toFile());
+        }
+        BufferedImage idle=new BufferedImage(W*8,H*6,BufferedImage.TYPE_INT_ARGB);Graphics2D g=idle.createGraphics();
+        for(int i=0;i<48;i++){stageFrame=i/47.0*28;g.drawImage(render(4,false,0,false,0,""),i%8*W,i/8*H,null);}g.dispose();
+        ImageIO.write(idle,"png",output.resolve("door-idle.png").toFile());System.out.println("Baked 9 original screen door states.");
+    }
+    /** 仅新增街道待机和烧焦动画，不改已经调好的战斗步态。 */
+    private void bakeStage(Path extra)throws Exception {
+        int count=48;
+        for(String name:new String[]{"normal-idle","normal-idle2","cone-idle","flag-idle"}) {
+            BufferedImage atlas=new BufferedImage(COLS*W,6*H,BufferedImage.TYPE_INT_ARGB);Graphics2D g=atlas.createGraphics();
+            int kind=name.startsWith("cone")?1:name.startsWith("flag")?2:0;
+            for(int i=0;i<count;i++) {
+                double phase=i/(double)(count-1);stageFrame=name.endsWith("idle2")?29+phase*14:phase*28;
+                g.drawImage(render(kind,false,0,false,phase,""),i%COLS*W,i/COLS*H,null);
+            }
+            g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+        }
+        try(var files=Files.list(extra)) {
+            for(Path p:files.filter(p->p.toString().endsWith(".png")).toList())
+                images.put(p.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(p.toFile()));
+        }
+        List<Track> charred=read(extra.resolve("Zombie_charred.reanim"));
+        BufferedImage atlas=new BufferedImage(COLS*W,6*H,BufferedImage.TYPE_INT_ARGB);Graphics2D sheet=atlas.createGraphics();
+        for(int i=0;i<43;i++) {
+            Graphics2D g=(Graphics2D)sheet.create();g.translate(i%COLS*W,i/COLS*H);g.clipRect(0,0,W,H);
+            g.translate(OX+22,OY-10);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(Track tr:charred) { if(!tr.name.startsWith("anim_")) { draw(g,at(tr,i),null); } }
+            g.dispose();
+        }
+        sheet.dispose();ImageIO.write(atlas,"png",output.resolve("charred.png").toFile());
+        System.out.println("Baked 4 native idle atlases (48 frames) + native blink/crumble (43 frames at 15 fps).");
+    }
+    /** 旗帜死亡：持旗手、手臂和旗杆作为同一附件跟随躯干倒下，始终保持握持。 */
+    private void flagDeath(boolean lost)throws Exception {
+        int width=320,height=220,count=48;
+        BufferedImage sheet=new BufferedImage(width*8,height*6,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D atlas=sheet.createGraphics();
+        Track torso=track(body,"Zombie_body");
+        for(int i=0;i<count;i++) {
+            double frame=178+i/(double)(count-1)*38;
+            Graphics2D g=(Graphics2D)atlas.create();g.translate(i%8*width,i/8*height);g.clipRect(0,0,width,height);
+            g.translate(155,52);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            AffineTransform fall=at(torso,frame).matrix();fall.concatenate(at(torso,44).matrix().createInverse());
+            for(Track tr:body) {
+                String n=tr.name;
+                if(n.equals("Zombie_innerarm_screendoor") || n.equals("Zombie_flaghand")) {
+                    Graphics2D arm=(Graphics2D)g.create();arm.transform(fall);draw(arm,at(tr,44),null);
+                    if(n.equals("Zombie_flaghand")) {
+                        AffineTransform attach=at(tr,44).matrix();attach.concatenate(tr.poses.get(0).matrix().createInverse());
+                        arm.transform(attach);
+                        for(Track ft:flag)draw(arm,at(ft,i/(double)count*(ft.poses.size()-1)),lost&&ft.name.equals("Zombie_flag")?"ZOMBIE_FLAG3":null);
+                    }
+                    arm.dispose();continue;
+                }
+                if(isOptional(n) || n.startsWith("anim_innerarm") || n.equals("anim_cone"))continue;
+                if(lost&&(n.equals("Zombie_outerarm_lower")||n.equals("Zombie_outerarm_hand")))continue;
+                draw(g,at(tr,frame),lost&&n.equals("Zombie_outerarm_upper")?"ZOMBIE_OUTERARM_UPPER2":null);
+            }
+            g.dispose();
+        }
+        atlas.dispose();String name="flag-death"+(lost?"-left-arm-lost":"");
+        ImageIO.write(sheet,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",Integer.toString(count));
+    }
+    private void bake()throws Exception {
+        metadata.setProperty("width","166");metadata.setProperty("height","160");metadata.setProperty("columns","8");
+        metadata.setProperty("anchor.x","107");metadata.setProperty("anchor.y","155");
+        metadata.setProperty("walk.frames",Integer.toString(WALK));metadata.setProperty("eat.frames",Integer.toString(EAT));
+        metadata.setProperty("eat.seconds",Double.toString(40/36.0));
+        for(boolean eating:new boolean[]{false,true}) {
+            String action=eating?"eat":"walk";
+            for(int kind:new int[]{0,2})for(boolean lost:new boolean[]{false,true})
+                sheet((kind==0?"normal":"flag")+"-"+action+(lost?"-left-arm-lost":""),kind,lost,0,eating,"");
+            for(int stage=0;stage<3;stage++)sheet("cone"+(stage+1)+"-"+action,1,false,stage,eating,"");
+            sheet("left-arm-"+action,0,false,0,eating,"arm");
+            sheet("dropped-cone-"+action,1,false,2,eating,"cone");
+        }
+        flagDeath(false);flagDeath(true);
+        Track ground=track(body,"_ground");double first=ground.poses.get(44).x;
+        StringJoiner values=new StringJoiner(",");
+        for(int i=44;i<=90;i++)values.add(String.format(Locale.ROOT,"%.4f",ground.poses.get(i).x-first));
+        metadata.setProperty("ground",values.toString());metadata.setProperty("stride",Double.toString((ground.poses.get(90).x-first)*.92));
+        try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){metadata.store(writer,"Original zombie tracks. Source links: docs/native-zombie-sources.md");}
+        BufferedImage preview=new BufferedImage(1000,400,BufferedImage.TYPE_INT_RGB);Graphics2D g=preview.createGraphics();
+        g.setColor(new Color(235,238,215));g.fillRect(0,0,1000,400);
+        for(int i=0;i<6;i++)g.drawImage(render(i<3?0:2,i%3==1,0,false,.2,""),i*166,0,null);
+        for(int i=0;i<3;i++)g.drawImage(render(1,false,i,false,.2,""),i*220,180,null);
+        g.dispose();Files.createDirectories(Path.of("out"));
+        ImageIO.write(preview,"png",Path.of("out","native-zombie-preview.png").toFile());
+        System.out.println("Baked 20 atlases including held-flag deaths; walk="+WALK+", eat="+EAT+", stride="+metadata.getProperty("stride"));
+    }
+}

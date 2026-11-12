@@ -1,0 +1,86 @@
+[
+  {
+    "path": "tools/fifth-reference/shieldhit.ogg",
+    "sha256": "e4a64885abec080aaa964c3a4a00e9799f78f0e29ab7eb28ea42d3ac7b84f542"
+  },
+  {
+    "path": "tools/fifth-reference/Zombie_bucket1.png",
+    "sha256": "114e0e1fb2b07943ff7508fbbb65e42dfb3f5b2e4a3ec04a7078eb4042258aa2"
+  },
+  {
+    "path": "tools/fifth-reference/Zombie_bucket2.png",
+    "sha256": "70a7ea844d9c169c37cc76dac4806f915fa70e398a08152fc431f6b4e27c5610"
+  },
+  {
+    "path": "tools/fifth-reference/Zombie_bucket3.png",
+    "sha256": "5d27079581fbdf8365dd343e5cd4866870b25f1545b965562f98d74e93ed6cac"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket-drop-eat.png",
+    "sha256": "7c3ba0122fbf3dfeee4708154766170c31b486e26fcbe639ef225943005d82b4"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket-drop-walk.png",
+    "sha256": "1161d789a19458458e972668c71b01ef37ce93f981dd549d4675450bd9df3302"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket-idle.png",
+    "sha256": "c7ecd91e5cb81118b59e2b9a2493def9e320e322abe823bbd9ec21791534163e"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket0-eat.png",
+    "sha256": "c6701b7470aeb1d9c64efdf2fa2c0685789a6b63697f9e2166f585cb2f8751bf"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket0-walk.png",
+    "sha256": "5c9d4351d661f46a1d49cbabaa07b9489253ca4859bfad8519c6af248ad13693"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket1-eat.png",
+    "sha256": "12d687e438375db5c5312ba4319dd49a32dd5e652262816f0499570fd207bba4"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket1-walk.png",
+    "sha256": "e05224feb56998c095e2d82ffdca65f4e687f83c91455aac35eb5f0859b31b09"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket2-eat.png",
+    "sha256": "a8dac42aec8deaed050e60006cf5b3dbbae2a28c7be24bc30affbe2d26243e07"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/bucket2-walk.png",
+    "sha256": "9f4daa8c4ce91b926581e723930421b99923320dcba47ddac6d9d341a29ae67b"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/Zombie_bucket1.png",
+    "sha256": "114e0e1fb2b07943ff7508fbbb65e42dfb3f5b2e4a3ec04a7078eb4042258aa2"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/Zombie_bucket2.png",
+    "sha256": "70a7ea844d9c169c37cc76dac4806f915fa70e398a08152fc431f6b4e27c5610"
+  },
+  {
+    "path": "resources/graphics/Zombies/Bucket/Zombie_bucket3.png",
+    "sha256": "5d27079581fbdf8365dd343e5cd4866870b25f1545b965562f98d74e93ed6cac"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/1.gif",
+    "sha256": "18af5c1363371c86b0cfd2f433be1895b86ceb43543f33ab28448b21bc1ba57b"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/Wallnut_cracked1.gif",
+    "sha256": "7de609503fe86de174e3bb19ddb08c83218e2d566a8ec710b3464ec2b67fd7b1"
+  },
+  {
+    "path": "resources/graphics/Plants/WallNut/Wallnut_cracked2.gif",
+    "sha256": "8b2f877ac117c030b6342e53a2ba9dc5a1d2c4d1d1c5e2383eec48b186e90305"
+  },
+  {
+    "path": "resources/graphics/Cards/card_wallnut.png",
+    "sha256": "b077eaa1afdc13bb3448b90b0809f1a1bdd75d64de14457099fb3069f6b31ce2"
+  },
+  {
+    "path": "resources/audio/metalhit.wav",
+    "sha256": "7202e894f863b65e3f892bbacda7c78753773645e1953b7ce44e29a5ac5b6bb2"
+  }
+]
