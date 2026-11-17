@@ -31,12 +31,22 @@ public class NewspaperZombie extends Zombie {
     @Override public boolean hitByProjectile(double damage,boolean ice){
         boolean bodyHit=damage>paper;takeDamage(damage);return ice && bodyHit && isAlive() && applyChill();
     }
-    @Override public void update(double seconds,GameModel game){
-        if(paper<=0 && !ripped){ripped=true;rageRemaining=RAGE_SECONDS;game.recordEvent(GameEvent.PAPER_RIP);}
+    @Override void hitByBowlingNut(){
+        if(paper>0){paper=Math.max(0,paper-400);}
+        else{super.hitByBowlingNut();}
+    }
+    boolean updateRage(double seconds,Runnable tearing,Runnable angry){
+        if(paper<=0 && !ripped){ripped=true;rageRemaining=RAGE_SECONDS;tearing.run();}
         if(isRaging()){
             stopEating();rageRemaining=Math.max(0,rageRemaining-advanceChill(seconds));
-            if(rageRemaining==0){game.recordEvent(GameEvent.PAPER_RAGE);}return;
+            if(rageRemaining==0){angry.run();}
+            return true;
         }
-        super.update(seconds,game);
+        return false;
+    }
+    @Override public void update(double seconds,GameModel game){
+        if(!updateRage(seconds,()->game.recordEvent(GameEvent.PAPER_RIP),()->game.recordEvent(GameEvent.PAPER_RAGE))){
+            super.update(seconds,game);
+        }
     }
 }

@@ -54,8 +54,12 @@ public final class RoofDefenseTest {
         check(shell.getPlant(2,2)==null && shell.getPumpkin(2,2)!=null,"优先偷上层，留下南瓜");
         GameModel cannon=game(false);plants(cannon)[2][2]=new CobCannon(2,2);plants(cannon)[1][2]=new GraveBuster(1,2);check(cannon.findBungeePlant(2,2)==null && cannon.findBungeePlant(1,2)==null,"不偷炮和吞噬者");
         GameModel swap=game(false);swap.plant(PlantType.SUNFLOWER,2,2);BungeeZombie locked=new BungeeZombie(2,900);swap.addZombie(locked);until(swap,locked,BungeeZombie.State.GRABBING);
+        Plant grabbed=swap.getPlant(2,2);
+        check(locked.getHeldPlant()==grabbed && grabbed.isHeldByBungee() && !grabbed.isCarried(),
+                "开始抓取时由蹦极绘制植株，但还没有把根吊起来");
         Plant replacement=new Peashooter(2,2);plants(swap)[2][2]=replacement;step(swap,3);
-        check(swap.getPlant(2,2)==replacement && !replacement.isCarried(),"抓取期间换掉旧植物，不凭空偷走新植物");
+        check(swap.getPlant(2,2)==replacement && !replacement.isHeldByBungee() && !grabbed.isHeldByBungee(),
+                "抓取期间换掉旧植物，释放旧引用并留下新植物");
         GameModel upgrade=game(false);upgrade.plant(PlantType.REPEATER,2,2);BungeeZombie carrier=new BungeeZombie(2,900);upgrade.addZombie(carrier);until(upgrade,carrier,BungeeZombie.State.RISING);
         check(!upgrade.canPlantAt(PlantType.GATLING_PEA,2,2),"吊起途中不能升级植物");
     }

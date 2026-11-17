@@ -30,4 +30,8 @@ public final class ConeheadZombie extends Zombie {
         if (!hasCone() && !coneDropShown) { coneDropShown = true; return true; }
         return false;
     }
+    @Override void hitByBowlingNut(){
+        if(hasCone()){armor=Math.max(0,armor-900);}
+        else{super.hitByBowlingNut();}
+    }
 }

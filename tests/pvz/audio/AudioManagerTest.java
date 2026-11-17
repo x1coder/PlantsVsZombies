@@ -17,7 +17,9 @@ public final class AudioManagerTest {
                 "bombarm", "explosion", "juicy", "defeat", "brainbite", "bite2", "dirt_rise", "potato_mine", "polevault","metalhit","iceshoot","frozen","bigchomp","paperhit","paperrip","paperrage","choose","seedremove","lobthrow","kernelhit","butterhit","melonhit","zamboni","crush","vehiclehit1","vehiclehit2","vehicleexplode",
                 "hit2","hit3","plastichit","plastichit2","ignite","ignite2","firepea","throw2","kernelhit2","melonhit2","bitesoft","cobload","coblaunch","cobboom","garglift","gargthump","gargswing","gargdeath","impthrow","impthrow2","jackpop","jacksurprise","jacksurprise2","jackloop","dancer","dancerrise"};
         names=java.util.stream.Stream.concat(java.util.Arrays.stream(names),java.util.stream.Stream.of(
-                "shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner")).toArray(String[]::new);
+                "shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner",
+                "title","title_flower","title_zombie","adventure_laugh","bowling_music","bowling","bowlingimpact","bowlingimpact2",
+                "coin","moneyfalls","column_music","magnetshroom","siren")).toArray(String[]::new);
         for (String name : names) {
             URL url = AudioManagerTest.class.getResource("/audio/" + name + ".wav");
             check(url != null, "音频资源缺失：" + name);
@@ -43,8 +45,11 @@ public final class AudioManagerTest {
                 "167cb8485a4cdff6d9b6ffc6755fd1dadd7d6e7c63be8272d3827f61b9449ecc"),
                 "新植物展示必须使用禅境花园音乐，不能误用 plantgrow");
         check(!java.util.Arrays.equals(digest("menu"), digest("battle")), "菜单音乐与战斗音乐不能是同一份音频");
+        check(!java.util.Arrays.equals(digest("title"),digest("menu")), "开场曲独立于石碑菜单音乐");
+        check(!java.util.Arrays.equals(digest("title_flower"),digest("title_zombie")), "草皮上的小花和僵尸头使用不同音效");
         check(!java.util.Arrays.equals(digest("pool"),digest("battle")) && !java.util.Arrays.equals(digest("pool"),digest("night")),
                 "泳池使用独立的 Watery Graves");
+        check(!java.util.Arrays.equals(digest("column_music"),digest("bowling_music")),"排山倒海用 Ultimate Battle，保龄球用 Loonboon");
         check(!java.util.Arrays.equals(digest("plant_water"),digest("zombie_entering_water")), "僵尸入水声与种植声分开");
         check(!java.util.Arrays.equals(digest("bite"), digest("bite2")), "两种啃食样本不同");
         check(java.util.Arrays.equals(digest("shoot"),digest("lobthrow")) && !java.util.Arrays.equals(digest("shoot"),digest("firepea")),"豌豆使用throw吐射，经过树桩才用firepea");
@@ -56,6 +61,33 @@ public final class AudioManagerTest {
         check(java.util.HexFormat.of().formatHex(digest("vehicleexplode")).equals("845a5601e6311c0834976eaf8448b0bc734da7eb30d98c1f9a1d865d881fb51e"),"车辆销毁使用原版explosion而非cherrybomb");
         System.out.println("PASS: " + names.length + " WAV resources, metal armor/bites/mine/vault/cherry/loss, JDK decoding");
         if (args.length == 0 || !args[0].equals("play")) { return; }
+        try (AudioManager title = new AudioManager(AudioManager.Scene.TITLE,false)) {
+            waitFor(title::isMusicPlaying);
+            check(title.isMusicPlaying(),"开场曲可播放");
+            title.awaitIdle();
+            title.play(AudioManager.Cue.TITLE_FLOWER);
+            title.play(AudioManager.Cue.TITLE_ZOMBIE);
+            title.awaitIdle();
+            check(title.isEffectPlaying(AudioManager.Cue.TITLE_FLOWER) &&
+                    title.isEffectPlaying(AudioManager.Cue.TITLE_ZOMBIE),"两种出土声可同时播放");
+            title.setScene(AudioManager.Scene.MENU);
+            title.awaitIdle();
+            waitFor(title::isMusicPlaying);
+            check(title.isMusicPlaying() && !title.isEffectPlaying(AudioManager.Cue.TITLE_ZOMBIE),
+                    "切至石碑菜单后停止播放开场出土声");
+            title.setScene(AudioManager.Scene.ADVENTURE_OPENING);
+            title.play(AudioManager.Cue.DEFEAT);
+            title.play(AudioManager.Cue.MINE_ARM);
+            title.awaitIdle();
+            check(!title.isMusicPlaying() && title.isEffectPlaying(AudioManager.Cue.DEFEAT),
+                    "冒险开场停止菜单曲，播放原版开场短曲");
+            title.play(AudioManager.Cue.ADVENTURE_LAUGH);title.awaitIdle();
+            check(title.isEffectPlaying(AudioManager.Cue.ADVENTURE_LAUGH),"冒险开场独立笑声");
+            title.setScene(AudioManager.Scene.BATTLE);title.awaitIdle();
+            waitFor(title::isMusicPlaying);
+            check(title.isMusicPlaying() && !title.isEffectPlaying(AudioManager.Cue.ADVENTURE_LAUGH),"进入草坪切至战斗曲");
+            System.out.println("PASS: title and menu music, adventure dirt/score/laugh, clean handoff to battle music");
+        }
         AudioManager audio = new AudioManager();
         try {
             audio.awaitIdle();
@@ -64,6 +96,30 @@ public final class AudioManagerTest {
             audio.awaitIdle();
             waitFor(audio::isMusicPlaying);
             check(audio.isMusicPlaying(), "菜单音乐线路应启动");
+            audio.setScene(AudioManager.Scene.STOPPED);audio.awaitIdle();
+            audio.play(AudioManager.Cue.GARG_THUMP);audio.awaitIdle();
+            waitFor(()->audio.isEffectPlaying(AudioManager.Cue.GARG_THUMP));
+            check(audio.isEffectPlaying(AudioManager.Cue.GARG_THUMP) && !audio.isMusicPlaying(),"博士入场未开音乐时，机甲脚步仍然能响");
+            audio.setScene(AudioManager.Scene.BOSS);audio.awaitIdle();waitFor(audio::isMusicPlaying);
+            check(audio.isMusicPlaying(),"博士战 Brainiac Maniac 可实际播放");
+            for(AudioManager.Cue cue:new AudioManager.Cue[]{AudioManager.Cue.BOSS_HYDRAULIC,AudioManager.Cue.BOSS_BALL,
+                    AudioManager.Cue.BOSS_RV,AudioManager.Cue.BOSS_DEATH,AudioManager.Cue.POGO_BOUNCE}){
+                audio.play(cue);audio.awaitIdle();waitFor(()->audio.isEffectPlaying(cue));
+                check(audio.isEffectPlaying(cue),"博士战独立音效："+cue);
+            }
+            audio.prepareCredits();audio.awaitIdle();
+            audio.restartCredits();audio.awaitIdle();waitFor(()->audio.creditsSeconds()>0);
+            check(audio.creditsSeconds()>0,"初代向日葵片尾原唱可实际播放");
+            audio.seekCredits(70);audio.awaitIdle();waitFor(()->audio.creditsSeconds()>=70);
+            check(audio.creditsSeconds()>=70,"恢复片尾声音时可跳到当前镜头");
+            audio.setScene(AudioManager.Scene.MENU);
+            audio.restartCredits();audio.awaitIdle();waitFor(()->audio.creditsSeconds()>0);
+            check(audio.creditsSeconds()>0 && audio.creditsSeconds()<2,"快速返回大厅并重新打开后从头播放片尾曲");
+            audio.setScene(AudioManager.Scene.BOWLING);audio.awaitIdle();waitFor(audio::isMusicPlaying);
+            check(audio.isMusicPlaying(),"保龄球 Loonboon 可实际播放");
+            audio.play(AudioManager.Cue.BOWLING_ROLL);audio.play(AudioManager.Cue.BOWLING_IMPACT);audio.awaitIdle();
+            check(audio.isEffectPlaying(AudioManager.Cue.BOWLING_ROLL) && audio.isEffectPlaying(AudioManager.Cue.BOWLING_IMPACT),
+                    "滚动和保龄球撞击有各自的音效");
             audio.setScene(AudioManager.Scene.POOL);audio.awaitIdle();waitFor(audio::isMusicPlaying);
             check(audio.isMusicPlaying(),"泳池音乐实际播放");
             for(AudioManager.Cue cue:new AudioManager.Cue[]{AudioManager.Cue.ZOMBIE_SPLASH,AudioManager.Cue.POOL_CLEANER}){
@@ -165,6 +221,32 @@ public final class AudioManagerTest {
             waitFor(() -> audio.activeVoices(AudioManager.Cue.COLLECT) == 4);
             check(audio.activeVoices(AudioManager.Cue.COLLECT) == 4, "快速四次收集应启动四条独立声道");
             Thread.sleep(250);
+            audio.setScene(AudioManager.Scene.COLUMN);audio.awaitIdle();waitFor(audio::isMusicPlaying);
+            check(audio.isMusicPlaying(),"屋顶小游戏的独立曲目可播放");
+            var musicField=AudioManager.class.getDeclaredField("music");musicField.setAccessible(true);
+            var music=(java.util.Map<?,?>)musicField.get(audio);
+            var roof=(javax.sound.sampled.Clip)music.get(AudioManager.Scene.COLUMN);
+            var battle=(javax.sound.sampled.Clip)music.get(AudioManager.Scene.BATTLE);
+            var gain=javax.sound.sampled.FloatControl.Type.MASTER_GAIN;
+            if(roof.isControlSupported(gain) && battle.isControlSupported(gain)){
+                var roofGain=(javax.sound.sampled.FloatControl)roof.getControl(gain);
+                var battleGain=(javax.sound.sampled.FloatControl)battle.getControl(gain);
+                check(Math.abs(roofGain.getValue()-battleGain.getValue()-6)<.1,"屋顶曲目比普通战斗提高6 dB");
+            }
+            audio.play(AudioManager.Cue.PLANT);audio.awaitIdle();
+            var effectsField=AudioManager.class.getDeclaredField("effects");effectsField.setAccessible(true);
+            var voicesField=AudioManager.class.getDeclaredField("nextVoice");voicesField.setAccessible(true);
+            var pools=(java.util.Map<?,?>)effectsField.get(audio);
+            var voices=(java.util.Map<?,?>)voicesField.get(audio);
+            var plants=(java.util.List<?>)pools.get(AudioManager.Cue.PLANT);
+            var roofPlant=(javax.sound.sampled.Clip)plants.get(((int)voices.get(AudioManager.Cue.PLANT)-1)%plants.size());
+            if(roofPlant.isControlSupported(gain)){
+                var roofPlantGain=(javax.sound.sampled.FloatControl)roofPlant.getControl(gain);
+                check(Math.abs(roofPlantGain.getValue()+13)<.1,"屋顶种植声降低3 dB");
+            }
+            audio.play(AudioManager.Cue.MAGNET_PULL);audio.awaitIdle();
+            waitFor(()->audio.isEffectPlaying(AudioManager.Cue.MAGNET_PULL));
+            check(audio.isEffectPlaying(AudioManager.Cue.MAGNET_PULL),"磁力菇有独立吸附音效");
             System.out.println("PASS: real audio lines, 8 simultaneous plant/vault/grave voices, bite debounce/tails, shovel lift/dig, win -> award, NO, mute/pause, collect voices");
         } finally {
             audio.close();

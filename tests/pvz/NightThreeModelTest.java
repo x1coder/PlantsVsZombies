@@ -69,7 +69,9 @@ public final class NightThreeModelTest {
         set(old,"survivalRevision",15);set(old,"survivalRound",15);set(old,"state",GameState.WON);
         GameModel restored=copy(old);restored.prepareToResume();
         check(restored.getSurvivalRound()==16 && restored.getState()==GameState.PAUSED && restored.getPlant(2,2)!=null,"15日老存档保留阵地续到16");
-        check(restored.getWaves().getTotalZombies()==132,"第16天采用四面旗帜、132个出场名额");
+        int scheduled=restored.getWaves().getTotalZombies();
+        check(restored.getWaves().getHugeWaveCount()==4 && scheduled>=153 && scheduled<=156,
+                "进入新的一天时采用四面旗帜和随机总量");
         restored.prepareToResume();check(restored.getSurvivalRound()==16,"只迁移一次");
         GameModel night=new GameModel(LevelConfig.TENTH,42L);
         set(night,"campaignRevision",10);set(night,"campaignCompleted",true);set(night,"state",GameState.WON);

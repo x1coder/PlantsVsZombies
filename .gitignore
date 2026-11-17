@@ -1,9 +1,15 @@
 ### 本地运行、编辑器和个人配置 ###
 /save/
 /.idea/
+*.iml
+*.ipr
+*.iws
 *.class
 *.log
 *.bak
+*.jfr
+*.hprof
+hs_err_pid*
 Thumbs.db
 Desktop.ini
 .env
@@ -14,6 +20,17 @@ Desktop.ini
 *.pfx
 *.jks
 *.keystore
+/.aws/
+/.ssh/
+/.codex/
+/.git-credentials
+/.npmrc
+/.pypirc
+/.netrc
+
+### 脱敏后的独立上传副本 ###
+/github-upload*/
+/github-upload.zip
 
 ### IntelliJ IDEA ###
 out/

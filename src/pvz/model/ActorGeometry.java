@@ -7,13 +7,14 @@ public final class ActorGeometry {
     private static final Properties DATA=new Properties();
     private static final Map<String,Offset[]> HEADS=new HashMap<>();
     public static final double PLANT_SCALE=.9, ZOMBIE_SCALE=.92;
+    public static final double ROOF_ZOMBIE_SCALE=.95;
     /** 原版骨骼按当前82像素行高换算；不再把不同体型全部塞进同样大的方框。 */
     public static double plantSize(PlantType type){return switch(type){
         case PEASHOOTER -> .78;case SUNFLOWER -> .81;case CHERRY_BOMB -> .81;
         case WALL_NUT -> .91;case TALL_NUT -> 1;case SNOW_PEA -> .81;case CHOMPER -> .94;
         case UMBRELLA_LEAF -> 1.14;case SQUASH -> 1.16;
         case REPEATER,GATLING_PEA -> .84;case TORCHWOOD -> 1.14;
-        case MELON_PULT -> .95;case WINTER_MELON,COB_CANNON -> .92;
+        case MELON_PULT -> .95;case WINTER_MELON -> .92;case COB_CANNON -> 1.13;
         case MARIGOLD -> .83;case SUN_SHROOM -> .75;case PUFF_SHROOM -> .74;
         case FUME_SHROOM -> 1.07;case GLOOM_SHROOM -> .92;case GRAVE_BUSTER -> 1.20;
         case ICE_SHROOM -> .88;case CATTAIL -> 1.03;case IMITATER -> 1/PLANT_SCALE;
@@ -22,32 +23,40 @@ public final class ActorGeometry {
     public static double plantX(PlantType type,double offset){return offset*plantSize(type);}
     public static double plantY(PlantType type,double offset){return 35+(offset-35)*plantSize(type);}
     public static double zombieSize(Zombie z){
-        if(z instanceof DolphinRiderZombie){return 1.15;}
-        if(z instanceof CatapultZombie){return 1.12;}
-        if(z instanceof DiggerZombie){return 1.15;}if(z instanceof BalloonZombie){return .86;}
-        if(z instanceof LadderZombie){return 1.03;}if(z instanceof ImpZombie){return 1.22;}
-        if(z instanceof GargantuarZombie){return 1.03;}if(z instanceof JackInTheBoxZombie){return 1.04;}
-        if(z instanceof Zomboni){return 1;}if(z instanceof BobsledZombie){return .96;}
-        if(z instanceof FootballZombie){return .90;}if(z instanceof NewspaperZombie){return .99;}
-        if(z instanceof PoleVaultingZombie){return .94;}if(z instanceof DancingZombie){return 1.10;}
-        if(z instanceof BackupDancerZombie){return 1.25;}
-        // 普通身体图集已完成草坪单位换算，不再额外放大20%；护甲与旗帜随同一身体显示。
+        // 还原各图集在烘焙时的缩放，再对齐普通僵尸所用的 .92 原图单位。
+        if (z instanceof DolphinRiderZombie || z instanceof CatapultZombie || z instanceof BungeeZombie) { return .92 / .76; }
+        if (z instanceof DiggerZombie) { return .92 * 149.46 / 116; }
+        if (z instanceof BalloonZombie) { return .92 * 112.35 / 116; }
+        if (z instanceof LadderZombie) { return .92 * 130.52 / 116; }
+        if (z instanceof ImpZombie) { return .92 * 86.28 / 65; }
+        if (z instanceof GargantuarZombie) { return .92 * 182.10 / 160; }
+        if (z instanceof JackInTheBoxZombie) { return .92 * 132.85 / 118; }
+        if (z instanceof Zomboni) { return 1.05 * .92 / .90; }
+        if (z instanceof BobsledZombie) { return .92 * 123.13 / 116; }
+        if (z instanceof FootballZombie) { return 1; }
+        // 舞王按完整骨骼比例显示，伴舞保留各自的倍率。
+        if (z instanceof DancingZombie) { return .92 * 145.15 / 116; }
+        if (z instanceof BackupDancerZombie) { return .92 * .8 * 153.55 / 116; }
         return 1;
     }
     public static final int SWIM_DEPTH=29;
-    /** 校准各套贴图的根部或底座。数值是成图像素，叶子和投手篮筐的偏移保留在骨骼中。 */
-    public static int plantRootAdjustment(PlantType type) {
-        return switch(type){
-            case SUNFLOWER, SNOW_PEA, TORCHWOOD -> -3;
-            case PEASHOOTER, CHERRY_BOMB, WALL_NUT, REPEATER, GATLING_PEA -> -2;
-            case ICE_SHROOM -> -1;
-            case CHOMPER, COB_CANNON, MARIGOLD, PUFF_SHROOM, GLOOM_SHROOM -> 1;
-            case FUME_SHROOM, WINTER_MELON -> 2;
-            case KERNEL_PULT, SUN_SHROOM -> 4;
-            case MELON_PULT -> 12;
-            // 地雷由埋伏动作决定高度，咖啡豆附着在蘑菇上，吞噬者则依附墓碑。
-            case POTATO_MINE, COFFEE_BEAN, GRAVE_BUSTER, PUMPKIN, LILY_PAD, CATTAIL, IMITATER, UMBRELLA_LEAF, SQUASH, TALL_NUT -> 0;
-        };
+    /** 投掷和追踪沿用原有战斗坐标，显示比例只用于把弹丸和附着物画到身体上。 */
+    static double aimScale(Zombie zombie) {
+        if (zombie instanceof DolphinRiderZombie) { return 1.15; }
+        if (zombie instanceof CatapultZombie) { return 1.12; }
+        if (zombie instanceof DiggerZombie) { return 1.15; }
+        if (zombie instanceof BalloonZombie) { return .86; }
+        if (zombie instanceof LadderZombie) { return 1.03; }
+        if (zombie instanceof ImpZombie) { return 1.22; }
+        if (zombie instanceof GargantuarZombie) { return 1.03; }
+        if (zombie instanceof JackInTheBoxZombie) { return 1.04; }
+        if (zombie instanceof BobsledZombie) { return .96; }
+        if (zombie instanceof FootballZombie) { return .90; }
+        if (zombie instanceof NewspaperZombie) { return .99; }
+        if (zombie instanceof PoleVaultingZombie) { return .94; }
+        if (zombie instanceof DancingZombie) { return 1.10; }
+        if (zombie instanceof BackupDancerZombie) { return 1.25; }
+        return 1;
     }
     static{
         try(var input=ActorGeometry.class.getResourceAsStream("/graphics/Actors10/attachments.properties")){
@@ -68,7 +77,7 @@ public final class ActorGeometry {
     }
     private ActorGeometry(){ }
     public static Offset cattailLaunch(){return CattailMuzzle.VALUE;}
-    public static Offset catapultLaunch(){return new Offset(number("catapult.launch.x",-15),number("catapult.launch.y",-104));}
+    public static Offset catapultLaunch(){return new Offset(number("catapult.launch.x",30),number("catapult.launch.y",-114));}
     private static final class CattailMuzzle {
         static final Offset VALUE=load();
         private static Offset load(){try(var in=ActorGeometry.class.getResourceAsStream("/graphics/Survival30/survival30.properties")){
@@ -84,7 +93,7 @@ public final class ActorGeometry {
     public static double cobAngle(){return number("cob.launch.angle",-Math.PI/2);}
     public static double pultScale(PlantType type){return number(type==PlantType.KERNEL_PULT?"corn.scale":type==PlantType.WINTER_MELON?"winter.scale":"melon.scale",type==PlantType.KERNEL_PULT?.92:type==PlantType.WINTER_MELON?1:.96);}
     private static String projectileKey(LobbedProjectile.Kind kind){return kind==LobbedProjectile.Kind.KERNEL?"kernel":kind==LobbedProjectile.Kind.BUTTER?"butter":kind==LobbedProjectile.Kind.WINTER_MELON?"winter":"melon";}
-    public static Offset launch(LobbedProjectile.Kind kind){String key=projectileKey(kind);PlantType type=kind==LobbedProjectile.Kind.WINTER_MELON?PlantType.WINTER_MELON:kind==LobbedProjectile.Kind.MELON?PlantType.MELON_PULT:PlantType.KERNEL_PULT;return new Offset(plantX(type,number(key+".launch.x",-30)),plantY(type,number(key+".launch.y",-66)));}
+    public static Offset launch(LobbedProjectile.Kind kind){if(kind==LobbedProjectile.Kind.CABBAGE){return new Offset(-28,-48);}String key=projectileKey(kind);PlantType type=kind==LobbedProjectile.Kind.WINTER_MELON?PlantType.WINTER_MELON:kind==LobbedProjectile.Kind.MELON?PlantType.MELON_PULT:PlantType.KERNEL_PULT;return new Offset(plantX(type,number(key+".launch.x",-30)),plantY(type,number(key+".launch.y",-66)));}
     public static double launchAngle(LobbedProjectile.Kind kind){return Math.toRadians(number(projectileKey(kind)+".launch.angle",-40));}
     public static Offset head(Zombie zombie){
         Offset p=unscaledHead(zombie);double scale=zombieSize(zombie);return new Offset(p.x()*scale,p.y()*scale);

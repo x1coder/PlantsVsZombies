@@ -9,7 +9,7 @@ import pvz.persistence.GameSaveStore;
 public final class ProgressiveWavesTest {
     private ProgressiveWavesTest() { }
     public static void main(String[] args)throws Exception{
-        int[] expected={0,1,1,2,2,3,3,4,2,2,3,3,4};int previousCount=0;
+        int[] expected={0,1,1,2,2,3,3,4,2,2,3,3,4,4};int previousCount=0;
         for(LevelConfig level:LevelConfig.values()){
             GameModel game=new GameModel(level,42L);game.start();int count=expected[level.ordinal()];
             check(level.getHugeWaveCount()==count && (level.isNight() || count>=previousCount) && count<=WaveManager.MAX_HUGE_WAVES,"大波按关卡递增且不超过四波");previousCount=count;

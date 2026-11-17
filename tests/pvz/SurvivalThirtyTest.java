@@ -10,7 +10,7 @@ public final class SurvivalThirtyTest {
     private SurvivalThirtyTest(){ }
     public static void main(String[] args)throws Exception{
         upgrade();spikes();balloon();miner();waves();save();
-        System.out.println("PASS: cattail lily upgrade/optional base hint/two homing spikes/flying priority/rear target; balloon pop/fall/drown/immunity/mower; digger tunnel/mine/turn/rear bite/helmet/exit; 30 pool days/90 huge waves/3860 scheduled enemies; saved tracking and legacy day-21 continuation");
+        System.out.println("PASS: cattail upgrade/homing/flying priority; balloon pop/fall/drown/mower; digger tunnel/turn/rear bite; 40 pool days/130 huge waves/6896 baseline enemies; saved tracking and legacy day-21/day-31 continuation");
     }
     private static GameModel game()throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);
@@ -61,18 +61,18 @@ public final class SurvivalThirtyTest {
     }
     private static void waves()throws Exception{
         int total=0,flags=0,last=0;
-        for(int day=1;day<=30;day++){
+        for(int day=1;day<=GameModel.POOL_SURVIVAL_ROUNDS;day++){
             int[] counts=GameModel.survivalWaveCounts(day);int now=Arrays.stream(counts).sum();
             check(counts.length-1==Math.min(4,1+(day-1)/5) && now>last,"波数与数量逐日递增");last=now;total+=now;flags+=counts.length-1;
         }
-        check(total==3860 && flags==90 && GameModel.poolSurvival(1).getSurvivalRounds()==30,"三十天完整计划");
+        check(total==6896 && flags==130 && GameModel.poolSurvival(1).getSurvivalRounds()==40,"四十天完整计划");
         check(!SurvivalRoster.unlocked(14).contains(SurvivalRoster.Kind.BALLOON) && SurvivalRoster.newest(15)==SurvivalRoster.Kind.BALLOON && SurvivalRoster.newest(16)==SurvivalRoster.Kind.DIGGER,"新类型只在生存15/16天加入");
-        GameModel g=game();set(g,"survivalRound",30);WaveManager wave=new WaveManager(LevelConfig.EIGHTH,42,GameModel.survivalWaveCounts(30));set(g,"waves",wave);int huge=0,fin=0;
+        GameModel g=game();set(g,"survivalRound",40);WaveManager wave=new WaveManager(LevelConfig.EIGHTH,42,GameModel.survivalWaveCounts(40));set(g,"waves",wave);int huge=0,fin=0;
         for(int i=0;i<90000 && g.getState()==GameState.RUNNING;i++){
             for(Zombie z:g.getZombies()){z.takeDamage(Double.MAX_VALUE);}g.update(.02);
             for(GameEvent event:g.drainEvents()){if(event==GameEvent.HUGE_WAVE){huge++;}if(event==GameEvent.FINAL_WAVE){fin++;}}
         }
-        check(g.getState()==GameState.WON && wave.getSpawned()==244 && huge==4 && fin==1 && g.isRewardPacketVisible(),"第30天四次旗帜、一次最后波，清场后领奖");
+        check(g.getState()==GameState.WON && wave.getSpawned()==328 && huge==4 && fin==1 && g.isRewardPacketVisible(),"第40天四次旗帜、一次最后波，清场后领奖");
     }
     private static void save()throws Exception{
         GameModel g=game();g.plant(PlantType.LILY_PAD,2,1);g.plant(PlantType.CATTAIL,2,1);g.addZombie(new BalloonZombie(1,700));g.addZombie(new DiggerZombie(0,600));step(g,.4);
@@ -82,6 +82,16 @@ public final class SurvivalThirtyTest {
             restored.togglePause();step(restored,2);check(!((BalloonZombie)restored.getZombies().get(0)).hasBalloon(),"读档后继续扎破同一目标");
         }
         GameModel old=game();set(old,"survivalRevision",21);set(old,"survivalRound",20);set(old,"state",GameState.WON);old.prepareToResume();check(old.getSurvivalRound()==21 && old.getState()==GameState.PAUSED,"旧20天通关存档保留阵地接第21天");
+        GameModel formerFinal=game();formerFinal.plant(PlantType.LILY_PAD,2,1);
+        Plant pad=formerFinal.getLilyPad(2,1);int sun=formerFinal.getSunshine();
+        set(formerFinal,"survivalRevision",22);set(formerFinal,"survivalRound",30);set(formerFinal,"state",GameState.WON);
+        formerFinal.prepareToResume();formerFinal.prepareToResume();
+        check(formerFinal.getSurvivalRound()==31 && formerFinal.getState()==GameState.PAUSED
+                && formerFinal.getLilyPad(2,1)==pad && formerFinal.getSunshine()==sun,"旧30天结算只迁移一次并保留莲叶和阳光");
+        GameModel inProgress=game();set(inProgress,"survivalRevision",22);set(inProgress,"survivalRound",30);
+        WaveManager current=inProgress.getWaves();inProgress.prepareToResume();
+        check(inProgress.getSurvivalRound()==30 && inProgress.getWaves()==current && inProgress.getState()==GameState.PAUSED,
+                "旧30天尚未打完时保留原局");
     }
     private static void set(Object object,String name,Object value)throws Exception{var f=object.getClass().getDeclaredField(name);f.setAccessible(true);f.set(object,value);}
     private static void setZombieX(Zombie z,double x)throws Exception{var f=Zombie.class.getDeclaredField("x");f.setAccessible(true);f.setDouble(z,x);}

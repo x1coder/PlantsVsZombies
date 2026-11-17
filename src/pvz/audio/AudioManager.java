@@ -16,14 +16,18 @@ import javax.sound.sampled.FloatControl;
 
 /** 使用 JDK Java Sound 播放已转换好的 PCM WAV；所有声卡操作都在后台线程进行。 */
 public final class AudioManager implements AutoCloseable {
-    public enum Scene { MENU, BATTLE, NIGHT, POOL, CHOOSING, AWARD, PAUSED, STOPPED }
+    public enum Scene { TITLE, MENU, ADVENTURE_OPENING, BATTLE, NIGHT, POOL, BOWLING, COLUMN, BOSS, CHOOSING, AWARD, CREDITS, PAUSED, STOPPED }
 
     public enum Cue {
+        BOWLING_ROLL("bowling"), BOWLING_IMPACT("bowlingimpact"), BOWLING_EXPLODE("bowlingimpact2"),
+        BOWLING_COIN("coin"), BOWLING_COIN_DROP("moneyfalls"),
+        MAGNET_PULL("magnetshroom"), COLUMN_SIREN("siren"),
         SQUASH_HMM("squash_hmm"),SQUASH_HMM2("squash_hmm2"),SQUASH_THUMP("squash_thump"),
         DOLPHIN_APPEAR("dolphin_appears"),DOLPHIN_JUMP("dolphin_before_jumping"),BONK("bonk"),
         BASKETBALL("basketball"),BUNGEE1("bungee_scream"),BUNGEE2("bungee_scream2"),BUNGEE3("bungee_scream3"),
         BUNGEE_GRAB("floop"),BUNGEE_BOUNCE("boing"),UMBRELLA_OPEN("throw2"),
         BALLOON_POP("balloonpop"),DIGGER_LOOP("diggerloop"),LADDER_PLACE("ladderplace"),
+        TITLE_FLOWER("title_flower"), TITLE_ZOMBIE("title_zombie"), ADVENTURE_LAUGH("adventure_laugh"),
         CLICK("click"), GRAVE("gravebutton"), SELECT("select"), PLANT("plant"), PLANT_WATER("plant_water"), COLLECT("collect"),SHROOM_GROW("shroomgrow"),PUFF("puff"),FUME("fume"), GLOOM_HIT("gloom_pulse"), GRAVE_CHOMP("gravebusterchomp"), GRAVE_RUMBLE("gravestone_rumble"),COFFEE("coffee"),WAKEUP("wakeup"),
         SHOOT("shoot"), HIT("hit"), BITE("bite"), BITE2("bite2"), SWALLOW("swallow"), PAUSE("pause"),
         ARMOR_BREAK("armorbreak"), HUGE_WAVE("hugewave"), FINAL_WAVE("finalwave"),
@@ -31,8 +35,8 @@ public final class AudioManager implements AutoCloseable {
         GROAN4("groan4"), GROAN5("groan5"), GROAN6("groan6"), MOWER("mower"),
         ZOMBIE_SPLASH("zombie_entering_water"), POOL_CLEANER("pool_cleaner"), SHOVEL("shovel"),
         SHOVEL_PICK("shovelpick"), READY("ready"), WIN("win"), LOSE("lose"),
-        BOMB_ARM("bombarm"), EXPLOSION("explosion"), JUICY("juicy"), DEFEAT("defeat"), BRAIN_BITE("brainbite"),
-        MINE_ARM("dirt_rise"), MINE_EXPLOSION("potato_mine"), POLE_VAULT("polevault"), METAL_HIT("metalhit"), ICE_SHOOT("iceshoot"), CHILL("frozen"),
+        BOMB_ARM("bombarm"), EXPLOSION("explosion"), DOOM_EXPLOSION("doomshroom"), JALAPENO_FIRE("jalapeno"), JUICY("juicy"), DEFEAT("defeat"), BRAIN_BITE("brainbite"),
+        MINE_ARM("dirt_rise"), MINE_EXPLOSION("potato_mine"), POLE_VAULT("polevault"), POGO_BOUNCE("pogo"), METAL_HIT("metalhit"), ICE_SHOOT("iceshoot"), CHILL("frozen"),
         BIG_CHOMP("bigchomp"), PAPER_HIT("paperhit"), PAPER_RIP("paperrip"), PAPER_RAGE("paperrage"),
         SEED_PICK("seedremove"), IGNITE("firepea"), LOB_THROW("lobthrow"), KERNEL_HIT("kernelhit"), BUTTER_HIT("butterhit"),
         MELON_HIT("melonhit"), ZAMBONI("zamboni"), CRUSH("crush"),
@@ -41,6 +45,7 @@ public final class AudioManager implements AutoCloseable {
         FIRE_HIT("ignite"), FIRE_HIT2("ignite2"), THROW2("throw2"), KERNEL_HIT2("kernelhit2"), MELON_HIT2("melonhit2"), BITE_SOFT("bitesoft"),
         COB_LOAD("cobload"), COB_LAUNCH("coblaunch"), COB_BOOM("cobboom"),
         GARG_LIFT("garglift"), GARG_THUMP("gargthump"), GARG_SWING("gargswing"), GARG_DEATH("gargdeath"),
+        BOSS_HYDRAULIC("boss_hydraulic"), BOSS_BALL("boss_ball"), BOSS_RV("boss_rv"), BOSS_DEATH("boss_death"),
         IMP_THROW("impthrow"), IMP_THROW2("impthrow2"), JACK_POP("jackpop"), JACK_SURPRISE("jacksurprise"), JACK_SURPRISE2("jacksurprise2"), JACK_LOOP("jackloop"),DANCER("dancer"),DANCER_RISE("dancerrise");
 
         private final String file;
@@ -71,6 +76,8 @@ public final class AudioManager implements AutoCloseable {
     private final Map<Cue, Integer> nextVoice = new EnumMap<>(Cue.class);
     private final Map<Cue,Integer> cannonStarts=new EnumMap<>(Cue.class);
     private volatile Scene requestedScene = Scene.STOPPED;
+    private volatile Clip creditsMusic;
+    private boolean creditsLoadAttempted;
     private Scene activeScene = Scene.STOPPED;
     private volatile boolean muted = Boolean.getBoolean("pvz.audio.muted");
     private volatile boolean ready;
@@ -97,17 +104,34 @@ public final class AudioManager implements AutoCloseable {
     public void playBungeeScream(){Cue[] cues={Cue.BUNGEE1,Cue.BUNGEE2,Cue.BUNGEE3};play(cues[voices.nextInt(cues.length)]);}
     public void playSquashHmm(){play(voices.nextInt(3)==2?Cue.SQUASH_HMM2:Cue.SQUASH_HMM);}
 
-    public AudioManager() {
+    public AudioManager() { this(Scene.STOPPED,Boolean.getBoolean("pvz.audio.muted")); }
+
+    /** 开场曲和提示音优先打开，场景切换仍使用同一个音频管理器。 */
+    public AudioManager(Scene initialScene,boolean initiallyMuted) {
+        requestedScene=initialScene;
+        muted=initiallyMuted;
         if (Boolean.getBoolean("pvz.audio.disabled")) { ready = true; return; }
+        if(initialScene==Scene.TITLE){
+            worker.execute(()->{
+                loadMusic(Scene.TITLE,"title");
+                loadTitleCue(Cue.TITLE_FLOWER,4);
+                loadTitleCue(Cue.TITLE_ZOMBIE,1);
+                applyScene();
+            });
+        }
         worker.execute(() -> {
             loadMusic(Scene.MENU, "menu");
             loadMusic(Scene.BATTLE, "battle");
             loadMusic(Scene.NIGHT, "night");
             loadMusic(Scene.POOL, "pool");
+            loadMusic(Scene.BOWLING, "bowling_music");
+            loadMusic(Scene.COLUMN, "column_music");
+            loadMusic(Scene.BOSS, "boss_music");
             loadMusic(Scene.CHOOSING,"choose");
             // 领奖页使用禅境花园音乐，白光期间的 winmusic 不在这里重叠播放。
             loadMusic(Scene.AWARD, "unlock");
             for (Cue cue : Cue.values()) {
+                if (cue == Cue.TITLE_FLOWER || cue == Cue.TITLE_ZOMBIE) { continue; }
                 List<Clip> pool = new ArrayList<>();
                 // 石碑、种植和起跳各预加载8路，快速请求不截断上一声；啃食另做合并。
                 int count = cue == Cue.GRAVE || cue==Cue.PLANT || cue==Cue.POLE_VAULT || cue==Cue.SEED_PICK ? 8 : cue == Cue.BITE || cue == Cue.BITE2 || cue==Cue.PLANT_WATER || cue==Cue.BALLOON_POP || cue==Cue.LADDER_PLACE || cue==Cue.BUNGEE1 || cue==Cue.BUNGEE2 || cue==Cue.BUNGEE3 || cue==Cue.SQUASH_HMM || cue==Cue.SQUASH_HMM2 || cue==Cue.SQUASH_THUMP || cue==Cue.BUNGEE_GRAB || cue==Cue.BUNGEE_BOUNCE || cue==Cue.UMBRELLA_OPEN || cue==Cue.BASKETBALL ? 4 : cue == Cue.COLLECT ? 4 : cue == Cue.HIT || cue == Cue.SHOOT
@@ -116,6 +140,8 @@ public final class AudioManager implements AutoCloseable {
                         || cue==Cue.VEHICLE_HIT1 || cue==Cue.VEHICLE_HIT2 || cue==Cue.VEHICLE_EXPLOSION ? 2 : 1;
                 if(CombatSound.group(cue)!=null){count=cue==Cue.GLOOM_HIT?3:2;}
                 if(cue==Cue.DOLPHIN_APPEAR || cue==Cue.DOLPHIN_JUMP || cue==Cue.BONK){count=4;}
+                if(cue==Cue.BOWLING_ROLL || cue==Cue.BOWLING_IMPACT || cue==Cue.BOWLING_EXPLODE
+                        || cue==Cue.BOWLING_COIN || cue==Cue.BOWLING_COIN_DROP){count=6;}
                 if(isCannon(cue)){count=cue==Cue.COB_BOOM?24:8;}
                 for (int i = 0; i < count; i++) {
                     Clip clip = open(cue.file, cue == Cue.SWALLOW || cue == Cue.LOSE ? -3 : cue == Cue.COLLECT ? -6 : -10);
@@ -130,9 +156,56 @@ public final class AudioManager implements AutoCloseable {
         });
     }
 
+    private void loadTitleCue(Cue cue,int count) {
+        List<Clip> clips = new ArrayList<>();
+        for(int i=0;i<count;i++){
+            Clip clip=open(cue.file,-10);
+            if(clip!=null){clips.add(clip);}
+        }
+        effects.put(cue,clips);
+    }
+
     private void loadMusic(Scene scene, String name) {
-        Clip clip = open(name, -20);
+        Clip clip = open(name, scene==Scene.COLUMN || scene==Scene.BOSS || scene==Scene.CREDITS?-14:-20);
         if (clip != null) { music.put(scene, clip); }
+    }
+
+    /** 进入博士关或打开片尾时再加载长曲。 */
+    public void prepareCredits(){
+        if(!closed && !Boolean.getBoolean("pvz.audio.disabled")){worker.execute(this::loadCredits);}
+    }
+    private void loadCredits(){
+        if(creditsLoadAttempted || Boolean.getBoolean("pvz.audio.disabled")){return;}
+        creditsLoadAttempted=true;
+        loadMusic(Scene.CREDITS,"credits");
+        creditsMusic=music.get(Scene.CREDITS);
+    }
+    public void restartCredits(){
+        if(closed){return;}
+        requestedScene=Scene.CREDITS;
+        cancelPendingCombat();
+        worker.execute(()->{
+            if(requestedScene!=Scene.CREDITS){return;}
+            loadCredits();
+            if(requestedScene!=Scene.CREDITS){return;}
+            if(creditsMusic!=null){
+                creditsMusic.stop();creditsMusic.setFramePosition(0);
+            }
+            applyScene();
+        });
+    }
+    public double creditsSeconds(){
+        Clip clip=creditsMusic;
+        return !muted && requestedScene==Scene.CREDITS && clip!=null && clip.isRunning()
+                ?clip.getMicrosecondPosition()/1_000_000.0:-1;
+    }
+    public void seekCredits(double seconds){
+        if(closed || requestedScene!=Scene.CREDITS){return;}
+        worker.execute(()->{
+            if(creditsMusic!=null && requestedScene==Scene.CREDITS){
+                creditsMusic.setMicrosecondPosition(Math.min(creditsMusic.getMicrosecondLength(),(long)(seconds*1_000_000)));
+            }
+        });
     }
 
     private Clip open(String name, float gain) {
@@ -194,11 +267,15 @@ public final class AudioManager implements AutoCloseable {
 
     private void applyScene() {
         Scene next = requestedScene;
+        if(next==Scene.CREDITS){
+            loadCredits();
+            next=requestedScene;
+        }
         Clip target = muted ? null : music.get(next);
         for (Clip clip : music.values()) {
             if (clip != target) { clip.stop(); }
         }
-        if (next == Scene.AWARD) {
+        if (next == Scene.AWARD || next==Scene.CREDITS) {
             // 即使换了更长的胜利音乐，也不能与新植物展示音乐重叠。
             for (Clip clip : effects.getOrDefault(Cue.WIN, List.of())) { clip.stop(); }
         }
@@ -208,17 +285,26 @@ public final class AudioManager implements AutoCloseable {
                 for (Clip clip : effects.getOrDefault(cue, List.of())) { clip.stop(); }
             }
         }
+        if (activeScene == Scene.TITLE && next != Scene.TITLE) {
+            for(Cue cue:new Cue[]{Cue.TITLE_FLOWER,Cue.TITLE_ZOMBIE}){
+                for(Clip clip:effects.getOrDefault(cue,List.of())){clip.stop();}
+            }
+        }
+        if (activeScene == Scene.ADVENTURE_OPENING && next != Scene.ADVENTURE_OPENING) {
+            for(Clip clip:effects.getOrDefault(Cue.ADVENTURE_LAUGH,List.of())){clip.stop();}
+        }
         if (muted || next == Scene.PAUSED || next == Scene.STOPPED) {
             for (List<Clip> pool : effects.values()) { for (Clip clip : pool) { clip.stop(); } }
             busyUntil.clear();lastCombat.clear();
         }
-        if(next!=activeScene && (next==Scene.MENU || next==Scene.CHOOSING || next==Scene.AWARD)){
+        if(next!=activeScene && (next==Scene.MENU || next==Scene.CHOOSING || next==Scene.AWARD || next==Scene.CREDITS)){
             for(var entry:effects.entrySet()){if(CombatSound.group(entry.getKey())!=null){for(Clip clip:entry.getValue()){clip.stop();}}}
             busyUntil.clear();lastCombat.clear();
         }
         if (target != null && !target.isRunning()) {
             if (activeScene != next && activeScene != Scene.PAUSED) { target.setFramePosition(0); }
-            target.loop(Clip.LOOP_CONTINUOUSLY);
+            if(next==Scene.CREDITS){target.start();}
+            else{target.loop(Clip.LOOP_CONTINUOUSLY);}
         }
         currentMusic = target;
         activeScene = next;
@@ -226,14 +312,17 @@ public final class AudioManager implements AutoCloseable {
     }
 
     private static boolean isBattle(Scene scene) {
-        return scene == Scene.BATTLE || scene == Scene.NIGHT || scene == Scene.POOL;
+        return scene == Scene.BATTLE || scene == Scene.NIGHT || scene == Scene.POOL || scene == Scene.BOWLING
+                || scene == Scene.COLUMN || scene == Scene.BOSS;
     }
 
     public void play(Cue cue) {
         if(isCannon(cue)){playCannon(cue);return;}
         if (muted || closed) { return; }
         if(cue==Cue.BITE || cue==Cue.BITE2 || cue==Cue.BITE_SOFT){queueCombat(cue,true);return;}
+        boolean titleCue=cue==Cue.TITLE_FLOWER || cue==Cue.TITLE_ZOMBIE;
         worker.execute(() -> {
+            if(titleCue && requestedScene!=Scene.TITLE){return;}
             if (muted || (requestedScene == Scene.PAUSED && cue != Cue.PAUSE && cue != Cue.CLICK)) { return; }
             List<Clip> pool = effects.get(cue);
             if (pool == null || pool.isEmpty()) { return; }
@@ -242,6 +331,11 @@ public final class AudioManager implements AutoCloseable {
             nextVoice.put(cue, voice + 1);
             Clip selected = pool.get(voice);
             selected.stop();
+            if(cue==Cue.PLANT && selected.isControlSupported(FloatControl.Type.MASTER_GAIN)){
+                FloatControl gain=(FloatControl)selected.getControl(FloatControl.Type.MASTER_GAIN);
+                float level=requestedScene==Scene.COLUMN?-13:-10;
+                gain.setValue(Math.max(gain.getMinimum(),Math.min(gain.getMaximum(),level)));
+            }
             selected.setFramePosition(0);
             selected.start();
         });

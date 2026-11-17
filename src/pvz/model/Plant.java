@@ -10,9 +10,11 @@ public abstract class Plant implements java.io.Serializable {
     private double animationTime;
     private boolean awakeByCoffee;
     private CoffeeBean coffee;
-    private boolean carried;
+    private boolean carried,grabbedByBungee;
     public final boolean isCarried(){return carried;}
     final void setCarried(boolean value){carried=value;}
+    public final boolean isHeldByBungee(){return grabbedByBungee || carried;}
+    final void setGrabbedByBungee(boolean value){grabbedByBungee=value;}
     public boolean isOffGround(){return carried;}
     public boolean blocksZombies(){return !isOffGround();}
     private Imitater imitation;
@@ -27,7 +29,7 @@ public abstract class Plant implements java.io.Serializable {
         imitation.update(seconds,game);
         if(imitation.getAnimationTime()>=Imitater.TRANSFORM_SECONDS){
             imitation=null;shouldSleep(game);game.recordEvent(GameEvent.IMITATER_MORPH);
-            if(getType()==PlantType.CHERRY_BOMB){game.recordEvent(GameEvent.BOMB_ARM);}
+            if(getType()==PlantType.CHERRY_BOMB || getType()==PlantType.JALAPENO){game.recordEvent(GameEvent.BOMB_ARM);}
             if(getType()==PlantType.GRAVE_BUSTER){game.recordEvent(GameEvent.GRAVE_CHOMP);}
         }
         return true;
@@ -56,6 +58,14 @@ public abstract class Plant implements java.io.Serializable {
     public void updateAmbient(double seconds, GameModel game) { }
     /** 返回true表示植物自行处理（例如樱桃不被碾压、成熟地雷引爆），否则留下压扁残影。 */
     public boolean onDriveOver(GameModel game){return false;}
+    /** 点火或蓄力中的一次性植物能完成效果。休眠的蘑菇和未完成变身的模仿者仍可被攻击。 */
+    final boolean protectsFuse(GameModel game){
+        return !isTransforming() && switch(getType()){
+            case CHERRY_BOMB, JALAPENO -> true;
+            case ICE_SHROOM, DOOM_SHROOM -> !sleepsIn(game);
+            default -> false;
+        };
+    }
 
     public final boolean isAsleep(){return asleep;}
     private boolean asleep;

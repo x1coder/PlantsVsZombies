@@ -28,7 +28,9 @@ public enum LevelConfig {
     TWELFTH(12,0,5,true,true,new int[]{8,10,12,15},
             List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHOMPER,PlantType.REPEATER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER),PlantType.ICE_SHROOM),
     THIRTEENTH(13,0,5,true,true,new int[]{9,9,10,11,14},
-            List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHOMPER,PlantType.REPEATER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER,PlantType.ICE_SHROOM),null);
+            List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHOMPER,PlantType.REPEATER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER,PlantType.ICE_SHROOM),PlantType.DOOM_SHROOM),
+    FOURTEENTH(14,0,5,true,true,new int[]{10,10,11,12,14},
+            List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHOMPER,PlantType.REPEATER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER,PlantType.ICE_SHROOM,PlantType.DOOM_SHROOM),null);
 
     private final int number, firstRow, rowCount;
     private final boolean cones;
@@ -46,6 +48,7 @@ public enum LevelConfig {
     public String getName() { return isNight()?"2-"+(number-8):"1-" + number; }
     public boolean isNight(){return number>=9;}
     public List<PlantType> getDefaultDeck(){return switch(this){
+        case FOURTEENTH -> List.of(PlantType.PEASHOOTER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.CHERRY_BOMB,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.DOOM_SHROOM);
         case THIRTEENTH -> List.of(PlantType.PEASHOOTER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.CHOMPER,PlantType.CHERRY_BOMB,PlantType.GRAVE_BUSTER,PlantType.ICE_SHROOM);
         case TWELFTH -> List.of(PlantType.PEASHOOTER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.CHOMPER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.GRAVE_BUSTER);
         case ELEVENTH -> List.of(PlantType.PEASHOOTER,PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.FUME_SHROOM,PlantType.POTATO_MINE,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.REPEATER);

@@ -14,7 +14,7 @@ public final class HordePresentationTest {
         GameAssets assets=new GameAssets();
         if(!Boolean.getBoolean("pvz.assets.disabled")){check(assets.has(GameAssets.Key.TALL_NUT_ZOMBIE),"高坚果僵尸独立图片");margins();}
         for(double scale:new double[]{.75,1,1.5}){crowd(assets,scale);sizes(assets,scale);}
-        System.out.println("PASS: actual simultaneous horde/flags, Tall-nut 3 damage heads/drop/ordinary exposed body, enlarged Dolphin/reduced dancer, native and fallback at 75/100/150%, complete head atlas borders and own almanac image");
+        System.out.println("PASS: actual simultaneous horde/flags, fitted nut heads with 3 damage stages, dancer and football proportions, native and fallback at 75/100/150%, complete head atlas borders and own almanac image");
     }
     private static GameModel game(boolean pool,int day)throws Exception {
         GameModel g=pool?GameModel.poolSurvival(42):GameModel.survival(42);g.start();set(g,"survivalRound",day);set(g.getWaves(),"timer",100000.0);return g;
@@ -22,13 +22,23 @@ public final class HordePresentationTest {
     private static void crowd(GameAssets assets,double scale)throws Exception {
         GameModel model=game(false,20);WaveManager waves=new WaveManager(LevelConfig.EIGHTH,71,new int[]{3,40});set(model,"waves",waves);set(waves,"wave",1);set(waves,"spawned",3);set(waves,"timer",0.0);
         GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));model.update(.02);check(waves.isHugeWaveWarning(),"真实四秒预警");step(model,4.02);check(model.getZombies().stream().filter(Zombie::isAlive).count()==1,"旗帜先出");capture(panel,"horde-flag-"+scale+".png");
-        int before=waves.getSpawned();step(model,2);check(waves.getSpawned()-before>=9,"同一批九只以上，不是逐只排队");capture(panel,"horde-burst-"+scale+".png");
+        int before=waves.getSpawned();step(model,2);
+        int burst=waves.getSpawned()-before;
+        check(burst>=22 && burst<=28,"40个名额的大波首批同帧出现22至28只");
+        capture(panel,"horde-burst-"+scale+".png");
         step(model,9);capture(panel,"horde-burst-inside-"+scale+".png");
     }
     private static void sizes(GameAssets assets,double scale)throws Exception {
         GameModel model=game(true,20);GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
-        for(int stage=0;stage<3;stage++){TallNutZombie tall=new TallNutZombie(stage==0?0:4,350+stage*150);if(stage>0){tall.takeDamage(stage==1?2800:5500);}model.addZombie(tall);}
-        model.addZombie(new DancingZombie(1,550));model.addZombie(new NormalZombie(1,320));DolphinRiderZombie dolphin=new DolphinRiderZombie(2,GameConfig.POOL_ENTRY_X+20);model.addZombie(dolphin);
+        for(int stage=0;stage<3;stage++){
+            TallNutZombie tall=new TallNutZombie(4,280+stage*220);
+            WallNutZombie wall=new WallNutZombie(1,280+stage*220);
+            if(stage>0){tall.takeDamage(stage==1?2800:5500);wall.takeDamage(stage==1?1400:2800);}
+            model.addZombie(tall);model.addZombie(wall);
+        }
+        model.addZombie(new DancingZombie(0,700));model.addZombie(new NormalZombie(0,540));
+        model.addZombie(new FootballZombie(5,700));
+        DolphinRiderZombie dolphin=new DolphinRiderZombie(2,GameConfig.POOL_ENTRY_X+20);model.addZombie(dolphin);
         step(model,1.9);capture(panel,"horde-scaled-actors-"+scale+".png");
         TallNutZombie naked=new TallNutZombie(5,450);model.addZombie(naked);naked.takeDamage(8000);step(model,.3);capture(panel,"horde-tall-shell-drop-"+scale+".png");
         BufferedImage portrait=new BufferedImage(150,220,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=portrait.createGraphics();check(AlmanacDialog.drawPortrait(assets,GameAssets.Key.TALL_NUT_ZOMBIE,true,g) || Boolean.getBoolean("pvz.assets.disabled"),"图鉴使用专门的高坚果僵尸");g.dispose();

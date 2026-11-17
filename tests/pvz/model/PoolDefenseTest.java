@@ -7,11 +7,47 @@ import java.util.*;
 public final class PoolDefenseTest {
     private PoolDefenseTest() { }
     public static void main(String[] args)throws Exception {
-        tallNut();dolphin();roster();deaths();
-        System.out.println("PASS: Tall-nut 125/30/8000/cracks/lily/imitater/pumpkin/pole/ladder; Dolphin 500/entry/one jump/empty lily/tall block/swim/bite/chill/pause/save/water-only day20; normal catapult explosion vs charred, bungee no invented falling corpse, fixed ordinary size");
+        tallNut();poolEdgeBiting();dolphin();roster();deaths();
+        System.out.println("PASS: Tall-nut 125/30/8000/cracks/lily/imitater/pumpkin/pole/ladder; full pool lanes and bite after entry; Dolphin 500/entry/one jump/empty lily/tall block/swim/bite/chill/pause/save/water-only day20; normal catapult explosion vs charred, bungee no invented falling corpse, fixed ordinary size");
     }
     private static GameModel game(boolean pool)throws Exception {
         GameModel g=pool?GameModel.poolSurvival(42):GameModel.survival(42);g.start();set(g,"seedDeck",new ArrayList<>(List.of(PlantType.values())));set(g,"sunshine",50000);set(g.getWaves(),"timer",100000.0);return g;
+    }
+    private static void poolEdgeBiting()throws Exception {
+        GameModel g=game(true);
+        var field=GameModel.class.getDeclaredField("plantCooldowns");field.setAccessible(true);
+        var cooldowns=(Map<?,?>)field.get(g);
+        for(int row=2;row<=3;row++){
+            for(int col=0;col<GameConfig.COLS;col++){
+                cooldowns.clear();
+                check(g.plant(PlantType.LILY_PAD,row,col) && g.plant(PlantType.WALL_NUT,row,col),"水路每格都种满");
+            }
+        }
+        int edge=GameConfig.COLS-1;
+        Zombie swimmer=new NormalZombie(2,GameConfig.POOL_ENTRY_X+12);
+        g.addZombie(swimmer);
+        Plant outerNut=g.getPlant(2,edge);
+        int entries=0;
+        boolean sawEntry=false;
+        for(int i=0;i<300 && !swimmer.isEating();i++){
+            g.update(.02);
+            for(GameEvent event:g.drainEvents()){if(event==GameEvent.ZOMBIE_SPLASH){entries++;}}
+            if(swimmer.isEnteringWater()){sawEntry=true;}
+            if(!g.isSwimming(swimmer) || swimmer.isEnteringWater()){
+                check(!swimmer.isEating() && outerNut.getHealth()==outerNut.getMaxHealth(),"岸上和入水途中都不能啃右端坚果");
+            }
+        }
+        check(sawEntry && entries==1 && g.isSwimming(swimmer) && swimmer.getWaterDepth(true)==1
+                && swimmer.isEating() && outerNut.getHealth()<outerNut.getMaxHealth(),"完全入水后有一次入水声，并啃最右格");
+        double biteX=outerNut.getContactX()+swimmer.getAttackReach();
+        check(Math.abs(swimmer.getX()-biteX)<8,"最右格保留正常啃咬距离，僵尸不会游到坚果背后才停");
+        for(int row=2;row<=3;row++){
+            for(int col=0;col<GameConfig.COLS;col++){
+                Plant nut=g.getPlant(row,col);
+                check(nut==outerNut || nut.getHealth()==nut.getMaxHealth(),"其他格子和另一条水路不受伤");
+                check(g.getLilyPad(row,col).getHealth()==g.getLilyPad(row,col).getMaxHealth(),"内层莲叶不受伤");
+            }
+        }
     }
     private static void tallNut()throws Exception {
         GameModel g=game(false);int sun=g.getSunshine();check(g.plant(PlantType.TALL_NUT,2,4),"能选种高坚果");TallNut nut=(TallNut)g.getPlant(2,4);
@@ -55,7 +91,7 @@ public final class PoolDefenseTest {
     }
     private static void deaths()throws Exception {
         GameModel g=game(false);CatapultZombie normal=new CatapultZombie(2,700);g.addZombie(normal);normal.takeDamage(2000);step(g,.02);
-        VisualEffect effect=g.getEffects().stream().filter(e->"catapult".equals(e.getMonsterKind())).findFirst().orElseThrow();check(effect.getKind()==VisualEffect.Kind.ZOMBIE_DEATH && effect.getDuration()==1.2 && effect.getActorSize()==1.12,"普通车辆死亡用爆散而非烧焦");
+        VisualEffect effect=g.getEffects().stream().filter(e->"catapult".equals(e.getMonsterKind())).findFirst().orElseThrow();check(effect.getKind()==VisualEffect.Kind.ZOMBIE_DEATH && effect.getDuration()==1.2 && effect.getActorSize()==ActorGeometry.zombieSize(normal),"普通车辆死亡用爆散而非烧焦");
         GameModel fire=game(false);CatapultZombie burnt=new CatapultZombie(2,700);fire.addZombie(burnt);burnt.burn(1800);step(fire,.02);check(fire.getEffects().stream().anyMatch(e->e.getKind()==VisualEffect.Kind.CHARRED && e.getDuration()==2.5),"灰烬才使用原烧焦图集");
         GameModel rope=game(false);BungeeZombie b=new BungeeZombie(2,900);rope.addZombie(b);b.takeDamage(1000);step(rope,.04);check(rope.getEffects().stream().noneMatch(e->"bungee".equals(e.getMonsterKind())),"普通蹦极不凭空旋转坠落");
         check(rope.getRewardX()==b.getX(),"没有尸体动画，奖励仍记住最后消失的位置");

@@ -17,7 +17,7 @@ public final class NightTwoPresentationTest {
     }
     private static void choices(GameAssets assets,double scale)throws Exception{
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);GamePanel panel=new GamePanel(g,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
-        check(g.getSelectablePlants().size()==PlantType.values().length,"全部植物可选");
+        check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()),"生存植物全部可选");
         for(int i=0;i<g.getSelectablePlants().size();i++){
             Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && !r.intersects(SeedChooserArt.START),"卡片都在木框内，不盖按钮");for(int j=0;j<i;j++){check(!r.intersects(SeedChooserArt.gridBounds(j)),"种子袋不重叠");}
             tap(panel,r.x+20,r.y+25,scale);

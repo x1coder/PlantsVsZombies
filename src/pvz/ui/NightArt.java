@@ -33,7 +33,20 @@ final class NightArt {
     boolean mushroomPreview(Graphics2D g,int x,int y,double time){return paint(g,"shroom-bigidle",x,y+35,time/1.8,false,1);}
     boolean zombie(Graphics2D g,Zombie zombie,double baseline,double time,boolean idle){
         if(!(zombie instanceof WallNutZombie nut) || nut.getArmor()<=0){return false;}
-        return paint(g,(nut instanceof TallNutZombie?"tallnut":"nut")+nut.getNutStage()+(idle?"-idle":zombie.isEating()?"-eat":"-walk"),zombie.getX(),baseline,idle?time/2:zombie.getAnimationPhase(),zombie.isChilled(),.92);
+        return paint(g,(nut instanceof TallNutZombie?"tallnut":"nut")+nut.getNutStage()+(idle?"-idle":zombie.isEating()?"-eat":"-walk"),zombie.getX(),baseline,idle?time/2:zombie.getAnimationPhase(),zombie.isChilled(),1);
+    }
+    boolean shellDrop(Graphics2D graphics,VisualEffect effect,double baseline){
+        boolean tall=effect.getPlantType()==PlantType.TALL_NUT;
+        String name=(tall?"tallnut":"nut")+"-drop-"+(effect.wasEating()?"eat":"walk");
+        if(!sheets.containsKey(name)){return false;}
+        double age=effect.getAge(), x=effect.getX();
+        double fall=Math.min(tall?65:79,-26*age+145*age*age);
+        Graphics2D g=(Graphics2D)graphics.create();
+        g.translate(26*age,fall);
+        g.rotate(age*2.15,x-19,baseline-(tall?86:76));
+        paint(g,name,x,baseline,effect.getPosePhase(),false,1);
+        g.dispose();
+        return true;
     }
     private boolean paint(Graphics2D graphics,String name,double x,double baseline,double phase,boolean chilled,double scale){
         Sheet sheet=sheets.get(name);if(sheet==null){return false;}

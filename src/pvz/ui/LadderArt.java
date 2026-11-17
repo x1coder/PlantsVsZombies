@@ -7,6 +7,9 @@ import pvz.model.*;
 
 /** 扶梯的持盾、架设、空手、断臂用完整原生骨骼，避免移除梯子时连身体一起抠掉。 */
 final class LadderArt {
+    private static final double PLACED_SCALE=.8;
+    private static final int PLACED_WIDTH=77, PLACED_HEIGHT=121;
+    private static final int FOOT_X=60, FOOT_Y=119;
     private record Sheet(Sprite sprite,int x,int y){ }
     private final Map<String,Sheet> states=new HashMap<>();
     private final BufferedImage[] held=new BufferedImage[3];
@@ -39,6 +42,38 @@ final class LadderArt {
     static void ladder(Graphics2D g,int x,int y,int w,int h){
         g.setColor(new Color(164,177,177));g.setStroke(new BasicStroke(5));g.drawLine(x,y,x+w/2,y+h);g.drawLine(x+w/2,y,x+w,y+h);
         g.setStroke(new BasicStroke(3));for(int i=1;i<7;i++){g.drawLine(x+w*i/14,y+h*i/7,x+w/2+w*i/14,y+h*i/7);}
+    }
+    static void placed(Graphics2D graphics,GameAssets assets,GameModel game,PlacedLadder ladder){
+        int row=ladder.getRow(),col=ladder.getCol();
+        PlantType support=ladder.getSupport().getType();
+        boolean roof=game.getColumnChallenge()!=null,pool=game.isPool();
+        double scaleX=roof?1:PlantPlacement.projectX(pool,col,1)-PlantPlacement.projectX(pool,col,0);
+        double scaleY=roof?1:PlantPlacement.projectRowY(pool,row,1)-PlantPlacement.projectRowY(pool,row,0);
+        double plantX=roof?PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH):game.plantVisualX(support,col);
+        // 使用初代的梯子和比例。根据本项目中防御植物的根部位置，让梯脚落在植株右侧。
+        // 套了南瓜时以外壳为支撑，内株是什么都不改变落点。
+        double footX=plantX+scaleX*switch(support){case TALL_NUT -> 29;case PUMPKIN -> 35;default -> 32;};
+        double footY;
+        if(roof){
+            footY=PlantPlacement.roofPlantY(row,col)+60;
+        }else{
+            double plantY=(row+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(support,row,col);
+            int root=switch(support){case TALL_NUT -> 34;case PUMPKIN -> 46;default -> 36;};
+            int groundGap=switch(support){case TALL_NUT -> 5;case PUMPKIN -> 3;default -> 10;};
+            footY=plantY+root+scaleY*groundGap;
+        }
+        BufferedImage sprite=assets.image(GameAssets.Key.LADDER_PLACED);
+        int left=(int)Math.round(footX-FOOT_X*PLACED_SCALE*scaleX);
+        int top=(int)Math.round(footY-FOOT_Y*PLACED_SCALE*scaleY);
+        int width=(int)Math.round(PLACED_SCALE*scaleX*(sprite==null?PLACED_WIDTH:sprite.getWidth()));
+        int height=(int)Math.round(PLACED_SCALE*scaleY*(sprite==null?PLACED_HEIGHT:sprite.getHeight()));
+        if(sprite!=null){graphics.drawImage(sprite,left,top,width,height,null);}
+        else{
+            Graphics2D fallback=(Graphics2D)graphics.create();
+            int topRung=top+height/20;
+            ladder(fallback,left+width/3,topRung,width/2,(int)Math.round(footY)-topRung-2);
+            fallback.dispose();
+        }
     }
     boolean effect(Graphics2D g,VisualEffect effect,double x,double baseline,boolean death){
         if(!"ladder".equals(effect.getMonsterKind()) || effect.getKind()==VisualEffect.Kind.CHARRED){return false;}

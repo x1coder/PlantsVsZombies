@@ -17,8 +17,8 @@ final class LevelSelectDialog extends JDialog {
         title.setFont(new Font("Microsoft YaHei",Font.BOLD,22));title.setForeground(new Color(46,78,39));
         content.add(title,BorderLayout.NORTH);
         JPanel levels=new JPanel(new GridLayout(0,5,10,12));levels.setOpaque(false);
-        String[] plants={"豌豆射手","加入向日葵","加入樱桃炸弹","加入土豆地雷","加入坚果","加入寒冰射手","加入大嘴花","加入双发射手","加入阳光菇 · 夜间","加入小喷菇 · 夜间","加入大喷菇 · 夜间","墓碑吞噬者 · 夜间","加入寒冰菇 · 夜间"};
-        String[] enemies={"普通僵尸 · 无小推车","旗帜僵尸","加入路障僵尸","加入撑杆跳僵尸","加入铁桶僵尸","加入铁门僵尸","加入橄榄球僵尸","加入读报僵尸","普通、路障、旗帜","加入撑杆跳僵尸","加入铁桶、铁门","加入橄榄球僵尸","加入读报僵尸"};
+        String[] plants={"豌豆射手","加入向日葵","加入樱桃炸弹","加入土豆地雷","加入坚果","加入寒冰射手","加入大嘴花","加入双发射手","加入阳光菇 · 夜间","加入小喷菇 · 夜间","加入大喷菇 · 夜间","墓碑吞噬者 · 夜间","加入寒冰菇 · 夜间","加入毁灭菇 · 夜间"};
+        String[] enemies={"普通僵尸 · 无小推车","旗帜僵尸","加入路障僵尸","加入撑杆跳僵尸","加入铁桶僵尸","加入铁门僵尸","加入橄榄球僵尸","加入读报僵尸","普通、路障、旗帜","加入撑杆跳僵尸","加入铁桶、铁门","加入橄榄球僵尸","加入读报僵尸","墓碑伏兵"};
         for(LevelConfig level:LevelConfig.values()){
             JPanel card=new JPanel(new BorderLayout(4,10));card.setBackground(new Color(215,218,184));
             card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(132,150,102),2),BorderFactory.createEmptyBorder(9,7,12,7)));

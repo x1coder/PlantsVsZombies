@@ -7,6 +7,9 @@ import javax.imageio.ImageIO;
 public final class BakeSurvivalCards {
     public static void main(String[] args)throws Exception{
         BufferedImage packets=ImageIO.read(Path.of("tools/survival-reference/seeds.png").toFile());
+        if(args.length==1 && args[0].equals("doomshroom")){
+            make(packets,0,ImageIO.read(Path.of("resources/graphics/DoomShroom/DoomShroom.gif").toFile()),125,"doomshroom");return;
+        }
         if(args.length==1 && args[0].equals("tallnut")){
             make(packets,0,ImageIO.read(Path.of("resources/graphics/PoolDefense/tallnut-portrait.png").toFile()),125,"tallnut");return;
         }

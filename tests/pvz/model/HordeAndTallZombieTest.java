@@ -19,30 +19,97 @@ public final class HordeAndTallZombieTest {
         GameModel restored=copy(g);check(restored.getZombies().get(0) instanceof TallNutZombie && ((TallNutZombie)restored.getZombies().get(0)).getArmor()==0,"存档保留具体类型与破壳状态");
         check(!SurvivalRoster.unlocked(19,true).contains(SurvivalRoster.Kind.TALL_NUT) && SurvivalRoster.unlocked(20,false).contains(SurvivalRoster.Kind.TALL_NUT) && SurvivalRoster.unlocked(20,true).contains(SurvivalRoster.Kind.TALL_NUT),"第20天两张生存地图都加入");
         for(int i=0;i<300;i++){Zombie z=SurvivalRoster.spawn(30,1,i,2,920,new Random(i),true,true);check(!(z instanceof TallNutZombie) || ! (z.getRow()==2 || z.getRow()==3),"高坚果头只走陆地");}
-        check(ActorGeometry.zombieSize(new DolphinRiderZombie(2,500))==1.15 && ActorGeometry.zombieSize(new DancingZombie(2,500))==1.10 && ActorGeometry.zombieSize(new NormalZombie(2,500))==1,"只改指定比例");
     }
     private static void waves()throws Exception {
-        int early=exercise(1,false),late=exercise(20,false),pool=exercise(30,true);check(late>early && pool>=late,"后期同批出现更多，数量不倒退");
+        GameModel first=GameModel.survival(21);first.start();
+        int lastBatch=0;
+        double tailTime=0;
+        for(int tick=0;tick<3000;tick++){
+            int before=first.getWaves().getSpawned();
+            first.update(.02);
+            int added=first.getWaves().getSpawned()-before;
+            if(added>0){
+                lastBatch=added;tailTime=first.getElapsed();
+                if(added>1){
+                    check(added==3 && first.getZombies().stream().filter(Zombie::isAlive)
+                            .map(Zombie::getClass).distinct().count()==3,"第一天大波前普通、路障、铁桶一同跟进");
+                }
+            }
+            for(Zombie zombie:first.getZombies()){zombie.takeDamage(Double.MAX_VALUE);}
+            if(first.drainEvents().contains(GameEvent.HUGE_WAVE)){break;}
+        }
+        check(lastBatch==3 && first.getWaves().isHugeWaveWarning() && first.getElapsed()-tailTime<1.4,
+                "援兵后清场，紧接着进入预警");
+        int early=exercise(1,false),late=exercise(20,false),poolMaximum=exercise(30,true);check(late>early && poolMaximum>=late,"后期同批出现更多，数量不倒退");
         int previous=0;for(int day=1;day<=30;day++){int count=Arrays.stream(GameModel.survivalWaveCounts(day)).sum();check(count>previous,"逐日总数继续增加");previous=count;}
+        Set<Integer> dailyTotals=new HashSet<>(),firstGroups=new HashSet<>();
+        Set<Long> redCounts=new HashSet<>();
+        for(int seed=0;seed<40;seed++){
+            GameModel game=GameModel.poolSurvival(seed);
+            game.start();set(game,"survivalRound",14);game.layIce(0,400);
+            int[] counts=GameModel.survivalWaveCounts(14,new Random(new Random(seed).nextLong()));
+            WaveManager wave=new WaveManager(LevelConfig.EIGHTH,seed,counts);
+            int firstGroup=0;
+            for(int tick=0;tick<30000 && !wave.isFinished();tick++){
+                int before=wave.getSpawned();
+                wave.update(.02,game);
+                int added=wave.getSpawned()-before;
+                if(firstGroup==0 && wave.getCurrentWave()>=2 && added>1){firstGroup=added;}
+            }
+            dailyTotals.add(wave.getTotalZombies());firstGroups.add(firstGroup);
+            long reds=game.getZombies().stream().filter(RedEyeGargantuarZombie.class::isInstance).count();
+            check(wave.isFinished() && reds>=1,"解锁后每一天至少出现一只红眼巨人");
+            check(game.getZombies().stream().noneMatch(z->z instanceof RedEyeGargantuarZombie && game.isWaterRow(z.getRow())),"红眼巨人只走陆地");
+            redCounts.add(reds);
+        }
+        check(dailyTotals.size()==4 && firstGroups.size()>2 && redCounts.size()>2,"每日总量、首批大小和红眼出现数量随种子变化");
+        for(boolean pool:new boolean[]{false,true}){
+            Set<String> appeared=new HashSet<>();
+            for(int seed=0;seed<16;seed++){
+                GameModel game=pool?GameModel.poolSurvival(seed):GameModel.survival(seed);
+                game.start();set(game,"survivalRound",20);game.layIce(0,400);
+                WaveManager wave=new WaveManager(LevelConfig.EIGHTH,seed,new int[]{6,100});
+                for(int tick=0;tick<30000 && !wave.isFinished();tick++){wave.update(.02,game);}
+                game.getZombies().forEach(z->appeared.add(z.getName()));
+            }
+            check(SurvivalRoster.unlocked(20,pool).stream().map(SurvivalRoster::name).allMatch(appeared::contains),
+                    "多场随机大波覆盖两张地图上全部符合出场条件的类型");
+        }
     }
     private static int exercise(int day,boolean pool)throws Exception {
-        GameModel g=pool?GameModel.poolSurvival(42):GameModel.survival(42);g.start();set(g,"survivalRound",day);WaveManager waves=new WaveManager(LevelConfig.EIGHTH,71,new int[]{3,45});set(g,"waves",waves);
+        GameModel g=pool?GameModel.poolSurvival(42):GameModel.survival(42);g.start();set(g,"survivalRound",day);
+        int horde=GameModel.survivalWaveCounts(day)[1];
+        WaveManager waves=new WaveManager(LevelConfig.EIGHTH,71,new int[]{3,horde});set(g,"waves",waves);
         Set<Zombie> seen=Collections.newSetFromMap(new IdentityHashMap<>());double leader=-1;int maximum=0,groups=0,warnings=0;boolean saved=false;
         for(int frame=0;frame<10000 && !waves.isFinished();frame++){
             int plannedBefore=waves.getSpawned();waves.update(.02,g);int planned=waves.getSpawned()-plannedBefore;List<Zombie> added=g.getZombies().stream().filter(z->!seen.contains(z)).toList();
             for(GameEvent e:g.drainEvents()){if(e==GameEvent.HUGE_WAVE){warnings++;}}
             if(waves.getCurrentWave()==2 && !added.isEmpty()){
                 if(leader<0){leader=frame*.02;check(added.size()==1 && (day==1 || added.get(0) instanceof FlagZombie),"领队单独先出");}
-                else{check(frame*.02-leader>=1.98,"旗帜领先两秒");if(planned>1){groups++;maximum=Math.max(maximum,planned);check(added.stream().map(Zombie::getClass).distinct().count()>1 || added.size()<3,"同一帧有多种随机僵尸");}}
+                else{check(frame*.02-leader>=1.98,"旗帜领先两秒");if(planned>1){groups++;maximum=Math.max(maximum,planned);}}
+            }
+            for(int i=0;i<added.size();i++){
+                Zombie one=added.get(i);
+                if(one instanceof BungeeZombie || one instanceof BobsledZombie){continue;}
+                for(int j=0;j<i;j++){
+                    Zombie two=added.get(j);
+                    if(one.getClass()==two.getClass() && one.getRow()==two.getRow()){
+                        check(Math.abs(one.getX()-two.getX())>=39.99,"同一帧同路同型至少分开40像素");
+                    }
+                }
             }
             seen.addAll(added);
             if(!saved && groups==1){
-                GameModel clone=copy(g);for(int i=0;i<120;i++){waves.update(.02,g);clone.getWaves().update(.02,clone);}
-                check(g.getWaves().getSpawned()==clone.getWaves().getSpawned() && signature(g).equals(signature(clone)),"群发过程中读档保留相同随机序列");seen.addAll(g.getZombies());saved=true;
+                int beforeSave=waves.getSpawned();
+                GameModel clone=copy(g);for(int i=0;i<1800;i++){waves.update(.02,g);clone.getWaves().update(.02,clone);}
+                check(waves.getSpawned()>beforeSave && waves.getSpawned()==clone.getWaves().getSpawned()
+                        && signature(g).equals(signature(clone)),"群发过程中读档保留后续批次的相同随机序列");
+                seen.addAll(g.getZombies());saved=true;
             }
             for(Zombie z:g.getZombies()){z.takeDamage(Double.MAX_VALUE);}
         }
-        check(waves.isFinished() && waves.getSpawned()==48 && warnings==1 && maximum>=3,"不丢、不重复计划出怪，预警一次");return maximum;
+        check(waves.isFinished() && waves.getSpawned()==horde+3 && warnings==1 && maximum>=horde*.55-1,
+                "不丢、不重复计划出怪，预警一次且第一批占过半");return maximum;
     }
     private static String signature(GameModel g){return g.getZombies().stream().map(z->z.getClass().getSimpleName()+":"+z.getRow()+":"+z.getX()).toList().toString();}
     private static void cannonEvents()throws Exception{

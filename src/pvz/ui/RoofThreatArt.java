@@ -5,6 +5,7 @@ import java.util.*;
 import pvz.model.*;
 /** 原生骨骼预烘焙动作。绳索、落点和篮球分别画，角色不借用普通僵尸图片。 */
 final class RoofThreatArt {
+    static final int LAWN_HANG_LIFT=20;
     private record Sheet(Sprite sprite,int x,int y){}
     private final Map<String,Sheet> states=new HashMap<>();
     private BufferedImage cord,target,ball;
@@ -42,20 +43,31 @@ final class RoofThreatArt {
         if(!idle && bungee.getBungeeState()==BungeeZombie.State.WARNING){return true;}
         double altitude=idle?18:bungee.getAltitude(),foot=baseline-altitude,x=bungee.getX();
         Graphics2D rope=(Graphics2D)g.create();rope.setColor(new Color(100,84,64));rope.setStroke(new BasicStroke(2));rope.drawLine((int)x+4,-650,(int)x+4,(int)foot-53);rope.setColor(new Color(212,206,175));rope.setStroke(new BasicStroke(1));rope.drawLine((int)x+5,-650,(int)x+5,(int)foot-53);rope.dispose();
-        if(!paint(g,"bungee-"+(idle?"idle":bungee.getPoseAction()),x,foot,idle?time/1.4:bungee.getPosePhase(),bungee.isChilled())){
+        String action="bungee-"+(idle?"idle":bungee.getPoseAction());
+        double phase=idle?time/1.4:bungee.getPosePhase();
+        if(!idle && bungee.getHeldPlant()!=null && paint(g,action+"-body",x,foot,phase,bungee.isChilled())){return true;}
+        if(!paint(g,action,x,foot,phase,bungee.isChilled())){
             g.setColor(new Color(113,143,102));g.fillOval((int)x-20,(int)foot-47,38,36);g.setColor(new Color(106,57,47));g.fillRect((int)x-24,(int)foot-78,45,35);g.setColor(new Color(64,69,94));g.fillRect((int)x-16,(int)foot-98,12,25);g.fillRect((int)x+7,(int)foot-98,12,25);
         }return true;
     }
-    void target(Graphics2D g,BungeeZombie bungee,int rowCenter){
-        if(bungee.getTargetCol()<0 || !bungee.isAlive() || bungee.getBungeeState()==BungeeZombie.State.RISING){return;}
-        int x=(int)bungee.getX(),y=rowCenter+29;
-        if(bungee.getBungeeState()==BungeeZombie.State.WARNING){double t=Math.min(1,bungee.getActionAge()/.22);y-=(int)(240*(1-t)*(1-t));}
-        // 原图包含箭和纸靶，应保持长宽比，且在抓取完成前持续显示。
-        if(target!=null){int w=62,h=(int)Math.round(w*target.getHeight()/(double)target.getWidth());g.drawImage(target,x-w/2,y-h,w,h,null);}
-        else{g.setColor(new Color(215,35,35));g.setStroke(new BasicStroke(3));g.drawOval(x-25,y-19,50,22);g.drawLine(x-29,y-8,x+29,y-8);g.drawLine(x,y-35,x,y+6);}
+    void bungeeHands(Graphics2D g,BungeeZombie bungee,int baseline){
+        paint(g,"bungee-"+bungee.getPoseAction()+"-hands",bungee.getX(),baseline-bungee.getAltitude(),
+                bungee.getPosePhase(),bungee.isChilled());
     }
-    void basketball(Graphics2D graphics,BasketballProjectile shot){
-        Graphics2D g=(Graphics2D)graphics.create();g.translate(shot.getX(),shot.getY());g.rotate(shot.getAge()*7);
+    void target(Graphics2D g,BungeeZombie bungee,double centerX,int centerY){
+        if(bungee.getTargetCol()<0 || !bungee.isAlive() || bungee.getBungeeState()==BungeeZombie.State.RISING){return;}
+        int x=(int)Math.round(centerX),y=centerY;
+        if(bungee.getBungeeState()==BungeeZombie.State.WARNING){
+            double t=Math.min(1,bungee.getActionAge()/.34);
+            x+=(int)Math.round(30*(1-t));
+            y-=(int)Math.round((centerY+25)*(1-t));
+        }
+        // 以原图红圈中心为对位点，箭从上方扎在同一个目标格。
+        if(target!=null){int w=62,h=(int)Math.round(w*target.getHeight()/(double)target.getWidth());g.drawImage(target,x-w/2,y-(int)(h*.72),w,h,null);}
+        else{g.setColor(new Color(215,35,35));g.setStroke(new BasicStroke(3));g.drawOval(x-20,y-13,40,26);g.drawLine(x-24,y,x+24,y);g.drawLine(x+13,y-28,x,y);}
+    }
+    void basketball(Graphics2D graphics,double x,double y,double rotation){
+        Graphics2D g=(Graphics2D)graphics.create();g.translate(x,y);g.rotate(rotation);
         if(ball!=null){g.drawImage(ball,-15,-15,30,30,null);}else{g.setColor(new Color(221,123,33));g.fillOval(-14,-14,28,28);g.setColor(new Color(72,42,23));g.drawOval(-14,-14,28,28);g.drawLine(-14,0,14,0);g.drawArc(-7,-14,14,28,-90,180);}g.dispose();
     }
     boolean effect(Graphics2D graphics,VisualEffect effect,double x,double baseline,boolean death){

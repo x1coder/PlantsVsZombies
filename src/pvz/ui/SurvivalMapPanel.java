@@ -15,10 +15,14 @@ final class SurvivalMapPanel extends JPanel {
     private final transient BufferedImage garden;
 
     SurvivalMapPanel(GameAssets assets, Runnable onLawn, Runnable onPool, Runnable onBack) {
+        this(preview(assets,false),preview(assets,true),onLawn,onPool,onBack);
+    }
+
+    SurvivalMapPanel(BufferedImage lawnImage, BufferedImage poolImage, Runnable onLawn, Runnable onPool, Runnable onBack) {
         setLayout(null);
-        garden = preview(assets,false);
+        garden = lawnImage;
         lawn = new MapCard("白天草坪","5 条草地路线",pvz.model.GameModel.SURVIVAL_ROUNDS,garden,onLawn);
-        pool = new MapCard("白天泳池","4 条草地路线 · 2 条水路",pvz.model.GameModel.POOL_SURVIVAL_ROUNDS,preview(assets,true),onPool);
+        pool = new MapCard("白天泳池","4 条草地路线 · 2 条水路",pvz.model.GameModel.POOL_SURVIVAL_ROUNDS,poolImage,onPool);
         back.setFont(new Font("Microsoft YaHei",Font.BOLD,17));
         add(lawn);add(pool);add(back);
         back.addActionListener(e -> onBack.run());
@@ -54,7 +58,7 @@ final class SurvivalMapPanel extends JPanel {
         g.dispose();
     }
 
-    private static BufferedImage preview(GameAssets assets, boolean pool) {
+    static BufferedImage preview(GameAssets assets, boolean pool) {
         var image = new BufferedImage(448,262,BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         quality(g);

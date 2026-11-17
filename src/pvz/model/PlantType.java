@@ -22,7 +22,12 @@ public enum PlantType {
     IMITATER("变身茄子",0,7.5),
     UMBRELLA_LEAF("叶子保护伞",UmbrellaLeaf.COST,UmbrellaLeaf.COOLDOWN),
     SQUASH("窝瓜",Squash.COST,Squash.COOLDOWN),
-    TALL_NUT("高坚果",TallNut.COST,TallNut.COOLDOWN);
+    TALL_NUT("高坚果",TallNut.COST,TallNut.COOLDOWN),
+    DOOM_SHROOM("毁灭菇",DoomShroom.COST,DoomShroom.COOLDOWN),
+    JALAPENO("火爆辣椒",Jalapeno.COST,Jalapeno.COOLDOWN),
+    FLOWER_POT("花盆",25,7.5),
+    MAGNET_SHROOM("磁力菇",100,7.5),
+    CABBAGE_PULT("卷心菜投手",CabbagePult.COST,CabbagePult.COOLDOWN);
 
     private final String name;
     private final int cost;
@@ -37,7 +42,7 @@ public enum PlantType {
     public int getCost() { return cost; }
     public double getCooldown() { return cooldown; }
     public boolean canBeImitated(){return this!=IMITATER && upgradeBase()==null;}
-    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM;}
+    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM || this==DOOM_SHROOM || this==MAGNET_SHROOM;}
     public PlantType upgradeBase(){return switch(this){
         case CATTAIL -> LILY_PAD;
         case GATLING_PEA -> REPEATER;
@@ -75,8 +80,13 @@ public enum PlantType {
             case COFFEE_BEAN -> new CoffeeBean(row,col);
             case GRAVE_BUSTER -> new GraveBuster(row,col);
             case ICE_SHROOM -> new IceShroom(row,col);
+            case DOOM_SHROOM -> new DoomShroom(row,col);
+            case JALAPENO -> new Jalapeno(row,col);
             case PUMPKIN -> new Pumpkin(row,col);
             case LILY_PAD -> new LilyPad(row,col);
+            case FLOWER_POT -> new FlowerPot(row,col);
+            case MAGNET_SHROOM -> new MagnetShroom(row,col);
+            case CABBAGE_PULT -> new CabbagePult(row,col);
         };
     }
 }

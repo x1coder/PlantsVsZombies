@@ -8,8 +8,8 @@ public final class GameConfig {
     public static final int CELL_WIDTH = 94;
     public static final int CELL_HEIGHT = 82;
     public static final int LAWN_WIDTH = COLS * CELL_WIDTH;
-    // 僵尸的身体中心越过这两条线后，救生圈才在水面内。
-    public static final int POOL_ENTRY_X = LAWN_WIDTH - 34;
+    // 水面右沿略过逻辑草坪的右边。入水从池沿开始，留出最右格的正常啃咬距离。
+    public static final int POOL_ENTRY_X = LAWN_WIDTH + 8;
     public static final int POOL_EXIT_X = 18;
     public static final int LAWN_HEIGHT = ROWS * CELL_HEIGHT;
     public static final int INITIAL_SUN = 300;

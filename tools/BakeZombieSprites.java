@@ -38,6 +38,27 @@ public final class BakeZombieSprites {
         body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
     }
     public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--column-pot")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeFlowerPot(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--column-magnet")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeMagnet(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--column-jack")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeEmptyJack(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--bowling")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeBowling(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--menu-opening")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeMenuOpening(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--title")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeTitle(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--jalapeno")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeJalapeno(Path.of(args[2]));return;
+        }
         if(args.length==4 && args[0].equals("--tall-zombie")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeTallZombie(Path.of(args[2]));return;
         }
@@ -150,11 +171,25 @@ public final class BakeZombieSprites {
                             }
                         }
                         if(type.equals("catapult") && action.equals("shoot") && i==17 && damage==0){
-                            for(Track tr:rig){if(tr.name.equalsIgnoreCase("Zombie_catapult_pole")){Pose p=at(tr,frame);BufferedImage image=images.get(p.image);if(image!=null){var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*.5,5),null);metadata.setProperty("catapult.launch.x",""+((point.getX()-bounds.getCenterX())*scale));metadata.setProperty("catapult.launch.y",""+((point.getY()-bounds.getMaxY())*scale));}}}
+                            for(Track tr:rig){
+                                if(!tr.name.equalsIgnoreCase("Zombie_catapult_pole")){continue;}
+                                Pose p=at(tr,frame);
+                                BufferedImage image=images.get(p.image);
+                                if(image!=null){
+                                    // 投掷瞬间，球心在篮筐上沿，使用同一帧的部件变换计算。
+                                    var rim=new java.awt.geom.Point2D.Double(image.getWidth()*.84,image.getHeight()*.31);
+                                    var point=p.matrix().transform(rim,null);
+                                    metadata.setProperty("catapult.launch.x",""+((point.getX()-bounds.getCenterX())*scale));
+                                    metadata.setProperty("catapult.launch.y",""+((point.getY()-bounds.getMaxY())*scale));
+                                }
+                            }
                         }g.dispose();
                     }canvas.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
                     metadata.setProperty(name+".frames","32");metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
                     if(type.equals("bungee")){
+                        if(action.equals("grab") || action.equals("raise")){
+                            bakeBungeeGrabLayers(name,rig,range,bounds,w,h,ax,ay,scale);
+                        }
                         // 原版蹦极烧焦时冻结自己的姿态，不替换成普通僵尸的灰烬骨架。
                         BufferedImage charred=new BufferedImage(atlas.getWidth(),atlas.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);int[] pixels=atlas.getRGB(0,0,atlas.getWidth(),atlas.getHeight(),null,0,atlas.getWidth());
                         for(int pixel=0;pixel<pixels.length;pixel++){int p=pixels[pixel],gray=4+(int)(((p>>16&255)*.3+(p>>8&255)*.6+(p&255)*.1)*.12);pixels[pixel]=(p&0xff000000)|gray<<16|gray<<8|gray;}
@@ -170,6 +205,35 @@ public final class BakeZombieSprites {
         for(String property:new String[]{"frames","width","height","anchorX","anchorY"}){metadata.setProperty("catapult-death."+property,""+switch(property){case "frames"->32;case "width"->w;case "height"->h;case "anchorX"->ax;default->ay;});}
         for(String[] copy:new String[][]{{"BungeeTarget.png","target.png"},{"BungeeCord.png","cord.png"},{"Zombie_catapult_basketball.png","basketball.png"}}){Files.copy(extra.resolve(copy[0]),output.resolve(copy[1]),StandardCopyOption.REPLACE_EXISTING);}
         try(var out=Files.newOutputStream(output.resolve("roof-threats.properties"))){metadata.store(out,"Original native roof actors, at fixed world scale");}
+    }
+    private void bakeBungeeGrabLayers(String name,List<Track> rig,int[] range,java.awt.geom.Rectangle2D bounds,
+                                      int width,int height,int anchorX,int anchorY,double scale)throws Exception{
+        for(boolean front:new boolean[]{false,true}){
+            String layer=name+(front?"-hands":"-body");
+            var atlas=new BufferedImage(width*8,height*4,BufferedImage.TYPE_INT_ARGB_PRE);
+            var g=atlas.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            var frameArtwork=rig.stream().filter(track->isBungeeFrontArm(track.name())==front).toList();
+            for(int i=0;i<32;i++){
+                var tile=(Graphics2D)g.create(i%8*width,i/8*height,width,height);
+                tile.translate(anchorX,anchorY);
+                tile.scale(scale,scale);
+                tile.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                double frame=range[0]+(range[1]-range[0])*i/31.0;
+                for(Track track:frameArtwork){draw(tile,at(track,frame),null);}
+                tile.dispose();
+            }
+            g.dispose();
+            ImageIO.write(atlas,"png",output.resolve(layer+".png").toFile());
+            for(String key:new String[]{"frames","width","height","anchorX","anchorY"}){
+                metadata.setProperty(layer+"."+key,metadata.getProperty(name+"."+key));
+            }
+        }
+    }
+    private static boolean isBungeeFrontArm(String track){
+        String name=track.toLowerCase(Locale.ROOT);
+        return (name.startsWith("zombie_bungi_rightarm_") || name.startsWith("zombie_bungi_leftarm_"))
+                && (name.endsWith("lower2") || name.endsWith("hand2"));
     }
     private void bakePoolDefense(Path extra)throws Exception{
         loadParts(extra);
@@ -221,10 +285,148 @@ public final class BakeZombieSprites {
         loadParts(extra);tallNutRig=read(extra.resolve("Tallnut.reanim"));
         for(int stage=0;stage<3;stage++){
             for(boolean eat:new boolean[]{false,true}){String name="tallnut"+stage+(eat?"-eat":"-walk");sheet(name,6,false,stage,eat,"");nightMeta(name,eat?EAT:WALK,W,H+56,107,211);}
-            stageFrame=0;String name="tallnut"+stage+"-idle";sheet(name,6,false,stage,false,"");nightMeta(name,WALK,W,H+56,107,211);stageFrame=Double.NaN;
+            nutIdle("tallnut"+stage+"-idle",6,stage);
         }
+        bakeNutShells("tallnut",6);
+        stageFrame=markerRange(body,"idle")[0];
         ImageIO.write(render(6,false,0,false,.2,""),"png",output.resolve("portrait.png").toFile());
+        stageFrame=Double.NaN;
         try(var out=Files.newOutputStream(output.resolve("tall-zombie.properties"))){metadata.store(out,"Tall-nut head attached to intact native zombie torso, 3 damage stages");}
+    }
+
+    private void bakeTitle(Path extra)throws Exception {
+        loadParts(extra);
+        loadParts(Path.of("tools/reward-reference"));
+        Files.copy(extra.resolve("titlescreen.png"),output.resolve("background.png"),StandardCopyOption.REPLACE_EXISTING);
+        for(String part:List.of("LoadBar_dirt.png","LoadBar_grass.png","SodRollCap.png")){
+            Files.copy(extra.resolve(part),output.resolve(part),StandardCopyOption.REPLACE_EXISTING);
+        }
+        ImageIO.write(readMasked(extra,"PvZ_Logo"),"png",output.resolve("logo.png").toFile());
+        for(String kind:List.of("sprout","zombie")){
+            String file=kind.equals("sprout")?"LoadBar_sprout.reanim":"LoadBar_Zombiehead.reanim";
+            List<Track> rig=read(extra.resolve(file));
+            int[] range=markerRange(rig,kind);
+            BufferedImage atlas=new BufferedImage(120*6,104*3,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=atlas.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(int i=0;i<18;i++){
+                Graphics2D frame=(Graphics2D)g.create();
+                frame.translate(i%6*120+60,i/6*104+48);
+                double pose=range[0]+(range[1]-range[0])*i/17.0;
+                for(Track track:rig){draw(frame,at(track,pose),null);}
+                frame.dispose();
+            }
+            g.dispose();
+            ImageIO.write(atlas,"png",output.resolve(kind+".png").toFile());
+        }
+    }
+    private static BufferedImage readMasked(Path source,String name)throws Exception {
+        BufferedImage rgb=ImageIO.read(source.resolve(name+".jpg").toFile());
+        BufferedImage mask=ImageIO.read(source.resolve(name+"_.png").toFile());
+        BufferedImage result=new BufferedImage(rgb.getWidth(),rgb.getHeight(),BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<result.getHeight();y++){
+            for(int x=0;x<result.getWidth();x++){
+                int alpha=mask.getRaster().getSample(x,y,0);
+                result.setRGB(x,y,(alpha<<24)|(rgb.getRGB(x,y)&0xffffff));
+            }
+        }
+        return result;
+    }
+    private void bakeBowling(Path extra)throws Exception {
+        loadParts(extra);
+        List<Track> rig=read(extra.resolve("Wallnut.reanim"));
+        Track ground=track(rig,"_ground"), face=track(rig,"anim_face");
+        int first=0;
+        while(ground.poses.get(first).show<0){first++;}
+        int last=ground.poses.size()-1,count=48,columns=8,width=108,height=108;
+        for(boolean red:new boolean[]{false,true}){
+            BufferedImage atlas=new BufferedImage(width*columns,height*((count+columns-1)/columns),BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D canvas=atlas.createGraphics();
+            canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(int i=0;i<count;i++){
+                Graphics2D g=(Graphics2D)canvas.create();
+                g.translate(i%columns*width,i/columns*height);
+                g.clipRect(0,0,width,height);
+                g.translate(12,14);
+                draw(g,at(face,first+(last-first)*i/(double)count),null);
+                g.dispose();
+            }
+            canvas.dispose();
+            if(red){
+                int w=atlas.getWidth(),h=atlas.getHeight();
+                int[] data=atlas.getRGB(0,0,w,h,null,0,w);
+                for(int i=0;i<data.length;i++){
+                    int p=data[i];data[i]=(p&0xffff0000)|((p>>>8&255)*64/255<<8)|(p&255)*64/255;
+                }
+                atlas.setRGB(0,0,w,h,data,0,w);
+            }
+            ImageIO.write(atlas,"png",output.resolve(red?"roll-red.png":"roll.png").toFile());
+        }
+    }
+    private void bakeMenuOpening(Path extra)throws Exception {
+        loadParts(extra);
+        for(String name:List.of("Center","Left","Right")){
+            ImageIO.write(readMasked(extra,"SelectorScreen_BG_"+name),"png",output.resolve(name.toLowerCase(Locale.ROOT)+".png").toFile());
+        }
+        Files.copy(extra.resolve("SelectorScreen_BG.jpg"),output.resolve("sky.jpg"),StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(extra.resolve("SelectorScreen_Cloud2.png"),output.resolve("cloud.png"),StandardCopyOption.REPLACE_EXISTING);
+        List<Track> rig=read(extra.resolve("Zombie_hand.reanim"));
+        int frames=rig.get(0).poses.size(),width=340,height=375,columns=6;
+        BufferedImage atlas=new BufferedImage(width*columns,height*((frames+columns-1)/columns),BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D canvas=atlas.createGraphics();
+        canvas.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        for(int i=0;i<frames;i++){
+            Graphics2D g=(Graphics2D)canvas.create();
+            g.translate(i%columns*width,i/columns*height);
+            g.clipRect(0,0,width,height);
+            // 原版用 (-70,10) 放置手臂，在 y=560 处由前景泥土遮挡。小石块可越过地表。
+            g.translate(-235,-225);
+            for(Track track:rig){
+                Graphics2D part=(Graphics2D)g.create();
+                if(!track.name.toLowerCase(Locale.ROOT).startsWith("rock")){part.clipRect(235,225,width,325);}
+                draw(part,at(track,i),null);
+                part.dispose();
+            }
+            g.dispose();
+        }
+        canvas.dispose();
+        System.out.println("Menu hand frames: "+frames);
+        ImageIO.write(atlas,"png",output.resolve("hand.png").toFile());
+    }
+    private void bakeJalapeno(Path extra)throws Exception {
+        loadParts(extra);
+        List<Track> pepper=read(extra.resolve("Jalapeno.reanim"));
+        for(String action:List.of("idle","explode")){
+            int[] range=markerRange(pepper,action);
+            int frames=range[1]-range[0]+1;
+            BufferedImage atlas=new BufferedImage(112*frames,116,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<frames;i++){
+                Graphics2D cell=(Graphics2D)g.create();
+                cell.translate(i*112,0);
+                cell.clipRect(0,0,112,116);
+                // 保留原动画的落地基准，避免蓄力膨胀时整株漂移。
+                for(Track part:pepper){draw(cell,at(part,range[0]+i),null);}
+                cell.dispose();
+            }
+            g.dispose();
+            ImageIO.write(atlas,"png",output.resolve(action+".png").toFile());
+            if(action.equals("idle")){
+                ImageIO.write(atlas.getSubimage(0,0,112,116),"png",output.resolve("portrait.png").toFile());
+            }
+        }
+        Track fire=track(read(extra.resolve("fire.reanim")),"Layer 1");
+        BufferedImage atlas=new BufferedImage(104*12,152,BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g=atlas.createGraphics();
+        for(int i=0;i<12;i++){
+            Graphics2D cell=(Graphics2D)g.create();
+            cell.translate(i*104+52,48);
+            cell.clipRect(-52,-48,104,152);
+            draw(cell,at(fire,i),null);
+            cell.dispose();
+        }
+        g.dispose();
+        ImageIO.write(atlas,"png",output.resolve("fire.png").toFile());
     }
     private void bakeImitater(Path extra)throws Exception{
         loadParts(extra);List<Track> rig=read(extra.resolve("Imitater.reanim"));
@@ -550,10 +752,36 @@ public final class BakeZombieSprites {
         for(int stage=0;stage<3;stage++){for(boolean eat:new boolean[]{false,true}){
             String name="nut"+stage+(eat?"-eat":"-walk");sheet(name,5,false,stage,eat,"");nightMeta(name,eat?EAT:WALK,W,H,107,155);
         }
-            stageFrame=0;String name="nut"+stage+"-idle";sheet(name,5,false,stage,false,"");nightMeta(name,WALK,W,H,107,155);stageFrame=Double.NaN;
+            nutIdle("nut"+stage+"-idle",5,stage);
         }
+        bakeNutShells("nut",5);
+        stageFrame=markerRange(body,"idle")[0];
         ImageIO.write(render(5,false,0,false,.2,""),"png",output.resolve("nut-portrait.png").toFile());
+        stageFrame=Double.NaN;
         try(var out=Files.newBufferedWriter(output.resolve("night.properties"))){metadata.store(out,"Native sun-shroom and wall-nut-head plant zombie");}
+    }
+    private void nutIdle(String name,int kind,int stage)throws Exception{
+        int height=kind==6?H+56:H;
+        BufferedImage atlas=new BufferedImage(W*COLS,height*(WALK/COLS),BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g=atlas.createGraphics();
+        int[] range=markerRange(body,"idle");
+        for(int i=0;i<WALK;i++){
+            double phase=i/(double)WALK;
+            stageFrame=range[0]+(range[1]-range[0])*phase;
+            g.drawImage(render(kind,false,stage,false,phase,""),i%COLS*W,i/COLS*height,null);
+        }
+        stageFrame=Double.NaN;
+        g.dispose();
+        ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+        nightMeta(name,WALK,W,height,107,height-5);
+    }
+    private void bakeNutShells(String name,int kind)throws Exception{
+        for(boolean eating:new boolean[]{false,true}){
+            String key=name+"-drop-"+(eating?"eat":"walk");
+            sheet(key,kind,false,2,eating,"nut-head");
+            int height=kind==6?H+56:H;
+            nightMeta(key,eating?EAT:WALK,W,height,107,height-5);
+        }
     }
     private void nightMeta(String name,int frames,int w,int h,int ax,int ay){metadata.setProperty(name+".frames",""+frames);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);}
     private void bakeGarden(Path extra)throws Exception{
@@ -586,6 +814,77 @@ public final class BakeZombieSprites {
         }g.dispose();ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+w);metadata.setProperty(name+".height",""+h);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
         if(!lost && !arm && action.equals(plant?"idle":"walk")){ImageIO.write(atlas.getSubimage(0,0,w,h),"png",output.resolve(type+"-portrait.png").toFile());}
         System.out.println(name+" native range "+range[0]+".."+range[1]);
+    }
+    private void bakeFlowerPot(Path extra)throws Exception{
+        loadParts(extra);
+        List<Track> rig=read(extra.resolve("Pot.reanim"));
+        int[] range=markerRange(rig,"idle");
+        List<Track> bowl=rig.stream().filter(tr->tr.name.equals("Pot_top") || tr.name.equals("Pot_bottom")).toList();
+        var bounds=heavyBounds(bowl,range[0],"flower pot");
+        int count=range[1]-range[0]+1,size=96,anchorX=48,anchorY=80;
+        double scale=68/bounds.getWidth();
+        var atlas=new BufferedImage(size*8,size*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D graphics=atlas.createGraphics();
+        for(int i=0;i<count;i++){
+            Graphics2D frame=(Graphics2D)graphics.create();
+            frame.translate(i%8*size,i/8*size);frame.clipRect(0,0,size,size);
+            frame.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            frame.translate(anchorX,anchorY);frame.scale(scale,scale);
+            frame.translate(-bounds.getCenterX(),-bounds.getMaxY());
+            for(Track part:rig){draw(frame,at(part,range[0]+i),null);}
+            frame.dispose();
+        }
+        graphics.dispose();
+        ImageIO.write(atlas,"png",output.resolve("pot-idle.png").toFile());
+        nightMeta("pot-idle",count,size,size,anchorX,anchorY);
+        try(var writer=Files.newBufferedWriter(output.resolve("pot.properties"))){metadata.store(writer,"Original flower pot idle track, fixed roof anchor");}
+    }
+    private void bakeMagnet(Path extra)throws Exception{
+        loadParts(extra);
+        List<Track> rig=read(extra.resolve("Magnetshroom.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"magnet");
+        double scale=68/bounds.getHeight();
+        int size=112,anchorX=56,anchorY=96;
+        for(String action:new String[]{"idle","sleep","shooting","nonactive_idle2"}){
+            int[] range=markerRange(rig,action);
+            int count=range[1]-range[0]+1;
+            var atlas=new BufferedImage(size*8,size*((count+7)/8),BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=atlas.createGraphics();
+            for(int i=0;i<count;i++){
+                Graphics2D cell=(Graphics2D)g.create();
+                cell.translate(i%8*size,i/8*size);cell.clipRect(0,0,size,size);
+                cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                cell.translate(anchorX,anchorY);cell.scale(scale,scale);
+                cell.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                for(Track component:rig){draw(cell,at(component,range[0]+i),null);}
+                cell.dispose();
+            }
+            g.dispose();
+            String name="magnet-"+action;
+            ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());
+            if(action.equals("idle")){
+                ImageIO.write(atlas.getSubimage(0,0,size,size),"png",output.resolve("magnet-portrait.png").toFile());
+            }
+            nightMeta(name,count,size,size,anchorX,anchorY);
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("magnet.properties"))){metadata.store(writer,"Native Magnet-shroom body and action tracks");}
+    }
+    private void bakeEmptyJack(Path extra)throws Exception{
+        loadParts(Path.of("tools/stage-reference"));loadParts(extra);
+        List<Track> rig=read(extra.resolve("Zombie_jackbox.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"jack");
+        var empty=rig.stream().filter(t->{
+            String name=t.name.toLowerCase(Locale.ROOT);
+            return !name.startsWith("zombie_jackbox_box") && !name.startsWith("zombie_jackbox_handle");
+        }).toList();
+        double scale=118/bounds.getHeight();
+        for(String action:new String[]{"walk","eat","death"}){
+            for(boolean lost:new boolean[]{false,true}){
+                if(lost && action.equals("death")){continue;}
+                heavySheet(empty,"jack-empty-"+action+(lost?"-lost":""),action,"jack",
+                        0,false,lost,scale,bounds.getCenterX(),bounds.getMaxY());
+            }
+        }
     }
     private void bakeFifteen(Path extra)throws Exception{
         loadParts(Path.of("tools/stage-reference"));loadParts(extra);
@@ -1094,6 +1393,7 @@ public final class BakeZombieSprites {
         double frame=Double.isNaN(stageFrame)?(eating?138:44)+phase*(eating?39:46):stageFrame;
         for(Track tr:body) {
             String n=tr.name;
+            if(part.equals("nut-head") && !n.equals("Zombie_body")){continue;}
             if((kind==5 || kind==6) && (n.startsWith("anim_head") || n.equals("anim_hair") || n.contains("tongue") || n.contains("jaw") || n.contains("tie"))){continue;}
             if(part.equals("arm")&&!n.equals("Zombie_outerarm_lower")&&!n.equals("Zombie_outerarm_hand"))continue;
             if(part.equals("cone")&&!n.equals("anim_cone"))continue;
@@ -1111,10 +1411,16 @@ public final class BakeZombieSprites {
             String override=n.equals("Zombie_outerarm_upper")&&lost?"ZOMBIE_OUTERARM_UPPER2"
                     :n.equals("anim_cone")?"ZOMBIE_CONE"+(stage+1):n.equals("anim_bucket")&&kind==3?"ZOMBIE_BUCKET"+(stage+1)
                     :n.equals("anim_screendoor")&&kind==4?"ZOMBIE_SCREENDOOR"+(stage+1):null;
-            draw(g,at(tr,frame),override);
+            if(!part.equals("nut-head")){draw(g,at(tr,frame),override);}
             if((kind==5 || kind==6) && n.equals("Zombie_body")){
-                // 课程项目的身体画布原点与引擎附件原点不同，向上校准到颈部，避免坚果落在胸前。
-                Graphics2D head=(Graphics2D)g.create();head.transform(at(tr,frame).matrix());head.translate(52,kind==6?-27:-43);head.rotate(kind==6?.2:.12);head.scale(kind==6?-.8:-1,kind==6?.8:1);
+                // 附件坐标相对于身体第 0 帧。消去基准矩阵后，头部随每帧的肩颈一起转动。
+                Graphics2D head=(Graphics2D)g.create();
+                head.transform(at(tr,frame).matrix());
+                head.transform(at(tr,0).matrix().createInverse());
+                // 原版附件基准，另将头的底沿向肩膀收拢以贴合本图集的身体原点。
+                head.translate(kind==6?42:54,kind==6?-3:-5);
+                head.rotate(-.2);
+                head.scale(-.8,.8);
                 List<Track> headRig=kind==6?tallNutRig:nutRig;
                 int[] idle=markerRange(headRig,"idle");double f=idle[0]+(idle[1]-idle[0])*phase;
                 for(Track nt:headRig){if(nt.name.contains("blink")){continue;}Pose p=at(nt,f);String damaged=stage<=0?null:kind==6 && p.image.equals("TALLNUT_BODY")?"TALLNUT_CRACKED"+stage:kind==5 && nt.name.equals("anim_face")?"WALLNUT_CRACKED"+stage:null;draw(head,p,damaged);}head.dispose();

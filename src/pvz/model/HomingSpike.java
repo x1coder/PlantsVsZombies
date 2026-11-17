@@ -5,15 +5,25 @@ public final class HomingSpike implements java.io.Serializable {
     private static final long serialVersionUID=1L;
     private Zombie target;
     private double x,y,vx=100,vy=-160,age;
+    private double launchDrawOffsetX, launchDrawOffsetY;
     private boolean finished;
     HomingSpike(Cattail plant,Zombie target,GameModel game){
         this.target=target;
         ActorGeometry.Offset tip=ActorGeometry.cattailLaunch();
-        x=plant.getX()+tip.x()*ActorGeometry.PLANT_SCALE*ActorGeometry.plantSize(PlantType.CATTAIL);
-        y=(plant.getRow()+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(PlantType.CATTAIL,plant.getRow(),plant.getCol())+35+tip.y()*ActorGeometry.PLANT_SCALE*ActorGeometry.plantSize(PlantType.CATTAIL);
+        int row = plant.getRow(), col = plant.getCol();
+        double scale = ActorGeometry.PLANT_SCALE * ActorGeometry.plantSize(PlantType.CATTAIL);
+        // 追踪速度和命中沿用原战斗坐标，尾刺离开动画时才用校准后的显示位置。
+        int collisionOffsetY = -16 + (int)Math.round(1.5 * Math.sin(Math.PI
+                * (game.getElapsed() + game.getVictoryAmbientTime() + row + col * .25)));
+        x = plant.getX() + tip.x() * scale;
+        y = (row + .5) * GameConfig.CELL_HEIGHT + collisionOffsetY + 35 + tip.y() * scale;
+        launchDrawOffsetX = game.plantVisualX(PlantType.CATTAIL, col) - plant.getX();
+        launchDrawOffsetY = game.plantVisualOffset(PlantType.CATTAIL, row, col) - collisionOffsetY;
     }
     public double getX(){return x;}
     public double getY(){return y;}
+    public double getDrawX() { return x + launchDrawOffsetX * Math.max(0, 1 - age / .15); }
+    public double getDrawY() { return y + launchDrawOffsetY * Math.max(0, 1 - age / .15); }
     public double getAngle(){return Math.atan2(vy,vx);}
     public Zombie getTarget(){return target;}
     public boolean isFinished(){return finished;}
@@ -21,10 +31,11 @@ public final class HomingSpike implements java.io.Serializable {
         age+=seconds;if(age>4){finished=true;return;}
         if(target==null || !target.isAlive() || target.isUnderground()){target=game.findSpikeTarget(x,y);}
         if(target!=null){
-            ActorGeometry.Offset head=ActorGeometry.head(target);
-            double tx=target.getX()+head.x()*ActorGeometry.ZOMBIE_SCALE;
+            ActorGeometry.Offset head=ActorGeometry.unscaledHead(target);
+            double scale = ActorGeometry.aimScale(target) * ActorGeometry.ZOMBIE_SCALE;
+            double tx=target.getX()+head.x()*scale;
             double depth=target.getWaterDepth(game.isSwimming(target));
-            double ty=(target.getRow()+.5)*GameConfig.CELL_HEIGHT+40+(head.y()+(ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.zombieSize(target))*ActorGeometry.ZOMBIE_SCALE;
+            double ty=(target.getRow()+.5)*GameConfig.CELL_HEIGHT+40+(head.y()+ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*scale;
             double dx=tx-x,dy=ty-y,distance=Math.hypot(dx,dy),speed=Math.min(560,180+age*420);
             if(distance<Math.max(14,speed*seconds)){
                 if(target instanceof BalloonZombie balloon && balloon.hasBalloon()){balloon.pop(game);}

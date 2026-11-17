@@ -12,6 +12,7 @@ public final class BucketheadZombie extends Zombie {
     }
     @Override public String getName() { return armor > 0 ? "铁桶僵尸" : "普通僵尸"; }
     public double getArmor() { return armor; }
+    void stripBucket() { armor=0;bucketDropped=true; }
 
     /** 累计承受350、700伤害换受损图；1100伤害后铁桶脱落。 */
     public int getBucketStage() { return armor <= 0 ? 3 : armor > 750 ? 0 : armor > 400 ? 1 : 2; }
@@ -20,6 +21,10 @@ public final class BucketheadZombie extends Zombie {
     public boolean consumeBucketDrop() {
         if (armor <= 0 && !bucketDropped) { bucketDropped = true;return true; }
         return false;
+    }
+    @Override void hitByBowlingNut(){
+        if(armor>0){armor=Math.max(0,armor-900);}
+        else{super.hitByBowlingNut();}
     }
 
     /** 多态：调用者只调用takeDamage，不用自行区分铁桶和普通僵尸。 */

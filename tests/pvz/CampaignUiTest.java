@@ -8,7 +8,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import pvz.model.*;
 import pvz.ui.*;
-/** 使用实际按钮完成六关、五次新植物领奖、预览暂停和六种植物点击种植。 */
+/** 在实际窗口检查冒险预览、重开、卡片种植、领奖和自由选关。 */
 public final class CampaignUiTest {
     private CampaignUiTest() { }
     public static void main(String[] args) throws Exception {
@@ -16,7 +16,7 @@ public final class CampaignUiTest {
         AtomicReference<GameFrame> ref = new AtomicReference<>();
         try {
             SwingUtilities.invokeAndWait(() -> { GameFrame frame = new GameFrame();ref.set(frame);frame.setVisible(true);
-                try{GameModel initial=model(frame);var seeds=GameModel.class.getDeclaredField("encounterSeeds");seeds.setAccessible(true);seeds.set(initial,new java.util.Random(42L));initial.reset();}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
+                try{GameModel initial=model(frame);var seeds=GameModel.class.getDeclaredField("encounterSeeds");seeds.setAccessible(true);seeds.set(initial,new java.util.Random(42L));var graves=GameModel.class.getDeclaredField("graveLayoutSeed");graves.setAccessible(true);graves.setLong(initial,42L);initial.reset();}catch(ReflectiveOperationException e){throw new IllegalStateException(e);}
                 button(frame,"通关后选关").doClick(0);check(model(frame).getLevel()==LevelConfig.FIRST && model(frame).getState()==GameState.READY,"首次点选关不能跳关");
                 button(frame, "冒险模式").doClick(0); });
             for (LevelConfig level : LevelConfig.values()) {
@@ -72,6 +72,11 @@ public final class CampaignUiTest {
                         click(panel,GamePanel.lawnViewX(235),GamePanel.lawnViewY(205));
                         check(game.getPlant(2,2) instanceof Repeater,"第八张卡片实际种下双发射手");
                     }
+                    if (level == LevelConfig.FOURTEENTH) {
+                        click(panel, GamePanel.CARD_X + 7 * GamePanel.CARD_SPACING + 25, GamePanel.CARD_Y + 30);
+                        click(panel, GamePanel.lawnViewX(3.5 * GameConfig.CELL_WIDTH), GamePanel.lawnViewY(205));
+                        check(game.getPlant(2, 3) instanceof DoomShroom, "第八张卡片实际种下毁灭菇");
+                    }
                     save(frame, "campaign-ui-level-" + level.getNumber() + ".png");
                     // 高级卡的鼠标检查先花掉150/200阳光；重开后再从相同经济起点验证正常通关策略。
                     if (level == LevelConfig.THIRD || level.getNumber()>=7) {
@@ -86,7 +91,7 @@ public final class CampaignUiTest {
                     click(panel, packet.x + packet.width / 2, packet.y + packet.height / 2);
                     check(!game.isRewardPacketVisible(), "实际点击掉落奖励触发过场");
                 });
-                String action = level == LevelConfig.FIRST ? "进入第二关" : level == LevelConfig.SECOND ? "进入第三关"
+                String action = level == LevelConfig.THIRTEENTH ? "进入 2-6 · 夜间" : level == LevelConfig.FIRST ? "进入第二关" : level == LevelConfig.SECOND ? "进入第三关"
                         : level == LevelConfig.THIRD ? "进入第四关" : level==LevelConfig.FOURTH?"进入第五关":level==LevelConfig.FIFTH?"进入第六关":level==LevelConfig.SIXTH?"进入第七关":level==LevelConfig.SEVENTH?"进入第八关":level==LevelConfig.EIGHTH?"进入 2-1 · 夜间":level==LevelConfig.NINTH?"进入 2-2 · 夜间":level==LevelConfig.TENTH?"进入 2-3 · 夜间":level==LevelConfig.ELEVENTH?"进入 2-4 · 夜间":level==LevelConfig.TWELFTH?"进入 2-5 · 夜间":"重新冒险";
                 awaitButton(ref.get(), action);
                 SwingUtilities.invokeAndWait(() -> {
@@ -105,7 +110,7 @@ public final class CampaignUiTest {
                 });
                 button(frame,"选择关卡").doClick(0);
                 check(model(frame).getLevel()==LevelConfig.FIRST && model(frame).getState()==GameState.PAUSED,"取消选关保留当前进度");
-                for(LevelConfig chosen:new LevelConfig[]{LevelConfig.SEVENTH,LevelConfig.EIGHTH,LevelConfig.SECOND,LevelConfig.THIRTEENTH}){
+                for(LevelConfig chosen:new LevelConfig[]{LevelConfig.SEVENTH,LevelConfig.EIGHTH,LevelConfig.SECOND,LevelConfig.THIRTEENTH,LevelConfig.FOURTEENTH}){
                     SwingUtilities.invokeLater(()->button(selectionDialog(),"关卡 "+chosen.getName()).doClick(0));
                     button(frame,"选择关卡").doClick(0);
                     check(model(frame).getLevel()==chosen && model(frame).getState()==GameState.INTRO,"选择关卡后进入对应预览");
@@ -113,7 +118,7 @@ public final class CampaignUiTest {
                     button(frame,"菜单").doClick(0);button(frame,"返回菜单").doClick(0);
                 }
             });
-            System.out.println("PASS: real thirteen-level UI, twelve reward pages, first-run lock, selection cancel, replay levels 7/8/2/2-5");
+            System.out.println("PASS: real fourteen-level UI, thirteen reward pages, first-run lock, selection cancel, replay levels 7/8/2/2-5/2-6");
         } finally { if (ref.get() != null) { SwingUtilities.invokeAndWait(() -> ref.get().dispose()); } }
     }
     private static JDialog selectionDialog(){for(Window window:Window.getWindows()){if(window instanceof JDialog dialog && dialog.isShowing() && "选择关卡".equals(dialog.getTitle())){return dialog;}}throw new AssertionError("选关窗口没有出现");}

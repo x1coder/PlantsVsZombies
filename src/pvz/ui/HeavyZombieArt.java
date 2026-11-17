@@ -8,6 +8,7 @@ final class HeavyZombieArt {
     private record Sheet(Sprite sprite,int x,int y){ }
     private record HeadPatch(Sprite sprite,Rectangle bounds,Shape bodyClip){ }
     private final Map<String,Sheet> states=new HashMap<>();
+    private final Map<String,Optional<Sheet>> emptyJack=new HashMap<>();
     private final Map<String,HeadPatch> redHeads=new HashMap<>();
     HeavyZombieArt(){
         if(Boolean.getBoolean("pvz.assets.disabled")){return;}
@@ -36,12 +37,22 @@ final class HeavyZombieArt {
         }catch(java.io.IOException error){System.err.println("红眼巨人头部图集不可用："+error.getMessage());}
     }
     int stateCount(){return states.size();}
+    void prepareDisarmedJack(){
+        // 磁力菇吸走盒子时直接换帧，避免在战斗线程解码整张动作图集。
+        for(String action:new String[]{"walk","walk-lost","eat","eat-lost","death"}){
+            emptyJack.computeIfAbsent("jack-empty-"+action,this::loadEmptyJack);
+        }
+    }
     boolean zombie(Graphics2D graphics,Zombie zombie,double baseline,double time,boolean idle){
         String name;double phase=idle?time/2.2:zombie.getAnimationPhase();
         if(zombie instanceof GargantuarZombie giant){
             name=idle?"garg-idle":gargName(giant.getDamageStage(),giant.getGargantuarState()==GargantuarZombie.State.SMASHING?"smash":giant.getGargantuarState()==GargantuarZombie.State.THROWING?"throw":"walk",giant.carriesImp());
             if(!idle && giant.getGargantuarState()!=GargantuarZombie.State.WALKING){phase=giant.getActionProgress();}
-        }else if(zombie instanceof JackInTheBoxZombie jack){name=idle?"jack-idle":"jack-"+(jack.isOpening()?"pop":jack.isEating()?"eat":"walk")+(jack.isArmLost()?"-lost":"");if(!idle && jack.isOpening()){phase=jack.getOpeningProgress();}}
+        }else if(zombie instanceof JackInTheBoxZombie jack){
+            name=idle?"jack-idle":(jack.hasBox()?"jack-":"jack-empty-")
+                    +(jack.isOpening()?"pop":jack.isEating()?"eat":"walk")+(jack.isArmLost()?"-lost":"");
+            if(!idle && jack.isOpening()){phase=jack.getOpeningProgress();}
+        }
         else if(zombie instanceof ImpZombie imp){name="imp-"+(!idle && imp.isAirborne()?"thrown":!idle && imp.isLanding()?"land":!idle && imp.isEating()?"eat":"walk")+(imp.isArmLost()?"-lost":"");if(!idle && imp.isAirborne()){phase=imp.getFlightProgress();baseline-=imp.getAltitude();}else if(!idle && imp.isLanding()){phase=imp.getLandProgress();}}
         else{return false;}
         return paint(graphics,name,zombie.getX(),baseline,phase,zombie.isChilled(),zombie instanceof RedEyeGargantuarZombie);
@@ -50,12 +61,16 @@ final class HeavyZombieArt {
     boolean effect(Graphics2D g,VisualEffect effect,double x,double baseline,boolean dying){
         String type=effect.getMonsterKind();if(type==null){return false;}String name;
         if(effect.getKind()==VisualEffect.Kind.CHARRED){if(!type.equals("garg")){return false;}name="garg-charred-"+(effect.wasImpCarried()?"back":"empty");}
-        else if(dying){name=type.equals("garg")?"garg-death-"+(effect.wasImpCarried()?"back":"empty"):type+"-death"+(effect.wasArmLost()?"-lost":"");}
+        else if(dying){
+            name=type.equals("garg")?"garg-death-"+(effect.wasImpCarried()?"back":"empty")
+                    :type+"-death"+(effect.wasArmLost() && !type.equals("jack-empty")?"-lost":"");
+        }
         else{name=type.equals("garg")?gargName(effect.getMonsterDamage(),effect.getMonsterAction(),effect.wasImpCarried()):type+"-"+effect.getMonsterAction()+(effect.wasArmLost()?"-lost":"");}
         return paint(g,name,x,baseline,dying?Math.min(.999999,effect.getProgress()):effect.getPosePhase(),false,effect.isRedGargantuar());
     }
     private boolean paint(Graphics2D graphics,String name,double x,double baseline,double phase,boolean chilled,boolean red){
-        Sheet sheet=states.get(name);if(sheet==null){return false;}
+        Sheet sheet=name.startsWith("jack-empty-")?emptyJack.computeIfAbsent(name,this::loadEmptyJack).orElse(null):states.get(name);
+        if(sheet==null){return false;}
         Graphics2D g=(Graphics2D)graphics.create();g.translate(x-sheet.x,baseline-sheet.y);
         HeadPatch patch=red?redHeads.get(name):null;
         if(patch==null){sheet.sprite.drawPhase(g,phase,chilled);}
@@ -64,5 +79,14 @@ final class HeavyZombieArt {
             g.translate(patch.bounds().x,patch.bounds().y);patch.sprite().drawPhase(g,phase,chilled);
         }
         g.dispose();return true;
+    }
+    private Optional<Sheet> loadEmptyJack(String name){
+        if(Boolean.getBoolean("pvz.assets.disabled")){return Optional.empty();}
+        var url=getClass().getResource("/graphics/Column/"+name+".png");
+        if(url==null){return Optional.empty();}
+        try{
+            Sprite sprite=Sprite.loadAtlas(url,name.contains("-eat")?36:48,8,200,190);
+            return Optional.of(new Sheet(sprite,100,170));
+        }catch(java.io.IOException ex){return Optional.empty();}
     }
 }

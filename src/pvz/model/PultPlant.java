@@ -22,8 +22,11 @@ public abstract class PultPlant extends Plant {
                 if(target!=null){
                     var kind=queuedKind!=null?queuedKind:this instanceof MelonPult?LobbedProjectile.Kind.MELON:butter?LobbedProjectile.Kind.BUTTER:LobbedProjectile.Kind.KERNEL;
                     double depth=game.isWaterRow(target.getRow())?target.getWaterDepth(game.isSwimming(target)):0;
+                    BossBattle boss=game.getBossBattle();
                     game.addLobbedProjectile(new LobbedProjectile(this,target,kind,
-                            game.plantVisualOffset(getType(),getRow(),getCol()),(ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(target)));
+                            game.plantVisualX(getType(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),
+                            (ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(target),
+                            boss!=null && boss.isHeadTarget(target)));
                 }
                 fired=true;
             }if(actionAge>=ACTION_SECONDS){actionAge=-1;idleTime=0;}

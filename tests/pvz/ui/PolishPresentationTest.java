@@ -16,8 +16,9 @@ public final class PolishPresentationTest {
         SwingUtilities.invokeAndWait(() -> {
             try {
                 GameAssets assets=new GameAssets();check(assets.stageStateCount()==5,"四套待机和完整烧焦动画必须交付");
-                int[] actions=new int[6];MenuPanel menu=new MenuPanel(assets,()->actions[0]++,()->actions[2]++,
+                int[] actions=new int[7];MenuPanel menu=new MenuPanel(assets,()->actions[0]++,()->actions[2]++,
                         ()->actions[3]++,()->actions[4]++,()->actions[5]++,()->actions[1]++);
+                menu.setCreditsAction(()->actions[6]++);
                 menu.setSize(1160,680);menu.setAudioText("声音：开");menu.prepareCaches();
                 double[] paints=new double[40];BufferedImage surface=new BufferedImage(1160,680,BufferedImage.TYPE_INT_RGB);
                 for(int i=0;i<paints.length;i++){Graphics2D g=surface.createGraphics();long at=System.nanoTime();menu.paint(g);paints[i]=(System.nanoTime()-at)/1e6;g.dispose();}
@@ -34,14 +35,74 @@ public final class PolishPresentationTest {
                     item.dispatchEvent(new MouseEvent(item,MouseEvent.MOUSE_PRESSED,0,0,px,py,1,false,MouseEvent.BUTTON1));
                     item.dispatchEvent(new MouseEvent(item,MouseEvent.MOUSE_RELEASED,0,0,px,py,1,false,MouseEvent.BUTTON1));
                 }
-                check(actions[1]==4,"四块石碑都要按下即触发对应声音");
-                for(int i=2;i<6;i++){check(actions[i]==1,"图鉴、帮助、选项和退出都即时执行且不重复");}
+                check(actions[1]==5,"模式石牌和片尾按钮按下即触发对应声音");
+                for(int i=2;i<7;i++){check(actions[i]==1,"图鉴、帮助、选项、退出和片尾都即时执行且不重复");}
                 ImageIO.write(surface,"png",new File("out/native-stone-menu.png"));
+                verifyFooterFeedback(menu);
+                verifyLobbyScale(menu);
                 System.out.printf(java.util.Locale.ROOT,"PASS: cached menu median %.2f ms, p95 %.2f ms, press callback %.2f ms, no duplicate release%n",paints[20],paints[38],callback);
                 idleAndCharred(assets);sunFlight(assets);
-            } catch(java.io.IOException error){throw new IllegalStateException(error);}
+            } catch(java.io.IOException|ReflectiveOperationException error){throw new IllegalStateException(error);}
         });
     }
+
+    private static void verifyFooterFeedback(MenuPanel menu)throws ReflectiveOperationException{
+        for(Component component:menu.getComponents()){
+            JButton button=(JButton)component;
+            if(Boolean.TRUE.equals(button.getClientProperty("stoneEntry"))){continue;}
+            var hitField=button.getClass().getDeclaredField("hit");
+            hitField.setAccessible(true);
+            Shape hit=(Shape)hitField.get(button);
+            int width=button.getWidth(),height=button.getHeight();
+            int[][] states=new int[3][];
+            for(int state=0;state<states.length;state++){
+                button.getModel().setRollover(state!=0);
+                button.getModel().setPressed(state==2);
+                var frame=new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g=frame.createGraphics();
+                button.paint(g);g.dispose();
+                states[state]=frame.getRGB(0,0,width,height,null,0,width);
+            }
+            button.getModel().setPressed(false);
+            button.getModel().setRollover(false);
+            check(Arrays.equals(states[1],states[2]),"底部道具按下后不移动或产生重影");
+            int changed=0;
+            int inside=0, painted=0;
+            for(int y=1;y<height-1;y++){
+                for(int x=1;x<width-1;x++){
+                    int i=y*width+x;
+                    if(hit.contains(x+.5,y+.5)){
+                        inside++;
+                        if((states[0][i]>>>24)>0){painted++;}
+                    }
+                    if(states[0][i]==states[1][i]){continue;}
+                    changed++;
+                    check(hit.intersects(x-1,y-1,3,3),"底部道具的高亮不能照到底图："+button.getText());
+                }
+            }
+            check(changed>0,"仍能看出悬停反馈："+button.getText());
+            if(java.util.List.of("选项","帮助","退出").contains(button.getText())){
+                check(painted*2<inside,"花盆主体从背景绘制一次，按钮只覆盖名字和独立花朵："+button.getText());
+            }
+        }
+    }
+
+    private static void verifyLobbyScale(MenuPanel menu)throws java.io.IOException,ReflectiveOperationException{
+        var image=new BufferedImage(1740,1020,BufferedImage.TYPE_INT_RGB);
+        Graphics2D screen=image.createGraphics();
+        screen.scale(1.5,1.5);menu.paint(screen);screen.dispose();
+        var field=MenuPanel.class.getDeclaredField("backgroundCache");
+        field.setAccessible(true);
+        var background=(BufferedImage)field.get(menu);
+        check(background.getHeight()==1020,"大厅缓存按显示器实际像素绘制");
+        JButton start=menu.getStartButton();
+        var buttonCache=start.getClass().getDeclaredField("appearance");
+        buttonCache.setAccessible(true);
+        var images=(BufferedImage[])buttonCache.get(start);
+        check(images[0].getHeight()==(int)Math.ceil(start.getHeight()*1.5),"石牌和刻字按照 150% 缩放重新绘制");
+        ImageIO.write(image,"png",new File("out/lobby-hidpi.png"));
+    }
+
     private static void idleAndCharred(GameAssets assets)throws java.io.IOException {
         BufferedImage sheet=new BufferedImage(1200,480,BufferedImage.TYPE_INT_RGB);Graphics2D g=sheet.createGraphics();
         g.setColor(new Color(212,224,176));g.fillRect(0,0,1200,480);

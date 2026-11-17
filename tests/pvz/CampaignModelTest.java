@@ -21,7 +21,7 @@ public final class CampaignModelTest {
                 }
             }
             if(game.isPlantAvailable(PlantType.PUFF_SHROOM) && game.getPlantCooldown(PlantType.PUFF_SHROOM)<=0){
-                if(game.getLevel().getNumber()>=12){
+                if(game.getLevel().getNumber()>=10){
                     for(Zombie zombie:game.getZombies()){
                         if(zombie.isAlive() && zombie.getX()>=55 && zombie.getX()<380){
                             int cell=(int)((zombie.getX()-55)/GameConfig.CELL_WIDTH);
@@ -82,8 +82,20 @@ public final class CampaignModelTest {
                     }
                 }
             }
+            if(game.isPlantAvailable(PlantType.DOOM_SHROOM) && game.getSunshine()>=125
+                    && game.getPlantCooldown(PlantType.DOOM_SHROOM)==0){
+                var danger=game.getZombies().stream().filter(z->z.isAlive() && z.getX()<610).toList();
+                if(danger.size()>=3 || danger.stream().anyMatch(z->z.getX()<150)){
+                    Zombie target=danger.stream().min(Comparator.comparingDouble(Zombie::getX)).orElseThrow();
+                    int col=Math.max(0,Math.min(7,(int)(target.getX()/GameConfig.CELL_WIDTH)));
+                    for(int i=col;i<=Math.min(8,col+1);i++){
+                        if(game.getPlant(target.getRow(),i) instanceof PuffShroom){game.shovel(target.getRow(),i);}
+                        if(game.plant(PlantType.DOOM_SHROOM,target.getRow(),i)){break;}
+                    }
+                }
+            }
             if(game.getLevel().getNumber()>=7 && game.getSunshine()>=150 && game.getPlantCooldown(PlantType.CHERRY_BOMB)<=0){
-                int bombLine=game.isNight()?320:520;
+                int bombLine=game.isNight()?370:520;
                 Zombie threat=game.getZombies().stream().filter(z->z.isAlive() && z.getX()<bombLine).min(java.util.Comparator.comparingDouble(Zombie::getX)).orElse(null);
                 if(threat!=null){
                     int center=Math.max(0,Math.min(8,(int)(threat.getX()/GameConfig.CELL_WIDTH)));
@@ -169,14 +181,14 @@ public final class CampaignModelTest {
             check(!game.canAdvanceLevel() && game.isAwardVisible() == (level.getReward() != null), "前两关分别奖励，淡入不可跳过");
             check(count(game.drainEvents(), GameEvent.UNLOCK) == (level.getReward() == null ? 0 : 1), "每种解锁只报告一次");
             step(game, 1);check(game.getElapsed() == run.seconds(), "奖励不推进战斗");
-            if (level.next() != null) { check(game.advanceLevel(), "顺序进入下一关"); } else { check(!game.advanceLevel() && game.isLevelSelectionUnlocked(), "2-5领奖后开放选关"); }
+            if (level.next() != null) { check(game.advanceLevel(), "顺序进入下一关"); } else { check(!game.advanceLevel() && game.isLevelSelectionUnlocked(), "2-6领奖后开放选关"); }
         }
-        check(game.isSunflowerUnlocked() && game.isCherryUnlocked() && game.isPotatoUnlocked(), "保留解锁");game.reset();check(game.getLevel() == LevelConfig.THIRTEENTH && game.isPlantAvailable(PlantType.GRAVE_BUSTER), "重开保留当前夜间关");
+        check(game.isSunflowerUnlocked() && game.isCherryUnlocked() && game.isPotatoUnlocked(), "保留解锁");game.reset();check(game.getLevel() == LevelConfig.FOURTEENTH && game.isPlantAvailable(PlantType.DOOM_SHROOM), "重开保留当前夜间关");
         game.startNewCampaign();check(!game.isSunflowerUnlocked() && !game.isCherryUnlocked() && !game.isPotatoUnlocked(), "重新冒险清除解锁");finishIntro(game);game.drainEvents();
         game.pickShovel();check(game.drainEvents().equals(List.of(GameEvent.SHOVEL_PICK)), "拿铲独立事件");game.plantPeashooter(2, 0);game.drainEvents();check(game.shovel(2, 0), "第一关可铲植物");
         check(game.drainEvents().equals(List.of(GameEvent.SHOVEL)), "铲除事件独立");verifyTutorial();verifyLossSequence();
         check(game.isLevelSelectionUnlocked(),"重新冒险保留自由选关权限");
-        System.out.println("PASS: thirteen-level campaign " + times + ", mower uses "+mowerUses+", day/night economy, twelve clicked reward pages, locked first run, frozen intro, staged loss audio");
+        System.out.println("PASS: fourteen-level campaign " + times + ", mower uses "+mowerUses+", day/night economy, thirteen clicked reward pages, locked first run, frozen intro, staged loss audio");
     }
     private static void verifyTutorial() {
         GameModel game = new GameModel(pvz.model.LevelConfig.FIRST,42L);game.start();int normals = 0;

@@ -32,8 +32,10 @@ public final class Projectile implements java.io.Serializable {
     private double sourceX, poseTime, actionAge;
     private int plantVisualOffset;
     private boolean hasPlantVisualOffset;
+    private double launchDrawOffsetX;
     void setPlantVisualOffset(int offset) { plantVisualOffset=offset; hasPlantVisualOffset=true; }
     public int getPlantVisualOffset(int fallback) { return hasPlantVisualOffset?plantVisualOffset:fallback; }
+    void setLaunchDrawOffsetX(double offset) { launchDrawOffsetX = offset; }
     public boolean isFromPlant() { return fromPlant; }
     public double getSourceX() { return sourceX; }
     public double getPoseTime() { return poseTime; }
@@ -53,7 +55,14 @@ public final class Projectile implements java.io.Serializable {
 
     public int getRow() { return row; }
     public double getX() { return x; }
-    public double drawX(double fraction) { return drawPositionKnown ? previousDrawX+(x-previousDrawX)*fraction : x; }
+    public double drawX(double fraction) {
+        double draw = drawPositionKnown ? previousDrawX + (x - previousDrawX) * fraction : x;
+        if (launchDrawOffsetX == 0) { return draw; }
+        double muzzle = isPuff() ? ActorGeometry.puffLaunch().x() : ActorGeometry.plantX(getSourceType(), 26);
+        // 刚离开嘴部时使用美术坐标，随后平滑接回原来的碰撞轨迹。
+        double progress = Math.max(0, Math.min(1, (draw - sourceX - muzzle) / 60));
+        return draw + launchDrawOffsetX * (1 - progress);
+    }
 
     public void move(double seconds) {
         previousDrawX=x;drawPositionKnown=true;

@@ -18,6 +18,7 @@ public final class LawnMower implements java.io.Serializable {
     public boolean isReady() { return state == State.READY; }
     public boolean isMoving() { return state == State.MOVING; }
     public void activate() { if (isReady()) { state = State.MOVING; } }
+    void destroy() { state=State.SPENT; }
     public void update(double seconds) {
         if (!isMoving()) { return; }
         x += SPEED * seconds;

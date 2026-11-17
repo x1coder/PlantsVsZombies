@@ -20,7 +20,7 @@ public final class PoolDefensePresentationTest {
         for(String name:new String[]{"dolphin_appears","dolphin_before_jumping","bonk"}){
             try(var stream=AudioSystem.getAudioInputStream(PoolDefensePresentationTest.class.getResource("/audio/"+name+".wav"))){check(stream.getFormat().getSampleSizeInBits()==16 && stream.getFrameLength()>1000,"原声PCM可解码 "+name);}
         }
-        System.out.println("PASS: 29 packets remain inside chooser/eight slots, actual Tall-nut on lily at 75/100/150%, native/fallback Dolphin entry/ride/jump/swim/eat, three crack states, visible proportional Bungee target, distinct vehicle explosion/charred death, enlarged umbrella/squash and original sound decoding");
+        System.out.println("PASS: 31 packets remain inside chooser/eight slots, actual Tall-nut on lily at 75/100/150%, native/fallback Dolphin entry/ride/jump/swim/eat, three crack states, visible proportional Bungee target, distinct vehicle explosion/charred death, enlarged umbrella/squash and original sound decoding");
     }
     private static void battle(GameAssets assets,double scale)throws Exception {
         GameModel model=GameModel.poolSurvival(55);model.startIntro();step(model,3.6);GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
@@ -51,7 +51,7 @@ public final class PoolDefensePresentationTest {
             for(int x=0;x<w;x++){check((atlas.getRGB(ox+x,oy)>>>24)==0 && (atlas.getRGB(ox+x,oy+h-1)>>>24)==0,"张叶上下边缘不截平");}
             for(int y=0;y<h;y++){check((atlas.getRGB(ox,oy+y)>>>24)==0 && (atlas.getRGB(ox+w-1,oy+y)>>>24)==0,"张叶左右边缘不裁断");}
         }
-        BufferedImage target=new BufferedImage(140,170,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=target.createGraphics();BungeeZombie b=new BungeeZombie(2,70);set(b,"targetCol",0);set(b,"age",.4);assets.roofArt.target(g,b,90);g.dispose();
+        BufferedImage target=new BufferedImage(140,170,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=target.createGraphics();BungeeZombie b=new BungeeZombie(2,70);set(b,"targetCol",0);set(b,"age",.4);assets.roofArt.target(g,b,70,106);g.dispose();
         int minY=170,maxY=0;for(int y=0;y<170;y++){for(int x=0;x<140;x++){if((target.getRGB(x,y)>>>24)>20){minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}}
         check(maxY-minY>50,"纸靶和箭保留原图纵向高度");
         BufferedImage smoke=new BufferedImage(350,230,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D s=smoke.createGraphics();

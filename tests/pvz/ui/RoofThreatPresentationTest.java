@@ -12,14 +12,14 @@ public final class RoofThreatPresentationTest {
     private RoofThreatPresentationTest(){}
     public static void main(String[] args)throws Exception{
         GameAssets assets=new GameAssets();
-        if(!Boolean.getBoolean("pvz.assets.disabled")){check(assets.roofArt.stateCount()==30,"四种原动作与蹦极烧焦姿态预载");}
+        if(!Boolean.getBoolean("pvz.assets.disabled")){check(assets.roofArt.stateCount()==34,"原动作、烧焦姿态与蹦极抓取和吊起的四个分层图集预载");}
         for(double scale:new double[]{.75,1,1.5}){battle(assets,scale);}
         gallery(assets);
         stealing(assets);
         for(String sound:new String[]{"basketball","bungee_scream","bungee_scream2","bungee_scream3","squash_hmm","squash_hmm2","squash_thump","floop","boing"}){
             try(var stream=AudioSystem.getAudioInputStream(RoofThreatPresentationTest.class.getResource("/audio/"+sound+".wav"))){check(stream.getFrameLength()>1000 && stream.getFormat().getSampleSizeInBits()==16,"原音效PCM可用JDK解码 "+sound);}
         }
-        System.out.println("PASS: 29 packets fit 8-column chooser, actual umbrella/squash clicks at 75/100/150%, original/fallback battle and native galleries, distinct catapult/bungee portraits, nine PCM cues");
+        System.out.println("PASS: 31 packets fit 8-column chooser, actual umbrella/squash clicks at 75/100/150%, original/fallback battle and native galleries, distinct catapult/bungee portraits, nine PCM cues");
     }
     private static void battle(GameAssets assets,double scale)throws Exception{
         GameModel g=GameModel.survival(81);g.startIntro();step(g,3.6);GamePanel panel=new GamePanel(g,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));

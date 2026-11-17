@@ -21,7 +21,7 @@ public final class RewardFlowTest {
         check(game.getRewardTravelProgress()==1 && game.getVictoryFlash()==0,"3.5秒抵达中央，再开始白光");tick(game,.6);
         check(game.getVictoryFlash()>0 && game.isRewardOnField(),"抵达后变亮，卡片仍然在白光下面");tick(game,2.8);
         check(game.isAwardVisible() && !game.isRewardOnField(),"介绍页接替草坪卡片");
-        GameModel trophy=new GameModel(LevelConfig.THIRTEENTH,42L);trophy.start();CampaignModelTest.playLevel(trophy,true);
+        GameModel trophy=new GameModel(LevelConfig.FOURTEENTH,42L);trophy.start();CampaignModelTest.playLevel(trophy,true);
         check(trophy.getAwardPlant()==null && !trophy.isCampaignCompleted(),"最后一关先掉奖杯，等待玩家领取");
         trophy.collectRewardPacket();check(trophy.isCampaignCompleted(),"领取银奖杯后记录完成冒险");
         trophy.startNewCampaign();check(trophy.getLevel()==LevelConfig.FIRST && trophy.isCampaignCompleted(),"重新冒险保留已获得的奖杯");

@@ -1,0 +1,12 @@
+background.png is assembled at 800×600 from the existing MenuOpening layers.
+The sign and book images are 2× crops from the Chinese PC menu
+screenshot supplied by the user. The complete screenshot is not packaged.
+The pots are already part of the backdrop. flower1.png, flower2.png, and
+flower3.png use the original standalone SelectorScreen_Flower1–3 artwork.
+https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+credits.png uses the original standalone key and paper tag artwork, with
+the English SHOP lettering cleared for the in-game Chinese label.
+https://github.com/FregD156/PvZ_Assets/blob/main/images/SelectorScreen_Store.png
+MenuStoneArt draws the four plates with the same stone palette and lettering.
+Original selector placement reference:
+https://github.com/Patoke/re-plants-vs-zombies/blob/main/Lawn/Widget/GameSelector.cpp

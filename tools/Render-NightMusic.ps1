@@ -1,8 +1,12 @@
-param([string]$OutputFile, [switch]$Pool)
+param([string]$OutputFile, [switch]$Pool, [switch]$Title, [switch]$Bowling, [switch]$Column, [switch]$Boss)
 # 开发期转换原 mainmusic.mo3。起始位置取自原版 Music.cpp。
 # 游戏运行只读取 PCM，不加载开发工具的 DLL。
 $ErrorActionPreference='Stop'
-if ($Pool) { $startOrder=0x5e; $endOrder=0x7d; $track='Watery Graves'; $name='pool.wav' }
+if ($Boss) { $startOrder=0x9e; $endOrder=0xa6; $track='Brainiac Maniac'; $name='boss_music.wav' }
+elseif ($Column) { $startOrder=0xd4; $endOrder=0xdd; $track='Ultimate Battle'; $name='column_music.wav' }
+elseif ($Bowling) { $startOrder=0xa6; $endOrder=0xb1; $track='Loonboon'; $name='bowling_music.wav' }
+elseif ($Title) { $startOrder=0x98; $endOrder=0x9e; $track='Crazy Dave'; $name='title.wav' }
+elseif ($Pool) { $startOrder=0x5e; $endOrder=0x7d; $track='Watery Graves'; $name='pool.wav' }
 else { $startOrder=0x30; $endOrder=0x5c; $track='Moongrains'; $name='night.wav' }
 if (!$OutputFile) { $OutputFile=Join-Path $PSScriptRoot "..\resources\audio\$name" }
 $moduleFile=Join-Path $PSScriptRoot 'night2-reference\mainmusic.mo3'

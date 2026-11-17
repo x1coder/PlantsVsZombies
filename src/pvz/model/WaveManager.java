@@ -19,10 +19,12 @@ public final class WaveManager implements java.io.Serializable {
     private java.util.Random spawnRandom;
     private int[] rowBag;
     private int rowIndex;
-    private double batchStartedAt, age;
+    private double batchStartedAt, lastBurstAt, age;
     private double survivalRestAge;
     private boolean survivalRest;
-    public static final double SURVIVAL_CLEAR_REST=6,SURVIVAL_MAX_REST=12;
+    private boolean redGiantSpawned;
+    private int redGiantBackupSlot = -1;
+    public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=12;
     public static final double FIRST_HORDE_EARLIEST=90, BETWEEN_HORDES_MINIMUM=75;
     public WaveManager() { this(LevelConfig.THIRD); }
     public WaveManager(LevelConfig level) {
@@ -31,7 +33,7 @@ public final class WaveManager implements java.io.Serializable {
     public WaveManager(LevelConfig level,long seed) {
         this(level,seed,level.getWaveCounts());
     }
-    /** 生存一轮一旗；复用相同的预警、出怪、随机位置与碰撞规则。 */
+    /** 生存使用每天的波次表，复用预警、进度与碰撞规则。 */
     public WaveManager(LevelConfig level,long seed,int[] waveCounts){
         spawnRandom=new java.util.Random(seed);
         this.level = level;counts = waveCounts.clone();totalZombies = java.util.Arrays.stream(counts).sum();
@@ -60,11 +62,22 @@ public final class WaveManager implements java.io.Serializable {
         age+=seconds;warningRemaining = Math.max(0, warningRemaining - seconds);
         finalBanner = Math.max(0, finalBanner - seconds);
         if (isFinished()) { return; }
-        if(game.isSurvival() && wave>=1 && inWave==0 && warnedWave!=wave){
+        boolean survival=game.isSurvival();
+        int day=game.getSurvivalRound();
+        int reserve=survival && wave<counts.length-1
+                ?Math.min(counts[wave]/(wave==0?2:4),3+(day-1)/9):0;
+        int mainEnd=counts[wave]-reserve;
+        if(survival && wave>=1 && inWave==0 && warnedWave!=wave){
             // 旧存档可能正处在原来的长等待中，也把剩余时间收敛到新的上限。
-            if(!survivalRest){survivalRest=true;survivalRestAge=0;timer=Math.min(timer,SURVIVAL_MAX_REST);}
+            if(!survivalRest){survivalRest=true;survivalRestAge=0;}
+            int remaining=game.liveZombiesUpTo(15);
+            double rest=remaining<=3?SURVIVAL_CLEAR_REST:remaining<=8?3:remaining<=14?7:SURVIVAL_MAX_REST;
+            timer=Math.min(timer,Math.max(0,rest-survivalRestAge));
             survivalRestAge+=seconds;
-            if(survivalRestAge>=SURVIVAL_CLEAR_REST && game.getZombies().stream().filter(Zombie::isAlive).limit(3).count()<=2){timer=0;}
+        }
+        if(survival && inWave>1 && age-lastBurstAt>=1.5){
+            if(reserve>0 && inWave>=mainEnd && game.liveZombiesUpTo(5)<=4){timer=Math.min(timer,1);}
+            else if(wave>=1 && age-lastBurstAt>=2 && game.liveZombiesUpTo(3)<=2){timer=Math.min(timer,1);}
         }
         timer -= seconds;
         if (timer > 0) { return; }
@@ -75,22 +88,47 @@ public final class WaveManager implements java.io.Serializable {
             progress = wave / (double) counts.length;
             timer += 4;
             game.recordEvent(GameEvent.HUGE_WAVE);
+            game.growGrave();
             return;
         }
         // 一面旗帜先行2秒；随后同一帧投放一群，群间留出攻击、瞄准和补种的时间。
-        int group=game.isSurvival() && wave>=1 && inWave>0?Math.min(counts[wave]-inWave,burstSize(game)):1;
-        Class<?> firstType=null;boolean mixed=false;
+        int group=1;
+        boolean reinforcement=reserve>0 && inWave>=mainEnd;
+        if(survival){
+            // 保留本批尾部的一小队，让它在下一次预警前到场。原有总数和旗帜首批仍保留。
+            if(reinforcement){group=counts[wave]-inWave;}
+            else if(wave>=1 && inWave>0){group=Math.min(mainEnd-inWave,burstSize(game));}
+        }
         if(wave>=1 && inWave==0){batchStartedAt=age;}
+        boolean iceReady=survival && day>=13 && game.hasSledLane();
+        var used=reinforcement?java.util.EnumSet.noneOf(SurvivalRoster.Kind.class):null;
+        int lanes=game.getBoardRows();
+        double[] nextInLane=survival && group>1?new double[lanes]:null;
+        java.util.Map<Class<? extends Zombie>,double[]> behindSameType=nextInLane==null?null:new java.util.HashMap<>();
+        if(nextInLane!=null){
+            for(Zombie standing:game.getZombies()){
+                if(!standing.isAlive() || standing.getX()<GameConfig.LAWN_WIDTH+8
+                        || standing.getX()>GameConfig.LAWN_WIDTH+96){continue;}
+                int lane=standing.getRow();
+                double[] afterType=behindSameType.computeIfAbsent(standing.getClass(),type->new double[lanes]);
+                afterType[lane]=Math.max(afterType[lane],standing.getX()+spawnSeparation(standing));
+            }
+        }
         for(int member=0;member<group;member++){
             int row=nextRow(game.isPool());
-            double x=GameConfig.LAWN_WIDTH+24+spawnRandom.nextDouble()*48;
-            Zombie zombie=chooseZombie(game,row,x);
-            // 保留有放回随机，允许重复；一群的末尾尽量补另一种，避免整群碰巧同型。
-            boolean canMix=game.isSurvival() || level.hasConeheads() || level.hasPoleVaulters();
-            if(group>1 && member==group-1 && !mixed && canMix){
-                for(int retry=0;retry<12 && zombie.getClass()==firstType;retry++){zombie=chooseZombie(game,row,x);}
+            double jitter=spawnRandom.nextDouble();
+            double depth=nextInLane==null?0:Math.min(75,(member/lanes)*12);
+            double x=GameConfig.LAWN_WIDTH+(reinforcement?14+jitter*25:24+jitter*48)+depth;
+            Zombie zombie=reinforcement?SurvivalRoster.reinforcement(day,row,x,spawnRandom,
+                    game.isWaterRow(row),game.isPool(),used):chooseZombie(game,row,x,iceReady);
+            if(nextInLane!=null){
+                int lane=zombie.getRow();
+                double[] afterType=behindSameType.computeIfAbsent(zombie.getClass(),type->new double[lanes]);
+                double entry=Math.max(zombie.getX(),Math.max(nextInLane[lane],afterType[lane]));
+                zombie.setX(entry);
+                nextInLane[lane]=entry+13;
+                afterType[lane]=entry+spawnSeparation(zombie);
             }
-            if(firstType==null){firstType=zombie.getClass();}else{mixed|=zombie.getClass()!=firstType;}
             game.spawnZombie(zombie);
             currentWave = wave + 1;
             spawned++;
@@ -99,32 +137,52 @@ public final class WaveManager implements java.io.Serializable {
             progress = spawned == totalZombies ? 1 : level.hasHugeWaves()
                     ? (wave + .92 * inWave / counts[wave]) / counts.length : spawned / (double) totalZombies;
         }
+        if(survival){lastBurstAt=age;}
         if (inWave == counts[wave]) {
             if (wave < counts.length - 1) {
                 // 不再几只前奏出完就立刻大波：首波至少90秒，后续旗帜至少留75秒建设时间。
                 double earliest=batchStartedAt+(wave==0?FIRST_HORDE_EARLIEST:BETWEEN_HORDES_MINIMUM);
                 wave++;inWave=0;
-                if(game.isSurvival()){timer+=SURVIVAL_MAX_REST;survivalRest=true;survivalRestAge=0;}
+                if(survival){timer+=SURVIVAL_MAX_REST;survivalRest=true;survivalRestAge=0;}
                 else{timer+=Math.max(wave>=2?18:25,earliest-age);}
             }
         } else {
-            double interval=game.isSurvival() && wave>=1?(inWave==1?2:burstInterval(game)):
+            double interval=survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?4:inWave==1?2:burstInterval(game)):
                     level==LevelConfig.FIRST?5:wave==0?4:inWave==1?2:wave==1?
                     level==LevelConfig.SECOND?3:2.5:level==LevelConfig.SECOND?4:level.getNumber()>=11?1.8:1.1;
             timer+=wave>=1 && inWave==1?2:interval*(.9+.2*spawnRandom.nextDouble());
         }
     }
-    private Zombie chooseZombie(GameModel game,int row,double x){
+    private static double spawnSeparation(Zombie zombie){
+        return Math.max(40,zombie.getProjectileRadius()+15);
+    }
+
+    private Zombie chooseZombie(GameModel game,int row,double x,boolean iceReady){
         Zombie zombie;
         if (wave >= 1 && inWave == 0) {
             zombie = game.isSurvival() && game.getSurvivalRound()==1?new NormalZombie(row,x):new FlagZombie(row, x);
+            game.scheduleGraveRise(wave == counts.length - 1);
             if (wave == counts.length - 1 && (!game.isSurvival() || game.getSurvivalRound()==game.getSurvivalRounds())) {
                 finalBanner = 2.8;
                 game.recordEvent(GameEvent.FINAL_WAVE);
-                game.scheduleGraveRise();
             }
         } else if(game.isSurvival()){
-            zombie=SurvivalRoster.spawn(game.getSurvivalRound(),wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool());
+            int day = game.getSurvivalRound();
+            // 最后一波中途仍没抽到时补一只，位置随机，避免总在队尾出现。
+            if (wave == counts.length - 1 && inWave == 1 && day >= SurvivalRoster.unlockDay(SurvivalRoster.Kind.RED_GARGANTUAR)) {
+                redGiantBackupSlot = 1 + spawnRandom.nextInt(counts[wave] - 1);
+            }
+            if (!redGiantSpawned && day >= SurvivalRoster.unlockDay(SurvivalRoster.Kind.RED_GARGANTUAR)
+                    && wave == counts.length - 1 && (inWave == redGiantBackupSlot || inWave == counts[wave] - 1)) {
+                int landRow = game.isWaterRow(row) ? SurvivalRoster.landLane(spawnRandom) : row;
+                zombie = SurvivalRoster.create(SurvivalRoster.Kind.RED_GARGANTUAR,landRow,x,spawnRandom);
+            } else if(wave>=1 && inWave<=Math.min(22,counts[wave]/2) && inWave%3==1){
+                // 初代的大波会额外安排普通僵尸。穿插在混编里增加可见密度。
+                zombie=new NormalZombie(row,x);
+            } else {
+                zombie=SurvivalRoster.spawn(day,wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool(),iceReady);
+            }
+            if (zombie instanceof RedEyeGargantuarZombie) { redGiantSpawned = true; }
             if(zombie instanceof BobsledZombie){
                 // 原版只在冰车留下的冰面上出车队；没有冰道时先安排冰车，不生成悬空滑行的雪橇。
                 int iceRow=game.chooseSledRow(spawnRandom);
@@ -167,13 +225,15 @@ public final class WaveManager implements java.io.Serializable {
         return zombie;
     }
     private int burstSize(GameModel game){
-        if(game.isSurvival()){
-            // 首批形成明显的“大波”；后续仍成组增援，避免整波一次耗光所有防守技能。
-            return inWave==1?Math.min(12,3+(game.getSurvivalRound()-1)/3):Math.min(4,2+(game.getSurvivalRound()-1)/10);
-        }
-        return inWave==1?Math.min(8,3+(level.getNumber()-1)/3):3;
+        int day = game.getSurvivalRound();
+        // 旗帜后同时出大部分僵尸，余下的再以小群跟进。
+        return inWave == 1 ? counts[wave]* (55+spawnRandom.nextInt(16))/100
+                : 4 + (day - 1)/9 + spawnRandom.nextInt(4);
     }
-    private double burstInterval(GameModel game){return game.isSurvival()?Math.max(3.2,6-game.getSurvivalRound()*.05):2.4;}
+    private double burstInterval(GameModel game){
+        boolean crowded=game.liveZombiesUpTo(15)==15;
+        return crowded?18+game.getSurvivalRound()*.1:4.8;
+    }
     private int nextRow(boolean pool){
         // 旧存档没有随机字段时延迟初始化，不重置已经进行的波次。
         if(spawnRandom==null){spawnRandom=new java.util.Random();}

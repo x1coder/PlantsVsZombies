@@ -7,14 +7,48 @@ import java.util.*;
 
 /** 多只僵尸复用同一动作帧：裁掉透明空白，只缩放一次，之后按屏幕像素直接绘制。 */
 final class SpriteBlitter {
-    static final RenderingHints.Key IMITATED=new RenderingHints.Key(0x50565a){@Override public boolean isCompatibleValue(Object value){return value instanceof Boolean;}};
+    static final RenderingHints.Key IMITATED=new RenderingHints.Key(0x50565a){
+        @Override public boolean isCompatibleValue(Object value){return value instanceof Boolean || value instanceof pvz.model.PlantType;}
+    };
+    static final RenderingHints.Key CHILLED=new RenderingHints.Key(0x50565b){
+        @Override public boolean isCompatibleValue(Object value){return value instanceof Boolean;}
+    };
     private static final Map<BufferedImage,BufferedImage> WASHED=new WeakHashMap<>();
-    static synchronized BufferedImage washed(BufferedImage source){
-        BufferedImage known=WASHED.get(source);if(known!=null){return known;}
+    private static final Map<BufferedImage,BufferedImage> LIGHT_WASHED=new WeakHashMap<>(), COLD_PARTS=new WeakHashMap<>();
+    static BufferedImage washed(BufferedImage source){return washed(source,false);}
+    private static synchronized BufferedImage washed(BufferedImage source,boolean mild){
+        var cache=mild?LIGHT_WASHED:WASHED;
+        BufferedImage known=cache.get(source);if(known!=null){return known;}
         BufferedImage copy=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);
         int w=source.getWidth(),h=source.getHeight();int[] pixels=source.getRGB(0,0,w,h,null,0,w);
-        for(int i=0;i<pixels.length;i++){int p=pixels[i],gray=((p>>16&255)*3+(p>>8&255)*6+(p&255))/10;gray=(int)(gray*.72+59);pixels[i]=(p&0xff000000)|gray<<16|gray<<8|gray;}
-        copy.setRGB(0,0,w,h,pixels,0,w);WASHED.put(source,copy);registerTint(source,copy);return copy;
+        for(int i=0;i<pixels.length;i++){
+            int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;
+            int min=Math.min(r,Math.min(g,b)),max=Math.max(r,Math.max(g,b));
+            double light=(min+max)/2.0;
+            double limit=2*Math.min(light,255-light);
+            double saturation=limit<=0?0:(max-min)/limit*(mild?.3:.2);
+            light=Math.min(255,light*(mild?1.2:1.8));
+            double chroma=2*Math.min(light,255-light)*saturation;
+            double base=light-chroma/2;
+            double channelScale=max==min?0:chroma/(max-min);
+            pixels[i]=(p&0xff000000)|((int)(base+(r-min)*channelScale))<<16
+                    |((int)(base+(g-min)*channelScale))<<8|(int)(base+(b-min)*channelScale);
+        }
+        copy.setRGB(0,0,w,h,pixels,0,w);cache.put(source,copy);registerTint(source,copy);return copy;
+    }
+    static BufferedImage plantColor(Graphics2D g,BufferedImage source){
+        Object filter=g.getRenderingHint(IMITATED);
+        if(filter instanceof pvz.model.PlantType type){
+            return washed(source,type==pvz.model.PlantType.SQUASH || type==pvz.model.PlantType.POTATO_MINE
+                    || type==pvz.model.PlantType.LILY_PAD);
+        }
+        return Boolean.TRUE.equals(filter)?washed(source):source;
+    }
+    static BufferedImage rigColor(Graphics2D g,BufferedImage source){
+        if(Boolean.TRUE.equals(g.getRenderingHint(CHILLED))){
+            synchronized(COLD_PARTS){return COLD_PARTS.computeIfAbsent(source,SpriteBlitter::tinted);}
+        }
+        return plantColor(g,source);
     }
     // 密集战斗要同时容纳步行、啃食和冰冻帧，给原始图集留下堆空间。
     private static final long PIXEL_LIMIT=Math.min(24_000_000,Runtime.getRuntime().maxMemory()/96);
@@ -69,7 +103,9 @@ final class SpriteBlitter {
         draw(g,frame,offsetX,offsetY,chilled,0,0);
     }
     static void draw(Graphics2D g,BufferedImage frame,int offsetX,int offsetY,boolean chilled,int worldX,int worldY){
-        if(Boolean.TRUE.equals(g.getRenderingHint(IMITATED))){frame=washed(frame);}
+        // 大波中尚在屏幕外的角色无需生成缩放或冰冻帧，进入视口时再正常绘制。
+        if(!g.hitClip(offsetX+worldX,offsetY+worldY,frame.getWidth(),frame.getHeight())){return;}
+        frame=plantColor(g,frame);
         AffineTransform transform=g.getTransform();double sx=transform.getScaleX(),sy=transform.getScaleY();
         if(Boolean.getBoolean("pvz.render.cache.disabled") || Math.abs(transform.getShearX())>1e-7 || Math.abs(transform.getShearY())>1e-7 || sx<=0 || sy<=0 || sx>4 || sy>4){
             g.drawImage(chilled?tinted(frame):frame,offsetX+worldX,offsetY+worldY,null);return;

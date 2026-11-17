@@ -52,7 +52,7 @@ public final class SaveGameTest {
         GameModel reward=roundTrip(directory.resolve("reward.dat"),win);
         check(reward.getState()==GameState.WON && reward.getVictoryTime()==win.getVictoryTime()
                 && reward.getRewardTravelProgress()==win.getRewardTravelProgress(),"领奖移向中央途中也能保存恢复");
-        GameModel finalLevel=new GameModel(LevelConfig.THIRTEENTH,42L);finalLevel.start();CampaignModelTest.playLevel(finalLevel,true);finalLevel.collectRewardPacket();
+        GameModel finalLevel=new GameModel(LevelConfig.FOURTEENTH,42L);finalLevel.start();CampaignModelTest.playLevel(finalLevel,true);finalLevel.collectRewardPacket();
         GameModel trophy=roundTrip(directory.resolve("trophy.dat"),finalLevel);check(trophy.isCampaignCompleted(),"银向日葵奖杯状态写入存档");
     }
     private static GameModel roundTrip(Path file,GameModel game) {

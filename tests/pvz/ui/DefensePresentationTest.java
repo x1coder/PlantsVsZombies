@@ -36,11 +36,11 @@ public final class DefensePresentationTest {
                     for (GameEvent event : waves.drainEvents()) {
                         if (event == GameEvent.HUGE_WAVE) {
                             warnings++;check(wavePanel.getWaveNotice().equals("一大波僵尸正在来临！"), "大波提示简洁");
-                            capture(wavePanel, "synchronized-warning-" + warnings + ".png");
+                            captureWarning(wavePanel, "synchronized-warning-" + warnings + ".png");
                         }
                         if (event == GameEvent.FINAL_WAVE) {
                             finals++;check(wavePanel.getWaveNotice().equals("最后一波"), "最终波显示四个字，音效同帧触发");
-                            capture(wavePanel, "synchronized-final-wave.png");
+                            captureWarning(wavePanel, "synchronized-final-wave.png");
                         }
                     }
                     for (Zombie zombie : waves.getZombies()) {
@@ -68,6 +68,17 @@ public final class DefensePresentationTest {
     }
     private static void capture(GamePanel panel, String name) throws IOException {
         ImageIO.write(render(panel), "png", new File("out", name));
+    }
+    private static void captureWarning(GamePanel panel,String name)throws IOException{
+        BufferedImage image=render(panel);
+        int red=0;
+        for(int y=290;y<390;y++){
+            for(int x=320;x<840;x++){
+                if((image.getRGB(x,y)&0xffffff)==0xed4227){red++;}
+            }
+        }
+        check(red>600,"草坪波次提示应为屏幕中央的解谜红字");
+        ImageIO.write(image,"png",new File("out",name));
     }
     private static void check(boolean value, String message) { if (!value) { throw new AssertionError(message); } }
 }

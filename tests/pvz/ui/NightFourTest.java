@@ -53,14 +53,14 @@ public final class NightFourTest {
         check(game.getPlant(target.row(),target.col())==null && !game.hasGraveAt(target.row(),target.col()),"读档续啃，墓碑和吞噬者一起移除");
         check(game.canPlantAt(PlantType.PEASHOOTER,target.row(),target.col()),"腾出种植格");
 
-        double finalTime=-1;
+        double flagTime=-1;
         boolean heardRumble=false;
         for(int tick=0;tick<20000 && game.getGraveSpawned()==0;tick++){
             for(Zombie z:game.getZombies()){z.takeDamage(10000);}
             game.update(.02);
             var events=game.drainEvents();
-            if(events.contains(GameEvent.FINAL_WAVE)){
-                finalTime=game.getElapsed();
+            if(game.getWaves().getCurrentWave()==2 && flagTime<0){
+                flagTime=game.getElapsed();
                 game=roundTrip(game);
                 step(game,3);
                 check(game.getGraveSpawned()==0,"暂停读档不提前触发伏兵");
@@ -68,21 +68,22 @@ public final class NightFourTest {
             }
             if(events.contains(GameEvent.GRAVE_RUMBLE)){heardRumble=true;}
         }
-        check(finalTime>=0 && Math.abs(game.getElapsed()-finalTime-2.1)<.04,"最后一波约2.1秒后出墓");
-        check(game.getGraveSpawned()==6 && heardRumble,"每个未清墓位各一只，并播放破土声");
+        check(flagTime>=0 && Math.abs(game.getElapsed()-flagTime-2.1)<.04,"第一波约2.1秒后出墓");
+        int spawned=game.getGraveSpawned();
+        check(spawned>=1 && spawned<=2 && heardRumble,"早期大波随机选墓碑，并播放破土声");
         List<Zombie> risen=game.getZombies().stream().filter(Zombie::isRisingFromGrave).toList();
-        check(risen.size()==6 && risen.stream().allMatch(z->z instanceof NormalZombie || z instanceof ConeheadZombie),"只抽普通或路障");
+        check(risen.size()==spawned && risen.stream().allMatch(z->z instanceof NormalZombie || z instanceof ConeheadZombie),"只抽普通或路障");
         game=roundTrip(game);
         game.togglePause();
         step(game,1.24);
-        check(game.getZombies().stream().filter(Zombie::isRisingFromGrave).count()==6,"存档恢复仍在破土");
+        check(game.getZombies().stream().filter(Zombie::isRisingFromGrave).count()==spawned,"存档恢复仍在破土");
         panel.setModel(game);
         capture(panel,"grave-rise");
         step(game,.4);
         check(game.getZombies().stream().noneMatch(Zombie::isRisingFromGrave),"破土后接步行");
         captureFumes(assets);
         busterCanBeEaten();
-        System.out.println("PASS: night grave layout, actual card placement, saved chewing and rise, original final-wave timing, sound cues and fume/gravestone render");
+        System.out.println("PASS: night grave layout, actual card placement, saved chewing and rise, early-wave ambush timing, sound cues and fume/gravestone render");
     }
     private static void busterCanBeEaten(){
         GameModel game=new GameModel(LevelConfig.TWELFTH,42);game.start();

@@ -21,8 +21,13 @@ public final class ImitaterPresentationTest {
             check(copy!=null && copy.isTransforming() && !(boolean)get(panel,"selected"),"实际点击部署且单次释放卡片");capture(panel,"imitater-planted-"+scale+".png");
             step(model,2.9);capture(panel,"imitater-morph-"+scale+".png");step(model,.4);check(!copy.isTransforming(),"完成变身");capture(panel,"imitater-copied-"+scale+".png");
         }
-        BufferedImage source=new BufferedImage(1,1,BufferedImage.TYPE_INT_ARGB_PRE);source.setRGB(0,0,0xff30ab28);int p=SpriteBlitter.washed(source).getRGB(0,0);check((p>>16&255)==(p>>8&255) && (p>>8&255)==(p&255),"复制外观为灰白色");
-        System.out.println("PASS: native/fallback Imitater chooser/click/target/card/single-use planting/transform/grayscale at 1x and 1.5x; rendered proof captures");
+        BufferedImage source=new BufferedImage(1,1,BufferedImage.TYPE_INT_ARGB_PRE);
+        source.setRGB(0,0,0xff30ab28);
+        int regular=SpriteBlitter.washed(source).getRGB(0,0);
+        Graphics2D filter=source.createGraphics();filter.setRenderingHint(SpriteBlitter.IMITATED,PlantType.SQUASH);
+        int mild=SpriteBlitter.plantColor(filter,source).getRGB(0,0);filter.dispose();
+        check((regular>>8&255)>(regular>>16&255) && (regular&255)>(mild&255),"模仿者保留少量原色，窝瓜使用较轻的褪色档");
+        System.out.println("PASS: native/fallback Imitater chooser, single-use planting, transform and original pale color settings");
     }
     private static void tap(GamePanel p,int x,int y){p.dispatchEvent(new MouseEvent(p,MouseEvent.MOUSE_PRESSED,0,0,x*p.getWidth()/1160,y*p.getHeight()/680,1,false,MouseEvent.BUTTON1));}
     private static Object get(Object o,String key)throws Exception{var f=o.getClass().getDeclaredField(key);f.setAccessible(true);return f.get(o);}

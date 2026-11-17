@@ -8,7 +8,7 @@ import pvz.model.*;
 final class SeedChooserArt {
     static final Rectangle PANEL=new Rectangle(10,102,490,538);
     static final Rectangle START=new Rectangle(139,557,232,54);
-    private static final int X=28,Y=159,STEP_X=57,STEP_Y=78,W=49,H=69,COLUMNS=8;
+    private static final int X=31,Y=154,STEP_X=57,STEP_Y=63,W=44,H=60,COLUMNS=8;
     private record Flight(PlantType type,Rectangle from,Rectangle to,double start){ }
     private final EnumMap<PlantType,Flight> flights=new EnumMap<>(PlantType.class);
     private final GameAssets assets;
@@ -74,6 +74,8 @@ final class SeedChooserArt {
         }
     }
     private static String description(PlantType type){return switch(type){
+        case FLOWER_POT->"可放在空陆地格，上面还能种植物。";
+        case MAGNET_SHROOM->"吸走附近的金属护具，白天需要咖啡豆。";
         case TALL_NUT->"8000生命，挡住撑杆与海豚跳跃；仍需提防扶梯和巨人。";
         case UMBRELLA_LEAF->"保护周围3×3区域，挡开篮球、弹走蹦极僵尸。";
         case SQUASH->"发现近处僵尸后跳起压击，范围内每只1800伤害。";
@@ -86,10 +88,13 @@ final class SeedChooserArt {
         case GLOOM_SHROOM->"紫卡 · 升级大喷菇，连续四次喷向周围八格。";
         case GRAVE_BUSTER->"只能种在墓碑上，吃完后可以在空格种植。";
         case ICE_SHROOM->"冻结全场并减速 · 白天用咖啡豆唤醒。";
+        case DOOM_SHROOM->"大范围爆炸，留下180秒弹坑；白天用咖啡豆唤醒。";
+        case JALAPENO->"烧毁整行僵尸，融化冰道并烧掉梯子。";
         case PUMPKIN->"可套在植物外面 · 优先承受啃食 · 4000 生命。";
         case LILY_PAD->"只能种在水路，作为其他植物的底座。";
         case COFFEE_BEAN->"种在睡着的蘑菇上，将这一株唤醒。";
         case KERNEL_PULT->"抛出玉米粒，偶尔用黄油定住僵尸。";
+        case CABBAGE_PULT->"越过前排植物投掷卷心菜，对单只僵尸造成40伤害。";
         case MELON_PULT->"西瓜造成伤害，碎片溅射邻近三行。";
         case SUNFLOWER->"定期产出阳光，为种植植物提供资源。";
         case CHERRY_BOMB->"短暂蓄力后，在附近三行范围内爆炸。";

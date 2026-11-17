@@ -9,11 +9,27 @@ public final class BasketballProjectile implements java.io.Serializable {
     private boolean reflected,finished;
     public BasketballProjectile(CatapultZombie source,Plant target,GameModel game){
         row=source.getRow();col=target==null?Math.max(0,(int)((source.getX()-300)/GameConfig.CELL_WIDTH)):target.getCol();
-        var muzzle=ActorGeometry.catapultLaunch();double scale=ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(source);startX=source.getX()+muzzle.x()*scale;startY=(row+.5)*GameConfig.CELL_HEIGHT+40+muzzle.y()*scale;
-        endX=(col+.5)*GameConfig.CELL_WIDTH;endY=(row+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(target==null?PlantType.PEASHOOTER:target.getType(),row,col)-4;
+        var muzzle=ActorGeometry.catapultLaunch();
+        boolean roof=game.getColumnChallenge()!=null;
+        double scale=(roof?ActorGeometry.ROOF_ZOMBIE_SCALE:ActorGeometry.ZOMBIE_SCALE)*ActorGeometry.zombieSize(source);
+        PlantType targetType=target==null?PlantType.PEASHOOTER:target.getType();
+        endX=game.plantVisualX(targetType,col)+(targetType==PlantType.COB_CANNON?GameConfig.CELL_WIDTH/2.0:0);
+        double rowCenter=(row+.5)*GameConfig.CELL_HEIGHT;
+        if(roof){
+            // 发射点按投篮车骨骼定位，落点贴着目标花盆，两端分别取各自的屋面高度。
+            double sourceX=PlantPlacement.roofX(source.getX());
+            startX=PlantPlacement.roofWorldX(sourceX+muzzle.x()*scale);
+            startY=PlantPlacement.roofGroundY(row,sourceX)+muzzle.y()*scale;
+            endY=PlantPlacement.roofPottedPlantY(targetType,row,col)-4;
+        }else{
+            startX=source.getX()+muzzle.x()*scale;
+            startY=rowCenter+40+muzzle.y()*scale;
+            endY=rowCenter+game.plantVisualOffset(targetType,row,col)-4;
+        }
     }
     public int getRow(){return row;}public int getCol(){return col;}
     public double getAge(){return age;}
+    public double getRotation(){return (age+reflectedAge)*7;}
     public boolean isReflected(){return reflected;}
     public boolean isFinished(){return finished;}
     private double progress(){return Math.min(1,age/FLIGHT_SECONDS);}

@@ -28,11 +28,29 @@ final class SeedBankArt {
         g.dispose();
         for(PlantType type:PlantType.values()){
             BufferedImage ready=new BufferedImage(GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D card=ready.createGraphics();quality(card);
-            if(!assets.draw(GamePanel.cardKey(type),card,0,0,ready.getWidth(),ready.getHeight(),0)){
+            if(!drawRoofPacket(assets,card,type,ready.getWidth(),ready.getHeight())
+                    && !assets.draw(GamePanel.cardKey(type),card,0,0,ready.getWidth(),ready.getHeight(),0)){
                 card.setColor(new Color(224,226,170));card.fillRect(0,0,ready.getWidth(),ready.getHeight());card.setColor(new Color(42,72,35));card.setFont(new Font("Microsoft YaHei",Font.BOLD,11));
                 String title=type.getName();card.drawString(title,Math.max(1,(ready.getWidth()-card.getFontMetrics().stringWidth(title))/2),34);card.drawString(Integer.toString(type.getCost()),16,72);
             }card.dispose();packets.put(type,new BufferedImage[]{ready,shade(ready,.58),shade(ready,.35)});
         }
+    }
+    private static boolean drawRoofPacket(GameAssets assets,Graphics2D g,PlantType type,int width,int height){
+        BufferedImage portrait=switch(type){
+            case CABBAGE_PULT -> assets.bossArt.cabbageIcon();
+            case FLOWER_POT -> assets.trimmedImage(GameAssets.Key.ROOF_POT);
+            case MAGNET_SHROOM -> assets.trimmedImage(GameAssets.Key.ROOF_MAGNET);
+            default -> null;
+        };
+        BufferedImage stock=assets.image(GameAssets.Key.ROOF_SEED_PACKET);
+        if(portrait==null || stock==null){return false;}
+        g.drawImage(stock,0,0,width,height,100,0,150,70,null);
+        double scale=Math.min(width*.83/portrait.getWidth(),height*.63/portrait.getHeight());
+        int w=(int)Math.round(portrait.getWidth()*scale),h=(int)Math.round(portrait.getHeight()*scale);
+        g.drawImage(portrait,(width-w)/2,(int)(height*.38)-h/2,w,h,null);
+        g.setColor(new Color(43,43,27));g.setFont(new Font("Dialog",Font.BOLD,14));
+        String cost=Integer.toString(type.getCost());g.drawString(cost,(width-g.getFontMetrics().stringWidth(cost))/2,height-9);
+        return true;
     }
     void draw(Graphics2D g,GameModel model,PlantType selected){
         refreshImitater(model);

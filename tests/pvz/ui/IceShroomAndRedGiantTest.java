@@ -92,7 +92,7 @@ public final class IceShroomAndRedGiantTest {
 
     private static void review(GameModel frozen) throws Exception {
         GameAssets assets=new GameAssets();
-        check(assets.has(GameAssets.Key.ICE_SHROOM_SLEEP) && assets.has(GameAssets.Key.ICE_TRAP_BACK)
+        check(assets.has(GameAssets.Key.ICE_SHROOM_SLEEP) && assets.has(GameAssets.Key.ICE_TRAP_BACK) && assets.has(GameAssets.Key.SNOWFLAKES)
                 && assets.has(GameAssets.Key.RED_GARG),"寒冰菇睡眠和原版双层冰块、红眼图鉴均可加载");
         BufferedImage pose=new BufferedImage(480,280,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g=pose.createGraphics();

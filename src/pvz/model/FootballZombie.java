@@ -14,6 +14,7 @@ public class FootballZombie extends Zombie {
     @Override public String getName(){return "橄榄球僵尸";}
     @Override protected String movementProfile(){return "football";}
     public double getArmor(){return armor;}
+    void stripHelmet(){armor=0;helmetDropped=true;}
     public double getMaximumArmor(){return maximumArmor>0?maximumArmor:ARMOR;}
     public int getHelmetStage(){return armor<=0?3:armor<getMaximumArmor()/3?2:armor<getMaximumArmor()*2/3?1:0;}
     @Override public boolean isArmLost(){return getHealth()<=getMaxHealth()*2/3;}

@@ -13,6 +13,12 @@ if errorlevel 1 exit /b 1
 )
 javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.BowlingModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.ColumnChallengeTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.BossBattleTest
+if errorlevel 1 exit /b 1
 if /i "%~1"=="source" goto source_checks
 if not exist "resources\graphics\" goto source_checks
 if not exist "resources\audio\" goto source_checks
@@ -26,15 +32,33 @@ java -Djava.awt.headless=true -cp out pvz.model.PoolDefenseTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.HordeAndTallZombieTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.JalapenoTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.JalapenoPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.JalapenoPresentationTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.audio.CannonConcurrencyTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.HordePresentationTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.HordePresentationTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.CraterPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.CraterPresentationTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.PoolDefensePresentationTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PoolDefensePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.PlantPlacementTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PlantPlacementTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.BattleRenderingTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.BattleRenderingTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.RoofThreatPresentationTest
 if errorlevel 1 exit /b 1
@@ -95,6 +119,8 @@ if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.NightFourTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.IceShroomAndRedGiantTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.NightSixTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.PumpkinTest
 if errorlevel 1 exit /b 1
@@ -184,6 +210,10 @@ java -Djava.awt.headless=true -cp out pvz.ui.PolishPresentationTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.UiSmokeTest
 if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.BowlingWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.ColumnWindowTest
+if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -cp out pvz.CampaignUiTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.NightTwoWindowTest
@@ -224,6 +254,16 @@ exit /b 0
 
 :source_checks
 rem These checks run with only the Java source files and the JDK.
+java -Djava.awt.headless=true -cp out pvz.model.JalapenoTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.JalapenoPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.CraterPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.NightSixTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PlantPlacementTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.GameModelTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.CampaignModelTest
@@ -237,5 +277,11 @@ if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.HordePresentationTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -Dpvz.audio.disabled=true -cp out pvz.UiSmokeTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -cp out pvz.ui.BowlingWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -cp out pvz.ui.ColumnWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -cp out pvz.DisplayModeTest
 if errorlevel 1 exit /b 1
 exit /b 0

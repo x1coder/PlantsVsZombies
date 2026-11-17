@@ -5,13 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/** 夜间的墓碑与末波伏兵独立于从右侧进场的常规波次。 */
+/** 夜间墓碑、破土时间与伏兵各自保存在战场存档中。 */
 public final class Graveyard implements Serializable {
     private static final long serialVersionUID=1L;
     public record Grave(int row,int col,int style,int offsetX,int offsetY) implements Serializable { }
     private final ArrayList<Grave> graves=new ArrayList<>();
     private final Random spawnRandom;
     private double riseAt=-1;
+    private boolean partialWave;
+    private java.util.HashMap<Grave, Double> newGraves;
     private int spawned;
 
     Graveyard(LevelConfig level,long seed){
@@ -41,13 +43,55 @@ public final class Graveyard implements Serializable {
         }
         return null;
     }
-    void schedule(double elapsed){riseAt=elapsed+2.1;}
+    double rise(Grave grave, double elapsed) {
+        Double start = newGraves == null ? null : newGraves.get(grave);
+        return start == null ? 1 : Math.max(0, Math.min(1, elapsed - start));
+    }
+
+    void grow(GameModel game) {
+        ArrayList<Integer> choices = new ArrayList<>();
+        ArrayList<Integer> occupied = new ArrayList<>();
+        for (int col = 4; col < GameConfig.COLS; col++) {
+            for (int row = 0; row < game.getBoardRows(); row++) {
+                if (hasAt(row, col) || game.hasCraterAt(row, col) || game.getLadderAt(row, col) != null) { continue; }
+                int square = row * GameConfig.COLS + col;
+                choices.add(square);
+                if (game.getPlant(row, col) != null || game.getPumpkin(row, col) != null) { occupied.add(square); }
+            }
+        }
+        if (choices.isEmpty()) { return; }
+        // 原版墓碑挑战给有植物的格子更高权重。
+        int weight = choices.size() + occupied.size() * 99999;
+        int pick = spawnRandom.nextInt(weight);
+        int square = pick < choices.size() ? choices.get(pick) : occupied.get((pick - choices.size()) / 99999);
+        int row = square / GameConfig.COLS, col = square % GameConfig.COLS;
+        game.displacePlantsForGrave(row, col);
+        Grave grave = new Grave(row, col, spawnRandom.nextInt(10), spawnRandom.nextInt(9)-4, spawnRandom.nextInt(7)-3);
+        graves.add(grave);
+        if (newGraves == null) { newGraves = new java.util.HashMap<>(); }
+        newGraves.put(grave, game.getElapsed());
+        game.addGraveDust((col + .5) * GameConfig.CELL_WIDTH, row);
+        game.recordEvent(GameEvent.MINE_ARM);
+    }
+
+    void schedule(double elapsed, boolean finalWave) {
+        riseAt = elapsed + 2.1;
+        partialWave = !finalWave;
+    }
     boolean pending(){return riseAt>=0;}
     int spawned(){return spawned;}
     void update(GameModel game){
+        if (newGraves != null) { newGraves.entrySet().removeIf(entry -> game.getElapsed() - entry.getValue() >= 1); }
         if(!pending() || game.getElapsed()+1e-9<riseAt){return;}
         riseAt=-1;
-        for(Grave grave:graves){
+        ArrayList<Grave> ready = new ArrayList<>();
+        for (Grave grave : graves) { if (rise(grave, game.getElapsed()) >= 1) { ready.add(grave); } }
+        if (partialWave && !ready.isEmpty()) {
+            java.util.Collections.shuffle(ready, spawnRandom);
+            int count = Math.min(ready.size(), 1 + spawnRandom.nextInt(2));
+            ready.subList(count, ready.size()).clear();
+        }
+        for(Grave grave:ready){
             double x=(grave.col()+.5)*GameConfig.CELL_WIDTH+grave.offsetX();
             Zombie zombie=spawnRandom.nextBoolean()?new NormalZombie(grave.row(),x):new ConeheadZombie(grave.row(),x);
             zombie.startGraveRise();
@@ -55,6 +99,6 @@ public final class Graveyard implements Serializable {
             game.addGraveDust(zombie);
             spawned++;
         }
-        if(!graves.isEmpty()){game.recordEvent(GameEvent.GRAVE_RUMBLE);}
+        if(!ready.isEmpty()){game.recordEvent(GameEvent.GRAVE_RUMBLE);}
     }
 }

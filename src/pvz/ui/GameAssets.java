@@ -1,6 +1,7 @@
 package pvz.ui;
 
 import java.awt.Graphics2D;
+import pvz.model.PlantPlacement;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
@@ -12,6 +13,11 @@ final class GameAssets {
     // 素材已经整体预载，解码中间数据留在内存，避免PNG临时磁盘缓存与文件系统停顿。
     static { javax.imageio.ImageIO.setUseCache(false); }
     enum Key {
+        ROOF_BACKGROUND("Column/background5.jpg"), ROOF_POT("Column/Pot_top.png"),
+        ROOF_MAGNET("Column/magnet-portrait.png"),
+        CABBAGE("Boss/cabbagepult_head.png"), CABBAGE_BALL("Boss/cabbagepult_cabbage.png"),
+        ROOF_SEED_PACKET("Bowling/seeds.png"),
+        ZOMBOSS("Boss/zombie_bossdriver_face.png"), POGO("Boss/zombie_pogo_head.png"), POGO_DROP("Boss/pogo-drop.png"),
         TALL_NUT_ZOMBIE("TallNutZombie/portrait.png"),
         TALL_NUT("PoolDefense/tallnut-portrait.png"),TALL_CARD("Cards/card_tallnut.png"),DOLPHIN("PoolDefense/dolphin-portrait.png"),
         UMBRELLA("RoofThreats/umbrella-portrait.png"),SQUASH("RoofThreats/squash-portrait.png"),
@@ -26,7 +32,14 @@ final class GameAssets {
         PUMPKIN_BACK("Pumpkin/back.gif"), PUMPKIN_FRONT("Pumpkin/front.gif"),
         PUMPKIN_DAMAGED("Pumpkin/damaged.gif"), PUMPKIN_CRACKED("Pumpkin/cracked.gif"),
         ICE_SHROOM("IceShroom/IceShroom.gif"), ICE_SHROOM_SLEEP("IceShroom/IceShroomSleep.gif"), ICE_SHROOM_CARD("Cards/card_iceshroom.png"),
+        DOOM_SHROOM("DoomShroom/DoomShroom.gif"), DOOM_SLEEP("DoomShroom/Sleep.gif"),
+        DOOM_FUSE("DoomShroom/BeginBoom.gif"), DOOM_CLOUD("DoomShroom/Boom.png"), DOOM_CARD("Cards/card_doomshroom.png"),
+        JALAPENO("Jalapeno/portrait.png"), JALAPENO_IDLE("Jalapeno/idle.png"), JALAPENO_FUSE("Jalapeno/explode.png"),
+        JALAPENO_FLAMES("Jalapeno/fire.png"), JALAPENO_CARD("Cards/card_jalapeno.png"),
+        CRATER_GROUND("DoomShroom/crater.png"), CRATER_FADING("DoomShroom/crater_fading.png"),
+        CRATER_WATER_DAY("DoomShroom/crater_water_day.png"), CRATER_WATER_NIGHT("DoomShroom/crater_water_night.png"),
         ICE_TRAP("IceShroom/icetrap.png"), ICE_TRAP_BACK("IceShroom/icetrap2.png"), ICE_TRAP_PARTICLES("IceShroom/icetrap_particles.png"),
+        SNOWFLAKES("IceShroom/snowflakes.png"),
         RED_GARG("Actors15/red-garg-portrait.png"),
         GRAVE_BUSTER("Graves/buster-portrait.png"), GRAVE_BUSTER_CARD("Cards/card_gravebuster.png"),
         TOMBSTONES("Graves/stones.png"), TOMBSTONE_MOUNDS("Graves/mounds.png"),
@@ -66,10 +79,6 @@ final class GameAssets {
         PEA("Plants/PB00.gif"),
         LAWN("Map/map0.jpg"), DIRT_GARDEN("Map/background-unsodded.jpg"), THREE_ROW_LAWN("Map/three-row-lawn.png"),
         MENU("Screen/MainMenu.png"),
-        ADVENTURE("Screen/Adventure_0.png"),
-        ADVENTURE_HOVER("Screen/Adventure_1.png"),
-        NATIVE_MINI("Screen/NativeMini.png"), NATIVE_PUZZLE("Screen/NativePuzzle.png"), NATIVE_SURVIVAL("Screen/NativeSurvival.png"),
-        ALMANAC_BOOK("Screen/Almanac.png"),
         SEED_BANK("Screen/ChooserBackground.png"),
         SUNFLOWER("Plants/SunFlower/1.gif"),
         SUNFLOWER_CARD("Cards/card_sunflower.png"),
@@ -112,28 +121,30 @@ final class GameAssets {
     private final Map<Key, Sprite> sprites = new EnumMap<>(Key.class);
     private final Map<Key,BufferedImage> smallShots=new EnumMap<>(Key.class);
     private final Map<Key, BufferedImage> lawnPatches = new EnumMap<>(Key.class);
-    private final ZombieArt zombieArt = new ZombieArt();
-    private final StageArt stageArt = new StageArt();
-    private final RewardArt rewardArt = new RewardArt();
-    private final BucketArt bucketArt=new BucketArt();
-    private final ScreenDoorArt doorArt=new ScreenDoorArt();
-    private final AdvancedArt advancedArt=new AdvancedArt();
-    private final SurvivalArt survivalArt=new SurvivalArt();
-    private final PlantMotion plantMotion=new PlantMotion();
-    private final UpgradeArt upgradeArt=new UpgradeArt();
-    private final HeavyZombieArt heavyArt=new HeavyZombieArt();
-    private final GardenArt gardenArt=new GardenArt();
-    private final NightArt nightArt=new NightArt();
-    private final NightTwoArt nightTwoArt=new NightTwoArt();
-    final SurvivalThirtyArt thirtyArt=new SurvivalThirtyArt();
-    final ImitaterArt imitaterArt=new ImitaterArt();
-    final RoofThreatArt roofArt=new RoofThreatArt();
-    final PoolDefenseArt poolDefense=new PoolDefenseArt();
-    final LadderArt ladderArt=new LadderArt();
+    private final ZombieArt zombieArt;
+    private final StageArt stageArt;
+    private final RewardArt rewardArt;
+    private final BucketArt bucketArt;
+    private final ScreenDoorArt doorArt;
+    private final AdvancedArt advancedArt;
+    private final SurvivalArt survivalArt;
+    private final PlantMotion plantMotion;
+    private final UpgradeArt upgradeArt;
+    private final HeavyZombieArt heavyArt;
+    private final GardenArt gardenArt;
+    private final NightArt nightArt;
+    private final NightTwoArt nightTwoArt;
+    final SurvivalThirtyArt thirtyArt;
+    final ImitaterArt imitaterArt;
+    final RoofThreatArt roofArt;
+    final PoolDefenseArt poolDefense;
+    final LadderArt ladderArt;
+    final MenuSelectorArt menuSelector=new MenuSelectorArt();
     boolean drawPuff(Graphics2D g,pvz.model.PuffShroom plant,int x,int y){return nightTwoArt.puff(g,plant,x,y);}
     boolean drawPuffPreview(Graphics2D g,int x,int y,double time){return nightTwoArt.puffPose(g,x,y,time,-1,false);}
     boolean drawSunShroom(Graphics2D g,pvz.model.SunShroom plant,int x,int y){return nightArt.mushroom(g,plant,x,y);}
     boolean drawSunShroomPreview(Graphics2D g,int x,int y,double time){return nightArt.mushroomPreview(g,x,y,time);}
+    boolean drawNutShellDrop(Graphics2D g,pvz.model.VisualEffect effect,double baseline){return nightArt.shellDrop(g,effect,baseline);}
     boolean drawMarigold(Graphics2D g,pvz.model.Marigold plant,int x,int y){return gardenArt.marigold(g,plant,x,y);}
     int heavyStateCount(){return heavyArt.stateCount();}
     boolean drawHeavyEffect(Graphics2D g,pvz.model.VisualEffect effect,double x,double baseline,boolean death){return poolDefense.effect(g,effect,x,baseline,death) || roofArt.effect(g,effect,x,baseline,death) || ladderArt.effect(g,effect,x,baseline,death) || thirtyArt.effect(g,effect,x,baseline,death) || nightTwoArt.effect(g,effect,x,baseline,death) || gardenArt.effect(g,effect,x,baseline,death) || heavyArt.effect(g,effect,x,baseline,death);}
@@ -141,13 +152,17 @@ final class GameAssets {
     BufferedImage plantFrame(Key key,double time){BufferedImage smooth=plantMotion.frame(key,time);Sprite sprite=sprites.get(key);return smooth!=null?smooth:sprite==null?null:sprite.frameAt(time);}
     int survivalStateCount(){return survivalArt.stateCount();}
     int blackStateCount(){return advancedArt.blackStateCount();}
-    boolean drawPult(Graphics2D g,pvz.model.PlantType type,int x,int y,double time,double action,boolean butter){return type==pvz.model.PlantType.WINTER_MELON?upgradeArt.winter(g,x,y,time,action):survivalArt.pult(g,type,x,y,time,action,butter);}
+    final BossArt bossArt=new BossArt();
+    boolean drawPult(Graphics2D g,pvz.model.PlantType type,int x,int y,double time,double action,boolean butter){
+        if(type==pvz.model.PlantType.CABBAGE_PULT){return bossArt.cabbage(g,x,y,time,action);}
+        return type==pvz.model.PlantType.WINTER_MELON?upgradeArt.winter(g,x,y,time,action):survivalArt.pult(g,type,x,y,time,action,butter);
+    }
     boolean drawCannon(Graphics2D g,pvz.model.CobCannon cannon,int x,int y){return upgradeArt.cannon(g,cannon,x,y);}
     boolean drawCannonPreview(Graphics2D g,int x,int y,double time){return upgradeArt.cannonPreview(g,x,y,time);}
     void drawCarDeath(Graphics2D g,pvz.model.VisualEffect effect,double baseline){VehicleExplosionArt.draw(this,g,effect,baseline);}
     int advancedStateCount(){return advancedArt.stateCount();}
     boolean drawChomper(Graphics2D g,pvz.model.Chomper plant,int x,int y){return advancedArt.drawChomper(g,plant,x,y);}
-    boolean drawAdvancedDeath(Graphics2D g,pvz.model.VisualEffect effect,double x,double baseline){return poolDefense.effect(g,effect,x,baseline,true) || roofArt.effect(g,effect,x,baseline,true) || ladderArt.effect(g,effect,x,baseline,true) || thirtyArt.effect(g,effect,x,baseline,true) || nightTwoArt.effect(g,effect,x,baseline,true) || gardenArt.effect(g,effect,x,baseline,true) || heavyArt.effect(g,effect,x,baseline,true) || advancedArt.drawEffect(g,effect,x,baseline,true);}
+    boolean drawAdvancedDeath(Graphics2D g,pvz.model.VisualEffect effect,double x,double baseline){return bossArt.pogoEffect(g,effect,x,baseline,true) || poolDefense.effect(g,effect,x,baseline,true) || roofArt.effect(g,effect,x,baseline,true) || ladderArt.effect(g,effect,x,baseline,true) || thirtyArt.effect(g,effect,x,baseline,true) || nightTwoArt.effect(g,effect,x,baseline,true) || gardenArt.effect(g,effect,x,baseline,true) || heavyArt.effect(g,effect,x,baseline,true) || advancedArt.drawEffect(g,effect,x,baseline,true);}
     boolean drawAdvancedArm(Graphics2D g,pvz.model.VisualEffect effect,double baseline){return poolDefense.arm(g,effect,baseline) || ladderArt.arm(g,effect,baseline) || thirtyArt.arm(g,effect,baseline) || nightTwoArt.arm(g,effect,baseline) || gardenArt.arm(g,effect,baseline) || advancedArt.drawArm(g,effect,baseline);}
     BufferedImage advancedHead(pvz.model.VisualEffect effect){return advancedArt.head(effect);}
     void drawDoorDrop(Graphics2D g,pvz.model.VisualEffect e,double baseline){doorArt.drop(g,e,baseline);}
@@ -162,23 +177,52 @@ final class GameAssets {
     private final Map<BufferedImage, Double> jumpAnchors = new java.util.IdentityHashMap<>();
 
     final FumeArt fumes;
+    final MagnetShroomArt magnetArt;
     final GraveArt graves;
     final IceShroomArt iceShroom;
     final PoolArt pool;
     final CobArt cobArt;
-    GameAssets() {
-        loadSprites();
+    private MelonImpactArt melonImpact, winterMelonImpact;
+    GameAssets() { this(value -> { }); }
+
+    GameAssets(java.util.function.IntConsumer progress) {
+        zombieArt=new ZombieArt();
+        stageArt=new StageArt();
+        rewardArt=new RewardArt();
+        bucketArt=new BucketArt();
+        doorArt=new ScreenDoorArt();
+        progress.accept(27);
+        advancedArt=new AdvancedArt();
+        survivalArt=new SurvivalArt();
+        plantMotion=new PlantMotion();
+        upgradeArt=new UpgradeArt();
+        progress.accept(37);
+        heavyArt=new HeavyZombieArt();
+        gardenArt=new GardenArt();
+        nightArt=new NightArt();
+        nightTwoArt=new NightTwoArt();
+        progress.accept(46);
+        thirtyArt=new SurvivalThirtyArt();
+        imitaterArt=new ImitaterArt();
+        roofArt=new RoofThreatArt();
+        poolDefense=new PoolDefenseArt();
+        ladderArt=new LadderArt();
+        progress.accept(57);
+        loadSprites(progress);
         fumes=new FumeArt(image(Key.PUFF_BALL));
+        magnetArt=new MagnetShroomArt();
         graves=new GraveArt(image(Key.TOMBSTONES),image(Key.TOMBSTONE_MOUNDS),
                 image(Key.GRAVE_ROCK_CHIPS),image(Key.GRAVE_DIRT_CHIPS));
         cobArt=new CobArt(image(Key.POPCORN),trimmedImage(Key.COB_BALL));
         iceShroom=new IceShroomArt(this);
         pool=new PoolArt(this);
     }
-    private void loadSprites(){
+    private void loadSprites(java.util.function.IntConsumer progress){
         // 用此开关验证完全没有素材时的回退，不必删除或挪动任何文件。
         if (Boolean.getBoolean("pvz.assets.disabled")) { return; }
-        for (Key key : Key.values()) {
+        Key[] keys=Key.values();
+        for (Key key : keys) {
+            progress.accept(57 + 26 * key.ordinal() / keys.length);
             URL resource = GameAssets.class.getResource("/graphics/" + key.path);
             if (resource == null) { continue; }
             try {
@@ -194,6 +238,13 @@ final class GameAssets {
     boolean has(Key key) { return sprites.containsKey(key); }
     void prepareGameplay(){
         VehicleExplosionArt.prepare(image(Key.EXPLOSION_CLOUD));
+        prepareMelonImpacts();
+        heavyArt.prepareDisarmedJack();
+        for(Key key:new Key[]{Key.POLE_JUMP,Key.POLE_LAND}){
+            Sprite sprite=sprites.get(key);
+            if(sprite==null){continue;}
+            for(BufferedImage frame:sprite.preparationFrames()){jumpAnchors.computeIfAbsent(frame,this::poleTorsoX);}
+        }
         for(Key key:new Key[]{Key.ONE_ROW_LAWN,Key.THREE_ROW_LAWN}){
             Sprite sprite=sprites.get(key);if(sprite!=null){lawnPatches.put(key,LawnPatch.soften(sprite.canvasAt(0,false)));}
         }
@@ -202,6 +253,14 @@ final class GameAssets {
             java.util.List<BufferedImage> smooth=plantMotion.frames(key);
             for(BufferedImage frame:smooth.isEmpty()?sprite.preparationFrames():smooth){PlantArt.prepare(frame);}
         }
+    }
+    private void prepareMelonImpacts(){
+        if(melonImpact==null){melonImpact=new MelonImpactArt(image(Key.MELON_PARTS));}
+        if(winterMelonImpact==null){winterMelonImpact=new MelonImpactArt(image(Key.WINTER_PARTS));}
+    }
+    void drawMelonImpact(Graphics2D g,int x,int y,double age,boolean ice){
+        prepareMelonImpacts();
+        (ice?winterMelonImpact:melonImpact).draw(g,x,y,age);
     }
     int nativeStateCount() { return zombieArt.stateCount(); }
     int stageStateCount() { return stageArt.stateCount(); }
@@ -218,8 +277,8 @@ final class GameAssets {
             SpriteBlitter.draw(shell,frame);shell.dispose();return;
         }
         if(rear){g.setColor(new java.awt.Color(160,75,22));g.fillOval(x-43,y+1,86,28);return;}
-        g.setColor(new java.awt.Color(damage==0?245:210,112,23));g.fillRoundRect(x-44,y+11,88,25,15,15);
-        g.setColor(new java.awt.Color(98,44,20));g.fillOval(x-21,y+15,11,8);g.fillOval(x+10,y+15,11,8);g.drawArc(x-15,y+17,30,14,180,180);
+        g.setColor(new java.awt.Color(damage==0?245:210,112,23));g.fillRoundRect(x-44,y+11,88,36,15,15);
+        g.setColor(new java.awt.Color(98,44,20));g.fillOval(x-21,y+18,11,8);g.fillOval(x+10,y+18,11,8);g.drawArc(x-15,y+22,30,14,180,180);
         if(damage>0){g.drawLine(x-39,y+13,x-30,y+29);}
         if(damage==2){g.drawLine(x+33,y+12,x+27,y+31);}
     }
@@ -260,7 +319,7 @@ final class GameAssets {
     boolean drawRegion(Key key, Graphics2D g, int x, int y, int w, int h, int sx, int sy, int sw, int sh) {
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
-        g.drawImage(sprite.canvasAt(0, false), x, y, x + w, y + h, sx, sy, sx + sw, sy + sh, null);
+        g.drawImage(SpriteBlitter.plantColor(g,sprite.canvasAt(0,false)),x,y,x+w,y+h,sx,sy,sx+sw,sy+sh,null);
         return true;
     }
 
@@ -280,10 +339,11 @@ final class GameAssets {
         BufferedImage background = sprite.frameAt(0);
         int top = GamePanel.LAWN_Y, bottom = GamePanel.lawnViewY(pvz.model.GameConfig.LAWN_HEIGHT);
         // 向左看房屋时，背景和草坪使用同一平移量，不能只把僵尸拖到屏幕外。
-        int shift = (int) Math.round(housePan * 845.0 / width), sourceLeft = 190 - shift, sourceRight = 1035 - shift;
-        g.drawImage(background, 0, 0, width, top, sourceLeft, 0, sourceRight, 85, null);
-        g.drawImage(background, 0, top, width, bottom, sourceLeft, 85, sourceRight, 575, null);
-        g.drawImage(background, 0, bottom, width, height, sourceLeft, 575, sourceRight, 600, null);
+        int shift = (int) Math.round(housePan * (double)PlantPlacement.LAWN_SOURCE_WIDTH / width);
+        int sourceLeft = PlantPlacement.LAWN_SOURCE_LEFT - shift, sourceRight = sourceLeft + PlantPlacement.LAWN_SOURCE_WIDTH;
+        g.drawImage(background, 0, 0, width, top, sourceLeft, 0, sourceRight, PlantPlacement.LAWN_SOURCE_TOP, null);
+        g.drawImage(background, 0, top, width, bottom, sourceLeft, PlantPlacement.LAWN_SOURCE_TOP, sourceRight, PlantPlacement.LAWN_SOURCE_BOTTOM, null);
+        g.drawImage(background, 0, bottom, width, height, sourceLeft, PlantPlacement.LAWN_SOURCE_BOTTOM, sourceRight, PlantPlacement.BACKGROUND_HEIGHT, null);
         return true;
     }
     boolean drawThreeRowLawn(Graphics2D g) {
@@ -324,7 +384,8 @@ final class GameAssets {
     double peaShotY(pvz.model.Projectile shot,double centerY) {
         Sprite sprite=sprites.get(shot.getSourceType()==pvz.model.PlantType.GATLING_PEA?Key.GATLING:shot.getSourceType()==pvz.model.PlantType.REPEATER?Key.REPEATER:shot.getSourceType()==pvz.model.PlantType.SNOW_PEA?Key.SNOW_PEA:Key.PEASHOOTER);
         Key key=shot.getSourceType()==pvz.model.PlantType.GATLING_PEA?Key.GATLING:shot.getSourceType()==pvz.model.PlantType.REPEATER?Key.REPEATER:shot.getSourceType()==pvz.model.PlantType.SNOW_PEA?Key.SNOW_PEA:Key.PEASHOOTER;
-        return sprite==null?centerY-2:PlantArt.muzzleY(plantFrame(key,shot.getPoseTime()),shot.getSourceX(),centerY,shot.getPoseTime(),shot.getActionAge(),shot.getSourceType());
+        return sprite==null?centerY+35+(-5-35)*PlantArt.SCALE*pvz.model.ActorGeometry.plantSize(shot.getSourceType())
+                :PlantArt.muzzleY(plantFrame(key,shot.getPoseTime()),shot.getSourceX(),centerY,shot.getPoseTime(),shot.getActionAge(),shot.getSourceType());
     }
 
     boolean drawPlantGlow(Graphics2D g, int x, int y, double time, double glow) {
@@ -398,6 +459,7 @@ final class GameAssets {
     }
 
     boolean drawZombie(Graphics2D graphics, pvz.model.Zombie zombie, double baseline, double time) {
+        if(zombie instanceof pvz.model.PogoZombie pogo){return bossArt.pogo(graphics,pogo,(int)zombie.getX(),(int)baseline);}
         if(poolDefense.zombie(graphics,zombie,baseline,time,false)){return true;}
         if(roofArt.zombie(graphics,zombie,baseline,time,false)){return true;}
         if(ladderArt.zombie(graphics,zombie,baseline,time,false)){return true;}
@@ -424,6 +486,7 @@ final class GameAssets {
     }
 
     boolean drawLastPose(Graphics2D graphics, pvz.model.VisualEffect effect, double x, double baseline) {
+        if(bossArt.pogoEffect(graphics,effect,x,baseline,false)){return true;}
         if(poolDefense.effect(graphics,effect,x,baseline,false)){return true;}
         if(roofArt.effect(graphics,effect,x,baseline,false)){return true;}
         if(ladderArt.effect(graphics,effect,x,baseline,false)){return true;}
@@ -461,15 +524,17 @@ final class GameAssets {
             double anchor = jumpAnchors.computeIfAbsent(frame, this::poleTorsoX);
             var pose = new java.awt.geom.AffineTransform();
             pose.translate(x - anchor * ZOMBIE_SCALE, baseline - 200 * ZOMBIE_SCALE);
-            // 跳跃需要保留GIF身体中心的亚像素抵消；普通走路继续复用像素缓存。
-            pose.scale(ZOMBIE_SCALE, ZOMBIE_SCALE);graphics.drawImage(chilled?sprite.cold(frame):frame,pose,null);
+            // 球衣中心仍跟随每帧变化，动画帧缩放后的像素可以在不同僵尸之间复用。
+            pose.scale(ZOMBIE_SCALE, ZOMBIE_SCALE);SpriteBlitter.draw(graphics,chilled?sprite.cold(frame):frame,pose);
         } else { drawPoleCanvas(graphics, chilled?sprite.cold(frame):frame, x, baseline); }
         return true;
     }
     private double poleTorsoX(BufferedImage frame) {
+        int width=frame.getWidth(),height=frame.getHeight();
+        int[] pixels=frame.getRGB(0,0,width,height,null,0,width);
         long sum=0,count=0;
-        for(int y=0;y<frame.getHeight();y++){for(int x=0;x<frame.getWidth();x++){
-            int pixel=frame.getRGB(x,y),r=pixel>>16&255,green=pixel>>8&255,blue=pixel&255;
+        for(int y=0;y<height;y++){for(int x=0;x<width;x++){
+            int pixel=pixels[y*width+x],r=pixel>>16&255,green=pixel>>8&255,blue=pixel&255;
             if((pixel>>>24)>150 && r>95 && r>green*1.5 && r>blue*1.4){sum+=x;count++;}
         }}
         return count==0?236:sum/(double)count;

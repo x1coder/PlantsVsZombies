@@ -3,7 +3,7 @@ package pvz.model;
 /** 临时显示对象不参与碰撞或占格，暂停时也不计时。 */
 public final class VisualEffect implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
-    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED }
+    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED,ICE_RELEASE,POGO_DROP }
     private double ladderAltitude;
     public double getLadderFallOffset(){return Math.max(0,ladderAltitude-220*age*age);}
     public static VisualEffect ladderDrop(LadderZombie z){VisualEffect e=new VisualEffect(Kind.LADDER_DROP,z.getX(),z.getRow(),null);e.captureMonster(z);e.monsterDamage=Math.min(2,z.getLadderStage());return e;}
@@ -15,6 +15,13 @@ public final class VisualEffect implements java.io.Serializable {
         return actorSize>0?actorSize:1;
     }
     public VisualEffect withActor(Zombie zombie){actorSize=ActorGeometry.zombieSize(zombie);return this;}
+    public static VisualEffect nutDrop(WallNutZombie zombie) {
+        PlantType shell = zombie instanceof TallNutZombie?PlantType.TALL_NUT:PlantType.WALL_NUT;
+        VisualEffect effect=new VisualEffect(Kind.NUT_DROP,zombie.getX(),zombie.getRow(),shell).withActor(zombie);
+        effect.eating=zombie.isEating();
+        effect.posePhase=zombie.getAnimationPhase();
+        return effect;
+    }
     private boolean facingRight;
     private double monsterAltitude;
     public boolean wasFacingRight(){return facingRight;}
@@ -78,10 +85,13 @@ public final class VisualEffect implements java.io.Serializable {
         this.row = row;
         this.plantType = plantType;
         duration = kind==Kind.GRAVE_DUST?1.5:kind==Kind.GRAVE_CRUMBLE?.45:kind==Kind.FUME_CLOUD?1:kind==Kind.GLOOM_CLOUD?.36:kind==Kind.JACK_EXPLOSION?.85:kind==Kind.BLASTED_PLANT?.45:kind==Kind.BLAST_MARK?1:kind==Kind.COB_EXPLOSION?.6:kind==Kind.ZAMBONI_DEATH?1.0:kind==Kind.CRUSHED_PLANT?5:kind==Kind.MELON_HIT?.55:kind==Kind.SWALLOWED ? .2 : kind==Kind.ICE_HIT ? .26 : kind == Kind.MOWED ? 2.8 : kind == Kind.MOWER_PUFF ? 1.8 : kind == Kind.MINE_DEATH ? .15
-                : kind == Kind.EXPLOSION ? (plantType == PlantType.POTATO_MINE ? 2 : .75) : kind == Kind.CHARRED ? 43.0 / 15 + .2
+                : kind == Kind.EXPLOSION ? (plantType == PlantType.POTATO_MINE ? 2 : plantType == PlantType.DOOM_SHROOM ? 1.35 : .75) : kind == Kind.CHARRED ? 43.0 / 15 + .2
                 : kind == Kind.ZOMBIE_DEATH ? 2.0 : kind == Kind.PLANT_DEATH ? 0.58
                 : kind == Kind.ARM_DROP ? 1.45 : 1.65;
-        if(kind==Kind.ICE_BURST){duration=.85;}
+        if(kind==Kind.ICE_BURST){duration=.4;}
+        if(kind==Kind.ICE_RELEASE){duration=.5;}
+        if(kind==Kind.POGO_DROP){duration=1;}
+        if(kind==Kind.EXPLOSION && plantType==PlantType.JALAPENO){duration=1.65;}
         if(kind==Kind.VANISHED){duration=.02;}
     }
     public Kind getKind() { return kind; }
@@ -93,6 +103,12 @@ public final class VisualEffect implements java.io.Serializable {
     public boolean isZombieDeath() { return kind==Kind.VANISHED || kind==Kind.JACK_EXPLOSION || kind==Kind.ZAMBONI_DEATH || kind==Kind.SWALLOWED || kind==Kind.ZOMBIE_DEATH || kind==Kind.CHARRED || kind==Kind.MINE_DEATH || kind==Kind.MOWED || kind==Kind.MOWER_PUFF; }
     /** 无尸体也保留一个逻辑帧的位置，让奖励仍落在最后结束的敌人处。 */
     public static VisualEffect vanished(Zombie zombie){return new VisualEffect(Kind.VANISHED,zombie.getX(),zombie.getRow(),null);}
+    static VisualEffect pogoDrop(PogoZombie zombie){
+        var effect=new VisualEffect(Kind.POGO_DROP,zombie.getX(),zombie.getRow(),null);
+        effect.monsterAltitude=zombie.getAltitude();
+        effect.monsterDamage=zombie.isArmLost()?2:0;
+        return effect;
+    }
     public boolean wasEating() { return eating; }
     public boolean wasArmLost() { return armLost; }
     public double getPoseTime() { return poseTime; }
@@ -132,6 +148,11 @@ public final class VisualEffect implements java.io.Serializable {
         if(zombie instanceof CatapultZombie car){monsterKind="catapult";monsterDamage=car.getDamageStage();monsterAction=car.getPoseAction();posePhase=car.getPosePhase();duration=kind==Kind.CHARRED?2.5:1.2;return;}
         if(zombie instanceof DolphinRiderZombie dolphin){monsterKind="dolphin";monsterAction=dolphin.getPoseAction();monsterDamage=dolphin.isArmLost()?1:0;posePhase=dolphin.getPosePhase();monsterAltitude=ActorGeometry.dolphinSurfaceShift(dolphin);if(kind==Kind.ZOMBIE_DEATH){duration=2.2;}return;}
         if(zombie instanceof BungeeZombie bungee){monsterKind="bungee";monsterAction=bungee.getPoseAction();posePhase=bungee.getPosePhase();monsterAltitude=bungee.getAltitude();return;}
+        if(zombie instanceof PogoZombie pogo){
+            monsterKind="pogo";monsterAction=pogo.hasPogo()?"pogo":pogo.isEating()?"eat":"walk";
+            posePhase=pogo.hasPogo()?pogo.getSpringPose():pogo.getAnimationPhase();
+            monsterAltitude=pogo.getAltitude();return;
+        }
         ladderAltitude=zombie.getLadderAltitude();
         if(zombie instanceof LadderZombie ladder){var head=ActorGeometry.unscaledHead(zombie);monsterHeadX=head.x();monsterHeadY=head.y();monsterKind="ladder";monsterDamage=ladder.getLadderStage();monsterAction=ladder.getPoseAction();posePhase=ladder.getPosePhase();return;}
         if(zombie instanceof BalloonZombie || zombie instanceof DiggerZombie){
@@ -147,7 +168,7 @@ public final class VisualEffect implements java.io.Serializable {
         if(zombie instanceof DancingZombie dancer){monsterKind="dancer";monsterAction=dancer.isEating()?"eat":switch(dancer.getDanceState()){case ENTERING->"moonwalk";case POINTING,HOLDING->"point";case DANCING->dancer.isRaisingArms()?"armraise":"walk";};posePhase=dancer.isEating()?dancer.getAnimationPhase():dancer.getDanceState()==DancingZombie.State.ENTERING?dancer.getActionAge()/(27.0/24):dancer.getPoseProgress();return;}
         if(zombie instanceof BackupDancerZombie dancer){monsterKind="backup";monsterAction=dancer.isEating()?"eat":dancer.isRaisingArms()?"armraise":"walk";posePhase=dancer.isRaisingArms()?((dancer.getDanceClock()%DancingZombie.CYCLE_SECONDS-2.4)/.6)%1:dancer.getAnimationPhase();return;}
         if(zombie instanceof GargantuarZombie garg){monsterKind="garg";redGargantuar=garg instanceof RedEyeGargantuarZombie;impCarried=garg.carriesImp();monsterDamage=garg.getDamageStage();monsterAction=garg.getGargantuarState()==GargantuarZombie.State.SMASHING?"smash":garg.getGargantuarState()==GargantuarZombie.State.THROWING?"throw":"walk";posePhase=monsterAction.equals("walk")?garg.getAnimationPhase():garg.getActionProgress();if(kind==Kind.ZOMBIE_DEATH){duration=2.6;}}
-        else if(zombie instanceof JackInTheBoxZombie jack){monsterKind="jack";monsterAction=jack.isOpening()?"pop":jack.isEating()?"eat":"walk";posePhase=jack.isOpening()?jack.getOpeningProgress():jack.getAnimationPhase();}
+        else if(zombie instanceof JackInTheBoxZombie jack){monsterKind=jack.hasBox()?"jack":"jack-empty";monsterAction=jack.isOpening()?"pop":jack.isEating()?"eat":"walk";posePhase=jack.isOpening()?jack.getOpeningProgress():jack.getAnimationPhase();}
         else if(zombie instanceof ImpZombie imp){monsterKind="imp";monsterAction=imp.isAirborne()?"thrown":imp.isLanding()?"land":imp.isEating()?"eat":"walk";posePhase=imp.isAirborne()?imp.getFlightProgress():imp.isLanding()?imp.getLandProgress():imp.getAnimationPhase();}
     }
     public static VisualEffect charred(Zombie zombie){VisualEffect effect=new VisualEffect(Kind.CHARRED,zombie.getX(),zombie.getRow(),null).withActor(zombie);effect.captureMonster(zombie);return effect;}
@@ -166,6 +187,11 @@ public final class VisualEffect implements java.io.Serializable {
         effect.eating = zombie.isEating();
         effect.poseTime = time;
         effect.posePhase = zombie.getAnimationPhase();
+        if(zombie instanceof PogoZombie){
+            effect.captureMonster(zombie);
+            effect.chilledTarget=zombie.isChilled();
+            effect.duration=.65;
+        }
         if(zombie instanceof DancingZombie || zombie instanceof BackupDancerZombie || zombie instanceof BobsledZombie || zombie instanceof BalloonZombie || zombie instanceof DiggerZombie || zombie instanceof LadderZombie || zombie instanceof DolphinRiderZombie){effect.captureMonster(zombie);}
         return effect;
     }

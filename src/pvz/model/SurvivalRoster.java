@@ -20,18 +20,63 @@ public final class SurvivalRoster {
         return spawn(day,wave,index,row,x,random,water,water);
     }
     static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water,boolean poolMap){
+        return spawn(day,wave,index,row,x,random,water,poolMap,true);
+    }
+    static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water,boolean poolMap,boolean iceReady){
         List<Kind> pool=unlocked(day,poolMap);Kind chosen;
         Kind debut=newest(day);
         if(debut==Kind.DOLPHIN && !poolMap){debut=Kind.TALL_NUT;}
         if(wave==0 && index<3){chosen=BASE.get(index);}
         else if(wave==0 && index==3 && debut!=null && debut!=Kind.RED_GARGANTUAR){chosen=debut;}
         else if(wave==0 && index==4 && day==20 && poolMap){chosen=Kind.TALL_NUT;}
-        else{int total=0;for(Kind kind:pool){total+=weight(kind);}int ticket=random.nextInt(total);chosen=Kind.NORMAL;for(Kind kind:pool){ticket-=weight(kind);if(ticket<0){chosen=kind;break;}}}
+        else{
+            int total=0;
+            for(Kind kind:pool){if(iceReady || kind!=Kind.BOBSLED){total+=weight(kind);}}
+            int ticket=random.nextInt(total);
+            chosen=Kind.NORMAL;
+            for(Kind kind:pool){
+                if(!iceReady && kind==Kind.BOBSLED){continue;}
+                ticket-=weight(kind);
+                if(ticket<0){chosen=kind;break;}
+            }
+        }
         // 大波除领旗者外全部有放回抽取。同一种可以连续、多次出现，不按图鉴轮流点名。
         return create(chosen,chosen==Kind.DOLPHIN?2+random.nextInt(2):water && !canSwim(chosen)?landLane(random):row,x,random);
     }
-    // 保留常见与稀有的区别；红眼巨人也可重复抽到，但不让四倍血量单位占满全场。
-    private static int weight(Kind kind){return kind==Kind.RED_GARGANTUAR?1:kind==Kind.NORMAL?50:kind==Kind.CONE?30:kind==Kind.BUCKET || kind==Kind.GARGANTUAR || kind==Kind.RED_PAPER || kind==Kind.BLACK_FOOTBALL || kind==Kind.TALL_NUT?10:20;}
+    static Zombie reinforcement(int day,int row,double x,Random random,boolean water,boolean pool,
+                                EnumSet<Kind> used){
+        // 预警前优先让不同类型同行。按所在路挑选，避免几个陆地单位被改道到同一格。
+        List<Kind> available=unlocked(day,pool).stream()
+                .filter(kind->switch(kind){
+                    case NORMAL, CONE, BUCKET, BALLOON -> true;
+                    case POLE, PAPER, DOOR, FOOTBALL, LADDER -> !water;
+                    case DOLPHIN -> water;
+                    default -> false;
+                }).toList();
+        int weightLeft=0;
+        for(Kind kind:available){if(!used.contains(kind)){weightLeft+=weight(kind);}}
+        boolean canVary=weightLeft>0;
+        int total=canVary?weightLeft:available.stream().mapToInt(SurvivalRoster::weight).sum();
+        int ticket=random.nextInt(total);
+        for(Kind kind:available){
+            if(canVary && used.contains(kind)){continue;}
+            ticket-=weight(kind);
+            if(ticket<0){used.add(kind);return create(kind,row,x,random);}
+        }
+        throw new IllegalStateException("生存援兵没有可用类型");
+    }
+    // 红眼巨人仍较少见，权重比原先提高四倍，同一波可以抽中多次。
+    private static int weight(Kind kind){
+        return switch(kind){
+            case NORMAL -> 85;
+            case CONE -> 40;
+            case RED_GARGANTUAR -> 4;
+            case GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,TALL_NUT -> 5;
+            case DANCER,ZOMBONI,BOBSLED -> 6;
+            case BUCKET -> 12;
+            default -> 20;
+        };
+    }
     public static Zombie create(Kind kind,int row,double x,Random random){return switch(kind){
         case TALL_NUT->new TallNutZombie(row,x);
         case DOLPHIN->new DolphinRiderZombie(row,x);

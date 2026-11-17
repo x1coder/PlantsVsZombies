@@ -6,8 +6,11 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import javax.imageio.ImageIO;
@@ -18,6 +21,8 @@ import org.w3c.dom.Node;
 
 /** 将 GIF 预先解码为图片帧，按游戏时间选帧，暂停时动画也能准确停住。 */
 final class Sprite {
+    private record FrameKey(int width,int height,int signature) { }
+    private static final HashMap<FrameKey,WeakReference<BufferedImage>> SHARED_ATLAS_FRAMES=new HashMap<>();
     private final List<BufferedImage> frames;
     private final List<BufferedImage> canvasFrames;
     private List<Piece> atlasPieces;
@@ -89,7 +94,7 @@ final class Sprite {
         return loadAtlas(url,count,columns,width,height,!Boolean.getBoolean("pvz.atlas.full"));
     }
     static Sprite loadAtlas(URL url,int count,int columns,int width,int height,boolean compact)throws IOException{
-        BufferedImage atlas = ImageIO.read(url);
+        BufferedImage atlas = readImage(url);
         if (atlas == null || atlas.getWidth() < columns * width
                 || atlas.getHeight() < ((count + columns - 1) / columns) * height) {
             throw new IOException("完整状态图集尺寸错误");
@@ -100,13 +105,43 @@ final class Sprite {
                 BufferedImage cell=atlas.getSubimage(i%columns*width,i/columns*height,width,height);java.awt.Rectangle bounds=SpriteBlitter.bounds(cell);bounds.grow(1,1);bounds=bounds.intersection(new java.awt.Rectangle(0,0,width,height));
                 // 必须复制到独立小图，getSubimage本身仍然会引用整张大图的内存。
                 BufferedImage cropped=new BufferedImage(bounds.width,bounds.height,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=cropped.createGraphics();g.drawImage(cell,-bounds.x,-bounds.y,null);g.dispose();
-                parts.add(new Piece(cropped,bounds.x,bounds.y));
+                parts.add(new Piece(shareAtlasFrame(cropped),bounds.x,bounds.y));
             }return new Sprite(parts,width,height,delays);
         }
         List<BufferedImage> frames = new ArrayList<>();
         for (int i = 0; i < count; i++) { frames.add(atlas.getSubimage(i % columns * width, i / columns * height, width, height)); }
         int[] delays = new int[count]; java.util.Arrays.fill(delays, 100);
         return new Sprite(frames, delays, false);
+    }
+
+    private static synchronized BufferedImage shareAtlasFrame(BufferedImage frame){
+        // 像素相同的护甲和动作帧共用图片，绘制原点仍由各自的图块保存。
+        int[] pixels=((java.awt.image.DataBufferInt)frame.getRaster().getDataBuffer()).getData();
+        FrameKey key=new FrameKey(frame.getWidth(),frame.getHeight(),Arrays.hashCode(pixels));
+        var entry=SHARED_ATLAS_FRAMES.get(key);
+        BufferedImage known=entry==null?null:entry.get();
+        if(known!=null && Arrays.equals(pixels,((java.awt.image.DataBufferInt)known.getRaster().getDataBuffer()).getData())){
+            return known;
+        }
+        if(SHARED_ATLAS_FRAMES.size()>=32_768){SHARED_ATLAS_FRAMES.clear();}
+        SHARED_ATLAS_FRAMES.put(key,new WeakReference<>(frame));
+        return frame;
+    }
+
+    static BufferedImage readImage(URL url)throws IOException{
+        // 素材已在类路径中。读取到内存即可，避免 ImageIO 首次创建临时文件时等待系统熵。
+        try (InputStream source=url.openStream();
+             ImageInputStream stream=new MemoryCacheImageInputStream(source)) {
+            Iterator<ImageReader> readers=ImageIO.getImageReaders(stream);
+            if(!readers.hasNext()){return null;}
+            ImageReader reader=readers.next();
+            try {
+                reader.setInput(stream,true,true);
+                return reader.read(0);
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     private int phaseIndex(double phase) {
@@ -219,29 +254,17 @@ final class Sprite {
 
     private static List<BufferedImage> trimTransparentBorder(List<BufferedImage> images) {
         if (!images.get(0).getColorModel().hasAlpha()) { return images; }
-        int left = images.get(0).getWidth();
-        int top = images.get(0).getHeight();
-        int right = -1;
-        int bottom = -1;
+        Rectangle bounds=null;
         for (BufferedImage image : images) {
-            for (int y = 0; y < image.getHeight(); y++) {
-                for (int x = 0; x < image.getWidth(); x++) {
-                    if ((image.getRGB(x, y) >>> 24) != 0) {
-                        left = Math.min(left, x);
-                        top = Math.min(top, y);
-                        right = Math.max(right, x);
-                        bottom = Math.max(bottom, y);
-                    }
-                }
-            }
+            Rectangle frame=SpriteBlitter.bounds(image);
+            if(frame.width==1 && frame.height==1 && (image.getRGB(frame.x,frame.y)>>>24)==0){continue;}
+            bounds=bounds==null?frame:bounds.union(frame);
         }
-        if (right < left || bottom < top) { return images; }
-        Rectangle bounds = new Rectangle(left, top, right - left + 1, bottom - top + 1);
-        // 所有帧采用同一个包围框，避免去透明边后动画左右跳动。
-        // 例如原豌豆图片 56×34，但有效内容只有 24×24，不去边会让子弹显得太小。
+        if(bounds==null){return images;}
+        // 完整画布已经保留。各帧用同一范围裁边，裁边视图直接共享画布像素。
         List<BufferedImage> trimmed = new ArrayList<>();
         for (BufferedImage image : images) {
-            trimmed.add(copy(image.getSubimage(bounds.x, bounds.y, bounds.width, bounds.height)));
+            trimmed.add(image.getSubimage(bounds.x, bounds.y, bounds.width, bounds.height));
         }
         return trimmed;
     }

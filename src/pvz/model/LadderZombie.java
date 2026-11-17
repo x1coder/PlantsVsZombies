@@ -13,6 +13,7 @@ public final class LadderZombie extends Zombie {
     @Override public String getName(){return "扶梯僵尸";}
     public double getShield(){return shield;}
     public boolean hasLadder(){return shield>0 && !used;}
+    void stripLadder(){shield=0;dropShown=true;placementTarget=null;}
     public boolean isPlacingLadder(){return placementTarget!=null;}
     @Override public boolean canClimbLadders(){return !isPlacingLadder() && super.canClimbLadders();}
     public double getPlacementProgress(){return Math.min(1,placementAge/PLACE_SECONDS);}

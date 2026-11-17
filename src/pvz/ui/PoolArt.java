@@ -8,19 +8,21 @@ import pvz.model.BucketheadZombie;
 import pvz.model.ConeheadZombie;
 import pvz.model.FlagZombie;
 import pvz.model.GameConfig;
+import pvz.model.PlantPlacement;
 import pvz.model.Zombie;
 import pvz.model.VisualEffect;
 
 /** 泳池使用自己的视口。模型仍用同一套格子坐标，角色保持原比例。 */
 final class PoolArt {
-    static final int FIELD_LEFT = 112, FIELD_TOP = 111;
-    static final double FIELD_SCALE = 1.09;
+    static final int FIELD_LEFT = PlantPlacement.POOL_VIEW_LEFT, FIELD_TOP = 111;
+    static final double FIELD_SCALE = PlantPlacement.POOL_VIEW_SCALE;
     static final int SWIM_DEPTH = pvz.model.ActorGeometry.SWIM_DEPTH;
     private static final int DUCK_WIDTH = 144, DUCK_HEIGHT = 146;
     private final BufferedImage backdrop;
     private final Sprite walk = atlas("duck-walk.png",160), swim = atlas("duck-swim.png",320), eat = atlas("duck-eat.png",160);
     private final Sprite death = atlas("duck-waterdeath.png",64);
-    private final BufferedImage pad = load("lily-idle.png"), cleanerIdle = load("cleaner-idle.png"), cleanerWater = load("cleaner-water.png");
+    private final BufferedImage[] pads=lilyFrames();
+    private final BufferedImage cleanerIdle=load("cleaner-idle.png"), cleanerWater=load("cleaner-water.png");
     private final GameAssets assets;
 
     PoolArt(GameAssets assets) {
@@ -57,17 +59,17 @@ final class PoolArt {
 
     boolean background(Graphics2D g, int width, int height, int pan) {
         if (backdrop == null) { return false; }
-        int left = 162 - (int)Math.round(pan * 910.0 / GamePanel.WIDTH);
-        int right = left + 910;
+        int left = PlantPlacement.POOL_SOURCE_LEFT - (int)Math.round(pan * (double)PlantPlacement.POOL_SOURCE_WIDTH / GamePanel.WIDTH);
+        int right = left + PlantPlacement.POOL_SOURCE_WIDTH;
         int top = bank(0) * height / GamePanel.HEIGHT;
         int nearBank = bank(2) * height / GamePanel.HEIGHT;
         int farBank = bank(4) * height / GamePanel.HEIGHT;
         int end = bank(6) * height / GamePanel.HEIGHT;
         // 草地起点、两侧池岸和末排边缘都对齐到同一套格子。
-        g.drawImage(backdrop, 0, 0, width, top, left, 0, right, 85, null);
-        g.drawImage(backdrop, 0, top, width, nearBank, left, 85, right, 263, null);
-        g.drawImage(backdrop, 0, nearBank, width, farBank, left, 263, right, 448, null);
-        g.drawImage(backdrop, 0, farBank, width, end, left, 448, right, 600, null);
+        g.drawImage(backdrop, 0, 0, width, top, left, 0, right, PlantPlacement.POOL_SOURCE_TOP, null);
+        g.drawImage(backdrop, 0, top, width, nearBank, left, PlantPlacement.POOL_SOURCE_TOP, right, PlantPlacement.POOL_SOURCE_NEAR, null);
+        g.drawImage(backdrop, 0, nearBank, width, farBank, left, PlantPlacement.POOL_SOURCE_NEAR, right, PlantPlacement.POOL_SOURCE_FAR, null);
+        g.drawImage(backdrop, 0, farBank, width, end, left, PlantPlacement.POOL_SOURCE_FAR, right, PlantPlacement.BACKGROUND_HEIGHT, null);
         g.setPaint(new GradientPaint(0,end,new Color(55,65,40),0,height,new Color(29,42,28)));
         g.fillRect(0,end,width,height-end);
         return true;
@@ -77,19 +79,32 @@ final class PoolArt {
         return FIELD_TOP + (int)Math.round(row * GameConfig.CELL_HEIGHT * FIELD_SCALE);
     }
 
+    private static BufferedImage[] lilyFrames(){
+        BufferedImage sheet=load("lily-idle.png");
+        if(sheet==null){return null;}
+        BufferedImage[] frames=new BufferedImage[12];
+        for(int i=0;i<frames.length;i++){
+            int sx=i%6*112,sy=i/6*112;
+            BufferedImage frame=new BufferedImage(103,103,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=frame.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(sheet,0,0,103,103,sx,sy,sx+112,sy+112,null);
+            g.dispose();
+            frames[i]=frame;
+        }
+        return frames;
+    }
+
     void lily(Graphics2D g, int x, int plantY, double time) {
         int surface = plantY + 35;
-        if (pad != null) {
-            int frame=(int)(time*12)%12, sx=frame%6*112, sy=frame/6*112;
-            // 原叶片的有效像素中心是(40,43)，把接触点压在水面透视的中心。
-            BufferedImage image=Boolean.TRUE.equals(g.getRenderingHint(SpriteBlitter.IMITATED))?SpriteBlitter.washed(pad):pad;
-            // 原图集等比显示，保持(40,43)连接点在同一水面位置，不把叶片压扁。
-            g.drawImage(image,x-37,surface-40,x+66,surface+63,sx,sy,sx+112,sy+112,null);
+        if (pads != null) {
+            // 叶片的水面连接点和独立摆动相位沿用原图集，只预先裁出每帧。
+            SpriteBlitter.drawAt(g,pads[(int)(time*12)%pads.length],x-37,surface-40);
             return;
         }
         if (assets.draw(GameAssets.Key.LILY_PAD, g, x-36, surface-21, 72, 43, time)) { return; }
-        g.setColor(new Color(46,112,49)); g.fillOval(x-35,surface-12,70,25);
-        g.setColor(new Color(100,184,66)); g.fillArc(x-33,surface-17,66,27,26,314);
+        g.setColor(new Color(46,112,49)); g.fillOval(x-35,surface-20,70,42);
+        g.setColor(new Color(100,184,66)); g.fillArc(x-33,surface-20,66,40,26,314);
     }
 
     boolean duck(Graphics2D g, Zombie zombie, int baseline, boolean inWater) {

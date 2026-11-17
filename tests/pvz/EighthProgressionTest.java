@@ -32,11 +32,14 @@ public final class EighthProgressionTest {
         check(seven.getAwardPlant()==PlantType.ICE_SHROOM,"2-4获胜解锁寒冰菇");
         seven.collectRewardPacket();tick(seven,7);
         check(!seven.isCampaignCompleted() && seven.advanceLevel() && seven.getLevel()==LevelConfig.THIRTEENTH,"领取寒冰菇后进入2-5");
+        CampaignModelTest.finishIntro(seven);finish(seven);seven.collectRewardPacket();tick(seven,7);
+        check(seven.getAwardPlant()==PlantType.DOOM_SHROOM && !seven.isLevelSelectionUnlocked()
+                && seven.advanceLevel() && seven.getLevel()==LevelConfig.FOURTEENTH,"2-5领取毁灭菇后进入2-6");
         CampaignModelTest.finishIntro(seven);finish(seven);seven.collectRewardPacket();check(seven.isCampaignCompleted() && seven.isLevelSelectionUnlocked(),"最后领奖才永久开放选关");
         GameModel loaded=roundTrip(seven);
         check(loaded.isLevelSelectionUnlocked() && loaded.isCampaignCompleted(),"读档保留选关和奖杯");
         for(LevelConfig selected:LevelConfig.values()){
-            check(loaded.selectLevel(selected) && loaded.getLevel()==selected && loaded.getState()==GameState.INTRO,"通关后可以任选十三关");
+            check(loaded.selectLevel(selected) && loaded.getLevel()==selected && loaded.getState()==GameState.INTRO,"通关后可以任选十四关");
             check(loaded.getElapsed()==0 && loaded.getSunshine()==300 && loaded.getZombies().isEmpty(),"选关重建战场，不继承上一关战斗");
             check(loaded.getMowers().size()==(selected.hasMowers()?selected.getRowCount():0),"选关保留该关草坪/车辆规则");
             check(loaded.getSelectablePlants().contains(PlantType.REPEATER)==(selected.getNumber()>=8),"重玩早期关不能越级使用双发");

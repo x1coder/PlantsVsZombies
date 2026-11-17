@@ -51,7 +51,7 @@ public final class NightTwoModelTest {
         GameModel loaded=copy(old);loaded.prepareToResume();check(loaded.isCampaignCompleted() && loaded.isUnlocked(PlantType.PUFF_SHROOM),"旧夜间通关保留奖杯并补发小喷菇");check(loaded.advanceLevel() && loaded.getLevel()==LevelConfig.TENTH,"旧结算可进入2-2");
     }
     private static void selection(){
-        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && g.getSelectablePlants().containsAll(List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM)),"全部植物无需冒险解锁");
+        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && g.getSelectablePlants().containsAll(List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM)),"生存植物无需冒险解锁");
         for(PlantType type:List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.SNOW_PEA,PlantType.POTATO_MINE)){check(g.toggleSeed(type),"可携带 "+type);}
         check(g.confirmSeeds(),"蘑菇可以带入白天");step(g,3.4);check(g.plant(PlantType.SUN_SHROOM,2,0) && g.plant(PlantType.PUFF_SHROOM,2,1),"蘑菇可种");step(g,.1);check(((SunShroom)g.getPlant(2,0)).isAsleep() && ((PuffShroom)g.getPlant(2,1)).isAsleep(),"仍保留原版昼夜区别");
     }

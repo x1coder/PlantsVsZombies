@@ -69,6 +69,7 @@ public abstract class Zombie implements java.io.Serializable {
     final void rememberDrawPosition() { previousDrawX=x; drawPositionKnown=true; }
     public final double drawX(double fraction) { return drawPositionKnown ? previousDrawX+(x-previousDrawX)*fraction : x; }
     public final double getSwimPhase() { return swimTime*getSpeed()/WalkMotion.STRIDE; }
+    final boolean isEnteringWater() { return enteringWater; }
     public final double getWaterEntryAge() { return enteringWater ? waterEntryAge : WATER_TRANSITION; }
     public final double getWaterDepth(boolean swimming) {
         double depth = swimming ? getWaterEntryAge()/WATER_TRANSITION : leavingWater ? 1-waterExitAge/WATER_TRANSITION : 0;
@@ -114,17 +115,19 @@ public abstract class Zombie implements java.io.Serializable {
         if(frozen>0){advanceChill(frozen);}return seconds-frozen;
     }
     /** 寒冰菇穿透手持盾，空中目标只减速，冰车和完整雪橇免疫。 */
-    final void hitByIceShroom(double roll){
+    final void hitByIceShroom(double roll){hitByIceShroom(roll,false);}
+    final void hitByIceShroom(double roll,boolean swimming){
         if(!isAlive() || isUnderground() || isRisingFromGrave() || this instanceof Zomboni
                 || this instanceof BackupDancerZombie dancer && dancer.isRising()
                 || this instanceof BobsledZombie sled && sled.hasSled()){return;}
         boolean cold=isChilled();
         chillSeconds=Math.max(chillSeconds,20);
-        if(isAirborne() || this instanceof PoleVaultingZombie pole && pole.isJumping()
+        if(isAirborne() || this instanceof PogoZombie pogo && pogo.hasPogo()
+                || this instanceof PoleVaultingZombie pole && pole.isJumping()
                 || this instanceof ImpZombie imp && imp.isLanding()
                 || this instanceof BobsledZombie sled && sled.getSledState()==BobsledZombie.State.CRASHING
                 || this instanceof JackInTheBoxZombie jack && jack.isOpening()){return;}
-        freezeSeconds=(cold?3:4)+roll*(cold?1:2);
+        freezeSeconds=swimming?3:(cold?3:4)+roll*(cold?1:2);
         hitByFumes(20);
     }
     /** 穿透烟雾绕过手持盾，头盔等仍按各自的护甲规则吸收伤害。 */
@@ -233,6 +236,8 @@ public abstract class Zombie implements java.io.Serializable {
         health = Math.max(0, health - damage);
     }
 
+    void hitByBowlingNut(){takeDamage(1800);}
+
     public void update(double seconds, GameModel game) {
         seconds = advanceChill(seconds);
         advanceWalkingAndBiting(seconds,game);
@@ -268,7 +273,7 @@ public abstract class Zombie implements java.io.Serializable {
             }
             eatingTime = wasEating ? eatingTime + seconds : 0;
             biteTimer -= seconds;
-            if (biteTimer <= 0 && !(target instanceof Squash && !target.isTransforming()) && !(target instanceof IceShroom ice && !target.isTransforming() && !ice.sleepsIn(game))) {
+            if (biteTimer <= 0 && !(target instanceof Squash && !target.isTransforming()) && !target.protectsFuse(game)) {
                 // 旧存档中的普通啃咬也采用新的力度，保留特殊僵尸各自的攻击数值。
                 target.takeDamage(getBiteDamage());
                 // 最后一口用吞噬完成音效替代普通咬击，避免同一口叠两种声音。

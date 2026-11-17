@@ -8,7 +8,7 @@ public final class NightGardenTest {
     private NightGardenTest(){ }
     public static void main(String[] args)throws Exception{
         night();nut();pacing(false);pacing(true);collector();legacy();
-        System.out.println("PASS: 8 -> Sun-shroom -> night 2-1, no sky sun, 15/25 growth and sleep/save, nut stages/overflow/debut, survival 6..12s rest, plant-directed pickup and exactly-once saved arrival");
+        System.out.println("PASS: 8 -> Sun-shroom -> night 2-1, no sky sun, 15/25 growth and sleep/save, nut stages/overflow/debut, adaptive survival rest, plant-directed pickup and exactly-once saved arrival");
     }
     private static void night()throws Exception{
         check(LevelConfig.EIGHTH.getReward()==PlantType.SUN_SHROOM && LevelConfig.EIGHTH.next()==LevelConfig.NINTH,"白天第八关获得阳光菇进入夜间");
@@ -33,7 +33,7 @@ public final class NightGardenTest {
         for(int n=0;n<5000;n++){int before=w.getSpawned();w.update(.02,g);age+=.02;if(w.getSpawned()!=before){last=age;}
             if(!crowded){for(Zombie z:g.getZombies()){z.takeDamage(10000);}}
             if(w.isHugeWaveWarning()){warning=age;break;}}
-        double rest=warning-last;check(Math.abs(rest-(crowded?12:6))<.05,"空场6秒、多怪最多12秒 "+rest);
+        double rest=warning-last;check(Math.abs(rest-(crowded?8:2))<.05,"快清场2秒，场上人少时8秒 "+rest);
         set(w,"survivalRest",false);set(w,"warnedWave",-1);set(w,"timer",70.0);w.update(.02,g);check((double)get(w,"timer")<12,"旧存档长空档缩短");
     }
     private static void collector()throws Exception{

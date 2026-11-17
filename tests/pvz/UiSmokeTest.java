@@ -40,19 +40,24 @@ public final class UiSmokeTest {
                 check(workArea.contains(frame.getBounds()), "窗口应完整显示在屏幕工作区");
                 check(!panel(frame).isShowing(), "启动时应显示独立开始菜单");
                 MenuPanel menu = (MenuPanel) find(frame, component -> component instanceof MenuPanel);
+                double scale=Math.min(menu.getWidth()/800.0,menu.getHeight()/600.0);
+                double left=(menu.getWidth()-800*scale)/2,top=(menu.getHeight()-600*scale)/2;
+                var placement=java.awt.geom.AffineTransform.getTranslateInstance(left,top);
+                placement.scale(scale,scale);
                 java.awt.geom.Path2D stone = new java.awt.geom.Path2D.Double();
-                stone.moveTo(465 * menu.getWidth() / 900.0, 105 * menu.getHeight() / 600.0);
-                stone.lineTo(820 * menu.getWidth() / 900.0, 122 * menu.getHeight() / 600.0);
-                stone.lineTo(757 * menu.getWidth() / 900.0, 419 * menu.getHeight() / 600.0);
-                stone.lineTo(465 * menu.getWidth() / 900.0, 394 * menu.getHeight() / 600.0);
+                stone.moveTo(399,75);
+                stone.lineTo(744,105);
+                stone.lineTo(674,447);
+                stone.lineTo(405,392);
                 stone.closePath();
+                var stoneArea=placement.createTransformedShape(stone);
                 for (Component child : menu.getComponents()) {
                     if (!(child instanceof JButton)
                             || !Boolean.TRUE.equals(((JButton) child).getClientProperty("stoneEntry"))) { continue; }
                     for (int y = 0; y < child.getHeight(); y += 5) {
                         for (int x = 0; x < child.getWidth(); x += 5) {
                             if (child.contains(x, y)) {
-                                check(stone.contains(child.getX() + x, child.getY() + y), "刻字点击区必须随石碑透视轮廓");
+                                check(stoneArea.contains(child.getX() + x, child.getY() + y), "刻字点击区必须随石碑透视轮廓");
                             }
                         }
                     }
@@ -135,14 +140,17 @@ public final class UiSmokeTest {
                         check(tabs.getSelectedIndex() == initialTab, "菜单帮助直接打开操作说明，图鉴默认打开植物页");
                         tabs.setSelectedIndex(0);
                         javax.swing.JList<?> plants = (javax.swing.JList<?>) find((Container) tabs.getSelectedComponent(),component -> component instanceof javax.swing.JList<?>);
-                        check(plants.getModel().getSize()==29,"图鉴包含高坚果等二十九种植物");
+                        var plantNames=new java.util.HashSet<String>();
+                        for(int i=0;i<plants.getModel().getSize();i++){plantNames.add(plants.getModel().getElementAt(i).toString());}
+                        check(plantNames.size()==pvz.model.PlantType.values().length
+                                && plantNames.containsAll(java.util.Set.of("花盆","磁力菇","卷心菜投手")),"图鉴包含全部植物及三张屋顶卡");
                         tabs.setSelectedIndex(1);
                         javax.swing.JList<?> list = (javax.swing.JList<?>) find((Container) tabs.getSelectedComponent(),
                                 component -> component instanceof javax.swing.JList<?>);
-                        check(list.getModel().getSize() == 26, "图鉴包含高坚果僵尸等二十六种僵尸");
+                        check(list.getModel().getSize() == 28, "图鉴包含二十八种僵尸");
                         java.util.Set<String> names=new java.util.HashSet<>();
                         for(int i=0;i<list.getModel().getSize();i++){names.add(list.getModel().getElementAt(i).toString());}
-                        check(names.containsAll(java.util.Set.of("投石车僵尸","蹦极僵尸","扶梯僵尸","气球僵尸","矿工僵尸")),"新旧僵尸介绍都在独立图鉴，不依赖排列顺序");
+                        check(names.containsAll(java.util.Set.of("投石车僵尸","蹦极僵尸","扶梯僵尸","气球僵尸","矿工僵尸","僵王博士","跳跳僵尸")),"新旧僵尸介绍都在独立图鉴，不依赖排列顺序");
                         list.setSelectedIndex(0);
                         saveWindow(window, Boolean.getBoolean("pvz.assets.disabled")
                                 ? "almanac-fallback.png" : "almanac.png");

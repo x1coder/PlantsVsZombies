@@ -11,7 +11,7 @@ public final class PurpleUpgradeTest {
     private static GameModel fixture()throws Exception{GameModel g=GameModel.survival(42L);g.start();set(g,"sunshine",20000);set(g,"seedDeck",new ArrayList<>(List.of(PlantType.values())));return g;}
     private static Plant[][] plants(GameModel g)throws Exception{var f=GameModel.class.getDeclaredField("plants");f.setAccessible(true);return (Plant[][])f.get(g);}
     private static void selection(){
-        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && g.getRequiredSeedCount()==8,"所有植物选8");
+        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && g.getRequiredSeedCount()==8,"生存所有植物选8");
         PlantType[] deck={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WINTER_MELON,PlantType.COB_CANNON};
         for(PlantType p:deck){check(g.toggleSeed(p),"选卡");}check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("提示"),"缺底座只提示");
         check(g.confirmSeeds() && g.getSeedDeck().contains(PlantType.WINTER_MELON) && g.getSeedDeck().contains(PlantType.COB_CANNON),"可以忽略提示带入紫卡");

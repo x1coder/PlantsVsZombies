@@ -36,7 +36,7 @@ public final class SurvivalExpansionTest {
         SurvivalExpansionTest.butter();
         SurvivalExpansionTest.car();
         SurvivalExpansionTest.save();
-        System.out.println("PASS: twenty increasing days/1780 scheduled enemies, day-8 Zomboni/day-11 black-football gates, horde rest and warning pacing, corn/butter/melon arcs and shields, ice crush/expiry/pause, butter actions, saved flights/ice/actors and legacy day-6 continuation");
+        System.out.println("PASS: twenty increasing days/1856 scheduled enemies, day-8 Zomboni/day-11 black-football gates, horde rest and warning pacing, corn/butter/melon arcs and shields, ice crush/expiry/pause, butter actions, saved flights/ice/actors and legacy day-6 continuation");
     }
 
     private static void waves() throws Exception {
@@ -55,12 +55,16 @@ public final class SurvivalExpansionTest {
             int n3 = 0;
             int n4 = 0;
             int n5 = 0;
-            double d = -1.0;
+            double lastBatchAt = -1;
+            int lastBatchSize = 0, warnings = 0;
             for (int j = 0; j < 90000 && !waveManager.isFinished(); ++j) {
                 for (Zombie zombie : gameModel.getZombies()) {
                     zombie.takeDamage(100000.0);
                 }
+                int spawnedBefore=waveManager.getSpawned();
                 gameModel.update(0.02);
+                int spawnedNow=waveManager.getSpawned()-spawnedBefore;
+                if(spawnedNow>0){lastBatchAt=gameModel.getElapsed();lastBatchSize=spawnedNow;}
                 for (Zombie zombie : gameModel.getZombies()) {
                     if (!set.add(zombie)) continue;
                     if (zombie instanceof BlackFootballZombie) {
@@ -71,18 +75,21 @@ public final class SurvivalExpansionTest {
                 }
                 for (GameEvent gameEvent : gameModel.drainEvents()) {
                     if (gameEvent == GameEvent.HUGE_WAVE) {
-                        d = gameModel.getElapsed();
+                        warnings++;
+                        SurvivalExpansionTest.check(lastBatchSize>=2 && gameModel.getElapsed()-lastBatchAt<1.4,
+                                "每次预警前都有小队跟进，清场后尽快开始预警，day="+i+",flag="+warnings);
                     }
                     if (gameEvent != GameEvent.FINAL_WAVE) continue;
                     ++n5;
                 }
             }
             SurvivalExpansionTest.check(waveManager.isFinished() && set.size() == waveManager.getTotalZombies(), "完整生成，旗帜包含在总数内");
-            SurvivalExpansionTest.check(d >= 8+4*(GameModel.survivalPrelude(i)-1)*.9+5.98, "按前奏出怪后短暂休整，day=" + i + ",warning=" + d);
-            SurvivalExpansionTest.check((i < 11 ? n3 == 0 : n3 > 0) && (i < 8 ? n4 == 0 : n4 > 0), "冰车第8天、黑橄榄球第11天解锁");
+            SurvivalExpansionTest.check(warnings==waveManager.getHugeWaveCount(),"旗帜前小队不增删旗帜");
+            SurvivalExpansionTest.check((i >= 11 || n3 == 0) && (i >= 8 || n4 == 0)
+                    && (i != 11 || n3 > 0) && (i != 8 || n4 > 0),"解锁日登场，之后随机出现");
             SurvivalExpansionTest.check(n5 == (i == GameModel.SURVIVAL_ROUNDS ? 1 : 0), "仅第二十天最后一波专用音效");
         }
-        SurvivalExpansionTest.check(n2 == 1780, "二十天总数20..164合计1780，投出的小鬼另计");
+        SurvivalExpansionTest.check(n2 == 1856, "二十天基线合计1856，投出的小鬼另计");
         BlackFootballZombie blackFootballZombie = new BlackFootballZombie(2, 600.0);
         SurvivalExpansionTest.check(blackFootballZombie.getArmor() == 5600.0 && blackFootballZombie.getHealth() == 1080.0, "头盔与本体各四倍");
         blackFootballZombie.takeDamage(1900.0);
@@ -105,7 +112,7 @@ public final class SurvivalExpansionTest {
 
     private static void pults() throws Exception {
         GameModel gameModel = SurvivalExpansionTest.deck();
-        SurvivalExpansionTest.check(gameModel.getSelectablePlants().size() == PlantType.values().length && gameModel.getSeedDeck().size() == 8, "20选8，固定槽位");
+        SurvivalExpansionTest.check(gameModel.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && gameModel.getSeedDeck().size()==8,"生存植物可选，固定八槽");
         SurvivalExpansionTest.check(gameModel.plant(PlantType.KERNEL_PULT, 2, 0), "100阳光玉米投手");
         ScreenDoorZombie screenDoorZombie = new ScreenDoorZombie(2, 620.0);
         gameModel.addZombie(screenDoorZombie);
