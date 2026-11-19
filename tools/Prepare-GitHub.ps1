@@ -29,6 +29,9 @@ try {
     foreach ($path in $ignoredPaths) {
         [void]$ignored.Add($path)
     }
+    $exportPaths = @($paths | Where-Object { !$ignored.Contains($_) })
+    # Check before copying; findings never print the matched value.
+    & (Join-Path $PSScriptRoot 'Check-Privacy.ps1') -Root $projectRoot -Files $exportPaths
     [void][IO.Directory]::CreateDirectory($uploadRoot)
     $copied = 0
     foreach ($path in $paths) {
@@ -40,10 +43,17 @@ try {
             continue
         }
         $destination = Join-Path $uploadRoot $path
+        $fullSource = [IO.Path]::GetFullPath($source)
+        $fullDestination = [IO.Path]::GetFullPath($destination)
+        if (!$fullSource.StartsWith($projectRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -or
+            !$fullDestination.StartsWith($uploadRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'A file escapes the source or upload directory.'
+        }
         [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination))
         [IO.File]::Copy($source, $destination, $false)
         $copied++
     }
+    & (Join-Path $uploadRoot 'tools\Check-Privacy.ps1') -Root $uploadRoot -ReportFile (Join-Path $uploadRoot 'PRIVACY-CHECK.json')
     Write-Output "已准备 $copied 个文件。上传目录为 $uploadRoot"
 } finally {
     Pop-Location

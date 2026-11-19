@@ -17,7 +17,7 @@ public final class HomingSpike implements java.io.Serializable {
                 * (game.getElapsed() + game.getVictoryAmbientTime() + row + col * .25)));
         x = plant.getX() + tip.x() * scale;
         y = (row + .5) * GameConfig.CELL_HEIGHT + collisionOffsetY + 35 + tip.y() * scale;
-        launchDrawOffsetX = game.plantVisualX(PlantType.CATTAIL, col) - plant.getX();
+        launchDrawOffsetX = game.plantVisualX(PlantType.CATTAIL, col) - plant.getX()+tip.x()*scale*(game.actorWidthScale()-1);
         launchDrawOffsetY = game.plantVisualOffset(PlantType.CATTAIL, row, col) - collisionOffsetY;
     }
     public double getX(){return x;}
@@ -33,9 +33,9 @@ public final class HomingSpike implements java.io.Serializable {
         if(target!=null){
             ActorGeometry.Offset head=ActorGeometry.unscaledHead(target);
             double scale = ActorGeometry.aimScale(target) * ActorGeometry.ZOMBIE_SCALE;
-            double tx=target.getX()+head.x()*scale;
+            double tx=target.getX()+head.x()*scale*game.actorWidthScale();
             double depth=target.getWaterDepth(game.isSwimming(target));
-            double ty=(target.getRow()+.5)*GameConfig.CELL_HEIGHT+40+(head.y()+ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*scale;
+            double ty=game.zombieVisualBaseline(target.getRow())+(head.y()+ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*scale;
             double dx=tx-x,dy=ty-y,distance=Math.hypot(dx,dy),speed=Math.min(560,180+age*420);
             if(distance<Math.max(14,speed*seconds)){
                 if(target instanceof BalloonZombie balloon && balloon.hasBalloon()){balloon.pop(game);}

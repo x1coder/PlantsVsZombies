@@ -4,12 +4,15 @@ package pvz.model;
 public final class PlantPlacement {
     public static final int LAWN_SOURCE_LEFT = 190, LAWN_SOURCE_WIDTH = 845;
     public static final int LAWN_SOURCE_TOP = 85, LAWN_SOURCE_BOTTOM = 575;
-    public static final int POOL_SOURCE_LEFT = 162, POOL_SOURCE_WIDTH = 910;
+    // 初代正常对局只显示背景的220..1020，右侧木围栏属于开场巡视区域。
+    public static final int POOL_SOURCE_LEFT = 220, POOL_SOURCE_WIDTH = 800;
     public static final int POOL_SOURCE_TOP = 85, POOL_SOURCE_NEAR = 263, POOL_SOURCE_FAR = 448;
     public static final int BACKGROUND_HEIGHT = 600;
-    public static final int LAWN_VIEW_LEFT = 80, POOL_VIEW_LEFT = 112;
+    public static final int LAWN_VIEW_LEFT = 96, POOL_VIEW_LEFT = 58;
     public static final int VIEW_WIDTH = 1160;
-    public static final double LAWN_VIEW_SCALE_X = 1.2, POOL_VIEW_SCALE = 1.09;
+    public static final double LAWN_VIEW_SCALE_X = 80.0*VIEW_WIDTH/(LAWN_SOURCE_WIDTH*GameConfig.CELL_WIDTH);
+    public static final double POOL_VIEW_SCALE_X = 80.0*VIEW_WIDTH/(POOL_SOURCE_WIDTH*GameConfig.CELL_WIDTH);
+    public static final double POOL_VIEW_SCALE = 1.09;
     public static final int ROOF_LEFT=40,ROOF_CELL_WIDTH=80,ROOF_ROW_HEIGHT=85;
 
     // 原版格子原点为 (40, 80)，背景横向平移 -220 像素。
@@ -59,14 +62,23 @@ public final class PlantPlacement {
         int left = pool ? POOL_SOURCE_LEFT : LAWN_SOURCE_LEFT;
         int width = pool ? POOL_SOURCE_WIDTH : LAWN_SOURCE_WIDTH;
         int viewLeft = pool ? POOL_VIEW_LEFT : LAWN_VIEW_LEFT;
-        double scale = pool ? POOL_VIEW_SCALE : LAWN_VIEW_SCALE_X;
+        double scale = pool ? POOL_VIEW_SCALE_X : LAWN_VIEW_SCALE_X;
         double viewX = (originalX - left) * VIEW_WIDTH / width;
         return (viewX - viewLeft) / scale;
     }
 
     public static int y(PlantType type, boolean pool, int row, double waterBob) {
+        return y(type,pool,row,0,waterBob);
+    }
+    public static int y(PlantType type, boolean pool, int row,int col, double waterBob) {
         Anchor anchor = ANCHORS[type.ordinal()];
         double originalY = ORIGINAL_TOP + row * (pool ? 85 : 100) + anchor.originalY();
+        if(type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK){
+            // 原版 GetPlantDrawHeightOffset：末排右端随池岸收高，石刺另下沉6像素。
+            int bottom=pool?5:4;
+            originalY+=(row==bottom?(pool && col>=7?1:col<7?12:15):15)
+                    +(type==PlantType.SPIKEROCK?6:0);
+        }
         int base = (int) Math.round(projectY(pool, row, originalY) - anchor.spriteY());
         int floating = (int) Math.round(waterBob * (2 * GameConfig.CELL_HEIGHT) / (POOL_SOURCE_FAR - POOL_SOURCE_NEAR));
         return base + floating;
@@ -134,7 +146,7 @@ public final class PlantPlacement {
                 case FLOWER_POT -> new Anchor(42,60,0,31);
                 case MAGNET_SHROOM -> new Anchor(40,72,0,34);
                 case CABBAGE_PULT -> new Anchor(42,73,0,29);
-                case GARLIC, SPIKEWEED, TWIN_SUNFLOWER -> new Anchor(40,76,0,35);
+                case GARLIC, SPIKEWEED, SPIKEROCK, CACTUS, TWIN_SUNFLOWER,THREEPEATER,STARFRUIT -> new Anchor(40,76,0,35);
             };
         }
     }

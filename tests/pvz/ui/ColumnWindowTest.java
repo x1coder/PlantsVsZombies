@@ -179,7 +179,7 @@ public final class ColumnWindowTest {
                 "素材里的repeaterpea文件用于双发射手的整张卡片");
         long fullCards=java.util.Arrays.stream(PlantType.values()).filter(type->art.card(type)!=null).count();
         long portraits=java.util.Arrays.stream(PlantType.values()).filter(type->art.plantPortrait(type)!=null).count();
-        check(fullCards==14 && portraits==27,"完整卡片与其余头像均已对应到现有植物");
+        check(fullCards==15 && portraits==31,"完整卡片与其余头像均已对应到现有植物");
         for(GameAssets.Key key:new GameAssets.Key[]{GameAssets.Key.ZOMBIE_WALK,GameAssets.Key.CONE_WALK,
                 GameAssets.Key.BUCKET1,GameAssets.Key.FLAG_WALK,GameAssets.Key.POLE_RUN,GameAssets.Key.DOOR1,
                 GameAssets.Key.FOOTBALL_HELMET,GameAssets.Key.PAPER_ICON,GameAssets.Key.DANCER,
@@ -193,7 +193,7 @@ public final class ColumnWindowTest {
         Graphics2D packet=new BufferedImage(128,180,BufferedImage.TYPE_INT_ARGB).createGraphics();
         try{
             for(PlantType type:PlantType.values()){
-                boolean expected=art.card(type)!=null || art.plantPortrait(type)!=null;
+                boolean expected=art.card(type)!=null || assets.characterPortrait(GamePanel.pictureKey(type))!=null;
                 check(bank.drawProvidedPacket(packet,type,0,0,128,180)==expected,
                         "仅替换素材包实际含有图标的植物 "+type);
             }
@@ -231,13 +231,13 @@ public final class ColumnWindowTest {
         Spikeweed plant=new Spikeweed(0,4);
         BufferedImage before=nativePlant(art,plant);
         plant.advanceAnimation(.5);
-        check(samePixels(before,nativePlant(art,plant)),"没有目标时地刺不循环攻击动画");
+        check(!samePixels(before,nativePlant(art,plant)),"没有目标时也播放原地刺轻微待机动作");
         GameModel game=GameModel.survival(12);
         game.addZombie(new NormalZombie(0,plant.getX()+20));
         plant.update(.02,game);plant.update(.28,game);
         check(!samePixels(before,nativePlant(art,plant)),"踩上地刺才播放素材里的抬刺动作");
         plant.updateAmbient(1,game);
-        check(samePixels(before,nativePlant(art,plant)),"结束攻击后回到素材中的待机外观");
+        check(plant.getActionAge()<0,"结束攻击后继续素材中的待机动作");
         BufferedImage contact=new BufferedImage(600,150,BufferedImage.TYPE_INT_RGB);
         Graphics2D g=contact.createGraphics();
         try{
@@ -548,9 +548,21 @@ public final class ColumnWindowTest {
             step(game,.5);
             check(thief.getHeldPlant().isCarried(),"抬手后植株随身体上移");
             capture(panel,"boss-bungee-raise");
+            // 保留落点植物，单独核对投车过程的实际遮挡，而非靠砸掉植物掩盖图层错误。
+            var plants=(Plant[][])getField(game,"plants");
+            var pots=(FlowerPot[][])getField(game,"flowerPots");
+            for(int r=0;r<5;r++){for(int c=0;c<5;c++){
+                plants[r][c]=new Sunflower(r,c);pots[r][c]=(FlowerPot)PlantType.FLOWER_POT.create(r,c);
+            }}
+            phase.set(boss,BossBattle.Phase.RV);col.setInt(boss,1);set(boss,"row",1);
+            age.setDouble(boss,1.4);capture(panel,"boss-rv-over-plants-air");
+            age.setDouble(boss,2.5);capture(panel,"boss-rv-over-plants-landing");
         }finally{
             field.set(panel,original);
         }
+    }
+    private static Object getField(Object owner,String name)throws Exception{
+        var field=owner.getClass().getDeclaredField(name);field.setAccessible(true);return field.get(owner);
     }
     private static int changedPixels(ColumnPanel panel,BufferedImage before,BufferedImage after,
                                      int left,int top,int right,int bottom){

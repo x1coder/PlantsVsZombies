@@ -598,7 +598,7 @@ public final class GameFrame extends JFrame {
                 case PUFF_SHOOT -> throw new IllegalStateException("小喷菇已同时播放吐射与孢子声音");
                 case SHROOM_GROW -> AudioManager.Cue.SHROOM_GROW;
                 case FUME_SHOOT -> AudioManager.Cue.FUME;
-                case IMITATER_MORPH -> AudioManager.Cue.PUFF;
+                case IMITATER_MORPH -> AudioManager.Cue.PLANT;
                 case GLOOM_HIT -> AudioManager.Cue.GLOOM_HIT;
                 case GRAVE_CHOMP -> AudioManager.Cue.GRAVE_CHOMP;
                 case GRAVE_RUMBLE -> AudioManager.Cue.GRAVE_RUMBLE;

@@ -58,8 +58,8 @@ public final class PlantPlacementTest {
 
     private static void compareWithReference(GameModel lawn, GameModel pool) {
         // 豌豆根部的参考位置：原背景第1列 X=300，陆地第1行 Y=156。
-        near(80 + 1.2 * (lawn.plantVisualX(PlantType.PEASHOOTER, 0) - 2), (300 - 190) * 1160.0 / 845, 1, "第一列参考点");
-        near(80 + 1.2 * (lawn.plantVisualX(PlantType.PEASHOOTER, 8) - 2), (940 - 190) * 1160.0 / 845, 1, "第九列参考点");
+        near(PlantPlacement.LAWN_VIEW_LEFT + PlantPlacement.LAWN_VIEW_SCALE_X * (lawn.plantVisualX(PlantType.PEASHOOTER, 0) - 2), (300 - 190) * 1160.0 / 845, 1, "第一列参考点");
+        near(PlantPlacement.LAWN_VIEW_LEFT + PlantPlacement.LAWN_VIEW_SCALE_X * (lawn.plantVisualX(PlantType.PEASHOOTER, 8) - 2), (940 - 190) * 1160.0 / 845, 1, "第九列参考点");
         near(rootY(lawn, PlantType.PEASHOOTER, 0, 0, 36), (156 - 85) * 410.0 / 490, 1, "陆地第一行根部");
         near(rootY(lawn, PlantType.PEASHOOTER, 4, 0, 36), (556 - 85) * 410.0 / 490, 1, "陆地第五行根部");
         for (int row : new int[]{2, 3}) {
@@ -123,7 +123,7 @@ public final class PlantPlacementTest {
         check(game.fireCobCannon(cannon, 500, 200), "炮可从水上瞄准");
         cannon.update(CobCannon.RELEASE_AT, game);
         CobProjectile shot = game.getCobProjectiles().get(0);
-        near(shot.getX(), game.plantVisualX(PlantType.COB_CANNON, 7) + 47 + ActorGeometry.cobLaunch().x(), .001, "炮弹随水上炮座发射");
+        near(shot.getX(), game.plantVisualX(PlantType.COB_CANNON, 7) + 47 + ActorGeometry.cobLaunch().x()*game.actorWidthScale(), .001, "炮弹随水上炮座发射");
         near(shot.getY(), rootY(game, PlantType.COB_CANNON, 3, 7, 0) + ActorGeometry.cobLaunch().y(), .001, "炮口高度与水面相位一致");
     }
 
@@ -134,7 +134,7 @@ public final class PlantPlacementTest {
         plant.update(.35, game);
         LobbedProjectile shot = game.getLobbedProjectiles().get(0);
         ActorGeometry.Offset basket = ActorGeometry.launch(shot.getKind());
-        near(shot.getDrawX(), game.plantVisualX(PlantType.KERNEL_PULT, 7) + basket.x(), .001, "玉米篮子和弹丸共用横坐标");
+        near(shot.getDrawX(), game.plantVisualX(PlantType.KERNEL_PULT, 7) + basket.x()*game.actorWidthScale(), .001, "玉米篮子和弹丸共用横坐标");
         near(shot.getX(), plant.getX() + basket.x(), .001, "落点预测仍以原格子坐标为准");
         near(205 - shot.getHeight(), rootY(game, PlantType.KERNEL_PULT, 2, 7, 0) + basket.y(), .001, "玉米篮子和弹丸共用高度");
     }
@@ -145,7 +145,7 @@ public final class PlantPlacementTest {
         var spike = game.getSpikes().get(0);
         ActorGeometry.Offset tip = ActorGeometry.cattailLaunch();
         double scale = ActorGeometry.PLANT_SCALE * ActorGeometry.plantSize(PlantType.CATTAIL);
-        near(spike.getDrawX(), game.plantVisualX(PlantType.CATTAIL, 3) + tip.x() * scale, .001, "尾刺出现在尾尖");
+        near(spike.getDrawX(), game.plantVisualX(PlantType.CATTAIL, 3) + tip.x() * scale*game.actorWidthScale(), .001, "尾刺出现在尾尖");
         near(spike.getDrawY(), rootY(game, PlantType.CATTAIL, 2, 3, 35) + tip.y() * scale, .001, "尾刺随猫尾草浮动");
     }
 
@@ -178,13 +178,16 @@ public final class PlantPlacementTest {
         draw.setAccessible(true);
         BufferedImage plantOnly=drawEntities(panel,draw);
         boolean nativeArt=!Boolean.getBoolean("pvz.assets.disabled");
+        int measurableOverlaps=0;
         for(Zombie zombie:actors){
             game.addZombie(zombie);
             BufferedImage scene=drawEntities(panel,draw);
             plants[row][col]=null;
             BufferedImage actorOnly=drawEntities(panel,draw);
             plants[row][col]=cannon;
-            checkOverlap(plantOnly,actorOnly,scene,zombie.getRow()<row,zombie.getName()+"（第"+(zombie.getRow()+1)+"排）");
+            int overlap=checkOverlap(plantOnly,actorOnly,scene,zombie.getRow()<row,zombie.getName()+"（第"+(zombie.getRow()+1)+"排）");
+            if(nativeArt){check(overlap>40,"原角色遮挡样例应存在交叠："+zombie.getName());}
+            if(overlap>40){measurableOverlaps++;}
             if(nativeArt && (zombie==digger || zombie==pogo)){
                 panel.setSize(GamePanel.WIDTH,GamePanel.HEIGHT);
                 var proof=new BufferedImage(panel.getWidth(),panel.getHeight(),BufferedImage.TYPE_INT_RGB);
@@ -212,9 +215,12 @@ public final class PlantPlacementTest {
             checkOverlap(plantOnly,effectOnly,scene,true,effect.getKind().name());
             effects.clear();
         }
+        // 无素材时的简笔小人更短，按新脚线放置后部分角色自然不与下一排炮身交叠。
+        // 所有实际重叠像素仍逐一检查，且至少保留三种真实交叠样例。
+        check(measurableOverlaps>=3,"仍覆盖多种实际交叠角色");
     }
 
-    private static void checkOverlap(BufferedImage plant,BufferedImage actor,BufferedImage scene,
+    private static int checkOverlap(BufferedImage plant,BufferedImage actor,BufferedImage scene,
                                      boolean plantInFront,String name){
         int overlap=0;
         for(int y=0;y<scene.getHeight();y++){
@@ -225,7 +231,7 @@ public final class PlantPlacementTest {
                 check(scene.getRGB(x,y)==(plantInFront?plantPixel:actorPixel),"重叠处应显示前面的角色："+name);
             }
         }
-        check(overlap>40,"画面确实存在可测量的遮挡："+name);
+        return overlap;
     }
 
     private static BufferedImage drawEntities(GamePanel panel,java.lang.reflect.Method draw)throws Exception{

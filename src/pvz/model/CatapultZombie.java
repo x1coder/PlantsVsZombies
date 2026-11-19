@@ -23,11 +23,15 @@ public final class CatapultZombie extends Zombie {
     @Override public double getProjectileRadius(){return 65;}
     @Override public double getAttackReach(){return 60;}
     public String getPoseAction(){return state==State.DRIVING?"walk":state==State.SHOOTING?"shoot":"idle";}
+    public static double stopX(GameModel game){
+        // 屋顶仍用屋面坐标；平地按原版650处停车，加车身锚点80后映射到当前背景。
+        return game.getColumnChallenge()!=null?STOP_X:PlantPlacement.projectX(game.isPool(),0,730-40);
+    }
     public double getPosePhase(){return state==State.DRIVING?driveTime/2:state==State.SHOOTING?Math.min(.999999,age/SHOT_SECONDS):age/2;}
     @Override public void update(double seconds,GameModel game){
         seconds=advanceChill(seconds);age+=seconds;
         if(state==State.DRIVING){
-            if(getX()<=STOP_X && balls>0 && game.findCatapultTarget(this)!=null){state=State.SHOOTING;age=0;fired=false;return;}
+            if(getX()<=stopX(game) && balls>0 && game.findCatapultTarget(this)!=null){state=State.SHOOTING;age=0;fired=false;return;}
             double previous=getX();setX(previous-SPEED*seconds);driveTime+=seconds;game.crushPlants(this,previous);
         }else if(state==State.SHOOTING){
             // 只在原投掷动作的释放帧生成篮球；动画继续播放也不重复扣弹药。

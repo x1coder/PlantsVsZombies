@@ -1,0 +1,8 @@
+Original Cactus animation rig and parts:
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/Cactus.reanim
+Native actions: anim_idle, anim_shooting, anim_rise, anim_idlehigh, anim_shootinghigh, anim_lower.
+Generated offline with tools/BakeZombieSprites.java --cactus.
+Each sheet: 48 frames, 8 columns, 160x220 cells, anchor (80,205).
+The same ground anchor and native part transforms are retained for all six actions.
+No newly drawn plant parts or stretched-body replacement graphics.
+Portraits and Spikerock states remain the files supplied in the user's graphics asset pack.

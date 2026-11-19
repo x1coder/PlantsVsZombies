@@ -1,0 +1,10 @@
+Original Spikerock rig and parts:
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/SpikeRock.reanim
+Generated offline using tools/BakeZombieSprites.java --ground-traps.
+Native anim_idle and anim_attack, 32 frames each, 8 columns, cell 120x100, anchor (60,90).
+Stages hide bigspike3 and then bigspike2, following Plant::SpikeRockTakeDamage.
+The original thresholds are 3/6 heavy hits; the user-requested doubled-health
+gameplay now selects these unchanged sheets after 6/12 hits, breaking after 18.
+All six sheets share the same canvas, scale and ground anchor.
+No new character parts or hand-drawn replacement animations.
+Spikeweed idle uses the animated Spikeweed.gif supplied by the user, not the static portrait 0.gif.

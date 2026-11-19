@@ -22,8 +22,8 @@ public final class BasketballProjectile implements java.io.Serializable {
             startY=PlantPlacement.roofGroundY(row,sourceX)+muzzle.y()*scale;
             endY=PlantPlacement.roofPottedPlantY(targetType,row,col)-4;
         }else{
-            startX=source.getX()+muzzle.x()*scale;
-            startY=rowCenter+40+muzzle.y()*scale;
+            startX=source.getX()+muzzle.x()*scale*game.actorWidthScale();
+            startY=game.zombieVisualBaseline(row)+muzzle.y()*scale;
             endY=rowCenter+game.plantVisualOffset(targetType,row,col)-4;
         }
     }

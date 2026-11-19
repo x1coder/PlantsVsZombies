@@ -16,15 +16,41 @@ public final class Projectile implements java.io.Serializable {
     private boolean fromPlant;
     private boolean ice;
     private boolean fire;
+    private boolean highSpike;
+    // 穿透尖刺要记住已命中的实体；存档一起保存，读档后也不能重复扎同一只。
+    private java.util.HashSet<Zombie> piercedTargets;
+    boolean hasPierced(Zombie zombie){return piercedTargets!=null && piercedTargets.contains(zombie);}
+    void rememberPierced(Zombie zombie){if(piercedTargets==null){piercedTargets=new java.util.HashSet<>();}piercedTargets.add(zombie);}
+    private double threeStartY,threeEndY,threeOriginX;
+    public boolean isThreepeater(){return sourceType==PlantType.THREEPEATER;}
+    public double threepeaterY(){
+        // 原版侧弹速度每次更新乘0.97，指数衰减后逐渐进入相邻路线。
+        double seconds=Math.max(0,(x-threeOriginX)/SPEED);
+        return threeEndY+(threeStartY-threeEndY)*Math.pow(.97,seconds*100);
+    }
+    public static Projectile fromThreepeater(Threepeater plant,int targetRow,GameModel game){
+        ActorGeometry.Offset mouth=ThreepeaterGeometry.muzzle(targetRow-plant.getRow(),plant.getAnimationTime(),plant.getActionAge());
+        Projectile shot=new Projectile(targetRow,game.plantVisualX(plant.getType(),plant.getCol())+mouth.x()*game.actorWidthScale());
+        shot.sourceType=PlantType.THREEPEATER;shot.threeOriginX=shot.x;
+        shot.threeStartY=(plant.getRow()+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(plant.getType(),plant.getRow(),plant.getCol())+mouth.y();
+        shot.threeEndY=(targetRow+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(PlantType.PEASHOOTER,targetRow,plant.getCol())-8;
+        return shot;
+    }
+    public boolean isCactus(){return sourceType==PlantType.CACTUS;}
+    public boolean isHighSpike(){return highSpike;}
+    public static Projectile fromCactus(Cactus plant,boolean high){
+        Projectile shot=new Projectile(plant.getRow(),plant.getX()+30);
+        shot.sourceType=PlantType.CACTUS;shot.highSpike=high;return shot;
+    }
     // 保存最后经过的树桩列。一棵树不能把冰弹在同一帧先融化、再点燃。
     private int lastTorchColumn=-1;
     private PlantType sourceType;
     public PlantType getSourceType(){return sourceType!=null?sourceType:ice?PlantType.SNOW_PEA:PlantType.PEASHOOTER;}
     public boolean isIce() { return ice; }
     public boolean isFire(){return fire;}
-    public double getDamage(){return fire?40:DAMAGE;}
+    public double getDamage(){return isCactus()?Cactus.DAMAGE:fire?40:DAMAGE;}
     public boolean passTorch(int col){
-        if(isPuff() || lastTorchColumn==col || fire){return false;}
+        if(isCactus() || isPuff() || lastTorchColumn==col || fire){return false;}
         lastTorchColumn=col;
         if(ice){ice=false;}else{fire=true;}
         return true;

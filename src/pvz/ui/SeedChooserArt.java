@@ -7,8 +7,8 @@ import pvz.model.*;
 /** 选卡仅负责布局、飞牌和点击区域；牌组合法性由GameModel保证。 */
 final class SeedChooserArt {
     static final Rectangle PANEL=new Rectangle(10,102,490,538);
-    static final Rectangle START=new Rectangle(139,557,232,54);
-    private static final int X=31,Y=154,STEP_X=57,STEP_Y=63,W=44,H=60,COLUMNS=8;
+    static final Rectangle START=new Rectangle(139,581,232,44);
+    private static final int X=28,Y=153,STEP_X=51,STEP_Y=72,W=46,H=64,COLUMNS=9;
     private record Flight(PlantType type,Rectangle from,Rectangle to,double start){ }
     private final EnumMap<PlantType,Flight> flights=new EnumMap<>(PlantType.class);
     private final GameAssets assets;
@@ -50,18 +50,18 @@ final class SeedChooserArt {
             packets.drawPacket(g,type,r.x,r.y,r.width,r.height,picked || flights.containsKey(type));
             if(type==hover){g.setStroke(new BasicStroke(1.3f));g.setColor(new Color(255,239,182));g.drawRoundRect(r.x-3,r.y-3,r.width+5,r.height+5,5,5);}
         }
-        g.setColor(new Color(143,89,47,100));g.drawLine(34,469,476,469);
+        g.setColor(new Color(143,89,47,100));g.drawLine(34,519,476,519);
         String detail="已选 "+model.getBankPlants().size()+" / "+model.getRequiredSeedCount()+"  ·  点击顶部卡片放回";
         String title=hover==null?"挑选你的防守阵容":hover==PlantType.IMITATER && model.getImitaterTarget()==null?"变身茄子 · 先选择复制目标":hover.getName()+"  ·  "+model.getPlantCost(hover)+" 阳光"+(model.isSurvival() && hover.isMushroom()?" · 白天睡眠":"");
-        centered(g,title,255,493,18,new Color(248,223,166));
+        centered(g,title,255,538,16,new Color(248,223,166));
         String hint=hover==null?"鼠标移到卡片上查看用途，点击即可携带。":description(hover);
-        centered(g,hint,255,516,12,new Color(237,215,171));
-        centered(g,detail,255,542,13,new Color(195,167,118));
+        centered(g,hint,255,554,12,new Color(237,215,171));
+        centered(g,detail,255,574,12,new Color(195,167,118));
         boolean ready=model.canConfirmSeeds();
         if(!assets.drawStretch(ready?startHovered?GameAssets.Key.CHOOSER_GLOW:GameAssets.Key.SEED_CHOOSER_BUTTON:GameAssets.Key.CHOOSER_DISABLED,g,START.x,START.y,START.width,START.height)){
             g.setColor(new Color(150,132,87));g.fillRoundRect(START.x,START.y,START.width,START.height,12,12);
         }
-        centered(g,"一起摇滚吧！",256,593,22,new Color(45,25,15));centered(g,"一起摇滚吧！",255,591,22,ready?new Color(255,238,180):new Color(173,164,136));
+        centered(g,"一起摇滚吧！",256,611,22,new Color(45,25,15));centered(g,"一起摇滚吧！",255,609,22,ready?new Color(255,238,180):new Color(173,164,136));
         centered(g,model.getSeedSelectionProblem(),255,628,11,new Color(240,208,151));
         centered(g,model.isSurvival()?model.getStageName():"冒险模式 · "+model.getLevel().getName(),899,135,20,new Color(251,238,182));
         centered(g,"看看这次会遇到谁",899,164,15,new Color(245,234,189));
@@ -99,6 +99,10 @@ final class SeedChooserArt {
         case SUNFLOWER->"定期产出阳光，为种植植物提供资源。";
         case GARLIC->"僵尸咬到后会改走相邻的同类路线。";
         case SPIKEWEED->"陆地陷阱，扎伤踩过的僵尸，也能扎破车辆轮胎。";
+        case SPIKEROCK->"紫卡 · 升级地刺；每秒扎两次，可承受九次砸击或扎胎。";
+        case CACTUS->"发射尖刺；同路出现气球时伸高，扎破气球。";
+        case THREEPEATER->"同时向本行与相邻两行发射豌豆，边界只发两行。";
+        case STARFRUIT->"向左、上、下、右上、右下发射五颗20伤害星星。";
         case TWIN_SUNFLOWER->"紫卡 · 升级向日葵，每次产出两份阳光。";
         case CHERRY_BOMB->"短暂蓄力后，在附近三行范围内爆炸。";
         case WALL_NUT->"坚硬的外壳能长时间阻挡僵尸。";

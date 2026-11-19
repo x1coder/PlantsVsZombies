@@ -20,17 +20,25 @@ Desktop.ini
 *.pfx
 *.jks
 *.keystore
-/.aws/
-/.ssh/
-/.codex/
-/.git-credentials
-/.npmrc
-/.pypirc
-/.netrc
+.aws/
+.ssh/
+.codex/
+.agents/
+.git-credentials
+.gitconfig
+.npmrc
+.pypirc
+.netrc
+.envrc
+.history
+ConsoleHost_history.txt
+*.sav
+*.save
+*.dmp
 
 ### 脱敏后的独立上传副本 ###
 /github-upload*/
-/github-upload.zip
+/github-upload*.zip
 
 ### IntelliJ IDEA ###
 out/

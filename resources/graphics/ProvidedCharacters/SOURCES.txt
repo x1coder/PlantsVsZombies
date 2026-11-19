@@ -1,9 +1,13 @@
 These files are copied without image changes from the graphics asset pack supplied by the user.
 Original relative paths and filenames are preserved under Plants/, Zombies/, and Cards/.
 
-27 plant portraits, 15 zombie portraits and 14 complete seed packets correspond to existing game characters.
+31 plant portraits, 15 zombie portraits and 15 complete seed packets correspond to existing game characters.
 Garlic: Garlic.gif, Garlic_body2.gif, Garlic_body3.gif (same 60x59 canvas, three health states).
 Spikeweed: 0.gif (idle), Spikeweed.gif (attack).
+Spikerock: 0.gif (portrait/idle), Spikerock.gif (attack), 2.gif and 3.gif (damage stages).
+Cactus: 0.gif (portrait), Cactus.gif (supplied animation). Complete native rise/shoot states are in ../Cactus/.
+Threepeater: 0.gif, Threepeater.gif, Cards/card_threepeashooter.png (original filename).
+Starfruit: 0.gif, Starfruit.gif and Star.gif (original projectile).
 TwinSunflower: TwinSunflower1.gif (base), TwinSunflower.gif (base plus glow atlas).
 The lower half of TwinSunflower.gif is the supplied glowing plant, not a newly drawn effect.
 

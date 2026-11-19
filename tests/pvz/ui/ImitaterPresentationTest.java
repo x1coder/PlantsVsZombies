@@ -13,7 +13,10 @@ public final class ImitaterPresentationTest {
             GameModel model=GameModel.survival(71);model.startIntro();step(model,3.6);GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
             Rectangle card=SeedChooserArt.gridBounds(model.getSelectablePlants().indexOf(PlantType.IMITATER));tap(panel,card.x+20,card.y+20);
             check((boolean)get(panel,"imitaterChooserOpen"),"点击卡片打开复制选择");capture(panel,"imitater-chooser-"+scale+".png");
-            tap(panel,590,535);check(!(boolean)get(panel,"imitaterChooserOpen") && model.getBankPlants().isEmpty(),"取消不占卡槽");tap(panel,card.x+20,card.y+20);
+            for(int i=0;i<model.getImitaterChoices().size();i++){
+                check(!ImitaterChooserArt.card(i).intersects(ImitaterChooserArt.CLOSE),"取消按钮不能遮住任何一张植物卡");
+            }
+            tap(panel,(int)ImitaterChooserArt.CLOSE.getCenterX(),(int)ImitaterChooserArt.CLOSE.getCenterY());check(!(boolean)get(panel,"imitaterChooserOpen") && model.getBankPlants().isEmpty(),"取消不占卡槽");tap(panel,card.x+20,card.y+20);
             tap(panel,348,260);check(model.getImitaterTarget()==PlantType.PEASHOOTER && model.getBankPlants().contains(PlantType.IMITATER),"弹窗选择目标且占一个槽");
             for(PlantType type:new PlantType[]{PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.LILY_PAD,PlantType.FUME_SHROOM,PlantType.POTATO_MINE}){model.toggleSeed(type);}
             check(model.confirmSeeds(),"八卡确认");step(model,3.4);set(model,"sunshine",10000);set(model.getWaves(),"timer",100000.0);
@@ -26,7 +29,8 @@ public final class ImitaterPresentationTest {
         int regular=SpriteBlitter.washed(source).getRGB(0,0);
         Graphics2D filter=source.createGraphics();filter.setRenderingHint(SpriteBlitter.IMITATED,PlantType.SQUASH);
         int mild=SpriteBlitter.plantColor(filter,source).getRGB(0,0);filter.dispose();
-        check((regular>>8&255)>(regular>>16&255) && (regular&255)>(mild&255),"模仿者保留少量原色，窝瓜使用较轻的褪色档");
+        check((regular>>8&255)==(regular>>16&255) && (regular&255)==(regular>>8&255)
+                && regular==mild,"所有模仿植物统一白灰色，保留轮廓但不残留绿色");
         System.out.println("PASS: native/fallback Imitater chooser, single-use planting, transform and original pale color settings");
     }
     private static void tap(GamePanel p,int x,int y){p.dispatchEvent(new MouseEvent(p,MouseEvent.MOUSE_PRESSED,0,0,x*p.getWidth()/1160,y*p.getHeight()/680,1,false,MouseEvent.BUTTON1));}

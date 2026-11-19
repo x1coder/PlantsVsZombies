@@ -9,7 +9,7 @@ import javax.imageio.ImageIO;
 import pvz.model.*;
 import pvz.persistence.GameSaveStore;
 
-/** 泳池六行的点击、层叠规则、水路出怪与四十天完整结算。 */
+/** 泳池六行的点击、层叠规则、水路出怪与七十天完整结算。 */
 public final class PoolSurvivalTest {
     private static final List<PlantType> DECK=List.of(PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,
             PlantType.REPEATER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.TORCHWOOD,PlantType.GATLING_PEA);
@@ -18,12 +18,13 @@ public final class PoolSurvivalTest {
     public static void main(String[] args)throws Exception{
         if(args.length>0 && args[0].equals("natural")){naturalMatch(args.length>1?Long.parseLong(args[1]):42);return;}
         GameModel game=GameModel.poolSurvival(42);
-        check(game.isPool() && game.getBoardRows()==6 && game.getSurvivalRounds()==40,"独立六行四十天地图");
+        check(game.isPool() && game.getBoardRows()==6 && game.getSurvivalRounds()==70,"独立六行七十天地图");
         check(game.getMowers().size()==6 && game.isWaterRow(2) && game.isWaterRow(3),"中间两条水道，每行有清道车");
         GameAssets assets=new GameAssets();
         check(assets.pool.hasBackground() && assets.has(GameAssets.Key.LILY_CARD) && assets.pool.hasSwimmers(),"打包泳池和原版游泳素材");
         GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize(1740,1020);
-        check(panel.fieldViewX(100)-panel.fieldViewX(0)==panel.fieldViewY(100)-panel.fieldViewY(0),"泳池角色等比投影");
+        check(Math.abs((panel.fieldViewX(100)-panel.fieldViewX(0))*game.actorWidthScale()
+                -(panel.fieldViewY(100)-panel.fieldViewY(0)))<1,"泳池角色等比投影，列间距由背景独立换算");
         for(int row:new int[]{0,2,4,6}){
             check(panel.fieldViewY(row*GameConfig.CELL_HEIGHT)==PoolArt.bank(row),"背景边界与种植格对齐");
         }
@@ -82,8 +83,9 @@ public final class PoolSurvivalTest {
         finishRounds(game);
         migrateTenDaySave();
         cannonOnTwoLilyPads(assets);
-        naturalMatch(42);
-        System.out.println("PASS: pool UI at 150%, aligned lanes, bottom shovel, swimming, layered plant and shot, old save, 40 days and one final flag");
+        // ui参数仅检查画面/完整70关状态流；无参数及natural参数仍运行普通资源通关挑战。
+        if(args.length==0 || !args[0].equals("ui")){naturalMatch(42);}
+        System.out.println("PASS: pool UI at 150%, aligned lanes, bottom shovel, swimming, layered plant and shot, old save, 70 days and one final flag");
     }
 
     private static void cannonOnTwoLilyPads(GameAssets assets)throws Exception{
@@ -148,7 +150,7 @@ public final class PoolSurvivalTest {
         for(boolean spawned:spawnedLane){check(spawned,"六行都能出怪");}
         int expectedWarnings=java.util.stream.IntStream.rangeClosed(1,game.getSurvivalRounds()).map(GameModel::survivalHugeWaves).sum();
         check(spawnedWater[2] && spawnedWater[3] && scheduled>6896 && hugeWarnings==expectedWarnings && finalWarnings==1 && game.isRewardPacketVisible()
-                && game.collectRewardPacket(),"第四十天独立奖杯与最终波，数量="+scheduled
+                && game.collectRewardPacket(),"第七十天独立奖杯与最终波，数量="+scheduled
                 +"，提示="+finalWarnings+"，状态="+game.getState()+"，生成="+game.getWaves().getSpawned());
     }
 
@@ -287,7 +289,7 @@ public final class PoolSurvivalTest {
             game.update(.02);game.drainEvents();
         }
         check(game.getState()==GameState.WON && game.getSurvivalRound()==game.getSurvivalRounds(),
-                "正常资源四十天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
+                "正常资源七十天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
         System.out.println("PASS: natural-resource pool survival, all forty days");
     }
     private static void useBacklineCannons(GameModel game){

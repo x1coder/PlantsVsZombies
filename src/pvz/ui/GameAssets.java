@@ -110,7 +110,7 @@ final class GameAssets {
         MOWER("Screen/car.png"), SHOVEL("Screen/shovel.png"), SHOVEL_SLOT("Screen/shovelSlot.png"),
         FLAG_METER("Screen/FlagMeter.png"), FLAG_PARTS("Screen/FlagMeterParts.png"),
         FLAG_LABEL("Screen/FlagMeterLevelProgress.png"), AWARD_BACKGROUND("Screen/AwardScreen_Back.jpg"),
-        GARLIC(null), SPIKEWEED(null), TWIN_SUNFLOWER(null), SNORKEL(null),
+        GARLIC(null), SPIKEWEED(null), SPIKEROCK(null), CACTUS(null),THREEPEATER(null),STARFRUIT(null),STAR_BALL("Plants/Starfruit/Star.gif"), TWIN_SUNFLOWER(null), SNORKEL(null),
         SPIKEWEED_CARD("Cards/card_spikeweed.png");
 
         private final String path;
@@ -279,6 +279,17 @@ final class GameAssets {
     int nativeStateCount() { return zombieArt.stateCount(); }
     int stageStateCount() { return stageArt.stateCount(); }
     BufferedImage image(Key key) { Sprite sprite = sprites.get(key);return sprite == null ? null : sprite.canvasAt(0, false); }
+    /** 图鉴和种子袋共用原角色头像；缺少整身图的护甲键仍交给原角色组合绘制。 */
+    BufferedImage characterPortrait(Key key){
+        BufferedImage supplied=localCharacters.portrait(key);if(supplied!=null){return supplied;}
+        return switch(key){
+            case CORN,MELON,WINTER,COB,MARIGOLD,CATTAIL,IMITATER,UMBRELLA,ROOF_POT,ROOF_MAGNET,
+                    GARG,RED_GARG,JACK,IMP,DANCER,BACKUP,BALLOON,DIGGER,LADDER_ZOMBIE,CATAPULT,
+                    BUNGEE,DOLPHIN,TALL_NUT_ZOMBIE,BOBSLED,NUT_ZOMBIE -> trimmedImage(key);
+            case CABBAGE -> bossArt.cabbageIcon();
+            default -> null;
+        };
+    }
     void drawPumpkinLayer(Graphics2D g,int x,int y,double time,int damage,boolean rear){
         Key key=rear?Key.PUMPKIN_BACK:damage==2?Key.PUMPKIN_CRACKED:damage==1?Key.PUMPKIN_DAMAGED:Key.PUMPKIN_FRONT;
         Sprite sprite=sprites.get(key);
@@ -378,7 +389,7 @@ final class GameAssets {
     boolean drawPhase(Key key, Graphics2D graphics, int x, int y, int width, int height, double progress) {
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
-        graphics.drawImage(sprite.canvasPhase(Math.min(.999999, Math.max(0, progress))), x, y, width, height, null);
+        graphics.drawImage(SpriteBlitter.plantColor(graphics,sprite.canvasPhase(Math.min(.999999, Math.max(0, progress)))), x, y, width, height, null);
         return true;
     }
 
@@ -412,14 +423,14 @@ final class GameAssets {
     boolean drawStretch(Key key, Graphics2D graphics, int x, int y, int width, int height) {
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
-        graphics.drawImage(sprite.frameAt(0), x, y, width, height, null);
+        graphics.drawImage(SpriteBlitter.plantColor(graphics,sprite.frameAt(0)), x, y, width, height, null);
         return true;
     }
 
     boolean draw(Key key, Graphics2D graphics, int x, int y, int width, int height, double seconds) {
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
-        BufferedImage image = plantFrame(key,seconds);
+        BufferedImage image = SpriteBlitter.plantColor(graphics,plantFrame(key,seconds));
         double scale = Math.min(width / (double) image.getWidth(), height / (double) image.getHeight());
         int w = Math.max(1, (int) Math.round(image.getWidth() * scale));
         int h = Math.max(1, (int) Math.round(image.getHeight() * scale));
@@ -458,7 +469,7 @@ final class GameAssets {
     boolean drawOnce(Key key, Graphics2D graphics, int x, int y, int width, int height, double seconds) {
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
-        BufferedImage image = sprite.frameOnce(seconds);
+        BufferedImage image = SpriteBlitter.plantColor(graphics,sprite.frameOnce(seconds));
         double scale = Math.min(width / (double) image.getWidth(), height / (double) image.getHeight());
         int w = (int) Math.round(image.getWidth() * scale);
         int h = (int) Math.round(image.getHeight() * scale);

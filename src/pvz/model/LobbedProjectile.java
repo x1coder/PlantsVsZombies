@@ -14,10 +14,13 @@ public final class LobbedProjectile implements java.io.Serializable {
         this(plant,target,kind,plant.getX(),0,0,false);
     }
     LobbedProjectile(PultPlant plant,Zombie target,Kind kind,double sourceX,int plantOffset,double targetOffset,boolean bossTarget){
+        this(plant,target,kind,sourceX,plantOffset,targetOffset,bossTarget,1);
+    }
+    LobbedProjectile(PultPlant plant,Zombie target,Kind kind,double sourceX,int plantOffset,double targetOffset,boolean bossTarget,double widthScale){
         this.kind=kind;row=plant.getRow();ActorGeometry.Offset muzzle=ActorGeometry.launch(kind),head=ActorGeometry.unscaledHead(target);
         this.bossTarget=bossTarget;
         startX=plant.getX()+muzzle.x();startHeight=-muzzle.y()-plantOffset;
-        launchDrawOffsetX=sourceX-plant.getX();
+        launchDrawOffsetX=sourceX-plant.getX()+muzzle.x()*(widthScale-1);
         endHeight=-(40+head.y()*ActorGeometry.zombieSize(target)*ActorGeometry.ZOMBIE_SCALE+targetOffset);startAngle=ActorGeometry.launchAngle(kind);geometryVersion=1;
         duration=Math.max(.7,Math.min(1.45,(target.getX()-startX)/480));
         endX=Math.max(startX+12,target.getX()+head.x()*ActorGeometry.aimScale(target)*ActorGeometry.ZOMBIE_SCALE-target.getMovementSpeed()*duration);height=Math.min(145,65+(endX-startX)*.12);

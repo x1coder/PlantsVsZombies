@@ -23,7 +23,7 @@ final class RewardArt {
         String name=mine.getRiseProgress()==0?"mine-buried":!mine.isArmed()?"mine-rise":mine.isLampLit()?"mine-flash":"mine-armed";
         Sprite sprite=sprites.get(name);if(sprite==null){return false;}
         double phase=name.equals("mine-rise")?Math.min(.999999,mine.getRiseProgress()):mine.isArmed()?(mine.getAnimationTime()/1.15)%1:0;
-        g.drawImage(sprite.canvasPhase(phase),x-48,y+36-88,null);return true;
+        g.drawImage(SpriteBlitter.plantColor(g,sprite.canvasPhase(phase)),x-48,y+36-88,null);return true;
     }
     boolean drawPoleIdle(Graphics2D graphics,Zombie zombie,double baseline,double time,int index) {
         Sprite sprite=sprites.get("pole-idle");if(sprite==null){return false;}

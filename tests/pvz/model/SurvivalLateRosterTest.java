@@ -123,13 +123,13 @@ public final class SurvivalLateRosterTest {
 
     private static void denseWaves()throws Exception{
         int lastCount=0,lastWaves=0;
-        for(int day=1;day<=40;day++){
+        for(int day=1;day<=70;day++){
             int[] counts=GameModel.survivalWaveCounts(day);
             int total=Arrays.stream(counts).sum();
             check(total>lastCount && counts.length>=lastWaves,"每天数量递增，旗帜数不倒退");
             lastCount=total;lastWaves=counts.length;
         }
-        check(GameModel.survivalHugeWaves(40)==9 && GameModel.survivalHugeWaves(25)>GameModel.survivalHugeWaves(24),"泳池后期增加旗帜波");
+        check(GameModel.survivalHugeWaves(70)==10 && GameModel.survivalHugeWaves(25)>GameModel.survivalHugeWaves(24),"后期增加旗帜波但最多10波");
         check(SurvivalRoster.unlocked(20,false).contains(SurvivalRoster.Kind.POGO)
                 && SurvivalRoster.unlocked(25,true).contains(SurvivalRoster.Kind.SNORKEL)
                 && !SurvivalRoster.unlocked(25,false).contains(SurvivalRoster.Kind.SNORKEL),"普通跳跳进两张图，潜水只进泳池");
@@ -139,7 +139,7 @@ public final class SurvivalLateRosterTest {
         Set<Class<?>> duringPrelude=new HashSet<>();
         double lastGroup=0;
         int largestPrelude=0,largestWave=0,warnings=0;
-        for(int tick=0;tick<15000 && !waves.isFinished();tick++){
+        for(int tick=0;tick<30000 && !waves.isFinished();tick++){
             int before=waves.getSpawned(), prior=game.getZombies().size();
             waves.update(.02,game);
             if(game.drainEvents().contains(GameEvent.HUGE_WAVE)){warnings++;}

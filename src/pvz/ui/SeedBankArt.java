@@ -48,7 +48,7 @@ final class SeedBankArt {
     private static BufferedImage providedPacket(GameAssets assets,PlantType type){
         BufferedImage card=assets.localCharacters.card(type);
         if(card!=null){return card;}
-        BufferedImage portrait=assets.localCharacters.plantPortrait(type);
+        BufferedImage portrait=assets.characterPortrait(GamePanel.pictureKey(type));
         if(portrait==null || assets.image(GameAssets.Key.ROOF_SEED_PACKET)==null){return null;}
         card=new BufferedImage(64,89,BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g=card.createGraphics();
@@ -153,9 +153,10 @@ final class SeedBankArt {
     }
     void refreshImitater(GameModel model){
         PlantType target=model.getImitaterTarget();if(target==null || target==copiedTarget){return;}copiedTarget=target;
-        BufferedImage ready=SpriteBlitter.washed(packets.get(target)[0]);
+        BufferedImage ready=packets.get(target)[0];
         BufferedImage card=new BufferedImage(ready.getWidth(),ready.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=card.createGraphics();g.drawImage(ready,0,0,null);
-        g.setColor(new Color(59,55,52));g.fillOval(2,2,20,20);g.setColor(new Color(250,247,231));g.setFont(new Font("Microsoft YaHei",Font.BOLD,13));g.drawString("仿",5,17);g.dispose();
+        int top=ready.getHeight()*15/100,bottom=ready.getHeight()*77/100;
+        g.drawImage(SpriteBlitter.washed(ready.getSubimage(0,top,ready.getWidth(),bottom-top)),0,top,null);g.dispose();
         packets.put(PlantType.IMITATER,new BufferedImage[]{card,shade(card,.58),shade(card,.35)});
     }
     private static BufferedImage shade(BufferedImage source,double strength){

@@ -70,21 +70,20 @@ public final class GameModel implements java.io.Serializable {
     private GameState pausedFrom = GameState.RUNNING;
     public static final double INTRO_SECONDS = 7.8;
     private final ArrayList<Zombie> previewZombies = new ArrayList<>();
-    public static final int SEED_CAPACITY=8, SURVIVAL_ROUNDS=20, POOL_SURVIVAL_ROUNDS=40;
-    private static final int SURVIVAL_REVISION=23;
+    public static final int SEED_CAPACITY=8, SURVIVAL_ROUNDS=70, POOL_SURVIVAL_ROUNDS=70;
+    private static final int SURVIVAL_REVISION=25;
     private static final PlantType[] PLANT_TYPES=PlantType.values();
     private static final List<PlantType> ALL_PLANTS=List.of(PLANT_TYPES);
     public static int survivalPrelude(int day){return 4+day*2;}
     public static int survivalHorde(int day){return 10+day*4+(day>1?4:0);}
-    /** 每五天增加一面旗帜，第25天起的密集模式额外增加一波。 */
-    public static int survivalHugeWaves(int day){return 1+(Math.max(1,day)-1)/5+(day>=WaveManager.CONTINUOUS_HORDE_DAY?1:0);}
+    /** 大波次数逐步增加至10，后续通过每波数量和强敌占比继续提升难度。 */
+    public static int survivalHugeWaves(int day){return Math.min(10,1+(Math.max(1,day)-1)/7+(day>=WaveManager.CONTINUOUS_HORDE_DAY?1:0));}
     /** 固定的难度基线。实际新局叠加随机名额。 */
     public static int[] survivalWaveCounts(int day){
-        int flags=survivalHugeWaves(day),budget=survivalHorde(day)+2*Math.max(0,day-5);
+        int flags=survivalHugeWaves(day);
         int denseDays=Math.max(0,day-WaveManager.CONTINUOUS_HORDE_DAY+1);
         int[] counts=new int[1+flags];counts[0]=survivalPrelude(day)+denseDays;
-        budget+=denseDays*2;
-        for(int i=1;i<=flags;i++){counts[i]=budget/flags+(i<=budget%flags?1:0);}return counts;
+        for(int i=1;i<=flags;i++){counts[i]=18+Math.max(1,day)+denseDays/2+(i-1)/2;}return counts;
     }
     static int[] survivalWaveCounts(int day, Random random) {
         int[] counts = survivalWaveCounts(day);
@@ -104,6 +103,7 @@ public final class GameModel implements java.io.Serializable {
     private int survivalRound=1;
     private int survivalRevision=SURVIVAL_REVISION;
     private ArrayList<HomingSpike> spikes=new ArrayList<>();
+    private ArrayList<StarProjectile> stars=new ArrayList<>();
     private ArrayList<PlacedLadder> ladders=new ArrayList<>();
     private ArrayList<BasketballProjectile> basketballs=new ArrayList<>();
     public List<BasketballProjectile> getBasketballs(){return basketballs==null?List.of():Collections.unmodifiableList(basketballs);}
@@ -126,7 +126,7 @@ public final class GameModel implements java.io.Serializable {
         return support!=null && support.isAlive() && !support.isOffGround()?support:null;
     }
     public Plant findCatapultTarget(CatapultZombie source){
-        for(int col=0;col<GameConfig.COLS;col++){Plant plant=catapultPlantAt(source.getRow(),col);if(plant!=null && plant.getX()+100<source.getX()){return plant;}}return null;
+        for(int col=0;col<GameConfig.COLS;col++){Plant plant=catapultPlantAt(source.getRow(),col);if(plant!=null && !(plant instanceof Spikeweed) && plant.getX()+100<source.getX()){return plant;}}return null;
     }
     public void launchBasketball(CatapultZombie source,Plant target){if(basketballs==null){basketballs=new ArrayList<>();}basketballs.add(new BasketballProjectile(source,target,this));recordEvent(GameEvent.BASKETBALL_THROW);}
     private void updateBasketballs(double seconds){if(basketballs!=null){for(BasketballProjectile ball:basketballs){ball.update(seconds,this);}basketballs.removeIf(BasketballProjectile::isFinished);}}
@@ -206,6 +206,11 @@ public final class GameModel implements java.io.Serializable {
     }
     private void clearLaddersInBlast(double x,double y,double radiusX,double radiusY){if(ladders!=null){ladders.removeIf(l->Math.abs(l.getX()-x)<=radiusX && Math.abs((l.getRow()+.5)*GameConfig.CELL_HEIGHT-y)<=radiusY);}}
     public List<HomingSpike> getSpikes(){return spikes==null?List.of():Collections.unmodifiableList(spikes);}
+    public List<StarProjectile> getStars(){return stars==null?List.of():Collections.unmodifiableList(stars);}
+    void fireStars(Starfruit plant){
+        if(stars==null){stars=new ArrayList<>();}
+        for(int i=0;i<5;i++){stars.add(new StarProjectile(plant,i,this));}recordEvent(GameEvent.SHOOT);
+    }
     public Zombie findSpikeTarget(double x,double y){
         Zombie best=null;double bestScore=Double.NEGATIVE_INFINITY;
         for(Zombie z:zombies){
@@ -254,7 +259,14 @@ public final class GameModel implements java.io.Serializable {
     public boolean isPool(){return pool;}
     public int getBoardRows(){return plants.length;}
     public int getBoardHeight(){return getBoardRows()*GameConfig.CELL_HEIGHT;}
+    /** 原普通僵尸图集锚点155，烘焙平移32；原行坐标再减30，故参考脚线为93。 */
+    public int zombieVisualBaseline(int row){
+        return columnChallenge!=null?row*GameConfig.CELL_HEIGHT+81:
+                (int)Math.round(PlantPlacement.projectRowY(pool,row,93));
+    }
     public boolean isWaterRow(int row){return pool && (row==2 || row==3);}
+    /** 镜头改变列间距时，角色仍用等比像素；连接点也必须使用这份横向补偿。 */
+    public double actorWidthScale(){return pool?PlantPlacement.POOL_VIEW_SCALE/PlantPlacement.POOL_VIEW_SCALE_X:1;}
     public int plantVisualX(PlantType type, int col) {
         if(columnChallenge!=null){return col*GameConfig.CELL_WIDTH+GameConfig.CELL_WIDTH/2;}
         return PlantPlacement.x(type, pool, col);
@@ -275,7 +287,7 @@ public final class GameModel implements java.io.Serializable {
             bob = 2 * Math.sin(Math.PI * (elapsed + victoryAmbientTime + row + floatingColumn * .25));
         }
         int potLift=type!=PlantType.FLOWER_POT && getFlowerPot(row,col)!=null?9:0;
-        return PlantPlacement.y(type, pool, row, bob) - (row * GameConfig.CELL_HEIGHT + GameConfig.CELL_HEIGHT / 2)-potLift;
+        return PlantPlacement.y(type, pool, row,col, bob) - (row * GameConfig.CELL_HEIGHT + GameConfig.CELL_HEIGHT / 2)-potLift;
     }
     public boolean isSwimming(Zombie zombie) {
         return !(zombie instanceof BalloonZombie) && !(zombie instanceof DiggerZombie) && !(zombie instanceof BungeeZombie) && isPoolWaterAt(zombie.getRow(),zombie.getX());
@@ -291,6 +303,7 @@ public final class GameModel implements java.io.Serializable {
     public boolean isNight(){return getBossBattle()!=null || !survival && level.isNight();}
     public int getSurvivalRound(){return survivalRound;}
     public int getSurvivalRounds(){return pool?POOL_SURVIVAL_ROUNDS:SURVIVAL_ROUNDS;}
+    public boolean hasEndlessCertification(){return survival && survivalRound>=getSurvivalRounds() && state==GameState.WON;}
     public String getSurvivalMapName(){return pool?"泳池":"白天";}
     public String getStageName(){return survival?"生存："+getSurvivalMapName()+" · 第"+survivalRound+"天 / "+getSurvivalRounds()+"天":"关卡"+level.getName()+(isNight()?" · 夜间":"");}
     public List<PlantType> getSelectablePlants(){return columnChallenge!=null?columnChallenge.plants():survival?ALL_PLANTS:level.getPlants();}
@@ -353,6 +366,7 @@ public final class GameModel implements java.io.Serializable {
                 : new WaveManager(level,seed);
     }
     private void continueSurvival(){
+        if(stars!=null){stars.clear();}
         survivalRound++;waves=createWaves();projectiles.clear();if(basketballs!=null){basketballs.clear();}if(spikes!=null){spikes.clear();}effects.removeIf(e->e.getKind()!=VisualEffect.Kind.CRUSHED_PLANT);victorySuns.clear();
         victoryTime=0;victoryAmbientTime=0;rewardCollected=false;awardPending=false;
         if(lobbedProjectiles!=null){lobbedProjectiles.clear();}if(cobProjectiles!=null){cobProjectiles.clear();}preparePreview();
@@ -479,6 +493,7 @@ public final class GameModel implements java.io.Serializable {
     }
     /** 磁盘恢复后先在菜单等待玩家继续，防止读档时僵尸就已经开始前进。 */
     public void prepareToResume() {
+        if(stars==null){stars=new ArrayList<>();}
         if(lobbedProjectiles==null){lobbedProjectiles=new ArrayList<>();}
         if(cobProjectiles==null){cobProjectiles=new ArrayList<>();}
         if(pendingZombies==null){pendingZombies=new ArrayList<>();}
@@ -486,6 +501,7 @@ public final class GameModel implements java.io.Serializable {
         if(spikes==null){spikes=new ArrayList<>();}
         if(survival && survivalRevision<SURVIVAL_REVISION){
             if(state==GameState.WON && survivalRound<getSurvivalRounds()){continueSurvival();}
+            waves.capHugeWaves(10);
             survivalRevision=SURVIVAL_REVISION;
         }
         events.clear();coalesced.clear();
@@ -574,7 +590,7 @@ public final class GameModel implements java.io.Serializable {
         }
         zombies.clear();
         lanesDirty=true;
-        projectiles.clear();if(basketballs!=null){basketballs.clear();}if(spikes!=null){spikes.clear();}
+        projectiles.clear();if(stars!=null){stars.clear();}if(basketballs!=null){basketballs.clear();}if(spikes!=null){spikes.clear();}
         lobbedProjectiles=new ArrayList<>();cobProjectiles=new ArrayList<>();pendingZombies=new ArrayList<>();specialRandom=null;pultRandom=null;iceRemaining=new double[getBoardRows()];iceMinX=new double[getBoardRows()];
         java.util.Arrays.fill(iceMinX,GameConfig.LAWN_WIDTH);
         suns.clear();
@@ -729,7 +745,8 @@ public final class GameModel implements java.io.Serializable {
                 Plant base=plants[row][col];
                 if(base!=null && base.isAlive()){
                     if(base instanceof Spikeweed && !base.isTransforming()){
-                        destroyPlant(base,VisualEffect.Kind.CRUSHED_PLANT);
+                        if(base instanceof Spikerock rock){rock.absorbHeavyHit();}
+                        else{destroyPlant(base,VisualEffect.Kind.CRUSHED_PLANT);}
                         car.takeDamage(car.getHealth());
                         break;
                     }
@@ -821,7 +838,7 @@ public final class GameModel implements java.io.Serializable {
         if(isWaterRow(row) && type!=PlantType.LILY_PAD && getLilyPad(row,col)==null && !(getPlant(row,col) instanceof Cattail && type==PlantType.PUMPKIN)){
             message="先在水格放一片莲叶。";return false;
         }
-        if(type==PlantType.SPIKEWEED && (isWaterRow(row) || getFlowerPot(row,col)!=null)){
+        if((type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK) && (isWaterRow(row) || getFlowerPot(row,col)!=null)){
             message="地刺只能种在裸露的陆地草坪上。";return false;
         }
         if(type==PlantType.TWIN_SUNFLOWER && !(getPlant(row,col) instanceof Sunflower)){
@@ -881,7 +898,7 @@ public final class GameModel implements java.io.Serializable {
     public boolean canPlantAt(PlantType type,int row,int col){
         type=effectivePlant(type);if(type==null){return false;}
         if(!isInside(row,col)){return false;}int start=upgradeColumn(type,row,col);
-        if(type==PlantType.SPIKEWEED && (isWaterRow(row) || getFlowerPot(row,col)!=null)){return false;}
+        if((type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK) && (isWaterRow(row) || getFlowerPot(row,col)!=null)){return false;}
         if(getBossBattle()!=null && start>=8){return false;}
         if(hasCraterAt(row,start) || isIced(row,start)
                 || type==PlantType.COB_CANNON && (start+1>=GameConfig.COLS || isIced(row,start+1) || hasCraterAt(row,start+1))){return false;}
@@ -903,7 +920,7 @@ public final class GameModel implements java.io.Serializable {
             Pumpkin shell=getPumpkin(row,start);
             return !(existing instanceof CobCannon) && (shell==null || !shell.isOffGround() && !shell.isTransforming() && shell.canReplace());
         }
-        return switch(type){case GATLING_PEA->existing instanceof Repeater && !existing.isTransforming();case WINTER_MELON->existing instanceof MelonPult && !existing.isTransforming();case COB_CANNON->kernelPair(row,start);case GLOOM_SHROOM->existing instanceof FumeShroom && !existing.isTransforming();case TWIN_SUNFLOWER->existing instanceof Sunflower && existing.isAlive() && !existing.isTransforming();case COFFEE_BEAN->existing!=null && !existing.isTransforming() && existing.getType().isMushroom() && existing.isAlive() && existing.sleepsIn(this) && existing.getCoffee()==null;default->existing==null;};
+        return switch(type){case SPIKEROCK->existing instanceof Spikeweed && !(existing instanceof Spikerock) && existing.isAlive() && !existing.isTransforming();case GATLING_PEA->existing instanceof Repeater && !existing.isTransforming();case WINTER_MELON->existing instanceof MelonPult && !existing.isTransforming();case COB_CANNON->kernelPair(row,start);case GLOOM_SHROOM->existing instanceof FumeShroom && !existing.isTransforming();case TWIN_SUNFLOWER->existing instanceof Sunflower && existing.isAlive() && !existing.isTransforming();case COFFEE_BEAN->existing!=null && !existing.isTransforming() && existing.getType().isMushroom() && existing.isAlive() && existing.sleepsIn(this) && existing.getCoffee()==null;default->existing==null;};
     }
 
     private boolean isInside(int row, int col) {
@@ -944,7 +961,8 @@ public final class GameModel implements java.io.Serializable {
         if(projectile.isFromPlant() || projectile.isPuff()){
             int col=(int)(projectile.getSourceX()/GameConfig.CELL_WIDTH);
             projectile.setPlantVisualOffset(plantVisualOffset(projectile.getSourceType(),projectile.getRow(),col));
-            projectile.setLaunchDrawOffsetX(plantVisualX(projectile.getSourceType(), col) - projectile.getSourceX());
+            double muzzle=projectile.isPuff()?ActorGeometry.puffLaunch().x():ActorGeometry.plantX(projectile.getSourceType(),26);
+            projectile.setLaunchDrawOffsetX(plantVisualX(projectile.getSourceType(), col) - projectile.getSourceX()+muzzle*(actorWidthScale()-1));
         }
         projectiles.add(projectile);
         recordEvent(projectile.isPuff()?GameEvent.PUFF_SHOOT:projectile.isIce()?GameEvent.ICE_SHOOT:GameEvent.SHOOT);
@@ -1077,7 +1095,10 @@ public final class GameModel implements java.io.Serializable {
             updateLobbedProjectiles(seconds);updateCobProjectiles(seconds);updateIce(seconds);
             updateEffects(seconds);
             removeDead();
-            if (rewardCollected) { victoryTime += seconds; }
+            if (rewardCollected) {
+                double before=victoryTime;victoryTime += seconds;
+                if(hasEndlessCertification() && before<GameConfig.AWARD_REVEAL_AT && victoryTime>=GameConfig.AWARD_REVEAL_AT){recordEvent(GameEvent.HUGE_WAVE);}
+            }
             if (awardPending && isResultRevealed()) {
                 awardPending = false;unlocked.addAll(getAwardPlants());recordEvent(GameEvent.UNLOCK);
             }
@@ -1237,6 +1258,7 @@ public final class GameModel implements java.io.Serializable {
     }
 
     private void updateProjectiles(double seconds) {
+        if(stars!=null){for(StarProjectile star:stars){star.update(seconds,this);}stars.removeIf(StarProjectile::isFinished);}
         updateSpikes(seconds);
         if(projectiles.isEmpty()){return;}
         var lanes=currentZombieLanes();
@@ -1247,11 +1269,28 @@ public final class GameModel implements java.io.Serializable {
             projectile.move(seconds);
             Zombie nearest = null;
             ArrayList<Zombie> lane=lanes.get(projectile.getRow());
+            if(projectile.isCactus()){
+                // 穿透只针对沿途不同目标。同一只僵尸停留在尖刺碰撞范围内时，不能逐帧重复扣血。
+                for(Zombie target:lane){
+                    boolean targetable=projectile.isHighSpike()?target instanceof BalloonZombie balloon && balloon.hasBalloon():
+                            !target.isAirborne() && target.canBeHitByStraightShot();
+                    if(!target.isAlive() || !targetable || projectile.hasPierced(target)
+                            || target.getX()+target.getProjectileRadius()<previousX
+                            || target.getX()-target.getProjectileRadius()>projectile.getX()){continue;}
+                    projectile.rememberPierced(target);
+                    if(projectile.isHighSpike() && target instanceof BalloonZombie balloon){balloon.pop(this);}
+                    else{applyProjectileHit(projectile,target,lane);}
+                }
+                if(projectile.isExpired() || projectile.getX()>GameConfig.LAWN_WIDTH+100){iterator.remove();}
+                continue;
+            }
             for(int index=0;index<lane.size();index++){
                 Zombie zombie=lane.get(index);
                 // 按行检查整个移动区间；与列表插入顺序无关，左侧第一只活僵尸替后方挡弹。
                 // 子弹命中即移除，路障护甲也由同一只僵尸先承受，不会穿透给后排。
-                if (zombie.isAlive() && !zombie.isAirborne() && zombie.canBeHitByStraightShot()
+                boolean targetable=projectile.isHighSpike()?zombie instanceof BalloonZombie balloon && balloon.hasBalloon():
+                        !zombie.isAirborne() && zombie.canBeHitByStraightShot();
+                if (zombie.isAlive() && targetable
                         && zombie.getX() + zombie.getProjectileRadius() >= previousX
                         && zombie.getX() - zombie.getProjectileRadius() <= projectile.getX()
                         && (nearest == null || zombie.getX() < nearest.getX())) {
@@ -1266,33 +1305,39 @@ public final class GameModel implements java.io.Serializable {
                 }
             }
             if (nearest != null) {
-                boolean metal=nearest instanceof LadderZombie ladder && ladder.hasLadder() || nearest instanceof DiggerZombie miner && miner.getArmor()>0 || nearest instanceof BucketheadZombie bucket && bucket.getArmor()>0
-                        || nearest instanceof ScreenDoorZombie door && door.getShield()>0;
-                boolean plastic=nearest instanceof ConeheadZombie cone && cone.getArmor()>0
-                        || nearest instanceof FootballZombie football && football.getArmor()>0;
-                boolean paperHit=nearest instanceof NewspaperZombie paper && paper.getPaper()>0;
-                boolean burningImpact=projectile.isFire() && !nearest.isFireResistant();
-                if(burningImpact){
-                    // 火球主目标40；同行前方约一格内的小范围溅射为13，合计最多40。
-                    ArrayList<Zombie> splash=new ArrayList<>();
-                    for(Zombie z:lane){if(z!=nearest && z.isAlive() && !z.isAirborne() && z.canBeHitByStraightShot() && !z.isFireResistant()
-                            && z.getX()>=nearest.getX() && z.getX()-nearest.getX()<=100){splash.add(z);}}
-                    double damage=splash.size()*13>40?Math.max(1,40.0/splash.size()):13;
-                    for(Zombie z:splash){z.hitByFireball(damage);}
-                }
-                if(projectile.isFire()){nearest.hitByFireball(projectile.getDamage());}
-                else if(nearest.hitByProjectile(projectile.getDamage(),projectile.isIce())){recordEvent(GameEvent.CHILL);}
-                if(projectile.isIce()){effects.add(VisualEffect.iceHit(nearest));}
-                if(!(nearest instanceof Zomboni) && !(nearest instanceof CatapultZombie)){
-                    if(burningImpact){recordEvent(GameEvent.FIRE_HIT);}
-                    else if(metal){recordEvent(GameEvent.METAL_HIT);}
-                    else if(paperHit){recordEvent(GameEvent.PAPER_HIT);}
-                    else{if(plastic){recordEvent(GameEvent.PLASTIC_HIT);}recordEvent(GameEvent.HIT);}
-                }
+                if(projectile.isHighSpike() && nearest instanceof BalloonZombie balloon){balloon.pop(this);iterator.remove();continue;}
+                applyProjectileHit(projectile,nearest,lane);
                 iterator.remove();
             } else if (projectile.isExpired() || projectile.getX() > GameConfig.LAWN_WIDTH + 100) {
                 iterator.remove();
             }
+        }
+    }
+
+    /** 普通子弹与穿透尖刺共用护甲、命中声音与伤害处理，穿透不会绕过护甲。 */
+    private void applyProjectileHit(Projectile projectile,Zombie nearest,ArrayList<Zombie> lane){
+        boolean metal=nearest instanceof LadderZombie ladder && ladder.hasLadder() || nearest instanceof DiggerZombie miner && miner.getArmor()>0 || nearest instanceof BucketheadZombie bucket && bucket.getArmor()>0
+                || nearest instanceof ScreenDoorZombie door && door.getShield()>0;
+        boolean plastic=nearest instanceof ConeheadZombie cone && cone.getArmor()>0
+                || nearest instanceof FootballZombie football && football.getArmor()>0;
+        boolean paperHit=nearest instanceof NewspaperZombie paper && paper.getPaper()>0;
+        boolean burningImpact=projectile.isFire() && !nearest.isFireResistant();
+        if(burningImpact){
+            // 火球主目标40；同行前方约一格内的小范围溅射为13，合计最多40。
+            ArrayList<Zombie> splash=new ArrayList<>();
+            for(Zombie z:lane){if(z!=nearest && z.isAlive() && !z.isAirborne() && z.canBeHitByStraightShot() && !z.isFireResistant()
+                    && z.getX()>=nearest.getX() && z.getX()-nearest.getX()<=100){splash.add(z);}}
+            double damage=splash.size()*13>40?Math.max(1,40.0/splash.size()):13;
+            for(Zombie z:splash){z.hitByFireball(damage);}
+        }
+        if(projectile.isFire()){nearest.hitByFireball(projectile.getDamage());}
+        else if(nearest.hitByProjectile(projectile.getDamage(),projectile.isIce())){recordEvent(GameEvent.CHILL);}
+        if(projectile.isIce()){effects.add(VisualEffect.iceHit(nearest));}
+        if(!(nearest instanceof Zomboni) && !(nearest instanceof CatapultZombie)){
+            if(burningImpact){recordEvent(GameEvent.FIRE_HIT);}
+            else if(metal){recordEvent(GameEvent.METAL_HIT);}
+            else if(paperHit){recordEvent(GameEvent.PAPER_HIT);}
+            else{if(plastic){recordEvent(GameEvent.PLASTIC_HIT);}recordEvent(GameEvent.HIT);}
         }
     }
 
@@ -1442,6 +1487,7 @@ public final class GameModel implements java.io.Serializable {
     public void smashPlant(GargantuarZombie source){
         Plant target=findBlockingPlant(source,source.getX()-1);if(target==null || !target.isAlive()){return;}
         if(target.protectsFuse(this)){return;}
+        if(target instanceof Spikerock rock && !target.isTransforming()){rock.absorbHeavyHit();return;}
         if(columnChallenge!=null){
             int row=target.getRow(),col=target.getCol();
             crushRoofArea(row,row,col,col);

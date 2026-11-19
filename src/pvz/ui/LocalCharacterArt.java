@@ -29,6 +29,7 @@ final class LocalCharacterArt {
             Map.entry(GameAssets.Key.SNOW_CARD,"card_snowpea.png"),
             Map.entry(GameAssets.Key.CHOMPER_CARD,"card_chomper.png"),
             Map.entry(GameAssets.Key.REPEATER_CARD,"card_repeaterpea.png"),
+            Map.entry(GameAssets.Key.THREEPEATER,"card_threepeashooter.png"),
             Map.entry(GameAssets.Key.PUFF_CARD,"card_puffshroom.png"),
             Map.entry(GameAssets.Key.SHROOM_CARD,"card_sunshroom.png"),
             Map.entry(GameAssets.Key.ICE_SHROOM_CARD,"card_iceshroom.png"),
@@ -49,6 +50,8 @@ final class LocalCharacterArt {
             plant(GameAssets.Key.ICE_SHROOM,"IceShroom"),plant(GameAssets.Key.DOOM_SHROOM,"DoomShroom"),
             plant(GameAssets.Key.JALAPENO,"Jalapeno"),plant(GameAssets.Key.ROOF_POT,"FlowerPot"),
             plant(GameAssets.Key.GARLIC,"Garlic"),plant(GameAssets.Key.SPIKEWEED,"Spikeweed"),
+            plant(GameAssets.Key.SPIKEROCK,"Spikerock"),plant(GameAssets.Key.CACTUS,"Cactus"),
+            plant(GameAssets.Key.THREEPEATER,"Threepeater"),plant(GameAssets.Key.STARFRUIT,"Starfruit"),
             plant(GameAssets.Key.TWIN_SUNFLOWER,"TwinSunflower"),
             zombie(GameAssets.Key.ZOMBIE_WALK,"Zombie"),zombie(GameAssets.Key.CONE_WALK,"ConeheadZombie"),
             zombie(GameAssets.Key.BUCKET1,"BucketheadZombie"),zombie(GameAssets.Key.FLAG_WALK,"FlagZombie"),
@@ -61,10 +64,21 @@ final class LocalCharacterArt {
 
     private final Path root=readRoot();
     private final Map<String,Sprite> sprites=new HashMap<>();
+    private final Map<String,Sprite> cactusRig=new HashMap<>();
+    private final Map<String,Sprite> rockRig=new HashMap<>();
+    private final PlantPolishArt polished=new PlantPolishArt();
     private final Map<BufferedImage,BufferedImage> twinGlowFrames=new java.util.IdentityHashMap<>();
 
     LocalCharacterArt(){
         if(Boolean.getBoolean("pvz.assets.disabled")){return;}
+        for(int stage=0;stage<3;stage++){for(String action:new String[]{"idle","attack"}){
+            String key=stage+"-"+action;var url=getClass().getResource("/graphics/GroundTraps/"+key+".png");
+            if(url!=null){try{rockRig.put(key,Sprite.loadAtlas(url,32,8,120,100));}catch(IOException error){System.err.println("地刺王动作无法读取："+key);}}
+        }}
+        for(String action:new String[]{"idle","shooting","rise","idlehigh","shootinghigh","lower"}){
+            var url=getClass().getResource("/graphics/Cactus/"+action+".png");
+            if(url!=null){try{cactusRig.put(action,Sprite.loadAtlas(url,48,8,160,220));}catch(IOException error){System.err.println("仙人掌动作无法读取："+action);}}
+        }
         PORTRAITS.values().forEach(this::load);
         CARDS.values().forEach(file->load("Cards/"+file));
         for(String source:new String[]{
@@ -73,9 +87,12 @@ final class LocalCharacterArt {
                 "Plants/TwinSunflower/TwinSunflower.gif"}){
             load(source);
         }
+        for(String source:new String[]{"Plants/Spikerock/Spikerock.gif","Plants/Spikerock/2.gif",
+                "Plants/Spikerock/3.gif","Plants/Cactus/Cactus.gif"}){load(source);}
         for(String action:new String[]{"1.gif","Walk1.gif","Walk2.gif","Attack.gif","Jump.gif","Risk.gif","Sink.gif","Die.gif"}){
             load(SNORKEL+action);
         }
+        load("Plants/Threepeater/Threepeater.gif");load("Plants/Starfruit/Starfruit.gif");
     }
 
     private static Map.Entry<GameAssets.Key,String> plant(GameAssets.Key key,String folder){
@@ -142,12 +159,23 @@ final class LocalCharacterArt {
     }
 
     boolean plant(Graphics2D g,Plant plant,int x,int y){
+        double poseAge=plant instanceof pvz.model.CherryBomb cherry?cherry.getAge():
+                plant instanceof pvz.model.Threepeater triple?triple.getActionAge():-1;
+        if(polished.draw(g,plant.getType(),x,y,plant.getAnimationTime(),poseAge)){return true;}
+        if(plant instanceof pvz.model.Spikerock rock && !rockRig.isEmpty()){
+            double age=rock.getActionAge();Sprite sprite=rockRig.get(rock.getDamageStage()+"-"+(age>=0?"attack":"idle"));
+            if(sprite!=null){Graphics2D body=(Graphics2D)g.create();body.translate(x-60,y+35-90);sprite.drawPhase(body,age>=0?Math.min(.999,age):plant.getAnimationTime()/1.5,false);body.dispose();return true;}
+        }
+        if(plant instanceof pvz.model.Cactus cactus){return cactus(g,cactus,x,y);}
         double condition=plant instanceof TwinSunflower twin?twin.getGlow():plant.getHealth()/plant.getMaxHealth();
-        double attackAge=plant instanceof Spikeweed spikes?spikes.getActionAge():-1;
+        double attackAge=plant instanceof Spikeweed spikes?spikes.getActionAge():
+                plant instanceof pvz.model.Threepeater triple?triple.getActionAge():
+                plant instanceof pvz.model.Starfruit star?star.getActionAge():-1;
         return plant(g,plant.getType(),x,y,plant.getAnimationTime(),condition,attackAge);
     }
 
     boolean plant(Graphics2D g,PlantType type,int x,int y,double time,double condition){
+        if(polished.draw(g,type,x,y,time,-1)){return true;}
         return plant(g,type,x,y,time,condition,-1);
     }
 
@@ -155,18 +183,28 @@ final class LocalCharacterArt {
         String path=switch(type){
             case GARLIC -> condition<1.0/3?"Plants/Garlic/Garlic_body3.gif":
                     condition<2.0/3?"Plants/Garlic/Garlic_body2.gif":"Plants/Garlic/Garlic.gif";
-            case SPIKEWEED -> attackAge>=0?"Plants/Spikeweed/Spikeweed.gif":"Plants/Spikeweed/0.gif";
+            case SPIKEWEED -> "Plants/Spikeweed/Spikeweed.gif";
+            case SPIKEROCK -> condition<=1.0/3?"Plants/Spikerock/3.gif":condition<=2.0/3?"Plants/Spikerock/2.gif":
+                    attackAge>=0?"Plants/Spikerock/Spikerock.gif":"Plants/Spikerock/0.gif";
+            case CACTUS -> "Plants/Cactus/Cactus.gif";
+            case THREEPEATER -> "Plants/Threepeater/Threepeater.gif";
+            case STARFRUIT -> "Plants/Starfruit/Starfruit.gif";
             case TWIN_SUNFLOWER -> "Plants/TwinSunflower/TwinSunflower1.gif";
             default -> null;
         };
         if(path==null){return false;}
         Sprite sprite=sprites.get(path);
         if(sprite==null){return false;}
-        double frameTime=type==PlantType.SPIKEWEED?Math.max(0,attackAge)*sprite.cycleSeconds():time;
+        boolean spikes=type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK;
+        double frameTime=spikes && attackAge>=0?attackAge*sprite.cycleSeconds():time;
         // 受损状态保留原画布的脚底、中心；不能分别裁边、缩放而使植物跳动。
-        BufferedImage frame=SpriteBlitter.plantColor(g,sprite.canvasAt(frameTime,type==PlantType.SPIKEWEED));
+        BufferedImage frame=SpriteBlitter.plantColor(g,sprite.canvasAt(frameTime,spikes && attackAge>=0));
         int height=switch(type){
             case SPIKEWEED -> 35;
+            case SPIKEROCK -> 43;
+            case CACTUS -> 78;
+            case THREEPEATER -> 79;
+            case STARFRUIT -> 58;
             case GARLIC -> 61;
             default -> 79;
         };
@@ -176,6 +214,18 @@ final class LocalCharacterArt {
         g.drawImage(frame,left,top,w,h,null);
         if(type==PlantType.TWIN_SUNFLOWER && condition>0){drawTwinGlow(g,time,condition,frame,left,top,w,h);}
         return true;
+    }
+
+    private boolean cactus(Graphics2D g,pvz.model.Cactus cactus,int x,int y){
+        double extension=cactus.getExtension(),age=cactus.getActionAge(),phase;
+        String action;
+        if(extension>0 && extension<1){action=cactus.isRising()?"rise":"lower";phase=cactus.isRising()?extension:1-extension;}
+        else if(age>=0){action=extension==1?"shootinghigh":"shooting";phase=Math.min(.999,age/.4);}
+        else{action=extension==1?"idlehigh":"idle";phase=cactus.getAnimationTime()/1.25%1;}
+        Sprite sprite=cactusRig.get(action);
+        if(sprite==null){return plant(g,PlantType.CACTUS,x,y,cactus.getAnimationTime(),1);}
+        Graphics2D body=(Graphics2D)g.create();body.translate(x-80,y+35-205);
+        sprite.drawPhase(body,phase,false);body.dispose();return true;
     }
 
     private void drawTwinGlow(Graphics2D g,double time,double glow,BufferedImage base,int x,int y,int w,int h){

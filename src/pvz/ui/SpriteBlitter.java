@@ -14,25 +14,18 @@ final class SpriteBlitter {
         @Override public boolean isCompatibleValue(Object value){return value instanceof Boolean;}
     };
     private static final Map<BufferedImage,BufferedImage> WASHED=new WeakHashMap<>();
-    private static final Map<BufferedImage,BufferedImage> LIGHT_WASHED=new WeakHashMap<>(), COLD_PARTS=new WeakHashMap<>();
+    private static final Map<BufferedImage,BufferedImage> COLD_PARTS=new WeakHashMap<>();
     static BufferedImage washed(BufferedImage source){return washed(source,false);}
     private static synchronized BufferedImage washed(BufferedImage source,boolean mild){
-        var cache=mild?LIGHT_WASHED:WASHED;
+        var cache=WASHED;
         BufferedImage known=cache.get(source);if(known!=null){return known;}
         BufferedImage copy=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);
         int w=source.getWidth(),h=source.getHeight();int[] pixels=source.getRGB(0,0,w,h,null,0,w);
         for(int i=0;i<pixels.length;i++){
             int p=pixels[i],r=p>>16&255,g=p>>8&255,b=p&255;
-            int min=Math.min(r,Math.min(g,b)),max=Math.max(r,Math.max(g,b));
-            double light=(min+max)/2.0;
-            double limit=2*Math.min(light,255-light);
-            double saturation=limit<=0?0:(max-min)/limit*(mild?.3:.2);
-            light=Math.min(255,light*(mild?1.2:1.8));
-            double chroma=2*Math.min(light,255-light)*saturation;
-            double base=light-chroma/2;
-            double channelScale=max==min?0:chroma/(max-min);
-            pixels[i]=(p&0xff000000)|((int)(base+(r-min)*channelScale))<<16
-                    |((int)(base+(g-min)*channelScale))<<8|(int)(base+(b-min)*channelScale);
+            // 白色模仿者使用中性的白灰色，保留深色轮廓和原透明度。
+            int white=Math.min(248,(int)((r*.299+g*.587+b*.114)*1.35));
+            pixels[i]=(p&0xff000000)|(white<<16)|(white<<8)|white;
         }
         copy.setRGB(0,0,w,h,pixels,0,w);cache.put(source,copy);registerTint(source,copy);return copy;
     }

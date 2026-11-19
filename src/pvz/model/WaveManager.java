@@ -6,7 +6,7 @@ public final class WaveManager implements java.io.Serializable {
     public static final int MAX_HUGE_WAVES = 4;
     public static final int CONTINUOUS_HORDE_DAY=25;
     private final LevelConfig level;
-    private final int[] counts;
+    private int[] counts;
     private final int totalZombies;
     private int wave;
     private int inWave;
@@ -43,6 +43,15 @@ public final class WaveManager implements java.io.Serializable {
     public int getTotalZombies() { return totalZombies; }
     public int getWaveCount() { return counts.length; }
     public int getHugeWaveCount() { return counts.length-1; }
+    /** 合并旧存档多出的旗帜波；保留已生成僵尸、剩余预算和当前计时。 */
+    void capHugeWaves(int maximum){
+        if(counts.length<=maximum+1){return;}
+        int[] compact=java.util.Arrays.copyOf(counts,maximum+1);
+        for(int i=maximum+1;i<counts.length;i++){compact[maximum]+=counts[i];}
+        counts=compact;wave=Math.min(wave,maximum);warnedWave=Math.min(warnedWave,maximum);
+        currentWave=Math.min(currentWave,maximum+1);
+        int before=0;for(int i=0;i<wave;i++){before+=counts[i];}inWave=spawned-before;
+    }
 
     public int getSpawned() { return spawned; }
     public int getCurrentWave() { return currentWave; }
@@ -192,9 +201,6 @@ public final class WaveManager implements java.io.Serializable {
                     && wave == counts.length - 1 && (inWave == redGiantBackupSlot || inWave == counts[wave] - 1)) {
                 int landRow = game.isWaterRow(row) ? SurvivalRoster.landLane(spawnRandom) : row;
                 zombie = SurvivalRoster.create(SurvivalRoster.Kind.RED_GARGANTUAR,landRow,x,spawnRandom);
-            } else if(day<CONTINUOUS_HORDE_DAY && wave>=1 && inWave<=Math.min(22,counts[wave]/2) && inWave%3==1){
-                // 初代的大波会额外安排普通僵尸。穿插在混编里增加可见密度。
-                zombie=new NormalZombie(row,x);
             } else {
                 zombie=SurvivalRoster.spawn(day,wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool(),iceReady);
             }

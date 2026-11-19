@@ -5,7 +5,7 @@ public abstract class Plant implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
     private final int row;
     private final int col;
-    private final double maxHealth;
+    private double maxHealth;
     private double health;
     private double animationTime;
     private boolean awakeByCoffee;
@@ -28,7 +28,7 @@ public abstract class Plant implements java.io.Serializable {
         if(imitation==null){return false;}
         imitation.update(seconds,game);
         if(imitation.getAnimationTime()>=Imitater.TRANSFORM_SECONDS){
-            imitation=null;shouldSleep(game);game.recordEvent(GameEvent.IMITATER_MORPH);
+            imitation=null;shouldSleep(game);game.recordEvent(game.isWaterRow(row)?GameEvent.PLANT_WATER:GameEvent.IMITATER_MORPH);
             if(getType()==PlantType.CHERRY_BOMB || getType()==PlantType.JALAPENO){game.recordEvent(GameEvent.BOMB_ARM);}
             if(getType()==PlantType.GRAVE_BUSTER){game.recordEvent(GameEvent.GRAVE_CHOMP);}
         }
@@ -50,6 +50,11 @@ public abstract class Plant implements java.io.Serializable {
     public final double getContactX(){return getX()+(getColumnSpan()-1)*GameConfig.CELL_WIDTH;}
     public final double getHealth() { return imitation==null?health:imitation.getHealth(); }
     public final double getMaxHealth() { return imitation==null?maxHealth:imitation.getMaxHealth(); }
+    /** 数值调整后读取旧存档时，保持已损失的生命比例，不给受伤植物直接回满血。 */
+    protected final double rescaleMaxHealth(double value){
+        if(value<=0){throw new IllegalArgumentException("最大生命必须大于零");}
+        double ratio=value/maxHealth;health=Math.min(value,health*ratio);maxHealth=value;return ratio;
+    }
     public final boolean isAlive() { return getHealth() > 0; }
     /** 从本株种下时开始计时，后来种下的植物不会追随全场统一相位。 */
     public final double getAnimationTime() { return animationTime; }

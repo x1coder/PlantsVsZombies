@@ -25,8 +25,9 @@ public abstract class PultPlant extends Plant {
                     BossBattle boss=game.getBossBattle();
                     game.addLobbedProjectile(new LobbedProjectile(this,target,kind,
                             game.plantVisualX(getType(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),
-                            (ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(target),
-                            boss!=null && boss.isHeadTarget(target)));
+                            (ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(target)
+                                    +game.zombieVisualBaseline(target.getRow())-((target.getRow()+.5)*GameConfig.CELL_HEIGHT+40),
+                            boss!=null && boss.isHeadTarget(target),game.actorWidthScale()));
                 }
                 fired=true;
             }if(actionAge>=ACTION_SECONDS){actionAge=-1;idleTime=0;}

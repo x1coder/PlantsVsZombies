@@ -24,9 +24,9 @@ public final class SuppliedAssetsTest {
             System.setProperty("pvz.graphics.dir",Path.of("__missing_graphics_directory__").toAbsolutePath().toString());
             LocalCharacterArt art=new LocalCharacterArt();
             long plants=java.util.Arrays.stream(PlantType.values()).filter(type->art.plantPortrait(type)!=null).count();
-            check(plants==27,"仅项目内资源也包含27种植物头像");
-            check(java.util.Arrays.stream(PlantType.values()).filter(type->art.card(type)!=null).count()==14,
-                    "仅项目内资源也包含14张整卡");
+            check(plants==31,"仅项目内资源也包含31种植物头像");
+            check(java.util.Arrays.stream(PlantType.values()).filter(type->art.card(type)!=null).count()==15,
+                    "仅项目内资源也包含15张整卡");
             for(GameAssets.Key key:new GameAssets.Key[]{GameAssets.Key.ZOMBIE_WALK,GameAssets.Key.CONE_WALK,
                     GameAssets.Key.BUCKET1,GameAssets.Key.FLAG_WALK,GameAssets.Key.POLE_RUN,GameAssets.Key.DOOR1,
                     GameAssets.Key.FOOTBALL_HELMET,GameAssets.Key.PAPER_ICON,GameAssets.Key.DANCER,

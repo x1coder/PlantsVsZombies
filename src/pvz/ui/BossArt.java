@@ -156,7 +156,7 @@ final class BossArt {
         boolean rv=phase==BossBattle.Phase.RV;
         boolean cables=phase==BossBattle.Phase.BUNGEE_IN || phase==BossBattle.Phase.BUNGEE_HOLD
                 || phase==BossBattle.Phase.BUNGEE_OUT;
-        if(backLayer){
+        if(backLayer!=rv){
             Graphics2D arm=(Graphics2D)part.create();
             arm.translate(rv?battle.specialColumn()*80:cables?battle.specialColumn()*80-23:0,
                     rv?(battle.row()-1)*85-battle.specialColumn()*20:0);

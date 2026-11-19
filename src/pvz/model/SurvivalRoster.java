@@ -89,14 +89,15 @@ public final class SurvivalRoster {
     }
     // 红眼巨人仍较少见，权重比原先提高四倍，同一波可以抽中多次。
     private static int weight(Kind kind,int day){
-        if(day<WaveManager.CONTINUOUS_HORDE_DAY){return weight(kind);}
-        // 后期增加的名额以基础僵尸为主，同时保留每种已解锁特殊僵尸的抽取机会。
+        int progress=Math.max(0,Math.min(69,day-1));
+        // 基础单位逐渐降低权重，重甲、快速单位和巨人随天数提高，不改变地图适用性。
         return switch(kind){
-            case NORMAL -> 290;
-            case CONE -> 100;
-            case BUCKET -> 32;
-            case POGO, LADDER, DIGGER, FOOTBALL -> 12;
-            default -> weight(kind);
+            case NORMAL -> Math.max(12,65-progress);
+            case CONE -> Math.max(15,40-progress/2);
+            case BUCKET -> 20+progress/4;
+            case GARGANTUAR,RED_GARGANTUAR,BLACK_FOOTBALL,RED_PAPER,TALL_NUT -> 5+progress;
+            case FOOTBALL,ZOMBONI,LADDER,DIGGER,CATAPULT,POGO -> 18+progress/2;
+            default -> 18+progress/4;
         };
     }
     private static int weight(Kind kind){

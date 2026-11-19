@@ -3,6 +3,7 @@ package pvz.model;
 public final class BungeeZombie extends Zombie {
     private static final long serialVersionUID=1L;
     private static final double BOSS_WARNING_SECONDS=.62;
+    public static final double DESCENT_SECONDS=1.9,RISE_SPEED=380;
     public static final double HEALTH=450;
     public enum State { WARNING, DESCENDING, HOVERING, GRABBING, RISING }
     private State state=State.WARNING;
@@ -37,7 +38,10 @@ public final class BungeeZombie extends Zombie {
     @Override public boolean canBeButtered(){return !isAirborne();}
     @Override public boolean isAirborne(){return altitude>40 || state==State.WARNING || state==State.RISING;}
     public String getPoseAction(){return switch(state){case WARNING,DESCENDING->"drop";case HOVERING->"idle";case GRABBING->"grab";case RISING->"raise";};}
-    public double getPosePhase(){return state==State.GRABBING?Math.min(.999999,age/.8):state==State.RISING?Math.min(.999999,age/.8):age/1.4;}
+    public double getPosePhase(){
+        if(state==State.DESCENDING){return Math.min(.999999,age/(bossDrop?Math.max(.02,roofDropHeight/600):DESCENT_SECONDS));}
+        return state==State.GRABBING || state==State.RISING?Math.min(.999999,age/.8):age/1.4;
+    }
     public void initializeTarget(GameModel game){
         if(targetCol<0){targetCol=game.chooseBungeeColumn(getRow());setX((targetCol+.5)*GameConfig.CELL_WIDTH);}
         if(bossDrop && roofDropHeight==0){
@@ -56,7 +60,7 @@ public final class BungeeZombie extends Zombie {
             if(!bossDrop){game.recordEvent(GameEvent.BUNGEE_SCREAM);}
         }
         else if(state==State.DESCENDING){
-            altitude=Math.max(0,bossDrop?roofDropHeight-800*age:520*(1-age/1.5));
+            altitude=Math.max(0,bossDrop?roofDropHeight-600*age:520*(1-age/DESCENT_SECONDS));
             if(altitude<=40){UmbrellaLeaf leaf=game.findUmbrella(getRow(),targetCol);if(leaf!=null){leaf.reflect(game);reflected=true;state=State.RISING;age=0;game.recordEvent(GameEvent.BUNGEE_BOUNCE);return;}}
             if(altitude==0){state=State.HOVERING;age=0;}
         }else if(state==State.HOVERING && age>=3){
@@ -76,6 +80,6 @@ public final class BungeeZombie extends Zombie {
             }
             state=State.RISING;age=0;
         }
-        else if(state==State.RISING){altitude+=500*seconds;if(altitude>=650){releaseCargo(game,true);escaped=true;devour();}}
+        else if(state==State.RISING){altitude+=RISE_SPEED*seconds;if(altitude>=650){releaseCargo(game,true);escaped=true;devour();}}
     }
 }

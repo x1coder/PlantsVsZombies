@@ -38,6 +38,15 @@ public final class BakeZombieSprites {
         body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
     }
     public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--plant-polish")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePlantPolish(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--ground-traps")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeGroundTraps(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--cactus")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeCactus(Path.of(args[2]));return;
+        }
         if(args.length==4 && args[0].equals("--column-pot")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeFlowerPot(Path.of(args[2]));return;
         }
@@ -129,6 +138,84 @@ public final class BakeZombieSprites {
         if(args.length!=2)throw new IllegalArgumentException("java tools/BakeZombieSprites.java 原版reanim目录 输出目录");
         new BakeZombieSprites(Path.of(args[0]),Path.of(args[1])).bake();
     }
+    /** 原三线射手是身体加三个独立头部。分别烘焙，发射时身体仍继续待机摆动。 */
+    private void bakePlantPolish(Path extra)throws Exception{
+        loadParts(extra);loadParts(Path.of("tools/size-reference"));
+        List<Track> cherry=read(Path.of("tools/size-reference/CherryBomb.reanim"));
+        for(String action:new String[]{"idle","explode"}){
+            int[] range=markerRange(cherry,action);
+            BufferedImage atlas=new BufferedImage(160*8,160*8,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D sheet=atlas.createGraphics();
+            for(int i=0;i<64;i++){
+                Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*160+80,i/8*160+140);
+                g.clipRect(-80,-140,160,160);g.translate(-42,-65);
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                for(Track tr:cherry){draw(g,at(tr,range[0]+(range[1]-range[0])*i/63.0),null);}g.dispose();
+            }
+            sheet.dispose();ImageIO.write(atlas,"png",output.resolve("cherry-"+action+".png").toFile());
+        }
+        List<Track> triple=read(extra.resolve("ThreePeater.reanim"));int[] bodyRange=markerRange(triple,"idle");
+        Properties data=new Properties();data.setProperty("count","64");data.setProperty("period","1.5");
+        for(int head=0;head<=3;head++){
+            for(String action:head==0?new String[]{"idle"}:new String[]{"idle","shooting"}){
+                int[] range=head==0?bodyRange:markerRange(triple,action.equals("idle")?"head_idle"+head:"shooting"+head);
+                BufferedImage atlas=new BufferedImage(160*8,180*8,BufferedImage.TYPE_INT_ARGB_PRE);
+                Graphics2D sheet=atlas.createGraphics();
+                for(int i=0;i<64;i++){
+                    double frame=range[0]+(range[1]-range[0])*i/(action.equals("idle")?64.0:63.0);
+                    Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*160+80,i/8*180+165);
+                    g.clipRect(-80,-165,160,180);g.translate(-40,-76);
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    for(Track tr:triple){draw(g,at(tr,frame),null);}g.dispose();
+                    if(head>0 && action.equals("shooting")){
+                        Pose p=at(track(triple,"ThreePeater_mouth"+head),frame);BufferedImage mouth=images.get(p.image);
+                        var tip=p.matrix().transform(new java.awt.geom.Point2D.Double(mouth.getWidth()*.88,mouth.getHeight()*.5),null);
+                        data.setProperty("mouth."+head+"."+i,tip.getX()+","+tip.getY());
+                    }
+                }
+                sheet.dispose();ImageIO.write(atlas,"png",output.resolve("three-"+head+"-"+action+".png").toFile());
+            }
+            if(head>0){
+                Track attachment=track(triple,"anim_head"+head);
+                var inverse=at(attachment,bodyRange[0]).matrix().createInverse();
+                for(int i=0;i<64;i++){
+                    var delta=at(attachment,bodyRange[0]+(bodyRange[1]-bodyRange[0])*i/64.0).matrix();delta.concatenate(inverse);
+                    double[] m=new double[6];delta.getMatrix(m);StringJoiner values=new StringJoiner(",");for(double v:m){values.add(Double.toString(v));}
+                    data.setProperty("attach."+head+"."+i,values.toString());
+                }
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("three.properties"))){data.store(writer,"Original ThreePeater head attachments and mouth locations, original pixel units");}
+        System.out.println("Baked original cherry idle/explode and three independent shooter heads.");
+    }
+    private void bakeGroundTraps(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("SpikeRock.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"spikerock");double scale=Math.min(83/bounds.getWidth(),43/bounds.getHeight());
+        for(int stage=0;stage<3;stage++){for(String action:new String[]{"idle","attack"}){
+            int[] range=markerRange(rig,action);BufferedImage atlas=new BufferedImage(120*8,100*4,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+            for(int i=0;i<32;i++){
+                Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*120+60,i/8*100+90);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                for(Track tr:rig){if(tr.name.equals("anim_blink") || stage>=1 && tr.name.equals("bigspike3") || stage>=2 && tr.name.equals("bigspike2")){continue;}draw(g,at(tr,range[0]+(range[1]-range[0])*i/31.0),null);}g.dispose();
+            }
+            canvas.dispose();ImageIO.write(atlas,"png",output.resolve(stage+"-"+action+".png").toFile());
+        }}
+    }
+
+    private void bakeCactus(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("Cactus.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"cactus");double scale=78/bounds.getHeight();
+        for(String action:new String[]{"idle","shooting","rise","idlehigh","shootinghigh","lower"}){
+            int[] range=markerRange(rig,action);int count=48,w=160,h=220;
+            BufferedImage atlas=new BufferedImage(w*8,h*6,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+            for(int i=0;i<count;i++){
+                Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*w+80,i/8*h+205);g.scale(scale,scale);g.translate(-bounds.getCenterX(),-bounds.getMaxY());
+                for(Track tr:rig){if(tr.name.equals("anim_blink")){continue;}draw(g,at(tr,range[0]+(range[1]-range[0])*i/(count-1.0)),null);}
+                g.dispose();
+            }
+            canvas.dispose();ImageIO.write(atlas,"png",output.resolve(action+".png").toFile());System.out.println("Cactus "+action+" "+range[0]+".."+range[1]);
+        }
+    }
+
     private void loadParts(Path directory)throws Exception{
         try(var files=Files.list(directory)){for(Path file:files.filter(p->p.toString().endsWith(".png")).toList()){
             images.put(file.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(file.toFile()));

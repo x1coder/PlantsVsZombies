@@ -9,8 +9,11 @@ public final class CobProjectile implements java.io.Serializable {
     private double age;
     public CobProjectile(CobCannon source,double x,double y){this(source,x,y,source.getX(),0);}
     CobProjectile(CobCannon source,double x,double y,double sourceX,int plantVisualOffset){
+        this(source,x,y,sourceX,plantVisualOffset,1);
+    }
+    CobProjectile(CobCannon source,double x,double y,double sourceX,int plantVisualOffset,double widthScale){
         ActorGeometry.Offset muzzle=ActorGeometry.cobLaunch();
-        startX=sourceX+GameConfig.CELL_WIDTH*.5+muzzle.x();
+        startX=sourceX+GameConfig.CELL_WIDTH*.5+muzzle.x()*widthScale;
         startY=(source.getRow()+.5)*GameConfig.CELL_HEIGHT+muzzle.y()+plantVisualOffset;
         targetX=x;targetY=y;width=ActorGeometry.cobWidth();height=ActorGeometry.cobHeight();launchAngle=ActorGeometry.cobAngle();geometryVersion=1;
     }

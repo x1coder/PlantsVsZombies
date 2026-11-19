@@ -207,7 +207,7 @@ public final class GamePanel extends JPanel {
     public static int lawnViewY(double y) { return LAWN_Y + (int) Math.round(y * FIELD_SCALE_Y); }
     private int fieldLeft(){return model.isPool()?PoolArt.FIELD_LEFT:LAWN_X;}
     private int fieldTop(){return model.isPool()?PoolArt.FIELD_TOP:LAWN_Y;}
-    private double fieldScaleX(){return model.isPool()?PoolArt.FIELD_SCALE:FIELD_SCALE_X;}
+    private double fieldScaleX(){return model.isPool()?PlantPlacement.POOL_VIEW_SCALE_X:FIELD_SCALE_X;}
     private double fieldScaleY(){return model.isPool()?PoolArt.FIELD_SCALE:FIELD_SCALE_Y;}
     int fieldViewX(double x){return fieldLeft()+(int)Math.round(x*fieldScaleX());}
     int fieldViewY(double y){return fieldTop()+(int)Math.round(y*fieldScaleY());}
@@ -559,10 +559,10 @@ public final class GamePanel extends JPanel {
                 assets.imitaterArt.draw(ghost, model.plantVisualX(PlantType.COFFEE_BEAN,col),
                         plantDrawY(PlantType.COFFEE_BEAN,hoverRow,col)-18, 0);
             }else if(selectedType==PlantType.LILY_PAD){
-                assets.pool.lily(ghost,x,y,0);
+                Graphics2D leaf=actorGraphics(ghost,x,y);assets.pool.lily(leaf,x,y,0);leaf.dispose();
             }else if(selectedType==PlantType.PUMPKIN){
-                assets.drawPumpkinLayer(ghost,x,y,0,0,true);
-                assets.drawPumpkinLayer(ghost,x,y,0,0,false);
+                Graphics2D cover=actorGraphics(ghost,x,y);assets.drawPumpkinLayer(cover,x,y,0,0,true);
+                assets.drawPumpkinLayer(cover,x,y,0,0,false);cover.dispose();
             }else if (selectedType == PlantType.COB_CANNON) {
                 drawPlantAtTime(ghost, selectedType, x, y, 0);
             }else{
@@ -643,7 +643,7 @@ public final class GamePanel extends JPanel {
             }
             for(int i=first;i<end;i++){
                 if(visibleZombies.get(i) instanceof BungeeZombie bungee){
-                    assets.roofArt.target(g,bungee,bungee.getX(),rowCenter(row)+16);
+                    assets.roofArt.target(g,bungee,bungee.getX(),model.zombieVisualBaseline(row)-24);
                 }
             }
             first=end;
@@ -653,47 +653,64 @@ public final class GamePanel extends JPanel {
         }
         for (Projectile projectile : model.getProjectiles()) {
             int x = (int)Math.round(projectile.drawX(renderFraction));
+            if(projectile.isCactus()){
+                int spikeY=plantDrawY(PlantType.CACTUS,projectile.getRow(),0)-(projectile.isHighSpike()?70:5);
+                Graphics2D spike=actorGraphics(g,x,spikeY);assets.drawSmallShot(GameAssets.Key.SPIKE,spike,x-13,spikeY-6,26,12);spike.dispose();continue;
+            }
             int y=projectile.isFromPlant()?shotHeights.computeIfAbsent(projectile,
                     shot->(int)Math.round(assets.peaShotY(shot,shotPlantY(shot))))
                     :rowCenter(projectile.getRow())-8;
+            if(projectile.isThreepeater()){y=(int)Math.round(projectile.threepeaterY());}
             if(projectile.isPuff()){
-                y=shotHeights.computeIfAbsent(projectile,shot->(int)Math.round(
-                        shotPlantY(shot)+pvz.model.ActorGeometry.puffLaunch().y()));
-                if(!assets.drawSmallShot(GameAssets.Key.PUFF_BALL,g,x-12,y-10,24,20)){g.setColor(new Color(184,127,207,200));g.fillOval(x-10,y-7,20,14);}continue;
+                y=shotHeights.computeIfAbsent(projectile,shot->(int)Math.round(shotPlantY(shot)+pvz.model.ActorGeometry.puffLaunch().y()));
+            }
+            drawStraightShot(g,projectile,x,y);
+        }
+        for(pvz.model.HomingSpike shot:model.getSpikes()){
+            Graphics2D needle=actorGraphics(g,shot.getDrawX(),shot.getDrawY());needle.translate(shot.getDrawX(),shot.getDrawY());needle.rotate(shot.getAngle());
+            if(!assets.drawSmallShot(GameAssets.Key.SPIKE,needle,-13,-6,26,12)){needle.setColor(new Color(199,64,38));needle.fillPolygon(new int[]{13,-11,-11},new int[]{0,-4,4},3);}needle.dispose();
+        }
+        for(pvz.model.StarProjectile star:model.getStars()){
+            Graphics2D shot=actorGraphics(g,star.getX(),star.getY());shot.rotate(star.getAngle(),star.getX(),star.getY());
+            assets.drawSmallShot(GameAssets.Key.STAR_BALL,shot,(int)star.getX()-11,(int)star.getY()-11,22,22);shot.dispose();
+        }
+        for(pvz.model.LobbedProjectile shot:model.getLobbedProjectiles()){
+            drawLobbedShot(g,shot,(int)shot.getDrawX(),(int)(rowCenter(shot.getRow())-shot.getHeight()));
+        }
+        for(pvz.model.CobProjectile shot:model.getCobProjectiles()){Graphics2D ball=actorGraphics(g,shot.getX(),shot.getY());assets.cobArt.projectile(ball,shot);ball.dispose();}
+        for(var shot:model.getBasketballs()){Graphics2D ball=actorGraphics(g,shot.getX(),shot.getY());assets.roofArt.basketball(ball,shot.getX(),shot.getY(),shot.getRotation());ball.dispose();}
+        drawOverlayEffects(g,effects,false);
+        drawOverlayEffects(g,effects,true);
+        for (Sun sun : model.getSuns()) {
+            Graphics2D glow = actorGraphics(g,sun.getX(),sun.getY());
+            glow.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, sun.getOpacity()));
+            drawSun(glow, (int) sun.getX(), (int) sun.getY(), (int)Math.round(22*sun.getScale()));
+            glow.dispose();
+        }
+    }
+
+    private void drawStraightShot(Graphics2D graphics,Projectile projectile,int x,int y){
+        Graphics2D g=actorGraphics(graphics,x,y);
+        try{
+            if(projectile.isPuff()){
+                if(!assets.drawSmallShot(GameAssets.Key.PUFF_BALL,g,x-12,y-10,24,20)){g.setColor(new Color(184,127,207,200));g.fillOval(x-10,y-7,20,14);}return;
             }
             if(projectile.isFire()){
                 GameAssets.Key flame=switch((int)(model.getElapsed()*24)%3){case 0->GameAssets.Key.FIRE_FLAME1;case 1->GameAssets.Key.FIRE_FLAME2;default->GameAssets.Key.FIRE_FLAME3;};
                 // 火球的实体与普通豌豆等大，火焰额外向后延伸；不把核心缩成一颗小黑点。
                 if(assets.drawSmallShot(flame,g,x-28,y-15,44,30)){
-                    assets.drawSmallShot(GameAssets.Key.FIRE_PEA,g,x-FIRE_CORE_SIZE/2,y-FIRE_CORE_SIZE/2,FIRE_CORE_SIZE,FIRE_CORE_SIZE);continue;
+                    assets.drawSmallShot(GameAssets.Key.FIRE_PEA,g,x-FIRE_CORE_SIZE/2,y-FIRE_CORE_SIZE/2,FIRE_CORE_SIZE,FIRE_CORE_SIZE);return;
                 }
-                g.setColor(new Color(255,117,29));g.fillOval(x-14,y-8,23,16);g.setColor(new Color(255,234,92));g.fillOval(x-5,y-5,12,10);continue;
+                g.setColor(new Color(255,117,29));g.fillOval(x-14,y-8,23,16);g.setColor(new Color(255,234,92));g.fillOval(x-5,y-5,12,10);return;
             }
-            if (assets.drawSmallShot(projectile.isIce()?GameAssets.Key.ICE_PEA:GameAssets.Key.PEA, g, x - 8, y - 8, 16, 16)) { continue; }
+            if (assets.drawSmallShot(projectile.isIce()?GameAssets.Key.ICE_PEA:GameAssets.Key.PEA, g, x - 8, y - 8, 16, 16)) { return; }
             g.setColor(projectile.isIce()?new Color(66,150,228):new Color(57, 111, 46));
             g.fillOval(x - 8, y - 8, 16, 16);
             g.setColor(new Color(187, 232, 96));
             g.fillOval(x - 6, y - 6, 11, 11);
             g.setColor(new Color(242, 255, 211));
             g.fillOval(x - 4, y - 5, 4, 4);
-        }
-        for(pvz.model.HomingSpike shot:model.getSpikes()){
-            Graphics2D needle=(Graphics2D)g.create();needle.translate(shot.getDrawX(),shot.getDrawY());needle.rotate(shot.getAngle());
-            if(!assets.drawSmallShot(GameAssets.Key.SPIKE,needle,-13,-6,26,12)){needle.setColor(new Color(199,64,38));needle.fillPolygon(new int[]{13,-11,-11},new int[]{0,-4,4},3);}needle.dispose();
-        }
-        for(pvz.model.LobbedProjectile shot:model.getLobbedProjectiles()){
-            drawLobbedShot(g,shot,(int)shot.getDrawX(),(int)(rowCenter(shot.getRow())-shot.getHeight()));
-        }
-        for(pvz.model.CobProjectile shot:model.getCobProjectiles()){assets.cobArt.projectile(g,shot);}
-        for(var shot:model.getBasketballs()){assets.roofArt.basketball(g,shot.getX(),shot.getY(),shot.getRotation());}
-        drawOverlayEffects(g,effects,false);
-        drawOverlayEffects(g,effects,true);
-        for (Sun sun : model.getSuns()) {
-            Graphics2D glow = (Graphics2D) g.create();
-            glow.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, sun.getOpacity()));
-            drawSun(glow, (int) sun.getX(), (int) sun.getY(), (int)Math.round(22*sun.getScale()));
-            glow.dispose();
-        }
+        }finally{g.dispose();}
     }
 
     private void drawRowPlants(Graphics2D g,int row) {
@@ -705,7 +722,7 @@ public final class GamePanel extends JPanel {
                     Plant host=model.getPlant(row,col);
                     int phaseCol=host instanceof CobCannon?host.getCol():col;
                     if(pad.isTransforming()){drawBoardPlant(g,pad);}
-                    else{Graphics2D leaf=(Graphics2D)g.create();leaf.setRenderingHint(SpriteBlitter.IMITATED,pad.isImitated()?pad.getType():false);
+                    else{Graphics2D leaf=actorGraphics(g,model.plantVisualX(PlantType.LILY_PAD,col),plantDrawY(PlantType.LILY_PAD,row,col));leaf.setRenderingHint(SpriteBlitter.IMITATED,pad.isImitated()?pad.getType():false);
                         assets.pool.lily(leaf,model.plantVisualX(PlantType.LILY_PAD,col),plantDrawY(PlantType.LILY_PAD,row,col),model.getElapsed()+model.getVictoryAmbientTime()+phaseCol*.13+row*.07);leaf.dispose();}
                 }
             }
@@ -718,7 +735,7 @@ public final class GamePanel extends JPanel {
             if (shell==null && plant==null) { continue; }
             int shellY=shell==null?0:plantDrawY(PlantType.PUMPKIN,row,col);
             int shellX=shell==null?0:model.plantVisualX(PlantType.PUMPKIN,col);
-            if(shell!=null && !shell.isHeldByBungee() && !shell.isTransforming()){Graphics2D cover=(Graphics2D)g.create();cover.setRenderingHint(SpriteBlitter.IMITATED,shell.isImitated());assets.drawPumpkinLayer(cover,shellX,shellY,shell.getAnimationTime(),shell.getDamageStage(),true);cover.dispose();}
+            if(shell!=null && !shell.isHeldByBungee() && !shell.isTransforming()){Graphics2D cover=actorGraphics(g,shellX,shellY);cover.setRenderingHint(SpriteBlitter.IMITATED,shell.isImitated());assets.drawPumpkinLayer(cover,shellX,shellY,shell.getAnimationTime(),shell.getDamageStage(),true);cover.dispose();}
             if(plant!=null && plant.getCol()!=col){continue;}
             if (plant != null && !plant.isHeldByBungee() && (!(plant instanceof pvz.model.GraveBuster) || plant.isTransforming())) {
                 drawBoardPlant(g, plant);
@@ -729,20 +746,22 @@ public final class GamePanel extends JPanel {
                     healthBar(g, x - 23, y - 39, 46, plant.getHealth() / plant.getMaxHealth());
                 }
             }
-            if(shell!=null && !shell.isHeldByBungee()){if(shell.isTransforming()){drawBoardPlant(g,shell);}else{Graphics2D cover=(Graphics2D)g.create();cover.setRenderingHint(SpriteBlitter.IMITATED,shell.isImitated());assets.drawPumpkinLayer(cover,shellX,shellY,shell.getAnimationTime(),shell.getDamageStage(),false);cover.dispose();}}
+            if(shell!=null && !shell.isHeldByBungee()){if(shell.isTransforming()){drawBoardPlant(g,shell);}else{Graphics2D cover=actorGraphics(g,shellX,shellY);cover.setRenderingHint(SpriteBlitter.IMITATED,shell.isImitated());assets.drawPumpkinLayer(cover,shellX,shellY,shell.getAnimationTime(),shell.getDamageStage(),false);cover.dispose();}}
         }
     }
 
-    private void drawRowMower(Graphics2D g,pvz.model.LawnMower mower) {
+    private void drawRowMower(Graphics2D graphics,pvz.model.LawnMower mower) {
         if (mower.getState() == pvz.model.LawnMower.State.SPENT) { return; }
         int x = (int) mower.getX(), y = rowCenter(mower.getRow()) - 10;
         double roll = mower.isMoving() ? Math.sin((model.getElapsed() + model.getVictoryAmbientTime()) * 50) * .8 : 0;
-        if(model.isWaterRow(mower.getRow())){assets.pool.cleaner(g,x,y,mower.isMoving(),model.getElapsed()+model.getVictoryAmbientTime());return;}
+        Graphics2D g=actorGraphics(graphics,x,y);
+        if(model.isWaterRow(mower.getRow())){assets.pool.cleaner(g,x,y,mower.isMoving(),model.getElapsed()+model.getVictoryAmbientTime());g.dispose();return;}
         if (!assets.draw(GameAssets.Key.MOWER, g, x - 30, y + (int) roll, 61, 51, 0)) {
             g.setColor(new Color(153, 44, 34));g.fillRoundRect(x - 25, y + 18, 51, 22, 8, 8);
             g.setColor(new Color(38, 36, 36));g.fillOval(x - 27, y + 32, 19, 19);g.fillOval(x + 12, y + 32, 19, 19);
             g.setStroke(new BasicStroke(3));g.drawLine(x - 12, y + 20, x - 29, y - 5);
         }
+        g.dispose();
     }
 
     private void drawRowZombie(Graphics2D g,Zombie zombie) {
@@ -752,7 +771,7 @@ public final class GamePanel extends JPanel {
         Graphics2D actor=separate?(Graphics2D)g.create():g;
         if(visible<1){actor.setComposite(AlphaComposite.SrcOver.derive(visible));}
         if(zombie.isRisingFromGrave()){
-            int ground=rowCenter(zombie.getRow())+40;
+            int ground=model.zombieVisualBaseline(zombie.getRow());
             actor.clipRect((int)zombie.getX()-100,ground-210,200,210);
             double reveal=Math.max(0,3*zombie.getGraveRiseProgress()-2);
             actor.translate(0,160*(1-reveal));
@@ -782,7 +801,7 @@ public final class GamePanel extends JPanel {
             case CABBAGE -> GameAssets.Key.CABBAGE_BALL;
         };
         int width=shot.getWidth(),height=shot.getSpriteHeight();
-        Graphics2D ball=(Graphics2D)g.create();ball.rotate(shot.getRotation(),x,y);
+        Graphics2D ball=actorGraphics(g,x,y);ball.rotate(shot.getRotation(),x,y);
         if(!assets.draw(key,ball,x-width/2,y-height/2,width,height,0)){
             ball.setColor(key==GameAssets.Key.CABBAGE_BALL || key==GameAssets.Key.MELON_BALL?new Color(47,143,48):new Color(255,218,78));
             ball.fillOval(x-width/2,y-height/2,width,height);
@@ -822,7 +841,7 @@ public final class GamePanel extends JPanel {
         drawPlantPose(g,plant,x,y);
     }
     void drawPlantPose(Graphics2D g,Plant plant,int x,int y){
-        if(plant.isTransforming()){assets.imitaterArt.draw(g,x,y,plant.getImitation().getAnimationTime());return;}
+        if(plant.isTransforming()){Graphics2D actor=actorGraphics(g,x,y);assets.imitaterArt.draw(actor,x,y,plant.getImitation().getAnimationTime());actor.dispose();return;}
         Graphics2D body=plantGraphics(g,plant.getType(),x,y);
         if(plant.isImitated()){body.setRenderingHint(SpriteBlitter.IMITATED,plant.getType());}
         double condition=plant instanceof pvz.model.TwinSunflower twin?twin.getGlow():plant.getHealth()/plant.getMaxHealth();
@@ -833,7 +852,7 @@ public final class GamePanel extends JPanel {
         body.dispose();
     }
     void drawCoffee(Graphics2D graphics,int x,int y,double age,boolean imitated){
-        Graphics2D g = (Graphics2D) graphics.create();
+        Graphics2D g = actorGraphics(graphics,x,y);
         g.setRenderingHint(SpriteBlitter.IMITATED, imitated);
         assets.fumes.plant(g,PlantType.COFFEE_BEAN,x,y,age,age<1?-1:age-1,.7,false);
         g.dispose();
@@ -841,7 +860,11 @@ public final class GamePanel extends JPanel {
     private Graphics2D plantGraphics(Graphics2D g,PlantType type,int x,int y) {
         if(type==PlantType.COB_CANNON){x+=GameConfig.CELL_WIDTH/2;}
         Graphics2D body=(Graphics2D)g.create();double scale=PlantArt.SCALE*(type==PlantType.GRAVE_BUSTER?1:pvz.model.ActorGeometry.plantSize(type))*(type==PlantType.POTATO_MINE?PlantArt.MINE_FACTOR:type==PlantType.CHOMPER?PlantArt.CHOMPER_FACTOR:1);
-        body.translate(x,y+35);body.scale(scale,scale);body.translate(-x,-y-35);return body;
+        body.translate(x,y+35);body.scale(scale*model.actorWidthScale(),scale);body.translate(-x,-y-35);return body;
+    }
+    /** 背景格子可以展开，角色与道具仍围绕自己的连接点等比显示。 */
+    private Graphics2D actorGraphics(Graphics2D g,double x,double y){
+        Graphics2D actor=(Graphics2D)g.create();actor.translate(x,y);actor.scale(model.actorWidthScale(),1);actor.translate(-x,-y);return actor;
     }
     private void drawLivingPlantRaw(Graphics2D g, Plant plant, int x, int y) {
         if(plant instanceof pvz.model.MagnetShroom magnet){
@@ -987,6 +1010,10 @@ public final class GamePanel extends JPanel {
         double condition=type==PlantType.GARLIC?1:0;
         if(assets.localCharacters.plant(g,type,x,y,time,condition)
                 || SurvivalCharacterArt.plant(g,type,x,y,time,condition)){return;}
+        if(type==PlantType.PEASHOOTER || type==PlantType.SNOW_PEA || type==PlantType.REPEATER || type==PlantType.GATLING_PEA){
+            if(assets.drawPeashooter(g,x,y,time,-1,type)){return;}
+        }
+        if(type==PlantType.SUNFLOWER && assets.drawPlantGlow(g,x,y,time,0)){return;}
         if(type==PlantType.MAGNET_SHROOM){assets.magnetArt.draw(g,x,y,time,false,-1);return;}
         if(type==PlantType.TALL_NUT){assets.poolDefense.tallNut(g,x,y,time,0);return;}
         if(type==PlantType.UMBRELLA_LEAF || type==PlantType.SQUASH){assets.roofArt.preview(g,type,x,y,time);return;}
@@ -1103,12 +1130,12 @@ public final class GamePanel extends JPanel {
         Graphics2D g=(Graphics2D)graphics.create();g.translate(x,baseline);g.scale(ZOMBIE_SIZE,ZOMBIE_SIZE);g.translate(-x,-baseline);return g;
     }
     private void drawZombie(Graphics2D graphics, Zombie zombie) {
-        int baseline=rowCenter(zombie.getRow())+40-(zombie instanceof BungeeZombie?RoofThreatArt.LAWN_HANG_LIFT:0);
+        int baseline=model.zombieVisualBaseline(zombie.getRow())-(zombie instanceof BungeeZombie?RoofThreatArt.LAWN_HANG_LIFT:0);
         Graphics2D g=(Graphics2D)graphics.create();
         double scale=ZOMBIE_SIZE*pvz.model.ActorGeometry.zombieSize(zombie);
-        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale,
+        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale*model.actorWidthScale(),
                 baseline*(1-scale)-zombie.getLadderAltitude()*scale+zombie.getLaneDrawOffset());
-        g.scale(scale,scale);
+        g.scale(scale*model.actorWidthScale(),scale);
         try{
             boolean swimming=model.isSwimming(zombie);
             if(zombie.isFrozen()){assets.iceShroom.trap(g,zombie,baseline,false);}
@@ -1136,7 +1163,7 @@ public final class GamePanel extends JPanel {
             if(zombie.isFrozen()){assets.iceShroom.trap(g,zombie,baseline,true);}
             else if(zombie.isChilled()){
                 // 少量霜光说明仍在减速，不用大块冰层遮住角色或护甲。
-                double time=model.getElapsed(),fade=Math.min(1,zombie.getChillSeconds());int x=(int)zombie.getX(),y=rowCenter(zombie.getRow());
+                double time=model.getElapsed(),fade=Math.min(1,zombie.getChillSeconds());int x=(int)zombie.getX(),y=model.zombieVisualBaseline(zombie.getRow())-40;
                 g.setColor(new Color(218,245,255,(int)(110*fade)));g.setStroke(new BasicStroke(1.2f));
                 for(int i=0;i<2;i++){int px=x-14+i*23,py=y-28+i*21;double pulse=.45+.55*Math.sin(time*3.2+x*.04+i*2);if(pulse>.4){int arm=2+(int)(pulse*2);g.drawLine(px-arm,py,px+arm,py);g.drawLine(px,py-arm,px,py+arm);}}
             }
@@ -1148,7 +1175,7 @@ public final class GamePanel extends JPanel {
         int row=cargo.getRow(),col=cargo.getCol();
         int x=model.plantVisualX(type,col),y=plantDrawY(type,row,col)-lift;
         if(cargo instanceof Pumpkin shell && !cargo.isTransforming()){
-            Graphics2D carried=(Graphics2D)g.create();
+            Graphics2D carried=actorGraphics(g,x,y);
             carried.setRenderingHint(SpriteBlitter.IMITATED,shell.isImitated());
             assets.drawPumpkinLayer(carried,x,y,shell.getAnimationTime(),shell.getDamageStage(),true);
             assets.drawPumpkinLayer(carried,x,y,shell.getAnimationTime(),shell.getDamageStage(),false);
@@ -1171,7 +1198,7 @@ public final class GamePanel extends JPanel {
         }
     }
     private void drawZombieAtOriginalSize(Graphics2D g, Zombie zombie) {
-        drawZombieAtBaseline(g,zombie,rowCenter(zombie.getRow())+40,model.getElapsed());
+        drawZombieAtBaseline(g,zombie,model.zombieVisualBaseline(zombie.getRow()),model.getElapsed());
     }
     void drawZombieAtBaseline(Graphics2D g,Zombie zombie,int baseline,double time){
         int x = (int) zombie.getX();
@@ -1323,11 +1350,16 @@ public final class GamePanel extends JPanel {
         double progress = effect.getProgress();
         int x = (int) effect.getX();
         int y = rowCenter(effect.getRow());
+        switch(effect.getKind()){
+            case ZOMBIE_DEATH,CHARRED,MOWED,MOWER_PUFF,ARM_DROP,CONE_DROP,BUCKET_DROP,DOOR_DROP,FOOTBALL_HELMET,ZAMBONI_DEATH,LADDER_DROP,NUT_DROP ->
+                    y+=scene.zombieVisualBaseline(effect.getRow())-(rowCenter(effect.getRow())+40);
+            default -> { }
+        }
         if(scene.getColumnChallenge()==null && "bungee".equals(effect.getMonsterKind())){y-=RoofThreatArt.LAWN_HANG_LIFT;}
         switch(effect.getKind()){
             case ZOMBIE_DEATH,CHARRED,MOWED,MOWER_PUFF,ARM_DROP,CONE_DROP,BUCKET_DROP,DOOR_DROP,FOOTBALL_HELMET,ZAMBONI_DEATH,LADDER_DROP,NUT_DROP -> {
                 double base=scene.getColumnChallenge()!=null?pvz.model.ActorGeometry.ROOF_ZOMBIE_SCALE:ZOMBIE_SIZE;
-                double size=base*effect.getActorSize();fx.translate(x,y+40);fx.scale(size,size);fx.translate(-x,-y-40);
+                double size=base*effect.getActorSize();fx.translate(x,y+40);fx.scale(size*scene.actorWidthScale(),size);fx.translate(-x,-y-40);
             }
             default -> { }
         }
@@ -1672,9 +1704,9 @@ public final class GamePanel extends JPanel {
             }
         } else {
             if(!assets.drawSilverTrophy(g,522,128,116,200)){drawSilverTrophyFallback(g,580,225,190);}
-            centeredText(g, "银色向日葵奖杯", 369, 25, new Color(255, 245, 194), true);
+            centeredText(g, model.hasEndlessCertification()?"无尽生存认证":"银色向日葵奖杯", 369, 25, new Color(255, 245, 194), true);
             centeredText(g, model.isSurvival()?"你守住了连续"+model.getSurvivalRounds()+"天！":"你守住了白天与夜晚，冒险完成！", 451, 21, INK, true);
-            centeredText(g, model.isSurvival()?"已消灭 "+model.getDefeated()+" 只僵尸，可以再次挑战。":"可以重新冒险，再试试不同的布阵。", 491, 16, INK, false);
+            centeredText(g, model.hasEndlessCertification()?"更多的僵尸要来了！":model.isSurvival()?"已消灭 "+model.getDefeated()+" 只僵尸，可以再次挑战。":"可以重新冒险，再试试不同的布阵。", 491, 20, INK, true);
         }
     }
 
@@ -1734,6 +1766,10 @@ public final class GamePanel extends JPanel {
             case CABBAGE_PULT -> GameAssets.Key.CABBAGE;
             case GARLIC -> GameAssets.Key.GARLIC;
             case SPIKEWEED -> GameAssets.Key.SPIKEWEED;
+            case SPIKEROCK -> GameAssets.Key.SPIKEROCK;
+            case CACTUS -> GameAssets.Key.CACTUS;
+            case THREEPEATER -> GameAssets.Key.THREEPEATER;
+            case STARFRUIT -> GameAssets.Key.STARFRUIT;
             case TWIN_SUNFLOWER -> GameAssets.Key.TWIN_SUNFLOWER;
         };
     }
@@ -1776,6 +1812,10 @@ public final class GamePanel extends JPanel {
             case CABBAGE_PULT -> GameAssets.Key.CABBAGE;
             case GARLIC -> GameAssets.Key.GARLIC;
             case SPIKEWEED -> GameAssets.Key.SPIKEWEED_CARD;
+            case SPIKEROCK -> GameAssets.Key.SPIKEROCK;
+            case CACTUS -> GameAssets.Key.CACTUS;
+            case THREEPEATER -> GameAssets.Key.THREEPEATER;
+            case STARFRUIT -> GameAssets.Key.STARFRUIT;
             case TWIN_SUNFLOWER -> GameAssets.Key.TWIN_SUNFLOWER;
         };
     }
@@ -1809,11 +1849,11 @@ public final class GamePanel extends JPanel {
     }
 
     private void drawPreviewZombie(Graphics2D graphics,Zombie zombie,double previewX,int index) {
-        int baseline=rowCenter(zombie.getRow())+40;
+        int baseline=model.zombieVisualBaseline(zombie.getRow());
         Graphics2D g=(Graphics2D)graphics.create();
         double size=ZOMBIE_SIZE*pvz.model.ActorGeometry.zombieSize(zombie);
         if(zombie instanceof BobsledZombie){size*=.86;}
-        g.translate(previewX,baseline);g.scale(size,size);g.translate(-zombie.getX(),-baseline);
+        g.translate(previewX,baseline);g.scale(size*model.actorWidthScale(),size);g.translate(-zombie.getX(),-baseline);
         try {
             if(zombie instanceof pvz.model.SnorkelZombie snorkel){
                 if(!assets.localCharacters.snorkel(g,snorkel,baseline,false,true)){

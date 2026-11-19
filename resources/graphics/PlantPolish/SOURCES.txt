@@ -1,0 +1,18 @@
+Original PC CherryBomb and ThreePeater reanimation assets, no replacement character art:
+https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/CherryBomb.reanim
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/ThreePeater.reanim
+
+Cherry source: tools/size-reference/CherryBomb.reanim and matching original PNG parts.
+Threepeater source: tools/plant-polish-reference/ThreePeater.reanim and original parts.
+Generated offline:
+javac -encoding UTF-8 -d out tools/BakeZombieSprites.java
+java -cp out BakeZombieSprites --plant-polish tools/zombie-reference tools/plant-polish-reference resources/graphics/PlantPolish
+
+All sheets: 64 frames, 8 columns, transparent unchanging canvas.
+Cherry: cell 160x160, anchor (80,140), original reference (42,65), anim_idle/anim_explode.
+Threepeater: cell 160x180, anchor (80,165), original reference (40,76).
+Body anim_idle remains independent of the three head_idle/shooting clips.
+Attachments use the original current-track matrix times inverse base-pose matrix.
+three.properties supplies the same attachment matrices and mouth coordinates to the renderer and projectiles.
+No runtime XML parsing, image decoding or pixel analysis in the firing loop.

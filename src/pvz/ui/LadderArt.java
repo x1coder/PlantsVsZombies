@@ -47,7 +47,7 @@ final class LadderArt {
         int row=ladder.getRow(),col=ladder.getCol();
         PlantType support=ladder.getSupport().getType();
         boolean roof=game.getColumnChallenge()!=null,pool=game.isPool();
-        double scaleX=roof?1:PlantPlacement.projectX(pool,col,1)-PlantPlacement.projectX(pool,col,0);
+        double scaleX=roof?1:(PlantPlacement.projectX(pool,col,1)-PlantPlacement.projectX(pool,col,0))*game.actorWidthScale();
         double scaleY=roof?1:PlantPlacement.projectRowY(pool,row,1)-PlantPlacement.projectRowY(pool,row,0);
         double plantX=roof?PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH):game.plantVisualX(support,col);
         // 使用初代的梯子和比例。根据本项目中防御植物的根部位置，让梯脚落在植株右侧。

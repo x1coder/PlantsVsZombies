@@ -30,7 +30,9 @@ public enum PlantType {
     CABBAGE_PULT("卷心菜投手",CabbagePult.COST,CabbagePult.COOLDOWN),
     GARLIC("大蒜",Garlic.COST,Garlic.COOLDOWN),
     TWIN_SUNFLOWER("双子向日葵",TwinSunflower.COST,TwinSunflower.COOLDOWN),
-    SPIKEWEED("地刺",Spikeweed.COST,Spikeweed.COOLDOWN);
+    SPIKEWEED("地刺",Spikeweed.COST,Spikeweed.COOLDOWN),
+    SPIKEROCK("地刺王",125,50), CACTUS("仙人掌",125,7.5),
+    THREEPEATER("三线射手",325,7.5),STARFRUIT("杨桃",125,7.5);
 
     private final String name;
     private final int cost;
@@ -53,6 +55,7 @@ public enum PlantType {
         case COB_CANNON -> KERNEL_PULT;
         case GLOOM_SHROOM -> FUME_SHROOM;
         case TWIN_SUNFLOWER -> SUNFLOWER;
+        case SPIKEROCK -> SPIKEWEED;
         default -> null;
     };}
     public Plant create(int row, int col) {
@@ -94,6 +97,10 @@ public enum PlantType {
             case GARLIC -> new Garlic(row,col);
             case TWIN_SUNFLOWER -> new TwinSunflower(row,col);
             case SPIKEWEED -> new Spikeweed(row,col);
+            case SPIKEROCK -> new Spikerock(row,col);
+            case CACTUS -> new Cactus(row,col);
+            case THREEPEATER -> new Threepeater(row,col);
+            case STARFRUIT -> new Starfruit(row,col);
         };
     }
 }

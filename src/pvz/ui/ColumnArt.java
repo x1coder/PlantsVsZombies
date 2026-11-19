@@ -210,7 +210,7 @@ final class ColumnArt {
                 case MELON_PULT -> 10;
                 default -> -1;
             };
-            BufferedImage supplied=assets.localCharacters.plantPortrait(key);
+            BufferedImage supplied=assets.characterPortrait(GamePanel.pictureKey(key));
             if(supplied!=null){
                 double scale=Math.min(39.0/supplied.getWidth(),45.0/supplied.getHeight());
                 int width=(int)Math.round(supplied.getWidth()*scale),height=(int)Math.round(supplied.getHeight()*scale);

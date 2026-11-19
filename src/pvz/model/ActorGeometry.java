@@ -10,10 +10,11 @@ public final class ActorGeometry {
     public static final double ROOF_ZOMBIE_SCALE=.95;
     /** 原版骨骼按当前82像素行高换算；不再把不同体型全部塞进同样大的方框。 */
     public static double plantSize(PlantType type){return switch(type){
-        case PEASHOOTER -> .78;case SUNFLOWER -> .81;case CHERRY_BOMB -> .81;
-        case WALL_NUT -> .91;case TALL_NUT -> 1;case SNOW_PEA -> .81;case CHOMPER -> .94;
+        // 这几种GIF先适配72像素画布，不能再沿用早期过小的二次缩放。
+        case PEASHOOTER -> .96;case SUNFLOWER -> .98;case CHERRY_BOMB -> 1;
+        case WALL_NUT -> .91;case TALL_NUT -> 1;case SNOW_PEA -> .98;case CHOMPER -> .94;
         case UMBRELLA_LEAF -> 1.14;case SQUASH -> 1.16;
-        case REPEATER,GATLING_PEA -> .84;case TORCHWOOD -> 1.14;
+        case REPEATER -> 1;case GATLING_PEA -> 1.08;case TORCHWOOD -> 1.14;
         case MELON_PULT -> .95;case WINTER_MELON -> .92;case COB_CANNON -> 1.13;
         case MARIGOLD -> .83;case SUN_SHROOM -> .75;case PUFF_SHROOM -> .74;
         case FUME_SHROOM -> 1.07;case GLOOM_SHROOM -> .92;case GRAVE_BUSTER -> 1.20;

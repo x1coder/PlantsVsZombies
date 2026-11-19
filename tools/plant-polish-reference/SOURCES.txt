@@ -1,0 +1,4 @@
+Original reanimation and PNG parts extracted from the original PC assets:
+https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+ThreePeater.reanim and ThreePeater_*.png; PeaShooter_*.png provides the original shared leaf parts.
+These are development inputs; the game runs from the bundled resources/graphics/PlantPolish atlases.
