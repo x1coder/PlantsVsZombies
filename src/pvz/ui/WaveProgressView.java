@@ -6,7 +6,7 @@ final class WaveProgressView {
     static final int TOP=647;
     private WaveProgressView() { }
     static void draw(Graphics2D g,GameAssets assets,GameModel model) {
-        int x=944,y=655,w=200;
+        int w=Math.max(200,model.getWaves().getWaveCount()*21+15),x=1144-w,y=655;
         if(!assets.drawRegion(GameAssets.Key.FLAG_METER,g,x,y,w,21,0,0,158,24)) {
             g.setColor(new Color(45,46,61));g.fillRoundRect(x,y,w,21,7,7);
         }
@@ -33,7 +33,7 @@ final class WaveProgressView {
     }
     static String label(GameModel model){
         int huge=model.getWaves().getHugeWaveNumber(),total=model.getWaves().getHugeWaveCount();
-        if(model.isSurvival()){return model.getStageName()+(huge==0?" · 前奏":" · 大波来袭");}
+        if(model.isSurvival()){return model.getStageName()+(huge==0?" · 前奏 · ":" · 大波 "+huge+"/")+total;}
         return "关卡"+model.getLevel().getName()+(total==0?" · 入门":huge==0?" · 前奏 · "+total+"大波":" · 大波 "+huge+"/"+total);
     }
 }

@@ -1,0 +1,19 @@
+Garlic disgust sounds: original sound names yuck.ogg and yuck2.ogg.
+Source asset files (retrieved 2026-11-19):
+https://github.com/FregD156/PvZ_Assets/blob/main/sounds/yuck.ogg
+https://github.com/FregD156/PvZ_Assets/blob/main/sounds/yuck2.ogg
+
+Playback reference: FOLEY_YUCK in TodLib/TodFoley.cpp and UpdateYuckyFace in Lawn/Zombie.cpp:
+https://github.com/Patoke/re-plants-vs-zombies
+The yuck sample has weight 2 and yuck2 has weight 1.
+
+Offline OGG-to-WAV conversion uses tools/Convert-Gulp.ps1 with explicit InputFile and OutputFile.
+No pitch, tempo or waveform edits. Output is mono, 44100 Hz, signed 16-bit PCM WAV.
+The Java game needs only the JDK to decode and play these files.
+
+SHA-256 of source OGG:
+yuck.ogg  c1bee3ecb87a34537a69d4ffecea0b7c56313d92e08a09a17cf0e16a4f013879
+yuck2.ogg 417b0cde7315dae5347f306f1857dd6908cd52fd69fd6d4a9bf536aece05b930
+SHA-256 of packaged WAV:
+yuck.wav  6292c026d5d23f858f74e95ae1033993d8b809832cb18cf9329c5677f17f537b
+yuck2.wav 4465b858b7819205347f4b30b3f025c0179b536ba01f8a1e14dbcaebd7220649

@@ -54,6 +54,7 @@ public final class GameFrame extends JFrame {
     private final JButton soundButton = new GameButton("声音加载中");
     private final JButton fieldMenuButton = new GameButton("菜单");
     private final JButton resultButton = new GameButton("进入第二关");
+    private final JButton survivalBossButton = new GameButton("挑战僵王博士");
     private final JButton speedButton = new GameButton("速度 ×1");
     private final JButton fullscreenButton = new GameButton("全屏 F11");
     private final JPanel battleMenu;
@@ -63,6 +64,7 @@ public final class GameFrame extends JFrame {
     private boolean choosingSurvivalMap;
     private boolean playingBowling;
     private boolean playingColumn,choosingPuzzle,playingCredits;
+    private boolean survivalBoss;
     private boolean creditsFromLobby;
     private double autosaveTime;
     private transient GameModel shownModel;
@@ -107,7 +109,7 @@ public final class GameFrame extends JFrame {
         menuPanel.setPuzzleAction(this::choosePuzzle);
         menuPanel.setCreditsAction(()->showCredits(true));
         bowlingPanel=new BowlingPanel(assets,prepared.bowling(),audio,this::choosePuzzle,this::togglePuzzleFullscreen);
-        columnPanel=new ColumnPanel(assets,prepared.bowling(),gamePanel,audio,this::dispatchSounds,this::choosePuzzle,
+        columnPanel=new ColumnPanel(assets,prepared.bowling(),gamePanel,audio,this::dispatchSounds,this::leaveRoof,
                 this::togglePuzzleFullscreen,()->showCredits(false));
         puzzleMenu=new PuzzleMenuPanel(this::enterBowling,()->enterRoof(false),()->enterRoof(true),this::closePuzzle,this::togglePuzzleFullscreen);
         credits=new CreditsPanel(audio,gamePanel,this::leaveCredits);
@@ -143,6 +145,10 @@ public final class GameFrame extends JFrame {
             saveProgress();
         });
         gamePanel.add(resultButton);
+        survivalBossButton.setVisible(false);
+        survivalBossButton.setFont(resultButton.getFont());
+        survivalBossButton.addActionListener(event->enterSurvivalBoss());
+        gamePanel.add(survivalBossButton);
         Dimension fieldSize = preferredFieldSize(getGraphicsConfiguration());
         double scale = fieldSize.width / 1160.0;
         gamePanel.setPreferredSize(fieldSize);
@@ -187,7 +193,7 @@ public final class GameFrame extends JFrame {
         bindKey("9","repeater",()->{if(!showingMenu){gamePanel.selectRepeater();}});
         bindKey("F11","fullscreen",this::toggleFullscreen);
         bindKey("alt ENTER","fullscreen-alt",this::toggleFullscreen);
-        bindKey("F", "speed", () -> { if (!showingMenu) { speedButton.doClick(0); } });
+        bindKey("F", "speed", () -> { if (!showingMenu && !playingColumn && !playingCredits) { speedButton.doClick(0); } });
         bindKey("R", "restart", () -> { if(playingBowling){bowlingPanel.start();}else if(playingColumn){columnPanel.start();}else if(!showingMenu){restart();} });
         bindKey("M", "sound", this::toggleSound);
         bindKey("ESCAPE", "menu", () -> {
@@ -248,7 +254,12 @@ public final class GameFrame extends JFrame {
         speedButton.setBounds((int)(872*sx),(int)(5*sy),(int)(122*sx),(int)(40*sy));
         fullscreenButton.setBounds((int)(760*sx),(int)(5*sy),(int)(104*sx),(int)(40*sy));
         battleMenu.setBounds((int)(402*sx),(int)(185*sy),(int)(356*sx),(int)(330*sy));
-        resultButton.setBounds((int)(430*sx),(int)(583*sy),(int)(300*sx),(int)(42*sy));
+        if(survivalBossButton.isVisible()){
+            resultButton.setBounds((int)(341*sx),(int)(583*sy),(int)(226*sx),(int)(42*sy));
+            survivalBossButton.setBounds((int)(593*sx),(int)(583*sy),(int)(226*sx),(int)(42*sy));
+        }else{
+            resultButton.setBounds((int)(430*sx),(int)(583*sy),(int)(300*sx),(int)(42*sy));
+        }
     }
     public boolean isFullscreen(){return fullScreen;}
     public void toggleFullscreen(){
@@ -345,10 +356,31 @@ public final class GameFrame extends JFrame {
 
     private void enterRoof(boolean boss){
         choosingPuzzle=false;playingColumn=true;
+        columnPanel.setSurvivalReturn(survivalBoss);
         menuStatus.stop();
         getRootPane().setDefaultButton(null);cards.show(screens,"column");columnPanel.start(boss);
         screens.getParent().doLayout();
         if(boss){credits.prepare();}
+    }
+
+    private void enterSurvivalBoss(){
+        if(!model.isSurvival() || !model.isResultInteractive()){return;}
+        survivalBoss=true;
+        timer.stop();
+        enterRoof(true);
+    }
+
+    private void leaveRoof(){
+        if(!survivalBoss){choosePuzzle();return;}
+        survivalBoss=false;
+        playingColumn=false;
+        playingCredits=false;
+        columnPanel.stop();
+        credits.stop();
+        cards.show(screens,"battle");
+        screens.getParent().doLayout();
+        refresh();
+        startBattleTimer();
     }
 
     private void showCredits(boolean fromLobby){
@@ -358,7 +390,7 @@ public final class GameFrame extends JFrame {
         getRootPane().setDefaultButton(null);
         cards.show(screens,"credits");
         screens.getParent().doLayout();
-        credits.start(fromLobby?"返回大厅":"返回解谜模式");
+        credits.start(fromLobby?"返回大厅":survivalBoss?"返回生存模式":"返回解谜模式");
     }
 
     private void leaveCredits(){
@@ -366,9 +398,7 @@ public final class GameFrame extends JFrame {
             credits.stop();
             playingCredits=false;
             showLobby();
-        }else{
-            choosePuzzle();
-        }
+        }else{leaveRoof();}
     }
 
     private void choosePuzzle(){
@@ -470,6 +500,11 @@ public final class GameFrame extends JFrame {
         resultButton.setText(model.isSurvival()?"再挑战一次生存":model.getLevel().next() == null ? "重新冒险"
                 : model.getLevel().next().isNight()?"进入 "+model.getLevel().next().getName()+" · 夜间":"进入第"+new String[]{"","一","二","三","四","五","六","七","八"}[model.getLevel().getNumber()+1]+"关");
         resultButton.setVisible(model.isResultInteractive() && !battleMenu.isVisible());
+        boolean showSurvivalBoss=model.isSurvival() && resultButton.isVisible();
+        if(showSurvivalBoss!=survivalBossButton.isVisible()){
+            survivalBossButton.setVisible(showSurvivalBoss);
+            layoutBattleControls();
+        }
         String speedText = "速度 ×" + model.getSpeedMultiplier();
         if (!speedButton.getText().equals(speedText)) { speedButton.setText(speedText); }
         speedButton.setVisible(state == GameState.INTRO || state == GameState.RUNNING || state == GameState.PAUSED);
@@ -524,6 +559,7 @@ public final class GameFrame extends JFrame {
 
     private void dispatchSounds(GameModel current) {
         for (GameEvent event : current.drainEvents()) {
+            if(event==GameEvent.GARLIC_DISGUST){audio.playGarlicDisgust();continue;}
             if(event==GameEvent.BUNGEE_SCREAM){audio.playBungeeScream();continue;}
             if(event==GameEvent.SQUASH_HMM){audio.playSquashHmm();continue;}
             if(event==GameEvent.DIGGER_RISE){audio.play(AudioManager.Cue.MINE_ARM);audio.play(AudioManager.Cue.WAKEUP);continue;}
@@ -606,6 +642,7 @@ public final class GameFrame extends JFrame {
                 case FIRE_HIT -> AudioManager.Cue.FIRE_HIT;
                 case BITE_SOFT -> AudioManager.Cue.BITE_SOFT;
                 case BITE -> AudioManager.Cue.BITE;
+                case GARLIC_DISGUST -> throw new IllegalStateException("大蒜嫌弃声已选择原声变体");
                 case PLANT_EATEN -> AudioManager.Cue.SWALLOW;
                 case ARMOR_BREAK -> AudioManager.Cue.ARMOR_BREAK;
                 case HUGE_WAVE -> AudioManager.Cue.HUGE_WAVE;

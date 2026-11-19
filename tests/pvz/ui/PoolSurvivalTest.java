@@ -135,7 +135,9 @@ public final class PoolSurvivalTest {
                     if(game.isWaterRow(zombie.getRow())){
                         spawnedWater[zombie.getRow()]=true;
                         check(zombie instanceof NormalZombie || zombie instanceof ConeheadZombie
-                                || zombie instanceof BucketheadZombie || zombie instanceof FlagZombie || zombie instanceof BalloonZombie || zombie instanceof BungeeZombie || zombie instanceof DolphinRiderZombie,"水路允许泳圈、气球、绳索蹦极和海豚，陆地车辆不能下水");
+                                || zombie instanceof BucketheadZombie || zombie instanceof FlagZombie || zombie instanceof BalloonZombie
+                                || zombie instanceof BungeeZombie || zombie instanceof DolphinRiderZombie
+                                || zombie instanceof SnorkelZombie,"水路允许泳圈、气球、蹦极、海豚和潜水僵尸");
                     }
                     zombie.takeDamage(Double.MAX_VALUE);
                 }
@@ -144,7 +146,8 @@ public final class PoolSurvivalTest {
             }
         }
         for(boolean spawned:spawnedLane){check(spawned,"六行都能出怪");}
-        check(spawnedWater[2] && spawnedWater[3] && scheduled>6896 && hugeWarnings==130 && finalWarnings==1 && game.isRewardPacketVisible()
+        int expectedWarnings=java.util.stream.IntStream.rangeClosed(1,game.getSurvivalRounds()).map(GameModel::survivalHugeWaves).sum();
+        check(spawnedWater[2] && spawnedWater[3] && scheduled>6896 && hugeWarnings==expectedWarnings && finalWarnings==1 && game.isRewardPacketVisible()
                 && game.collectRewardPacket(),"第四十天独立奖杯与最终波，数量="+scheduled
                 +"，提示="+finalWarnings+"，状态="+game.getState()+"，生成="+game.getWaves().getSpawned());
     }
@@ -179,15 +182,31 @@ public final class PoolSurvivalTest {
                     // 每天按现有阵地换卡：补西瓜底座与升级冰瓜分日进行，始终只带八张。
                     int day=game.getSurvivalRound();
                     boolean artillery=day%3!=0;
-                    for(PlantType type:new PlantType[]{PlantType.LILY_PAD,PlantType.REPEATER,PlantType.GATLING_PEA,
-                            day>=31?PlantType.JALAPENO:PlantType.CATTAIL,PlantType.TALL_NUT,plainMelon?PlantType.WINTER_MELON:PlantType.MELON_PULT,
-                            day>=31 || artillery?PlantType.DOOM_SHROOM:PlantType.TORCHWOOD,
-                            day>=31 || artillery?PlantType.COFFEE_BEAN:PlantType.CHERRY_BOMB}){game.toggleSeed(type);}
+                    boolean restoreAirDefense=java.util.stream.IntStream.range(2,4)
+                            .anyMatch(row->!(game.getPlant(row,3) instanceof Cattail));
+                    PlantType[] cards;
+                    if(day>=22 && (day-22)%5==0){
+                        cards=new PlantType[]{PlantType.LILY_PAD,PlantType.KERNEL_PULT,PlantType.COB_CANNON,
+                                PlantType.TALL_NUT,PlantType.MELON_PULT,PlantType.WINTER_MELON,
+                                PlantType.JALAPENO,restoreAirDefense?PlantType.CATTAIL:PlantType.REPEATER};
+                    }else if(day>=WaveManager.CONTINUOUS_HORDE_DAY){
+                        cards=new PlantType[]{PlantType.LILY_PAD,restoreAirDefense?PlantType.CATTAIL:PlantType.REPEATER,PlantType.WINTER_MELON,
+                                PlantType.JALAPENO,PlantType.TALL_NUT,PlantType.MELON_PULT,
+                                PlantType.DOOM_SHROOM,PlantType.COFFEE_BEAN};
+                    }else{
+                        cards=new PlantType[]{PlantType.LILY_PAD,PlantType.REPEATER,PlantType.GATLING_PEA,
+                                PlantType.CATTAIL,PlantType.TALL_NUT,plainMelon?PlantType.WINTER_MELON:PlantType.MELON_PULT,
+                                artillery?PlantType.DOOM_SHROOM:PlantType.TORCHWOOD,
+                                artillery?PlantType.COFFEE_BEAN:PlantType.CHERRY_BOMB};
+                    }
+                    for(PlantType card:cards){game.toggleSeed(card);}
                 }
                 check(game.confirmSeeds(),"正常资源挑战选卡");
                 step(game,4);continue;
             }
             for(Sun sun:game.getSuns().toArray(new Sun[0])){game.collectSun(sun.getX(),sun.getY());}
+            boolean dense=game.getSurvivalRound()>=WaveManager.CONTINUOUS_HORDE_DAY;
+            useBacklineCannons(game);
             pvz.SurvivalModelTest.deployDoom(game);
             if(game.isPlantAvailable(PlantType.JALAPENO) && game.getPlantCooldown(PlantType.JALAPENO)==0){
                 Zombie urgent=game.getZombies().stream().filter(z->z.isAlive() && !z.isUnderground() && z.getX()<220
@@ -238,7 +257,7 @@ public final class PoolSurvivalTest {
                     if(game.getPlant(row,2) instanceof Repeater){game.plant(PlantType.GATLING_PEA,row,2);}
                 }
                 if(game.getSurvivalRound()>=5 && game.getSunshine()>=650){
-                    supportedPlant(game,PlantType.REPEATER,row,5);
+                    if(!dense){supportedPlant(game,PlantType.REPEATER,row,5);}
                     supportedPlant(game,PlantType.TORCHWOOD,row,6);
                     for(int col:new int[]{4,5}){
                         if(game.getPlant(row,col) instanceof Repeater){game.plant(PlantType.GATLING_PEA,row,col);}
@@ -250,6 +269,16 @@ public final class PoolSurvivalTest {
                     supportedPlant(game,PlantType.MELON_PULT,row,4);
                     if(game.getPlant(row,4) instanceof MelonPult){game.plant(PlantType.WINTER_MELON,row,4);}
                 }
+                if(dense && game.getSunshine()>=800){
+                    // 扎实的范围火力比单条豌豆射线更能扛住新的混编大队。
+                    for(int col:new int[]{1,5,6}){
+                        if(col==1 && game.isWaterRow(row)){continue;}
+                        Plant base=game.getPlant(row,col);
+                        if(base instanceof Repeater && game.getPlantCooldown(PlantType.MELON_PULT)==0){game.shovel(row,col);}
+                        supportedPlant(game,PlantType.MELON_PULT,row,col);
+                        if(game.getPlant(row,col) instanceof MelonPult){game.plant(PlantType.WINTER_MELON,row,col);}
+                    }
+                }
                 if(game.getSurvivalRound()>=20 && java.util.stream.IntStream.range(0,6).filter(r->!game.isWaterRow(r)).allMatch(r->game.getPlant(r,0) instanceof TallNut)){
                     if(game.getPlant(row,7) instanceof WallNut && game.getPlantCooldown(PlantType.TALL_NUT)==0 && game.getSunshine()>=TallNut.COST){game.shovel(row,7);}
                     supportedPlant(game,PlantType.TALL_NUT,row,7);
@@ -260,6 +289,46 @@ public final class PoolSurvivalTest {
         check(game.getState()==GameState.WON && game.getSurvivalRound()==game.getSurvivalRounds(),
                 "正常资源四十天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
         System.out.println("PASS: natural-resource pool survival, all forty days");
+    }
+    private static void useBacklineCannons(GameModel game){
+        if(game.getSurvivalRound()<22){return;}
+        boolean preparing=game.isPlantAvailable(PlantType.COB_CANNON);
+        for(int row=2;row<=3;row++){
+            Plant plant=game.getPlant(row,0);
+            if(plant instanceof CobCannon cannon){
+                if(cannon.isReady() && game.getCobProjectiles().isEmpty()){
+                    fireAtMostUrgentCluster(game,cannon);
+                }
+            }else if(preparing && game.getSunshine()>1000){
+                for(int col=0;col<=1;col++){
+                    if(game.getPlant(row,col) instanceof Cattail && game.getPlantCooldown(PlantType.KERNEL_PULT)==0){
+                        game.shovel(row,col);
+                    }
+                    supportedPlant(game,PlantType.KERNEL_PULT,row,col);
+                }
+                if(game.getPlant(row,0) instanceof KernelPult && game.getPlant(row,1) instanceof KernelPult){
+                    game.plant(PlantType.COB_CANNON,row,0);
+                }
+            }
+        }
+    }
+    private static void fireAtMostUrgentCluster(GameModel game,CobCannon cannon){
+        var threats=game.getZombies().stream().filter(z->z.isAlive() && !z.isUnderground() && z.getX()<590).toList();
+        Zombie target=null;
+        double best=2.5;
+        for(Zombie candidate:threats){
+            double score=candidate.getX()<180?3:candidate.getX()<320?1:0;
+            for(Zombie other:threats){
+                if(Math.abs(other.getRow()-candidate.getRow())<=1 && Math.abs(other.getX()-candidate.getX())<112){
+                    score+=other instanceof GargantuarZombie?2.2:other instanceof FootballZombie?1.3:.65;
+                }
+            }
+            if(score>best){target=candidate;best=score;}
+        }
+        if(target!=null){
+            double x=Math.max(0,target.getX()-(target.isEating()?0:target.getMovementSpeed()*1.8));
+            game.fireCobCannon(cannon,x,(target.getRow()+.5)*GameConfig.CELL_HEIGHT);
+        }
     }
     private static boolean supportedPlant(GameModel game,PlantType type,int row,int col){
         if(game.getPlant(row,col)!=null || game.getPlantCooldown(type)>0){return false;}

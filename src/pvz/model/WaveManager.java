@@ -1,9 +1,10 @@
 package pvz.model;
 
-/** 前奏之后按关卡安排1至4次旗帜大波；最后一波只触发一次专用提示。 */
+/** 负责预警、出怪批次和进度。冒险最多四面旗，生存按天数增加。 */
 public final class WaveManager implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
     public static final int MAX_HUGE_WAVES = 4;
+    public static final int CONTINUOUS_HORDE_DAY=25;
     private final LevelConfig level;
     private final int[] counts;
     private final int totalZombies;
@@ -25,6 +26,7 @@ public final class WaveManager implements java.io.Serializable {
     private boolean redGiantSpawned;
     private int redGiantBackupSlot = -1;
     public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=12;
+    private static final double DENSE_CROWDED_REST=18;
     public static final double FIRST_HORDE_EARLIEST=90, BETWEEN_HORDES_MINIMUM=75;
     public WaveManager() { this(LevelConfig.THIRD); }
     public WaveManager(LevelConfig level) {
@@ -62,9 +64,12 @@ public final class WaveManager implements java.io.Serializable {
         age+=seconds;warningRemaining = Math.max(0, warningRemaining - seconds);
         finalBanner = Math.max(0, finalBanner - seconds);
         if (isFinished()) { return; }
+        if(spawnRandom==null){spawnRandom=new java.util.Random();}
         boolean survival=game.isSurvival();
         int day=game.getSurvivalRound();
-        int reserve=survival && wave<counts.length-1
+        boolean dense=survival && day>=CONTINUOUS_HORDE_DAY;
+        if(dense && inWave>1){timer=Math.min(timer,10);}
+        int reserve=survival && !dense && wave<counts.length-1
                 ?Math.min(counts[wave]/(wave==0?2:4),3+(day-1)/9):0;
         int mainEnd=counts[wave]-reserve;
         if(survival && wave>=1 && inWave==0 && warnedWave!=wave){
@@ -72,6 +77,8 @@ public final class WaveManager implements java.io.Serializable {
             if(!survivalRest){survivalRest=true;survivalRestAge=0;}
             int remaining=game.liveZombiesUpTo(15);
             double rest=remaining<=3?SURVIVAL_CLEAR_REST:remaining<=8?3:remaining<=14?7:SURVIVAL_MAX_REST;
+            // 只有场上仍有整群僵尸时才拉开旗帜间隔，清场后不留长空档。
+            if(dense && remaining>=13){rest=DENSE_CROWDED_REST;}
             timer=Math.min(timer,Math.max(0,rest-survivalRestAge));
             survivalRestAge+=seconds;
         }
@@ -96,7 +103,15 @@ public final class WaveManager implements java.io.Serializable {
         boolean reinforcement=reserve>0 && inWave>=mainEnd;
         if(survival){
             // 保留本批尾部的一小队，让它在下一次预警前到场。原有总数和旗帜首批仍保留。
-            if(reinforcement){group=counts[wave]-inWave;}
+            if(dense && (wave==0 || inWave>0)){
+                int buildup=7+(day-CONTINUOUS_HORDE_DAY)/4+spawnRandom.nextInt(3);
+                int target=wave==0?buildup:inWave==1
+                        ?Math.max(buildup*2+6,(counts[wave]*2+2)/3):Math.max(buildup+3,counts[wave]/2);
+                int remaining=counts[wave]-inWave;
+                if(wave>0 && inWave==1 && remaining>=18){
+                    group=Math.min(target,remaining-Math.min(8,remaining/4));
+                }else{group=remaining-target<5?remaining:target;}
+            }else if(reinforcement){group=counts[wave]-inWave;}
             else if(wave>=1 && inWave>0){group=Math.min(mainEnd-inWave,burstSize(game));}
         }
         if(wave>=1 && inWave==0){batchStartedAt=age;}
@@ -143,11 +158,12 @@ public final class WaveManager implements java.io.Serializable {
                 // 不再几只前奏出完就立刻大波：首波至少90秒，后续旗帜至少留75秒建设时间。
                 double earliest=batchStartedAt+(wave==0?FIRST_HORDE_EARLIEST:BETWEEN_HORDES_MINIMUM);
                 wave++;inWave=0;
-                if(survival){timer+=SURVIVAL_MAX_REST;survivalRest=true;survivalRestAge=0;}
+                if(survival){timer+=dense?DENSE_CROWDED_REST:SURVIVAL_MAX_REST;survivalRest=true;survivalRestAge=0;}
                 else{timer+=Math.max(wave>=2?18:25,earliest-age);}
             }
         } else {
-            double interval=survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?4:inWave==1?2:burstInterval(game)):
+            double interval=dense?(wave==0?3.8:game.liveZombiesUpTo(15)>=13?8.6:4.6):
+                    survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?4:inWave==1?2:burstInterval(game)):
                     level==LevelConfig.FIRST?5:wave==0?4:inWave==1?2:wave==1?
                     level==LevelConfig.SECOND?3:2.5:level==LevelConfig.SECOND?4:level.getNumber()>=11?1.8:1.1;
             timer+=wave>=1 && inWave==1?2:interval*(.9+.2*spawnRandom.nextDouble());
@@ -176,11 +192,17 @@ public final class WaveManager implements java.io.Serializable {
                     && wave == counts.length - 1 && (inWave == redGiantBackupSlot || inWave == counts[wave] - 1)) {
                 int landRow = game.isWaterRow(row) ? SurvivalRoster.landLane(spawnRandom) : row;
                 zombie = SurvivalRoster.create(SurvivalRoster.Kind.RED_GARGANTUAR,landRow,x,spawnRandom);
-            } else if(wave>=1 && inWave<=Math.min(22,counts[wave]/2) && inWave%3==1){
+            } else if(day<CONTINUOUS_HORDE_DAY && wave>=1 && inWave<=Math.min(22,counts[wave]/2) && inWave%3==1){
                 // 初代的大波会额外安排普通僵尸。穿插在混编里增加可见密度。
                 zombie=new NormalZombie(row,x);
             } else {
                 zombie=SurvivalRoster.spawn(day,wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool(),iceReady);
+            }
+            if(day>=CONTINUOUS_HORDE_DAY && zombie instanceof RedEyeGargantuarZombie){
+                // 红眼仍随机参加后期各批次；已有一只在场时，新抽中的改为一般巨人。
+                if(game.getZombies().stream().anyMatch(z->z.isAlive() && z instanceof RedEyeGargantuarZombie)){
+                    zombie=new GargantuarZombie(zombie.getRow(),zombie.getX());
+                }
             }
             if (zombie instanceof RedEyeGargantuarZombie) { redGiantSpawned = true; }
             if(zombie instanceof BobsledZombie){
@@ -235,8 +257,6 @@ public final class WaveManager implements java.io.Serializable {
         return crowded?18+game.getSurvivalRound()*.1:4.8;
     }
     private int nextRow(boolean pool){
-        // 旧存档没有随机字段时延迟初始化，不重置已经进行的波次。
-        if(spawnRandom==null){spawnRandom=new java.util.Random();}
         if(rowBag==null || rowIndex>=rowBag.length){
             rowBag=new int[pool?GameConfig.POOL_ROWS:level.getRowCount()];for(int i=0;i<rowBag.length;i++){rowBag[i]=(pool?0:level.getFirstRow())+i;}
             for(int i=rowBag.length-1;i>0;i--){int other=spawnRandom.nextInt(i+1),swap=rowBag[i];rowBag[i]=rowBag[other];rowBag[other]=swap;}

@@ -21,7 +21,7 @@ public abstract class FumePlant extends Plant {
     public final boolean isRadial(){return radial;}
 
     private boolean reaches(Zombie zombie) {
-        if(!zombie.isAlive() || zombie.isAirborne()){return false;}
+        if(!zombie.isAlive() || zombie.isAirborne() || !zombie.canBeHitByStraightShot()){return false;}
         double dx=zombie.getX()-getX(),radius=zombie.getProjectileRadius();
         return radial
                 ?Math.abs(zombie.getRow()-getRow())<=1 && Math.abs(dx)<GameConfig.CELL_WIDTH*1.5+radius

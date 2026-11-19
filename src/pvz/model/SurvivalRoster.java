@@ -2,19 +2,35 @@ package pvz.model;
 import java.util.*;
 /** 生存自己的解锁表，不再借用冒险第八关的全种类阵容。 */
 public final class SurvivalRoster {
-    public enum Kind { NORMAL,CONE,BUCKET,POLE,PAPER,DOOR,FOOTBALL,DANCER,JACK,ZOMBONI,GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,WALL_NUT,BOBSLED,RED_GARGANTUAR,BALLOON,DIGGER,LADDER,CATAPULT,BUNGEE,DOLPHIN,TALL_NUT }
+    public enum Kind { NORMAL,CONE,BUCKET,POLE,PAPER,DOOR,FOOTBALL,DANCER,JACK,ZOMBONI,GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,WALL_NUT,BOBSLED,RED_GARGANTUAR,BALLOON,DIGGER,LADDER,CATAPULT,BUNGEE,DOLPHIN,TALL_NUT,POGO,SNORKEL }
     private static final List<Kind> BASE=List.of(Kind.NORMAL,Kind.CONE,Kind.BUCKET);
     private static final List<Kind> ORDER=List.of(Kind.POLE,Kind.PAPER,Kind.DOOR,Kind.FOOTBALL,Kind.DANCER,Kind.JACK,Kind.ZOMBONI,Kind.GARGANTUAR,Kind.RED_PAPER,Kind.BLACK_FOOTBALL,Kind.WALL_NUT,Kind.BOBSLED,Kind.RED_GARGANTUAR,Kind.BALLOON,Kind.DIGGER,Kind.LADDER,Kind.CATAPULT,Kind.BUNGEE,Kind.DOLPHIN);
     private SurvivalRoster(){ }
     public static List<Kind> unlocked(int day){return unlocked(day,false);}
-    public static List<Kind> unlocked(int day,boolean pool){List<Kind> result=new ArrayList<>(BASE);result.addAll(ORDER.subList(0,Math.min(ORDER.size(),Math.max(0,day-1))));if(!pool){result.remove(Kind.DOLPHIN);}if(day>=20){result.add(Kind.TALL_NUT);}return Collections.unmodifiableList(result);}
+    public static List<Kind> unlocked(int day,boolean pool){
+        List<Kind> result=new ArrayList<>(BASE);
+        result.addAll(ORDER.subList(0,Math.min(ORDER.size(),Math.max(0,day-1))));
+        if(!pool){result.remove(Kind.DOLPHIN);}
+        if(day>=unlockDay(Kind.POGO)){result.add(Kind.POGO);}
+        if(day>=unlockDay(Kind.TALL_NUT)){result.add(Kind.TALL_NUT);}
+        if(pool && day>=unlockDay(Kind.SNORKEL)){result.add(Kind.SNORKEL);}
+        return Collections.unmodifiableList(result);
+    }
     public static Kind newest(int day){return day>=2 && day<=ORDER.size()+1?ORDER.get(day-2):null;}
-    public static int unlockDay(Kind kind){if(kind==Kind.TALL_NUT){return 20;}int index=ORDER.indexOf(kind);return index<0?1:index+2;}
+    public static int unlockDay(Kind kind){
+        return switch(kind){
+            case TALL_NUT -> 20;
+            case POGO -> 18;
+            case SNORKEL -> 21;
+            default -> {int index=ORDER.indexOf(kind);yield index<0?1:index+2;}
+        };
+    }
     public static String name(Kind kind){return create(kind,2,900,new Random(42)).getName();}
     public static Zombie spawn(int day,int wave,int index,int row,double x,Random random){
         return spawn(day,wave,index,row,x,random,false);
     }
-    static boolean canSwim(Kind kind){return kind==Kind.NORMAL || kind==Kind.CONE || kind==Kind.BUCKET || kind==Kind.BALLOON || kind==Kind.BUNGEE || kind==Kind.DOLPHIN;}
+    static boolean canSwim(Kind kind){return kind==Kind.NORMAL || kind==Kind.CONE || kind==Kind.BUCKET || kind==Kind.BALLOON || kind==Kind.BUNGEE || waterOnly(kind);}
+    static boolean waterOnly(Kind kind){return kind==Kind.DOLPHIN || kind==Kind.SNORKEL;}
     static int landLane(Random random){int lane=random.nextInt(4);return lane<2?lane:lane+2;}
     static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water){
         return spawn(day,wave,index,row,x,random,water,water);
@@ -29,19 +45,25 @@ public final class SurvivalRoster {
         if(wave==0 && index<3){chosen=BASE.get(index);}
         else if(wave==0 && index==3 && debut!=null && debut!=Kind.RED_GARGANTUAR){chosen=debut;}
         else if(wave==0 && index==4 && day==20 && poolMap){chosen=Kind.TALL_NUT;}
+        else if(wave==0 && index==4 && day==unlockDay(Kind.POGO)){chosen=Kind.POGO;}
+        else if(wave==0 && index==4 && poolMap && day==unlockDay(Kind.SNORKEL)){chosen=Kind.SNORKEL;}
         else{
             int total=0;
-            for(Kind kind:pool){if(iceReady || kind!=Kind.BOBSLED){total+=weight(kind);}}
+            boolean waterGroup=water && day>=WaveManager.CONTINUOUS_HORDE_DAY;
+            for(Kind kind:pool){if(eligible(kind,iceReady,waterGroup)){total+=weight(kind,day);}}
             int ticket=random.nextInt(total);
             chosen=Kind.NORMAL;
             for(Kind kind:pool){
-                if(!iceReady && kind==Kind.BOBSLED){continue;}
-                ticket-=weight(kind);
+                if(!eligible(kind,iceReady,waterGroup)){continue;}
+                ticket-=weight(kind,day);
                 if(ticket<0){chosen=kind;break;}
             }
         }
         // 大波除领旗者外全部有放回抽取。同一种可以连续、多次出现，不按图鉴轮流点名。
-        return create(chosen,chosen==Kind.DOLPHIN?2+random.nextInt(2):water && !canSwim(chosen)?landLane(random):row,x,random);
+        return create(chosen,waterOnly(chosen)?water?row:2+random.nextInt(2):water && !canSwim(chosen)?landLane(random):row,x,random);
+    }
+    private static boolean eligible(Kind kind,boolean iceReady,boolean waterGroup){
+        return (iceReady || kind!=Kind.BOBSLED) && (!waterGroup || canSwim(kind));
     }
     static Zombie reinforcement(int day,int row,double x,Random random,boolean water,boolean pool,
                                 EnumSet<Kind> used){
@@ -50,7 +72,7 @@ public final class SurvivalRoster {
                 .filter(kind->switch(kind){
                     case NORMAL, CONE, BUCKET, BALLOON -> true;
                     case POLE, PAPER, DOOR, FOOTBALL, LADDER -> !water;
-                    case DOLPHIN -> water;
+                    case DOLPHIN, SNORKEL -> water;
                     default -> false;
                 }).toList();
         int weightLeft=0;
@@ -66,6 +88,17 @@ public final class SurvivalRoster {
         throw new IllegalStateException("生存援兵没有可用类型");
     }
     // 红眼巨人仍较少见，权重比原先提高四倍，同一波可以抽中多次。
+    private static int weight(Kind kind,int day){
+        if(day<WaveManager.CONTINUOUS_HORDE_DAY){return weight(kind);}
+        // 后期增加的名额以基础僵尸为主，同时保留每种已解锁特殊僵尸的抽取机会。
+        return switch(kind){
+            case NORMAL -> 290;
+            case CONE -> 100;
+            case BUCKET -> 32;
+            case POGO, LADDER, DIGGER, FOOTBALL -> 12;
+            default -> weight(kind);
+        };
+    }
     private static int weight(Kind kind){
         return switch(kind){
             case NORMAL -> 85;
@@ -80,6 +113,8 @@ public final class SurvivalRoster {
     public static Zombie create(Kind kind,int row,double x,Random random){return switch(kind){
         case TALL_NUT->new TallNutZombie(row,x);
         case DOLPHIN->new DolphinRiderZombie(row,x);
+        case SNORKEL->new SnorkelZombie(row,x);
+        case POGO->new PogoZombie(row,x);
         case CATAPULT->new CatapultZombie(row,x+30);case BUNGEE->new BungeeZombie(row,x);
         case LADDER->new LadderZombie(row,x);
         case BALLOON->new BalloonZombie(row,x);case DIGGER->new DiggerZombie(row,x);

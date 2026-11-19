@@ -134,6 +134,7 @@ public final class PlantPlacement {
                 case FLOWER_POT -> new Anchor(42,60,0,31);
                 case MAGNET_SHROOM -> new Anchor(40,72,0,34);
                 case CABBAGE_PULT -> new Anchor(42,73,0,29);
+                case GARLIC, SPIKEWEED, TWIN_SUNFLOWER -> new Anchor(40,76,0,35);
             };
         }
     }

@@ -19,9 +19,13 @@ java -Djava.awt.headless=true -cp out pvz.model.ColumnChallengeTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.BossBattleTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SurvivalLateRosterTest
+if errorlevel 1 exit /b 1
 if /i "%~1"=="source" goto source_checks
 if not exist "resources\graphics\" goto source_checks
 if not exist "resources\audio\" goto source_checks
+java -Djava.awt.headless=true -cp out pvz.ui.SuppliedAssetsTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.GameModelTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ImitaterTest

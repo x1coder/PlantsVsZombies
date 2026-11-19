@@ -21,7 +21,7 @@ public final class PuffShroom extends Plant {
             if(actionAge>=ACTION_SECONDS){actionAge=-1;}
         }
         // 短射程必须在规则层限制，不能只把远处的孢子画透明却仍然造成伤害。
-        if(actionAge<0 && timer<=0 && game.zombiesInRow(getRow()).stream().anyMatch(z->z.isAlive() && !z.isAirborne() && z.getX()>=getX() && z.getX()-z.getProjectileRadius()<=getX()+RANGE)){
+        if(actionAge<0 && timer<=0 && game.zombiesInRow(getRow()).stream().anyMatch(z->z.isAlive() && !z.isAirborne() && z.canBeHitByStraightShot() && z.getX()>=getX() && z.getX()-z.getProjectileRadius()<=getX()+RANGE)){
             actionAge=0;fired=false;timer=INTERVAL;
         }
     }

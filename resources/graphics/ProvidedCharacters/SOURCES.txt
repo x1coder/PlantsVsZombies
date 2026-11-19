@@ -1,0 +1,11 @@
+These files are copied without image changes from the graphics asset pack supplied by the user.
+Original relative paths and filenames are preserved under Plants/, Zombies/, and Cards/.
+
+27 plant portraits, 15 zombie portraits and 14 complete seed packets correspond to existing game characters.
+Garlic: Garlic.gif, Garlic_body2.gif, Garlic_body3.gif (same 60x59 canvas, three health states).
+Spikeweed: 0.gif (idle), Spikeweed.gif (attack).
+TwinSunflower: TwinSunflower1.gif (base), TwinSunflower.gif (base plus glow atlas).
+The lower half of TwinSunflower.gif is the supplied glowing plant, not a newly drawn effect.
+
+Missing matching portraits retain the game's existing presentation.
+No external path, personal setting or save file is required to use these packaged copies.

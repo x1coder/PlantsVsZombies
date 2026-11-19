@@ -19,7 +19,7 @@ public final class AudioManagerTest {
         names=java.util.stream.Stream.concat(java.util.Arrays.stream(names),java.util.stream.Stream.of(
                 "shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner",
                 "title","title_flower","title_zombie","adventure_laugh","bowling_music","bowling","bowlingimpact","bowlingimpact2",
-                "coin","moneyfalls","column_music","magnetshroom","siren")).toArray(String[]::new);
+                "coin","moneyfalls","column_music","magnetshroom","siren","yuck","yuck2")).toArray(String[]::new);
         for (String name : names) {
             URL url = AudioManagerTest.class.getResource("/audio/" + name + ".wav");
             check(url != null, "音频资源缺失：" + name);
@@ -52,6 +52,11 @@ public final class AudioManagerTest {
         check(!java.util.Arrays.equals(digest("column_music"),digest("bowling_music")),"排山倒海用 Ultimate Battle，保龄球用 Loonboon");
         check(!java.util.Arrays.equals(digest("plant_water"),digest("zombie_entering_water")), "僵尸入水声与种植声分开");
         check(!java.util.Arrays.equals(digest("bite"), digest("bite2")), "两种啃食样本不同");
+        check(java.util.HexFormat.of().formatHex(digest("yuck")).equals(
+                "6292c026d5d23f858f74e95ae1033993d8b809832cb18cf9329c5677f17f537b")
+                && java.util.HexFormat.of().formatHex(digest("yuck2")).equals(
+                "4465b858b7819205347f4b30b3f025c0179b536ba01f8a1e14dbcaebd7220649"),
+                "大蒜嫌弃声保留核对过的两段原始样本，不可误用吞咽或普通啃咬");
         check(java.util.Arrays.equals(digest("shoot"),digest("lobthrow")) && !java.util.Arrays.equals(digest("shoot"),digest("firepea")),"豌豆使用throw吐射，经过树桩才用firepea");
         check(!java.util.Arrays.equals(digest("bitesoft"),digest("swallow")),"啃坚果的软咬声不同于吃完吞咽");
         check(!java.util.Arrays.equals(digest("vehiclehit1"),digest("vehiclehit2")),"车辆受击有两段原版shieldhit变体");
@@ -92,6 +97,12 @@ public final class AudioManagerTest {
         try {
             audio.awaitIdle();
             check(audio.isAvailable(), "本机没有可用音频线路，游戏可静音运行，但无法确认实际播放");
+            audio.play(AudioManager.Cue.GARLIC_YUCK);
+            audio.play(AudioManager.Cue.GARLIC_YUCK2);
+            audio.awaitIdle();
+            check(audio.isEffectPlaying(AudioManager.Cue.GARLIC_YUCK)
+                    && audio.isEffectPlaying(AudioManager.Cue.GARLIC_YUCK2),"两段大蒜原声可通过本机音频线路播放");
+            audio.playGarlicDisgust();audio.awaitIdle();
             audio.setScene(AudioManager.Scene.MENU);
             audio.awaitIdle();
             waitFor(audio::isMusicPlaying);

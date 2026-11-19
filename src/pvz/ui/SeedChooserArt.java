@@ -97,6 +97,9 @@ final class SeedChooserArt {
         case CABBAGE_PULT->"越过前排植物投掷卷心菜，对单只僵尸造成40伤害。";
         case MELON_PULT->"西瓜造成伤害，碎片溅射邻近三行。";
         case SUNFLOWER->"定期产出阳光，为种植植物提供资源。";
+        case GARLIC->"僵尸咬到后会改走相邻的同类路线。";
+        case SPIKEWEED->"陆地陷阱，扎伤踩过的僵尸，也能扎破车辆轮胎。";
+        case TWIN_SUNFLOWER->"紫卡 · 升级向日葵，每次产出两份阳光。";
         case CHERRY_BOMB->"短暂蓄力后，在附近三行范围内爆炸。";
         case WALL_NUT->"坚硬的外壳能长时间阻挡僵尸。";
         case POTATO_MINE->"先埋伏准备，浮出地面后接触爆炸。";

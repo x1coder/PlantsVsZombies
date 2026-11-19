@@ -4,7 +4,12 @@ package pvz.model;
 public abstract class Zombie implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
     public static final double RADIUS = 23;
-    private final int row;
+    private int row;
+    // 初代以100次更新为一秒：先咬一口，0.7秒嫌弃，1.7秒起步，2.7秒完成换道。
+    private static final double GARLIC_SHIFT_SECONDS=2.7, GARLIC_STEP_SECONDS=1.0;
+    private static final double GARLIC_SOUND_REMAINING=2.0;
+    private int garlicDestination;
+    private double garlicShift;
     private final double maxHealth;
     private final double speed;
     private static final double ORIGINAL_BITE_DAMAGE = 24, PREVIOUS_BITE_DAMAGE = 27;
@@ -211,6 +216,7 @@ public abstract class Zombie implements java.io.Serializable {
     }
     public boolean isAirborne() { return isRisingFromGrave(); }
     public boolean isUnderground(){return false;}
+    public boolean canBeHitByStraightShot(){return true;}
     public boolean isWalkingRight(){return false;}
     public boolean isFacingRight(){return isWalkingRight();}
     public boolean canBeMowed(){return !isUnderground();}
@@ -230,6 +236,37 @@ public abstract class Zombie implements java.io.Serializable {
     }
     public abstract String getName();
     protected String movementProfile(){return null;}
+    protected boolean isReadyToBite(){return true;}
+
+    void beginGarlicShift(int destination){
+        garlicDestination=destination;
+        garlicShift=GARLIC_SHIFT_SECONDS;
+    }
+    boolean advanceGarlicShift(double seconds,GameModel game){
+        if(garlicShift<=0){return false;}
+        double before=garlicShift;
+        garlicShift=Math.max(0,garlicShift-advanceChill(seconds));
+        if(before>GARLIC_SOUND_REMAINING){
+            eatingTime+=Math.min(before-GARLIC_SOUND_REMAINING,before-garlicShift);
+        }
+        if(before>GARLIC_SOUND_REMAINING && garlicShift<=GARLIC_SOUND_REMAINING){
+            stopEating();
+            game.recordEvent(GameEvent.GARLIC_DISGUST);
+        }
+        double stepping=Math.min(before,GARLIC_STEP_SECONDS)-Math.min(garlicShift,GARLIC_STEP_SECONDS);
+        // 换道时继续迈步，但不继续伤害原来的大蒜。
+        if(stepping>0){walkWithoutBiting(stepping);}
+        if(garlicShift==0){
+            row=garlicDestination;
+            game.invalidateZombieLanes();
+        }
+        return true;
+    }
+    public double getLaneDrawOffset(){
+        if(garlicShift<=0){return 0;}
+        double p=Math.max(0,1-garlicShift/GARLIC_STEP_SECONDS);
+        return (garlicDestination-row)*GameConfig.CELL_HEIGHT*p*p*(3-2*p);
+    }
 
     public void takeDamage(double damage) {
         if (damage < 0) { throw new IllegalArgumentException("伤害不能为负数"); }
@@ -273,12 +310,13 @@ public abstract class Zombie implements java.io.Serializable {
             }
             eatingTime = wasEating ? eatingTime + seconds : 0;
             biteTimer -= seconds;
-            if (biteTimer <= 0 && !(target instanceof Squash && !target.isTransforming()) && !target.protectsFuse(game)) {
+            if (biteTimer <= 0 && isReadyToBite() && !(target instanceof Squash && !target.isTransforming()) && !target.protectsFuse(game)) {
                 // 旧存档中的普通啃咬也采用新的力度，保留特殊僵尸各自的攻击数值。
                 target.takeDamage(getBiteDamage());
                 // 最后一口用吞噬完成音效替代普通咬击，避免同一口叠两种声音。
                 game.recordEvent(!target.isAlive()?GameEvent.PLANT_EATEN:target instanceof WallNut || target instanceof TallNut || target instanceof Pumpkin?GameEvent.BITE_SOFT:GameEvent.BITE);
                 biteTimer = 1.0;
+                if(target instanceof Garlic && !target.isTransforming()){game.redirectAfterGarlic(this);}
             }
         }
     }

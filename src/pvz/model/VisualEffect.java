@@ -144,6 +144,7 @@ public final class VisualEffect implements java.io.Serializable {
         return effect;
     }
     private void captureMonster(Zombie zombie){
+        if(zombie instanceof SnorkelZombie){monsterKind="snorkel";return;}
         actorSize=ActorGeometry.zombieSize(zombie);
         if(zombie instanceof CatapultZombie car){monsterKind="catapult";monsterDamage=car.getDamageStage();monsterAction=car.getPoseAction();posePhase=car.getPosePhase();duration=kind==Kind.CHARRED?2.5:1.2;return;}
         if(zombie instanceof DolphinRiderZombie dolphin){monsterKind="dolphin";monsterAction=dolphin.getPoseAction();monsterDamage=dolphin.isArmLost()?1:0;posePhase=dolphin.getPosePhase();monsterAltitude=ActorGeometry.dolphinSurfaceShift(dolphin);if(kind==Kind.ZOMBIE_DEATH){duration=2.2;}return;}

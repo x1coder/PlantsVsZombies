@@ -825,7 +825,11 @@ public final class GamePanel extends JPanel {
         if(plant.isTransforming()){assets.imitaterArt.draw(g,x,y,plant.getImitation().getAnimationTime());return;}
         Graphics2D body=plantGraphics(g,plant.getType(),x,y);
         if(plant.isImitated()){body.setRenderingHint(SpriteBlitter.IMITATED,plant.getType());}
-        drawLivingPlantRaw(body,plant,x,y);
+        double condition=plant instanceof pvz.model.TwinSunflower twin?twin.getGlow():plant.getHealth()/plant.getMaxHealth();
+        if(!assets.localCharacters.plant(body,plant,x,y)
+                && !SurvivalCharacterArt.plant(body,plant.getType(),x,y,plant.getAnimationTime(),condition)){
+            drawLivingPlantRaw(body,plant,x,y);
+        }
         body.dispose();
     }
     void drawCoffee(Graphics2D graphics,int x,int y,double age,boolean imitated){
@@ -956,10 +960,10 @@ public final class GamePanel extends JPanel {
         if(model.getAwardPlants().size()>1){
             for(int i=0;i<model.getAwardPlants().size();i++){
                 int dx=(int)((i-.5)*54*scale);PlantType type=model.getAwardPlants().get(i);
-                if(!assets.draw(cardKey(type),g,box.x+dx,box.y,box.width,box.height,0)){drawPlant(g,type,x+dx,y);}
+                if(!drawPlantCard(g,type,box.x+dx,box.y,box.width,box.height)){drawPlant(g,type,x+dx,y);}
             }
         }else if(reward!=null) {
-            if(!assets.draw(cardKey(reward),g,box.x,box.y,box.width,box.height,0)) {
+            if(!drawPlantCard(g,reward,box.x,box.y,box.width,box.height)) {
                 rounded(g,box.x,box.y,box.width,box.height,5,new Color(243,231,173));drawPlant(g,reward,x,y);
             }
         } else {
@@ -980,6 +984,9 @@ public final class GamePanel extends JPanel {
         Graphics2D body=plantGraphics(g,type,x,y);drawPlantAtTimeRaw(body,type,x,y,time);body.dispose();
     }
     private void drawPlantAtTimeRaw(Graphics2D g, PlantType type, int x, int y, double time) {
+        double condition=type==PlantType.GARLIC?1:0;
+        if(assets.localCharacters.plant(g,type,x,y,time,condition)
+                || SurvivalCharacterArt.plant(g,type,x,y,time,condition)){return;}
         if(type==PlantType.MAGNET_SHROOM){assets.magnetArt.draw(g,x,y,time,false,-1);return;}
         if(type==PlantType.TALL_NUT){assets.poolDefense.tallNut(g,x,y,time,0);return;}
         if(type==PlantType.UMBRELLA_LEAF || type==PlantType.SQUASH){assets.roofArt.preview(g,type,x,y,time);return;}
@@ -1005,42 +1012,7 @@ public final class GamePanel extends JPanel {
                 || type==PlantType.CABBAGE_PULT) && assets.drawPult(g,type,x,y,time,-1,false)){return;}
         g.setColor(new Color(52, 79, 33, 35));
         g.fillOval(x - 25, y + 28, 52, 10);
-        GameAssets.Key key = switch (type) {
-            case PEASHOOTER -> GameAssets.Key.PEASHOOTER;
-            case SUNFLOWER -> GameAssets.Key.SUNFLOWER;
-            case CHERRY_BOMB -> GameAssets.Key.CHERRY;
-            case POTATO_MINE -> GameAssets.Key.POTATO;
-            case WALL_NUT -> GameAssets.Key.WALL_NUT;
-            case TALL_NUT -> GameAssets.Key.TALL_NUT;
-            case SNOW_PEA -> GameAssets.Key.SNOW_PEA;
-            case CHOMPER -> GameAssets.Key.CHOMPER;
-            case REPEATER -> GameAssets.Key.REPEATER;
-            case GATLING_PEA -> GameAssets.Key.GATLING;
-            case TORCHWOOD -> GameAssets.Key.TORCHWOOD;
-            case KERNEL_PULT -> GameAssets.Key.CORN;
-            case MELON_PULT -> GameAssets.Key.MELON;
-            case WINTER_MELON -> GameAssets.Key.WINTER;
-            case COB_CANNON -> GameAssets.Key.COB;
-            case MARIGOLD -> GameAssets.Key.MARIGOLD;
-            case SUN_SHROOM -> GameAssets.Key.SUN_SHROOM;
-            case PUFF_SHROOM -> GameAssets.Key.PUFF_SHROOM;
-            case FUME_SHROOM -> GameAssets.Key.FUME_SHROOM;
-            case GLOOM_SHROOM -> GameAssets.Key.GLOOM_SHROOM;
-            case COFFEE_BEAN -> GameAssets.Key.COFFEE_BEAN;
-            case GRAVE_BUSTER -> GameAssets.Key.GRAVE_BUSTER;
-            case ICE_SHROOM -> GameAssets.Key.ICE_SHROOM;
-            case DOOM_SHROOM -> GameAssets.Key.DOOM_SHROOM;
-            case JALAPENO -> GameAssets.Key.JALAPENO;
-            case PUMPKIN -> GameAssets.Key.PUMPKIN;
-            case LILY_PAD -> GameAssets.Key.LILY_PAD;
-            case CATTAIL -> GameAssets.Key.CATTAIL;
-            case IMITATER -> GameAssets.Key.IMITATER;
-            case UMBRELLA_LEAF -> GameAssets.Key.UMBRELLA;
-            case SQUASH -> GameAssets.Key.SQUASH;
-            case FLOWER_POT -> GameAssets.Key.ROOF_POT;
-            case MAGNET_SHROOM -> GameAssets.Key.ROOF_MAGNET;
-            case CABBAGE_PULT -> GameAssets.Key.CABBAGE;
-        };
+        GameAssets.Key key=pictureKey(type);
         if (assets.draw(key, g, x - 36, y - 32, 72, 72, time)) { return; }
         if(type==PlantType.FLOWER_POT){
             g.setColor(new Color(170,84,45));g.fillRoundRect(x-27,y+5,54,29,12,12);
@@ -1134,12 +1106,17 @@ public final class GamePanel extends JPanel {
         int baseline=rowCenter(zombie.getRow())+40-(zombie instanceof BungeeZombie?RoofThreatArt.LAWN_HANG_LIFT:0);
         Graphics2D g=(Graphics2D)graphics.create();
         double scale=ZOMBIE_SIZE*pvz.model.ActorGeometry.zombieSize(zombie);
-        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale,baseline*(1-scale)-zombie.getLadderAltitude()*scale);
+        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale,
+                baseline*(1-scale)-zombie.getLadderAltitude()*scale+zombie.getLaneDrawOffset());
         g.scale(scale,scale);
         try{
             boolean swimming=model.isSwimming(zombie);
             if(zombie.isFrozen()){assets.iceShroom.trap(g,zombie,baseline,false);}
-            if(zombie instanceof pvz.model.BalloonZombie || zombie instanceof pvz.model.DiggerZombie || zombie instanceof pvz.model.BungeeZombie || zombie instanceof pvz.model.CatapultZombie || zombie instanceof pvz.model.DolphinRiderZombie){
+            if(zombie instanceof pvz.model.SnorkelZombie snorkel){
+                if(!assets.localCharacters.snorkel(g,snorkel,baseline,swimming,false)){
+                    SurvivalCharacterArt.snorkel(g,snorkel,baseline,swimming,model.getElapsed());
+                }
+            }else if(zombie instanceof pvz.model.BalloonZombie || zombie instanceof pvz.model.DiggerZombie || zombie instanceof pvz.model.BungeeZombie || zombie instanceof pvz.model.CatapultZombie || zombie instanceof pvz.model.DolphinRiderZombie){
                 assets.drawZombie(g,zombie,baseline,model.getElapsed());
             }else if(!model.isWaterRow(zombie.getRow()) || !assets.pool.duck(g,zombie,baseline,swimming)){
                 if(swimming){
@@ -1404,7 +1381,15 @@ public final class GamePanel extends JPanel {
                 }
             }
             case ZOMBIE_DEATH -> {
-                if("bungee".equals(effect.getMonsterKind()) || "dolphin".equals(effect.getMonsterKind()) || !scene.isPoolWaterAt(effect.getRow(),effect.getX()) || !assets.pool.duckDeath(fx,effect,x,y+40)){
+                if("snorkel".equals(effect.getMonsterKind())){
+                    double p=effect.getProgress();
+                    if(!assets.localCharacters.snorkelDeath(fx,x,y+40,p)){
+                        fx.setComposite(AlphaComposite.SrcOver.derive((float)(1-p)));
+                        fx.rotate(-.78*p,x,y+40);
+                        SurvivalCharacterArt.diver(fx,x,y+40,scene.isPoolWaterAt(effect.getRow(),effect.getX()),
+                            false,1-p,effect.getAge(),false,effect.wasArmLost());
+                    }
+                }else if("bungee".equals(effect.getMonsterKind()) || "dolphin".equals(effect.getMonsterKind()) || !scene.isPoolWaterAt(effect.getRow(),effect.getX()) || !assets.pool.duckDeath(fx,effect,x,y+40)){
                     drawZombieDeath(fx, effect, x, y);
                 }
             }
@@ -1629,7 +1614,7 @@ public final class GamePanel extends JPanel {
         if(model.isAwardVisible() && model.getAwardPlants().size()>1){drawTwoPlantAward(g);return;}
         if (model.isAwardVisible()) {
             PlantType reward = model.getAwardPlant();
-            if (!assets.draw(cardKey(reward), g, 519, 143, 122, 171, 0)) { drawPlant(g, reward, 580, 225); }
+            if (!drawPlantCard(g,reward,519,143,122,171)) { drawPlant(g, reward, 580, 225); }
             centeredText(g, reward.getName(), 369, 25, new Color(255, 245, 194), true);
             if (reward == PlantType.SUNFLOWER) {
                 centeredText(g, "生产阳光，帮助你种植更多植物。", 424, 17, INK, true);
@@ -1697,7 +1682,7 @@ public final class GamePanel extends JPanel {
         rounded(g,168,112,824,444,18,new Color(105,54,27));rounded(g,183,126,794,416,13,new Color(239,202,139));
         for(int i=0;i<2;i++){
             PlantType type=model.getAwardPlants().get(i);int cx=380+i*400;
-            assets.draw(cardKey(type),g,cx-53,145,106,149,0);
+            drawPlantCard(g,type,cx-53,145,106,149);
             String[] lines=type==PlantType.CHOMPER?new String[]{"大嘴花","近距离吞掉一只僵尸，护甲也挡不住","150阳光 · 冷却7.5秒 · 生命300","吞下后咀嚼40秒，期间不能再次进攻","适合拦截高护甲敌人，需要后排保护"}
                     :new String[]{"双发射手","每轮连续吐出两颗独立豌豆","200阳光 · 冷却7.5秒 · 生命300","每颗伤害20，两发相隔0.25秒","比普通射手更适合集中火力破甲"};
             for(int line=0;line<lines.length;line++){
@@ -1706,6 +1691,53 @@ public final class GamePanel extends JPanel {
             }
         }
     }
+    private boolean drawPlantCard(Graphics2D g,PlantType type,int x,int y,int width,int height){
+        return seedBankArt.drawProvidedPacket(g,type,x,y,width,height)
+                || assets.draw(cardKey(type),g,x,y,width,height,0);
+    }
+
+    static GameAssets.Key pictureKey(PlantType type){
+        return switch(type){
+            case PEASHOOTER -> GameAssets.Key.PEASHOOTER;
+            case SUNFLOWER -> GameAssets.Key.SUNFLOWER;
+            case CHERRY_BOMB -> GameAssets.Key.CHERRY;
+            case POTATO_MINE -> GameAssets.Key.POTATO;
+            case WALL_NUT -> GameAssets.Key.WALL_NUT;
+            case TALL_NUT -> GameAssets.Key.TALL_NUT;
+            case SNOW_PEA -> GameAssets.Key.SNOW_PEA;
+            case CHOMPER -> GameAssets.Key.CHOMPER;
+            case REPEATER -> GameAssets.Key.REPEATER;
+            case GATLING_PEA -> GameAssets.Key.GATLING;
+            case TORCHWOOD -> GameAssets.Key.TORCHWOOD;
+            case KERNEL_PULT -> GameAssets.Key.CORN;
+            case MELON_PULT -> GameAssets.Key.MELON;
+            case WINTER_MELON -> GameAssets.Key.WINTER;
+            case COB_CANNON -> GameAssets.Key.COB;
+            case MARIGOLD -> GameAssets.Key.MARIGOLD;
+            case SUN_SHROOM -> GameAssets.Key.SUN_SHROOM;
+            case PUFF_SHROOM -> GameAssets.Key.PUFF_SHROOM;
+            case FUME_SHROOM -> GameAssets.Key.FUME_SHROOM;
+            case GLOOM_SHROOM -> GameAssets.Key.GLOOM_SHROOM;
+            case COFFEE_BEAN -> GameAssets.Key.COFFEE_BEAN;
+            case GRAVE_BUSTER -> GameAssets.Key.GRAVE_BUSTER;
+            case ICE_SHROOM -> GameAssets.Key.ICE_SHROOM;
+            case DOOM_SHROOM -> GameAssets.Key.DOOM_SHROOM;
+            case JALAPENO -> GameAssets.Key.JALAPENO;
+            case PUMPKIN -> GameAssets.Key.PUMPKIN;
+            case LILY_PAD -> GameAssets.Key.LILY_PAD;
+            case CATTAIL -> GameAssets.Key.CATTAIL;
+            case IMITATER -> GameAssets.Key.IMITATER;
+            case UMBRELLA_LEAF -> GameAssets.Key.UMBRELLA;
+            case SQUASH -> GameAssets.Key.SQUASH;
+            case FLOWER_POT -> GameAssets.Key.ROOF_POT;
+            case MAGNET_SHROOM -> GameAssets.Key.ROOF_MAGNET;
+            case CABBAGE_PULT -> GameAssets.Key.CABBAGE;
+            case GARLIC -> GameAssets.Key.GARLIC;
+            case SPIKEWEED -> GameAssets.Key.SPIKEWEED;
+            case TWIN_SUNFLOWER -> GameAssets.Key.TWIN_SUNFLOWER;
+        };
+    }
+
     static GameAssets.Key cardKey(PlantType type) {
         return switch (type) {
             case TALL_NUT -> GameAssets.Key.TALL_CARD;
@@ -1742,6 +1774,9 @@ public final class GamePanel extends JPanel {
             case FLOWER_POT -> GameAssets.Key.ROOF_POT;
             case MAGNET_SHROOM -> GameAssets.Key.ROOF_MAGNET;
             case CABBAGE_PULT -> GameAssets.Key.CABBAGE;
+            case GARLIC -> GameAssets.Key.GARLIC;
+            case SPIKEWEED -> GameAssets.Key.SPIKEWEED_CARD;
+            case TWIN_SUNFLOWER -> GameAssets.Key.TWIN_SUNFLOWER;
         };
     }
 
@@ -1780,6 +1815,12 @@ public final class GamePanel extends JPanel {
         if(zombie instanceof BobsledZombie){size*=.86;}
         g.translate(previewX,baseline);g.scale(size,size);g.translate(-zombie.getX(),-baseline);
         try {
+            if(zombie instanceof pvz.model.SnorkelZombie snorkel){
+                if(!assets.localCharacters.snorkel(g,snorkel,baseline,false,true)){
+                    SurvivalCharacterArt.snorkel(g,snorkel,baseline,false,0);
+                }
+                return;
+            }
             if (model.isWaterRow(zombie.getRow()) && !(zombie instanceof pvz.model.BalloonZombie) && !(zombie instanceof pvz.model.BungeeZombie)) {
                 g.rotate(Math.sin(model.getPreviewTime()*2.3+index)*.009,zombie.getX(),baseline);
                 if(assets.pool.duck(g,zombie,baseline,false)){return;}

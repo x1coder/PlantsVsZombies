@@ -27,7 +27,10 @@ public enum PlantType {
     JALAPENO("火爆辣椒",Jalapeno.COST,Jalapeno.COOLDOWN),
     FLOWER_POT("花盆",25,7.5),
     MAGNET_SHROOM("磁力菇",100,7.5),
-    CABBAGE_PULT("卷心菜投手",CabbagePult.COST,CabbagePult.COOLDOWN);
+    CABBAGE_PULT("卷心菜投手",CabbagePult.COST,CabbagePult.COOLDOWN),
+    GARLIC("大蒜",Garlic.COST,Garlic.COOLDOWN),
+    TWIN_SUNFLOWER("双子向日葵",TwinSunflower.COST,TwinSunflower.COOLDOWN),
+    SPIKEWEED("地刺",Spikeweed.COST,Spikeweed.COOLDOWN);
 
     private final String name;
     private final int cost;
@@ -49,6 +52,7 @@ public enum PlantType {
         case WINTER_MELON -> MELON_PULT;
         case COB_CANNON -> KERNEL_PULT;
         case GLOOM_SHROOM -> FUME_SHROOM;
+        case TWIN_SUNFLOWER -> SUNFLOWER;
         default -> null;
     };}
     public Plant create(int row, int col) {
@@ -87,6 +91,9 @@ public enum PlantType {
             case FLOWER_POT -> new FlowerPot(row,col);
             case MAGNET_SHROOM -> new MagnetShroom(row,col);
             case CABBAGE_PULT -> new CabbagePult(row,col);
+            case GARLIC -> new Garlic(row,col);
+            case TWIN_SUNFLOWER -> new TwinSunflower(row,col);
+            case SPIKEWEED -> new Spikeweed(row,col);
         };
     }
 }

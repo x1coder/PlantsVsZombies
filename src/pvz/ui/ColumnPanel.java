@@ -69,6 +69,7 @@ final class ColumnPanel extends JPanel {
     }
 
     void start(){start(game!=null && game.getBossBattle()!=null);}
+    void setSurvivalReturn(boolean survival){back.setText(survival?"返回生存模式":"返回解谜模式");}
     void start(boolean boss){
         long seed=new Random().nextLong();
         game=boss?GameModel.bossChallenge(seed):GameModel.columnChallenge(seed);

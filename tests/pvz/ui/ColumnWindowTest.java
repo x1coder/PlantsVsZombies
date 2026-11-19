@@ -123,6 +123,149 @@ public final class ColumnWindowTest {
         verifyBoss(frame,panel,field);
         button(frame,"返回主菜单").doClick(0);
         check(button(frame,"冒险模式").isShowing(),"继续返回石碑");
+        verifySurvivalBoss(frame);
+    }
+    private static void verifySurvivalBoss(GameFrame frame)throws Exception{
+        button(frame,"生存模式").doClick(0);
+        button(frame,"白天泳池").doClick(0);
+        GamePanel field=(GamePanel)find(frame,c->c instanceof GamePanel && c.isShowing());
+        check(field!=null,"进入泳池生存");
+        var active=GameFrame.class.getDeclaredField("model");active.setAccessible(true);
+        var game=(GameModel)active.get(frame);
+        if(Boolean.getBoolean("pvz.verify.local-art")){verifyLocalCharacters(frame);}
+        step(game,3.6);
+        capture(field,"survival-late-chooser");
+        for(PlantType type:java.util.List.of(PlantType.SUNFLOWER,PlantType.TWIN_SUNFLOWER,PlantType.GARLIC,
+                PlantType.SPIKEWEED,PlantType.LILY_PAD,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.PEASHOOTER)){
+            var box=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));
+            clickBattle(field,box.getCenterX(),box.getCenterY());
+        }
+        check(game.canConfirmSeeds(),"新增的三张卡可以在窗口中选取，仍为八槽");
+        clickBattle(field,SeedChooserArt.START.getCenterX(),SeedChooserArt.START.getCenterY());
+        step(game,3.4);
+        set(game,"sunshine",500);
+        check(game.plant(PlantType.SUNFLOWER,1,2) && game.plant(PlantType.TWIN_SUNFLOWER,1,2)
+                && game.plant(PlantType.SPIKEWEED,0,5) && game.plant(PlantType.GARLIC,4,4),"展示三种新增植物");
+        game.addZombie(new SnorkelZombie(2,GameConfig.POOL_ENTRY_X-95));
+        check(game.plant(PlantType.LILY_PAD,3,6),"水中放置潜水僵尸的啃咬目标");
+        var surfacing=new SnorkelZombie(3,game.getLilyPad(3,6).getX()+23);
+        game.addZombie(surfacing);
+        step(game,1);
+        check(surfacing.isEating(),"展示浮出水面后的啃咬形态");
+        capture(field,"survival-late-plants");
+
+        set(game,"state",GameState.WON);
+        set(game,"rewardCollected",true);
+        set(game,"victoryTime",9.0);
+        var refresh=GameFrame.class.getDeclaredMethod("refresh");refresh.setAccessible(true);refresh.invoke(frame);
+        button(frame,"挑战僵王博士").doClick(0);
+        var roof=(ColumnPanel)find(frame,c->c instanceof ColumnPanel && c.isShowing());
+        check(roof!=null && "僵王博士".equals(roof.getAccessibleContext().getAccessibleName()),"结算页启动现有屋顶博士战");
+        frame.getRootPane().getActionMap().get("menu").actionPerformed(null);
+        button(frame,"返回生存模式").doClick(0);
+        check(field.isShowing() && active.get(frame)==game && button(frame,"挑战僵王博士").isShowing(),
+                "退出挑战回到同一场生存结算");
+    }
+    private static void verifyLocalCharacters(GameFrame frame)throws Exception{
+        var property=GameFrame.class.getDeclaredField("assets");property.setAccessible(true);
+        var assets=(GameAssets)property.get(frame);
+        var art=assets.localCharacters;
+        for(GameAssets.Key key:new GameAssets.Key[]{GameAssets.Key.GARLIC,GameAssets.Key.SPIKEWEED,
+                GameAssets.Key.TWIN_SUNFLOWER,GameAssets.Key.SNORKEL,GameAssets.Key.PEASHOOTER,GameAssets.Key.ZOMBIE_WALK}){
+            check(art.portrait(key)!=null,"从素材包读取图鉴头像 "+key);
+        }
+        check(assets.has(GameAssets.Key.SPIKEWEED_CARD),"选卡读取素材包的地刺卡");
+        check(art.card(PlantType.REPEATER)!=null && art.card(PlantType.REPEATER)==assets.image(GameAssets.Key.REPEATER_CARD),
+                "素材里的repeaterpea文件用于双发射手的整张卡片");
+        long fullCards=java.util.Arrays.stream(PlantType.values()).filter(type->art.card(type)!=null).count();
+        long portraits=java.util.Arrays.stream(PlantType.values()).filter(type->art.plantPortrait(type)!=null).count();
+        check(fullCards==14 && portraits==27,"完整卡片与其余头像均已对应到现有植物");
+        for(GameAssets.Key key:new GameAssets.Key[]{GameAssets.Key.ZOMBIE_WALK,GameAssets.Key.CONE_WALK,
+                GameAssets.Key.BUCKET1,GameAssets.Key.FLAG_WALK,GameAssets.Key.POLE_RUN,GameAssets.Key.DOOR1,
+                GameAssets.Key.FOOTBALL_HELMET,GameAssets.Key.PAPER_ICON,GameAssets.Key.DANCER,
+                GameAssets.Key.BACKUP,GameAssets.Key.JACK,GameAssets.Key.IMP,GameAssets.Key.ZAMBONI,
+                GameAssets.Key.DOLPHIN,GameAssets.Key.SNORKEL}){
+            check(art.portrait(key)!=null,"图鉴读取现有素材里的僵尸图标 "+key);
+        }
+        check(art.portrait(GameAssets.Key.BLACK_HELMET)==null && art.plantPortrait(PlantType.COB_CANNON)==null,
+                "素材没有的角色保留原有显示，不拿普通角色冒充");
+        var bank=new SeedBankArt(assets);
+        Graphics2D packet=new BufferedImage(128,180,BufferedImage.TYPE_INT_ARGB).createGraphics();
+        try{
+            for(PlantType type:PlantType.values()){
+                boolean expected=art.card(type)!=null || art.plantPortrait(type)!=null;
+                check(bank.drawProvidedPacket(packet,type,0,0,128,180)==expected,
+                        "仅替换素材包实际含有图标的植物 "+type);
+            }
+        }finally{packet.dispose();}
+        for(String action:new String[]{"Walk1.gif","Walk2.gif","Jump.gif","Risk.gif","Sink.gif","Attack.gif","Die.gif"}){
+            check(art.load("Zombies/SnorkelZombie/"+action)!=null,"潜水僵尸素材存在 "+action);
+        }
+        BufferedImage frameImage=new BufferedImage(220,220,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=frameImage.createGraphics();
+        try{
+            for(double health:new double[]{1,.5,.2}){
+                check(art.plant(g,PlantType.GARLIC,80,100,.5,health),"大蒜三档读取素材");
+            }
+            check(art.plant(g,PlantType.TWIN_SUNFLOWER,80,100,.5,1),"双子向日葵读取生产动画");
+            check(art.plant(g,PlantType.SPIKEWEED,80,100,.5,1),"地刺读取现成动画");
+        }finally{g.dispose();}
+        verifyNativePlantMotion(art);
+        AlmanacDialog book=new AlmanacDialog(frame,assets,0);
+        try{
+            book.setModal(false);book.setVisible(true);
+            capture(book.getContentPane(),"almanac-native-garlic");
+            var list=(javax.swing.JList<?>)find(book,c->c instanceof javax.swing.JList<?> && c.isShowing());
+            list.setSelectedIndex(2);
+            capture(book.getContentPane(),"almanac-native-twin");
+            var tabs=(javax.swing.JTabbedPane)find(book,c->c instanceof javax.swing.JTabbedPane);
+            tabs.setSelectedIndex(1);
+            list=(javax.swing.JList<?>)find(book,c->c instanceof javax.swing.JList<?> && c.isShowing());
+            for(int i=0;i<list.getModel().getSize();i++){
+                if("橄榄球僵尸".equals(list.getModel().getElementAt(i))){list.setSelectedIndex(i);break;}
+            }
+            capture(book.getContentPane(),"almanac-native-football");
+        }finally{book.dispose();}
+    }
+    private static void verifyNativePlantMotion(LocalCharacterArt art)throws Exception{
+        Spikeweed plant=new Spikeweed(0,4);
+        BufferedImage before=nativePlant(art,plant);
+        plant.advanceAnimation(.5);
+        check(samePixels(before,nativePlant(art,plant)),"没有目标时地刺不循环攻击动画");
+        GameModel game=GameModel.survival(12);
+        game.addZombie(new NormalZombie(0,plant.getX()+20));
+        plant.update(.02,game);plant.update(.28,game);
+        check(!samePixels(before,nativePlant(art,plant)),"踩上地刺才播放素材里的抬刺动作");
+        plant.updateAmbient(1,game);
+        check(samePixels(before,nativePlant(art,plant)),"结束攻击后回到素材中的待机外观");
+        BufferedImage contact=new BufferedImage(600,150,BufferedImage.TYPE_INT_RGB);
+        Graphics2D g=contact.createGraphics();
+        try{
+            g.setColor(new java.awt.Color(64,132,44));g.fillRect(0,0,600,150);
+            for(int stage=0;stage<3;stage++){
+                Garlic clove=new Garlic(0,0);clove.takeDamage(stage*150);
+                check(art.plant(g,clove,55+stage*100,82),"受损大蒜使用原图且固定脚底");
+            }
+            check(art.plant(g,PlantType.SPIKEWEED,355,82,.5,0),"地刺待机原图");
+            check(art.plant(g,PlantType.TWIN_SUNFLOWER,455,82,.5,0),"双子向日葵待机原图");
+            check(art.plant(g,PlantType.TWIN_SUNFLOWER,555,82,.5,.78),"双子向日葵原素材发光层");
+        }finally{g.dispose();}
+        ImageIO.write(contact,"png",Path.of("out","native-plants-states.png").toFile());
+    }
+    private static BufferedImage nativePlant(LocalCharacterArt art,Plant plant){
+        BufferedImage image=new BufferedImage(200,200,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=image.createGraphics();
+        try{check(art.plant(g,plant,100,100),"现成植物动作可绘制");}finally{g.dispose();}
+        return image;
+    }
+    private static boolean samePixels(BufferedImage a,BufferedImage b){
+        return java.util.Arrays.equals(a.getRGB(0,0,a.getWidth(),a.getHeight(),null,0,a.getWidth()),
+                b.getRGB(0,0,b.getWidth(),b.getHeight(),null,0,b.getWidth()));
+    }
+    private static void clickBattle(GamePanel panel,double x,double y){
+        panel.dispatchEvent(new MouseEvent(panel,MouseEvent.MOUSE_PRESSED,0,0,
+                (int)Math.round(x*panel.getWidth()/GamePanel.WIDTH),
+                (int)Math.round(y*panel.getHeight()/GamePanel.HEIGHT),1,false,MouseEvent.BUTTON1));
     }
     private static void verifyLobbyCredits(GameFrame frame)throws Exception{
         double time=0;

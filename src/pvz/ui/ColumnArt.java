@@ -210,7 +210,12 @@ final class ColumnArt {
                 case MELON_PULT -> 10;
                 default -> -1;
             };
-            if(cell>=0 && packetPlants!=null){
+            BufferedImage supplied=assets.localCharacters.plantPortrait(key);
+            if(supplied!=null){
+                double scale=Math.min(39.0/supplied.getWidth(),45.0/supplied.getHeight());
+                int width=(int)Math.round(supplied.getWidth()*scale),height=(int)Math.round(supplied.getHeight()*scale);
+                g.drawImage(supplied,25-width/2,34-height/2,width,height,null);
+            }else if(cell>=0 && packetPlants!=null){
                 g.drawImage(packetPlants,0,0,50,70,50*cell,0,50*(cell+1),70,null);
             }else if(key==PlantType.COFFEE_BEAN && coffeePortrait!=null){
                 double scale=Math.min(32.0/coffeePortrait.getWidth(),30.0/coffeePortrait.getHeight());

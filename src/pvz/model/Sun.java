@@ -19,8 +19,12 @@ public final class Sun implements java.io.Serializable {
     public boolean isPlantProduced() { return plantProduced; }
     public double getScale() { return scale<=0?1:scale; }
     public static Sun fromPlant(Plant plant) {
+        return fromPlant(plant,23);
+    }
+    static Sun fromPlant(Plant plant,double xOffset) {
         double y = (plant.getRow() + .5) * GameConfig.CELL_HEIGHT;
-        Sun sun = new Sun(plant.getX() + 23, y + 10);sun.y = y - 22;
+        double x=Math.max(17,Math.min(GameConfig.LAWN_WIDTH-17,plant.getX()+xOffset));
+        Sun sun = new Sun(x, y + 10);sun.y = y - 22;
         sun.value = 25;sun.plantProduced = true;return sun;
     }
     public static Sun fromShroom(SunShroom plant,int value){Sun sun=fromPlant(plant);sun.value=value;sun.scale=value==15?.68:1;return sun;}

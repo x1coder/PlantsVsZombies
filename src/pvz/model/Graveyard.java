@@ -16,6 +16,15 @@ public final class Graveyard implements Serializable {
     private java.util.HashMap<Grave, Double> newGraves;
     private int spawned;
 
+    /** 生存中为带上吞噬者的玩家保留一个可清理的旧墓位。 */
+    static Graveyard survival(int row,int col,long seed){
+        return new Graveyard(new Random(seed),row,col);
+    }
+    private Graveyard(Random random,int row,int col){
+        spawnRandom=random;
+        graves.add(new Grave(row,col,random.nextInt(10),0,0));
+    }
+
     Graveyard(LevelConfig level,long seed){
         Random layout=new Random(seed+level.getNumber());
         spawnRandom=new Random(layout.nextLong());

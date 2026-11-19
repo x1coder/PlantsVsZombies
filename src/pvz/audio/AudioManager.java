@@ -30,6 +30,7 @@ public final class AudioManager implements AutoCloseable {
         TITLE_FLOWER("title_flower"), TITLE_ZOMBIE("title_zombie"), ADVENTURE_LAUGH("adventure_laugh"),
         CLICK("click"), GRAVE("gravebutton"), SELECT("select"), PLANT("plant"), PLANT_WATER("plant_water"), COLLECT("collect"),SHROOM_GROW("shroomgrow"),PUFF("puff"),FUME("fume"), GLOOM_HIT("gloom_pulse"), GRAVE_CHOMP("gravebusterchomp"), GRAVE_RUMBLE("gravestone_rumble"),COFFEE("coffee"),WAKEUP("wakeup"),
         SHOOT("shoot"), HIT("hit"), BITE("bite"), BITE2("bite2"), SWALLOW("swallow"), PAUSE("pause"),
+        GARLIC_YUCK("yuck"), GARLIC_YUCK2("yuck2"),
         ARMOR_BREAK("armorbreak"), HUGE_WAVE("hugewave"), FINAL_WAVE("finalwave"),
         GROAN1("groan1"), GROAN2("groan2"), GROAN3("groan3"),
         GROAN4("groan4"), GROAN5("groan5"), GROAN6("groan6"), MOWER("mower"),
@@ -103,6 +104,8 @@ public final class AudioManager implements AutoCloseable {
     public void playVehicleHit(){playCombat(Cue.VEHICLE_HIT1);}
     public void playBungeeScream(){Cue[] cues={Cue.BUNGEE1,Cue.BUNGEE2,Cue.BUNGEE3};play(cues[voices.nextInt(cues.length)]);}
     public void playSquashHmm(){play(voices.nextInt(3)==2?Cue.SQUASH_HMM2:Cue.SQUASH_HMM);}
+    /** 初代 FOLEY_YUCK 的两个原声变体，第一段的选中权重为两份。 */
+    public void playGarlicDisgust(){play(voices.nextInt(3)==2?Cue.GARLIC_YUCK2:Cue.GARLIC_YUCK);}
 
     public AudioManager() { this(Scene.STOPPED,Boolean.getBoolean("pvz.audio.muted")); }
 
@@ -140,6 +143,7 @@ public final class AudioManager implements AutoCloseable {
                         || cue==Cue.VEHICLE_HIT1 || cue==Cue.VEHICLE_HIT2 || cue==Cue.VEHICLE_EXPLOSION ? 2 : 1;
                 if(CombatSound.group(cue)!=null){count=cue==Cue.GLOOM_HIT?3:2;}
                 if(cue==Cue.DOLPHIN_APPEAR || cue==Cue.DOLPHIN_JUMP || cue==Cue.BONK){count=4;}
+                if(cue==Cue.GARLIC_YUCK || cue==Cue.GARLIC_YUCK2){count=4;}
                 if(cue==Cue.BOWLING_ROLL || cue==Cue.BOWLING_IMPACT || cue==Cue.BOWLING_EXPLODE
                         || cue==Cue.BOWLING_COIN || cue==Cue.BOWLING_COIN_DROP){count=6;}
                 if(isCannon(cue)){count=cue==Cue.COB_BOOM?24:8;}

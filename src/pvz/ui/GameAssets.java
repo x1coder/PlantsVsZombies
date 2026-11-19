@@ -109,7 +109,9 @@ final class GameAssets {
         FLAG_ATTACK("Zombies/FlagZombie/FlagZombieAttack.gif"),
         MOWER("Screen/car.png"), SHOVEL("Screen/shovel.png"), SHOVEL_SLOT("Screen/shovelSlot.png"),
         FLAG_METER("Screen/FlagMeter.png"), FLAG_PARTS("Screen/FlagMeterParts.png"),
-        FLAG_LABEL("Screen/FlagMeterLevelProgress.png"), AWARD_BACKGROUND("Screen/AwardScreen_Back.jpg");
+        FLAG_LABEL("Screen/FlagMeterLevelProgress.png"), AWARD_BACKGROUND("Screen/AwardScreen_Back.jpg"),
+        GARLIC(null), SPIKEWEED(null), TWIN_SUNFLOWER(null), SNORKEL(null),
+        SPIKEWEED_CARD("Cards/card_spikeweed.png");
 
         private final String path;
         Key(String path) { this.path = path; }
@@ -121,6 +123,7 @@ final class GameAssets {
     private final Map<Key, Sprite> sprites = new EnumMap<>(Key.class);
     private final Map<Key,BufferedImage> smallShots=new EnumMap<>(Key.class);
     private final Map<Key, BufferedImage> lawnPatches = new EnumMap<>(Key.class);
+    final LocalCharacterArt localCharacters=new LocalCharacterArt();
     private final ZombieArt zombieArt;
     private final StageArt stageArt;
     private final RewardArt rewardArt;
@@ -223,6 +226,17 @@ final class GameAssets {
         Key[] keys=Key.values();
         for (Key key : keys) {
             progress.accept(57 + 26 * key.ordinal() / keys.length);
+            if(key.path==null){continue;}
+            Sprite suppliedCard=localCharacters.card(key);
+            if(suppliedCard!=null){sprites.put(key,suppliedCard);continue;}
+            if(key.path.startsWith("Plants/") || key.path.startsWith("Zombies/") || key.path.startsWith("Cards/")){
+                Sprite supplied=localCharacters.load(key.path);
+                if(supplied!=null){
+                    if(key==Key.ZOMBIE_HEAD){supplied.preparePieces();}
+                    sprites.put(key,supplied);
+                    continue;
+                }
+            }
             URL resource = GameAssets.class.getResource("/graphics/" + key.path);
             if (resource == null) { continue; }
             try {

@@ -24,6 +24,8 @@ public final class GameSaveStore implements AutoCloseable {
         return new GameSaveStore(override==null?defaultPath():Path.of(override),
                 !Boolean.getBoolean("pvz.save.disabled"));
     }
+    /** 本机设置与存档放在同一目录；从IDE启动时不依赖当前工作目录。 */
+    public static Path defaultDirectory(){return defaultPath().getParent();}
     private static Path defaultPath() {
         try {
             Path classes=Path.of(GameSaveStore.class.getProtectionDomain().getCodeSource().getLocation().toURI());

@@ -30,6 +30,9 @@ public final class AlmanacDialog extends JDialog {
         tabs.setFont(new Font("Microsoft YaHei", Font.BOLD, 15));
         // 模仿者同样进入统一图鉴；普通卡与模仿卡的冷却彼此独立。
         tabs.addTab("植物", page(assets, new Entry[]{
+            new Entry("大蒜",GameAssets.Key.GARLIC,false,"阳光50 · 冷却7.5秒 · 生命400\n\n僵尸咬一口后会转向相邻同类路线。陆地和水路之间不会互相改道。巨人砸击和车辆碾压仍能摧毁大蒜。"),
+            new Entry("地刺",GameAssets.Key.SPIKEWEED,false,"阳光100 · 冷却7.5秒\n\n只能种在陆地草坪，僵尸不能啃食。每秒扎伤走过的地面僵尸，造成20伤害。扎破冰车或投石车的轮胎后自身消失。"),
+            new Entry("双子向日葵",GameAssets.Key.TWIN_SUNFLOWER,false,"阳光150 · 冷却50秒 · 紫卡\n\n要种在向日葵上。沿用本游戏向日葵的生产间隔，每次产生两份可分别拾取的25阳光。首次约6秒，此后每10秒产出一次。"),
             new Entry("卷心菜投手",GameAssets.Key.CABBAGE,false,"阳光100 · 冷却7.5秒\n\n每约3秒抛出一颗卷心菜，对单只僵尸造成40伤害。僵王博士低头时也能命中。"),
             new Entry("花盆",GameAssets.Key.ROOF_POT,false,"阳光25 · 冷却7.5秒 · 生命300\n\n屋顶种植的底座。在生存模式也能种在空陆地格，并托住一株植物。铲除上层植物后花盆仍在。"),
             new Entry("磁力菇",GameAssets.Key.ROOF_MAGNET,false,"阳光100 · 冷却7.5秒\n\n白天需要咖啡豆唤醒。能吸走附近铁桶、橄榄球头盔、梯子或小丑的盒子，吸附后需要恢复。"),
@@ -70,7 +73,8 @@ public final class AlmanacDialog extends JDialog {
             new Entry("玉米加农炮",GameAssets.Key.COB,false,"生存紫卡 · 两格升级植物\n升级花费：500阳光\n卡片冷却：50秒\n生命：300\n\n先种同一行左右相邻的两株玉米投手，再升级。\n点击这对玉米的任意一格即可，占原来的两格。\n初始准备5秒，再装填约1.25秒。\n装填后点击炮，再点击草坪任意落点；右键取消瞄准。\n炮弹升空后垂直落下，附近三行范围1800伤害。\n发射动作结束后等30秒，再装填下一枚。\n铲除任意一格会移除整门炮，不退还底座或阳光。")
         }));
         tabs.addTab("僵尸", page(assets, new Entry[]{
-            new Entry("僵王博士",GameAssets.Key.ZOMBOSS,true,"生命60000 · 解谜模式夜间屋顶\n\n操纵僵王机甲召唤僵尸、跺脚、投掷房车以及放出蹦极僵尸。低头时才可伤害；寒冰菇灭火球，火爆辣椒能破坏同一路的冰球。"),
+            new Entry("僵王博士",GameAssets.Key.ZOMBOSS,true,"生命60000 · 夜间屋顶\n\n可在解谜模式挑战，生存通关后也可进入挑战。操纵机甲召唤僵尸、跺脚、投掷房车以及放出蹦极僵尸。低头时才可伤害；寒冰菇灭火球，火爆辣椒能破坏同一路的冰球。"),
+            new Entry("潜水僵尸",GameAssets.Key.SNORKEL,true,"泳池生存第21天起 · 生命270\n\n在水下游动，普通直线子弹从上方掠过。遇到植物会浮起来啃食，此时可以用豌豆命中。投手可打到水下的潜水僵尸。"),
             new Entry("跳跳僵尸",GameAssets.Key.POGO,true,"生命500\n\n借跳杆持续越过普通植物。遇到高坚果会丢掉跳杆，改用啃食。"),
             new Entry("高坚果僵尸",GameAssets.Key.TALL_NUT_ZOMBIE,true,"生存第20天起 · 只走陆地\n高坚果护甲：8000 · 身体：270\n\n高坚果与普通僵尸身体结合，护甲和高坚果植物一样厚。\n护甲约2/3、1/3耐久时换裂纹，击碎后完整外壳掉下，露出普通僵尸头。\n护甲先受伤，溢出伤害传给身体；可以被减速、黄油定身、大嘴花吞掉或小推车消灭。\n护甲很厚，适合集中火力或用大嘴花处理。"),
             new Entry("海豚骑士僵尸",GameAssets.Key.DOLPHIN,true,"泳池生存第20天起 · 仅在两条水路出现\n生命：500 · 跳跃一次\n\n抱着海豚入场，跳入泳池后快速骑行。\n遇到第一株植物便跳过，包括空莲叶；之后丢掉海豚，放慢游动并啃食。\n高坚果会把跳跃挡回，高坚果外的南瓜不会降低阻挡高度。\n可以减速、冰冻、黄油定身；骑行与跳跃时保持自己的动作和水花，不使用救生圈。"),
@@ -103,7 +107,7 @@ public final class AlmanacDialog extends JDialog {
             new Entry("小鬼僵尸",GameAssets.Key.IMP,true,"由伽刚特尔投出，不占固定波次名额\n本体：270生命\n\n被抛向后排，空中越过植物和地面豌豆。\n落地缓冲后独立行走、啃食，能被大嘴花吞掉。\n继承巨人投掷时的寒冷状态，也可被黄油定住。\n巨人只投出一只，消灭巨人不会连带消灭小鬼。"),
             new Entry("冰车僵尸",GameAssets.Key.ZAMBONI,true,"生存第8天起\n生命：1350\n驶入后速度逐渐降低\n\n驾驶冰车直接碾过植物，不会停下啃食。\n车后留下冰道，冰道上暂时不能种植物。\n最后一次铺冰后约30秒融化，暂停不计时。\n免疫寒冰减速和黄油定身，也不会被大嘴花吞掉。\n大嘴花只能咬伤40，樱桃和地雷可摧毁车辆。\n受损车身两档变化，死亡使用车辆冒烟碎裂。")
         }));
-        JTextArea help = text("生存模式与选卡\n\n主界面点生存模式，可选白天草坪或白天泳池，草坪二十天、泳池四十天。\n泳池中间两条水路先种莲叶，再放植物。\n从可用植物中选择八张，无需冒险解锁，点击上方卡片可以放回。\n每天结束后保留植物、阳光和小推车状态，\n重新选卡再开始下一轮；草坪第二十天、泳池第四十天获胜有奖杯。\n机枪豌豆是紫色升级卡，只能种在双发射手上。\n火炬树桩点燃普通豌豆；冰豌豆先融化。\n第一天仅普通、路障、铁桶；第二天起逐步加新类型。\n玉米投手有黄油，西瓜溅射；冰西瓜升级西瓜投手。\n玉米加农炮升级相邻两株玉米，装填后点击炮再点落点。\n紫卡选卡可不带底座，仅提示；真正种植时仍须底座。\n第6天舞王，第7天小丑，第8天冰车，第9天巨人。\n第10天红眼读报，第11天黑橄榄球，第12天坚果墙僵尸，第13天雪橇车队。\n金盏花会自动收集已有阳光，不产金币。\n第15天气球、第16天矿工；猫尾草升级水中莲叶。\n每五天增加一波大波，最多四波，天数越高僵尸越多。\n每次大波分批随机出怪，第14天起每天至少有一只红眼伽刚特尔。\n冒险、草坪生存、泳池生存分别保存，退出后可各自继续。\n\n坚果保龄球\n\n石碑的解谜模式直接进入。先选传送带卡片，再点红线左边投球。\n普通坚果跨行弹跳，红色坚果命中后爆炸。右键取消取卡。\n\n冒险模式\n\n白天八关依次解锁植物：向日葵、樱桃炸弹、土豆地雷、\n坚果、寒冰射手、大嘴花、双发射手、阳光菇。\n随后进入夜间2-1；夜间不掉天空阳光，2-1获胜得到小喷菇，继续解锁直到2-5领取毁灭菇。\n2-6获胜后领取奖杯。\n第一关一行无车；第二关三行；后续五行九列。\n通关后主界面开放自由选关。\n第二关起开场可调整卡片顺序；已有植物不足八种时\n携带全部已解锁卡，多余槽位留空。\n\n操作\n\n点击顶部卡片，再点草坪种一株；右键取消。\n卡片种下后需要重新拿取，不会连续种植。\n点击铲子后点植物可以铲除。\n空格/Esc暂停，R重开，M切换声音，F调速，F11全屏。\n数字快捷键仍按植物种类：1射手、2向日葵、3铲子、\n4樱桃、5地雷、6坚果、7寒冰、8大嘴花、9双发。\n新增植物直接点击对应卡片使用。\n天空阳光50，向日葵阳光25，点击收集；8秒到期。\n暂停、选卡、开场预览不推进战斗与冷却。\n僵尸进房子才失败，每行小推车只能用一次。\n每3秒自动存档，关闭窗口也保存。\n每种植物与僵尸的详细属性见另外两个标签。");
+        JTextArea help = text("生存模式与选卡\n\n主界面点生存模式，可选白天草坪或白天泳池，草坪二十天、泳池四十天。\n泳池中间两条水路先种莲叶，再放植物。\n从可用植物中选择八张，无需冒险解锁，点击上方卡片可以放回。\n每天结束后保留植物、阳光和小推车状态，\n重新选卡再开始下一轮；草坪第二十天、泳池第四十天获胜有奖杯。\n机枪豌豆是紫色升级卡，只能种在双发射手上。\n火炬树桩点燃普通豌豆；冰豌豆先融化。\n第一天仅普通、路障、铁桶；第二天起逐步加新类型。\n玉米投手有黄油，西瓜溅射；冰西瓜升级西瓜投手。\n玉米加农炮升级相邻两株玉米，装填后点击炮再点落点。\n紫卡选卡可不带底座，仅提示；真正种植时仍须底座。\n第6天舞王，第7天小丑，第8天冰车，第9天巨人。\n第10天红眼读报，第11天黑橄榄球，第12天坚果墙僵尸，第13天雪橇车队。\n金盏花会自动收集已有阳光，不产金币。\n第15天气球、第16天矿工；猫尾草升级水中莲叶。\n天数越高，僵尸和旗帜波越多。泳池第25天起，平时也连续混编成群出怪，正式旗帜波更密集。\n第18天加入跳跳僵尸，泳池第21天加入潜水僵尸；通关领奖后可挑战屋顶僵王博士。\n每次大波分批随机出怪，第14天起每天至少有一只红眼伽刚特尔。\n冒险、草坪生存、泳池生存分别保存，退出后可各自继续。\n\n坚果保龄球\n\n石碑的解谜模式直接进入。先选传送带卡片，再点红线左边投球。\n普通坚果跨行弹跳，红色坚果命中后爆炸。右键取消取卡。\n\n冒险模式\n\n白天八关依次解锁植物：向日葵、樱桃炸弹、土豆地雷、\n坚果、寒冰射手、大嘴花、双发射手、阳光菇。\n随后进入夜间2-1；夜间不掉天空阳光，2-1获胜得到小喷菇，继续解锁直到2-5领取毁灭菇。\n2-6获胜后领取奖杯。\n第一关一行无车；第二关三行；后续五行九列。\n通关后主界面开放自由选关。\n第二关起开场可调整卡片顺序；已有植物不足八种时\n携带全部已解锁卡，多余槽位留空。\n\n操作\n\n点击顶部卡片，再点草坪种一株；右键取消。\n卡片种下后需要重新拿取，不会连续种植。\n点击铲子后点植物可以铲除。\n空格/Esc暂停，R重开，M切换声音，F调速，F11全屏。\n数字快捷键仍按植物种类：1射手、2向日葵、3铲子、\n4樱桃、5地雷、6坚果、7寒冰、8大嘴花、9双发。\n新增植物直接点击对应卡片使用。\n天空阳光50，向日葵阳光25，点击收集；8秒到期。\n暂停、选卡、开场预览不推进战斗与冷却。\n僵尸进房子才失败，每行小推车只能用一次。\n每3秒自动存档，关闭窗口也保存。\n每种植物与僵尸的详细属性见另外两个标签。");
         help.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         tabs.addTab("操作说明", new JScrollPane(help));
         tabs.setSelectedIndex(initialTab);
@@ -160,6 +164,27 @@ public final class AlmanacDialog extends JDialog {
 
     /** 图鉴复用实战角色的完整绘制，不能把特殊僵尸的图标交给普通僵尸骨骼。 */
     static boolean drawPortrait(GameAssets assets,GameAssets.Key key,boolean zombie,Graphics2D g){
+        var supplied=assets.localCharacters.portrait(key);
+        if(supplied!=null){
+            double scale=Math.min(110.0/supplied.getWidth(),145.0/supplied.getHeight());
+            int w=(int)Math.round(supplied.getWidth()*scale),h=(int)Math.round(supplied.getHeight()*scale);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(supplied,67-w/2,119-h/2,w,h,null);
+            return true;
+        }
+        pvz.model.PlantType survivalPlant=switch(key){
+            case GARLIC -> pvz.model.PlantType.GARLIC;
+            case SPIKEWEED -> pvz.model.PlantType.SPIKEWEED;
+            case TWIN_SUNFLOWER -> pvz.model.PlantType.TWIN_SUNFLOWER;
+            default -> null;
+        };
+        if(survivalPlant!=null){
+            return SurvivalCharacterArt.plant(g,survivalPlant,67,122,0,survivalPlant==pvz.model.PlantType.GARLIC?1:0);
+        }
+        if(key==GameAssets.Key.SNORKEL){
+            SurvivalCharacterArt.diver(g,70,176,false,false,1,0,false,false);
+            return true;
+        }
         if(key==GameAssets.Key.CABBAGE && assets.bossArt.cabbageIcon()!=null){
             return g.drawImage(assets.bossArt.cabbageIcon(),8,55,120,108,null);
         }
