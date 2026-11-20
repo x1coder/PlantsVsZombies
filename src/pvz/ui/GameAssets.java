@@ -13,6 +13,9 @@ final class GameAssets {
     // 素材已经整体预载，解码中间数据留在内存，避免PNG临时磁盘缓存与文件系统停顿。
     static { javax.imageio.ImageIO.setUseCache(false); }
     enum Key {
+        HYPNO("Plants/HypnoShroom/HypnoShroom.gif"),HYPNO_SLEEP("Plants/HypnoShroom/HypnoShroomSleep.gif"),
+        HYPNO_CARD("Cards/card_hypnoshroom.png"),BLOVER("Plants/Blover/Blover.gif"),
+        TANGLE_KELP("ProvidedCharacters/Plants/TangleKlep/0.gif"),SEA_SHROOM("ProvidedCharacters/Plants/SeaShroom/0.gif"),
         ROOF_BACKGROUND("Column/background5.jpg"), ROOF_POT("Column/Pot_top.png"),
         ROOF_MAGNET("Column/magnet-portrait.png"),
         CABBAGE("Boss/cabbagepult_head.png"), CABBAGE_BALL("Boss/cabbagepult_cabbage.png"),

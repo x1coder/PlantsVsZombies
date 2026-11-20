@@ -74,6 +74,10 @@ final class SeedChooserArt {
         }
     }
     private static String description(PlantType type){return switch(type){
+        case TANGLE_KELP->"直接种在空水格；抓住并拖走一只附近的水中僵尸。";
+        case SEA_SHROOM->"直接种在空水格；短程孢子，白天需咖啡豆唤醒。";
+        case HYPNO_SHROOM->"醒着时被咬会使僵尸倒戈；白天需要咖啡豆。";
+        case BLOVER->"一次性吹走全场气球僵尸，并暂时吹散迷雾。";
         case FLOWER_POT->"可放在空陆地格，上面还能种植物。";
         case MAGNET_SHROOM->"吸走附近的金属护具，白天需要咖啡豆。";
         case TALL_NUT->"8000生命，挡住撑杆与海豚跳跃；仍需提防扶梯和巨人。";
@@ -99,7 +103,7 @@ final class SeedChooserArt {
         case SUNFLOWER->"定期产出阳光，为种植植物提供资源。";
         case GARLIC->"僵尸咬到后会改走相邻的同类路线。";
         case SPIKEWEED->"陆地陷阱，扎伤踩过的僵尸，也能扎破车辆轮胎。";
-        case SPIKEROCK->"紫卡 · 升级地刺；每秒扎两次，可承受九次砸击或扎胎。";
+        case SPIKEROCK->"紫卡 · 升级地刺；每次40伤害，可承受十八次砸击或扎胎。";
         case CACTUS->"发射尖刺；同路出现气球时伸高，扎破气球。";
         case THREEPEATER->"同时向本行与相邻两行发射豌豆，边界只发两行。";
         case STARFRUIT->"向左、上、下、右上、右下发射五颗20伤害星星。";

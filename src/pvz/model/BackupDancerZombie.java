@@ -11,7 +11,8 @@ public final class BackupDancerZombie extends Zombie {
     @Override public boolean isArmLost(){return getHealth()<=HEALTH*2/3;}
     public boolean isRising(){return riseAge<RISE_SECONDS;}
     public double getRiseProgress(){return Math.min(1,riseAge/RISE_SECONDS);}
-    public DancingZombie getLeader(){return leader!=null && leader.isAlive()?leader:null;}
+    public DancingZombie getLeader(){return leader!=null && leader.isAlive() && leader.isHypnotized()==isHypnotized()?leader:null;}
+    @Override protected void onHypnotized(){leader=null;}
     public double getDanceClock(){return getLeader()==null?orphanClock:leader.getDanceClock();}
     public boolean isRaisingArms(){return !isRising() && (getLeader()!=null?leader.isRaisingArms():orphanClock%DancingZombie.CYCLE_SECONDS>=2.4);}
     @Override public boolean isAirborne(){return isRising();}

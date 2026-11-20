@@ -15,9 +15,16 @@ public final class ImitaterPresentationTest {
             check((boolean)get(panel,"imitaterChooserOpen"),"点击卡片打开复制选择");capture(panel,"imitater-chooser-"+scale+".png");
             for(int i=0;i<model.getImitaterChoices().size();i++){
                 check(!ImitaterChooserArt.card(i).intersects(ImitaterChooserArt.CLOSE),"取消按钮不能遮住任何一张植物卡");
+                Rectangle outlined=new Rectangle(ImitaterChooserArt.card(i));outlined.grow(3,3);
+                check(ImitaterChooserArt.BODY.contains(outlined),"所有卡牌和选中描边必须完整位于弹窗内："+model.getImitaterChoices().get(i));
             }
+            check(ImitaterChooserArt.PANEL.contains(ImitaterChooserArt.CLOSE) && ImitaterChooserArt.PANEL.getMaxY()<GamePanel.HEIGHT,"按钮和弹窗不能越过游戏窗口");
             tap(panel,(int)ImitaterChooserArt.CLOSE.getCenterX(),(int)ImitaterChooserArt.CLOSE.getCenterY());check(!(boolean)get(panel,"imitaterChooserOpen") && model.getBankPlants().isEmpty(),"取消不占卡槽");tap(panel,card.x+20,card.y+20);
-            tap(panel,348,260);check(model.getImitaterTarget()==PlantType.PEASHOOTER && model.getBankPlants().contains(PlantType.IMITATER),"弹窗选择目标且占一个槽");
+            Rectangle melon=ImitaterChooserArt.card(model.getImitaterChoices().indexOf(PlantType.MELON_PULT));
+            tap(panel,(int)melon.getCenterX(),(int)melon.getCenterY());check(model.getImitaterTarget()==PlantType.MELON_PULT && model.getBankPlants().contains(PlantType.IMITATER),"第五行西瓜投手完整显示且可以选择");
+            tap(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20);check(model.getBankPlants().isEmpty(),"放回模仿卡");tap(panel,card.x+20,card.y+20);
+            Rectangle pea=ImitaterChooserArt.card(model.getImitaterChoices().indexOf(PlantType.PEASHOOTER));
+            tap(panel,(int)pea.getCenterX(),(int)pea.getCenterY());check(model.getImitaterTarget()==PlantType.PEASHOOTER && model.getBankPlants().contains(PlantType.IMITATER),"弹窗选择目标且占一个槽");
             for(PlantType type:new PlantType[]{PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.LILY_PAD,PlantType.FUME_SHROOM,PlantType.POTATO_MINE}){model.toggleSeed(type);}
             check(model.confirmSeeds(),"八卡确认");step(model,3.4);set(model,"sunshine",10000);set(model.getWaves(),"timer",100000.0);
             tap(panel,GamePanel.CARD_X+25,25);tap(panel,panel.fieldViewX(141),panel.fieldViewY(205));Plant copy=model.getPlant(2,1);

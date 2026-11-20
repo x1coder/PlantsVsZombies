@@ -14,7 +14,7 @@ public final class OriginalPlantScaleAndPoseTest {
         GameAssets assets=new GameAssets();GameModel game=new GameModel(LevelConfig.EIGHTH,42);
         GamePanel panel=new GamePanel(game,assets,()->{});
         audit(panel);preview(panel);threepeater(panel,game);cherry(panel);viewport();poolAspect(assets,panel);
-        System.out.println("PASS: all 41 plant size audit, shared preview/live poses, three native mouths and stationary body, original cherry swelling and original pool crop/grid alignment");
+        System.out.println("PASS: all "+PlantType.values().length+" plant size audit, shared preview/live poses, three native mouths and stationary body, original cherry swelling and original pool crop/grid alignment");
     }
     private static void audit(GamePanel panel)throws Exception{
         BufferedImage sheet=new BufferedImage(1260,1140,BufferedImage.TYPE_INT_RGB);Graphics2D g=sheet.createGraphics();quality(g);

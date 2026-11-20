@@ -34,6 +34,7 @@ public final class PoleVaultingZombie extends Zombie {
         if(progress>=1){jumping=false;}
     }
     @Override public void update(double seconds, GameModel game) {
+        if(!jumping && game.tryZombieCombat(this,seconds,true)){return;}
         if (jumping) {
             seconds = advanceChill(seconds);
             jumpTime += seconds;

@@ -30,6 +30,7 @@ final class LocalCharacterArt {
             Map.entry(GameAssets.Key.CHOMPER_CARD,"card_chomper.png"),
             Map.entry(GameAssets.Key.REPEATER_CARD,"card_repeaterpea.png"),
             Map.entry(GameAssets.Key.THREEPEATER,"card_threepeashooter.png"),
+            Map.entry(GameAssets.Key.HYPNO_CARD,"card_hypnoshroom.png"),
             Map.entry(GameAssets.Key.PUFF_CARD,"card_puffshroom.png"),
             Map.entry(GameAssets.Key.SHROOM_CARD,"card_sunshroom.png"),
             Map.entry(GameAssets.Key.ICE_SHROOM_CARD,"card_iceshroom.png"),
@@ -52,6 +53,8 @@ final class LocalCharacterArt {
             plant(GameAssets.Key.GARLIC,"Garlic"),plant(GameAssets.Key.SPIKEWEED,"Spikeweed"),
             plant(GameAssets.Key.SPIKEROCK,"Spikerock"),plant(GameAssets.Key.CACTUS,"Cactus"),
             plant(GameAssets.Key.THREEPEATER,"Threepeater"),plant(GameAssets.Key.STARFRUIT,"Starfruit"),
+            plant(GameAssets.Key.HYPNO,"HypnoShroom"),plant(GameAssets.Key.BLOVER,"Blover"),
+            plant(GameAssets.Key.TANGLE_KELP,"TangleKlep"),plant(GameAssets.Key.SEA_SHROOM,"SeaShroom"),
             plant(GameAssets.Key.TWIN_SUNFLOWER,"TwinSunflower"),
             zombie(GameAssets.Key.ZOMBIE_WALK,"Zombie"),zombie(GameAssets.Key.CONE_WALK,"ConeheadZombie"),
             zombie(GameAssets.Key.BUCKET1,"BucketheadZombie"),zombie(GameAssets.Key.FLAG_WALK,"FlagZombie"),
@@ -67,6 +70,8 @@ final class LocalCharacterArt {
     private final Map<String,Sprite> cactusRig=new HashMap<>();
     private final Map<String,Sprite> rockRig=new HashMap<>();
     private final PlantPolishArt polished=new PlantPolishArt();
+    private final HypnoBloverArt hypnoBlover=new HypnoBloverArt();
+    final AquaticPlantArt aquatic=new AquaticPlantArt();
     private final Map<BufferedImage,BufferedImage> twinGlowFrames=new java.util.IdentityHashMap<>();
 
     LocalCharacterArt(){
@@ -93,6 +98,7 @@ final class LocalCharacterArt {
             load(SNORKEL+action);
         }
         load("Plants/Threepeater/Threepeater.gif");load("Plants/Starfruit/Starfruit.gif");
+        load("Plants/HypnoShroom/HypnoShroom.gif");load("Plants/HypnoShroom/HypnoShroomSleep.gif");load("Plants/Blover/Blover.gif");
     }
 
     private static Map.Entry<GameAssets.Key,String> plant(GameAssets.Key key,String folder){
@@ -159,6 +165,9 @@ final class LocalCharacterArt {
     }
 
     boolean plant(Graphics2D g,Plant plant,int x,int y){
+        if(aquatic.plant(g,plant,x,y)){return true;}
+        if(plant instanceof pvz.model.HypnoShroom){return newPlant(g,plant.getType(),x,y,plant.getAnimationTime(),plant.isAsleep(),true);}
+        if(plant instanceof pvz.model.Blover blover){return newPlant(g,plant.getType(),x,y,blover.getAge(),false,true);}
         double poseAge=plant instanceof pvz.model.CherryBomb cherry?cherry.getAge():
                 plant instanceof pvz.model.Threepeater triple?triple.getActionAge():-1;
         if(polished.draw(g,plant.getType(),x,y,plant.getAnimationTime(),poseAge)){return true;}
@@ -175,6 +184,8 @@ final class LocalCharacterArt {
     }
 
     boolean plant(Graphics2D g,PlantType type,int x,int y,double time,double condition){
+        if(aquatic.preview(g,type,x,y,time)){return true;}
+        if(type==PlantType.HYPNO_SHROOM || type==PlantType.BLOVER){return newPlant(g,type,x,y,time,false,false);}
         if(polished.draw(g,type,x,y,time,-1)){return true;}
         return plant(g,type,x,y,time,condition,-1);
     }
@@ -216,6 +227,15 @@ final class LocalCharacterArt {
         return true;
     }
 
+    private boolean newPlant(Graphics2D g,PlantType type,int x,int y,double time,boolean asleep,boolean inPlay){
+        if(hypnoBlover.draw(g,type,x,y,time,asleep,inPlay)){return true;}
+        String key=type==PlantType.HYPNO_SHROOM?"Plants/HypnoShroom/"+(asleep?"HypnoShroomSleep.gif":"HypnoShroom.gif"):"Plants/Blover/Blover.gif";
+        Sprite sprite=sprites.get(key);if(sprite==null){return false;}
+        BufferedImage frame=SpriteBlitter.plantColor(g,sprite.canvasAt(time,false));
+        double scale=Math.min(79.0/frame.getWidth(),(type==PlantType.HYPNO_SHROOM?62.0:76.0)/frame.getHeight());
+        int w=(int)Math.round(frame.getWidth()*scale),h=(int)Math.round(frame.getHeight()*scale);
+        g.drawImage(frame,x-w/2,y+35-h,w,h,null);return true;
+    }
     private boolean cactus(Graphics2D g,pvz.model.Cactus cactus,int x,int y){
         double extension=cactus.getExtension(),age=cactus.getActionAge(),phase;
         String action;

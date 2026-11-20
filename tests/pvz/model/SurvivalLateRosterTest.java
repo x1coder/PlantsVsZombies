@@ -129,7 +129,7 @@ public final class SurvivalLateRosterTest {
             check(total>lastCount && counts.length>=lastWaves,"每天数量递增，旗帜数不倒退");
             lastCount=total;lastWaves=counts.length;
         }
-        check(GameModel.survivalHugeWaves(70)==10 && GameModel.survivalHugeWaves(25)>GameModel.survivalHugeWaves(24),"后期增加旗帜波但最多10波");
+        check(GameModel.survivalHugeWaves(70)==15 && GameModel.survivalHugeWaves(25)>GameModel.survivalHugeWaves(24),"后期增加旗帜波但最多15波");
         check(SurvivalRoster.unlocked(20,false).contains(SurvivalRoster.Kind.POGO)
                 && SurvivalRoster.unlocked(25,true).contains(SurvivalRoster.Kind.SNORKEL)
                 && !SurvivalRoster.unlocked(25,false).contains(SurvivalRoster.Kind.SNORKEL),"普通跳跳进两张图，潜水只进泳池");
@@ -164,7 +164,7 @@ public final class SurvivalLateRosterTest {
         GameModel game=pool?GameModel.poolSurvival(23):GameModel.survival(23);
         game.startIntro();
         step(game,3.6);
-        check(game.getSelectablePlants().equals(List.of(PlantType.values())),"选卡包含所有已实现植物");
+        check(game.getSelectablePlants().size()==PlantType.values().length && java.util.EnumSet.copyOf(game.getSelectablePlants()).equals(java.util.EnumSet.allOf(PlantType.class)),"选卡按显示顺序包含全部植物且不重复");
         for(PlantType type:List.of(PlantType.SUNFLOWER,PlantType.TWIN_SUNFLOWER,PlantType.GARLIC,
                 PlantType.SPIKEWEED,PlantType.LILY_PAD,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.PEASHOOTER)){
             check(game.toggleSeed(type),"可选 "+type);

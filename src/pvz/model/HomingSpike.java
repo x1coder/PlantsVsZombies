@@ -29,7 +29,7 @@ public final class HomingSpike implements java.io.Serializable {
     public boolean isFinished(){return finished;}
     void update(double seconds,GameModel game){
         age+=seconds;if(age>4){finished=true;return;}
-        if(target==null || !target.isAlive() || target.isUnderground()){target=game.findSpikeTarget(x,y);}
+        if(target==null || !target.isEnemy() || target.isUnderground()){target=game.findSpikeTarget(x,y);}
         if(target!=null){
             ActorGeometry.Offset head=ActorGeometry.unscaledHead(target);
             double scale = ActorGeometry.aimScale(target) * ActorGeometry.ZOMBIE_SCALE;

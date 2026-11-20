@@ -1,7 +1,7 @@
 These files are copied without image changes from the graphics asset pack supplied by the user.
 Original relative paths and filenames are preserved under Plants/, Zombies/, and Cards/.
 
-31 plant portraits, 15 zombie portraits and 15 complete seed packets correspond to existing game characters.
+35 plant portraits, 15 zombie portraits and 16 complete seed packets correspond to existing game characters.
 Garlic: Garlic.gif, Garlic_body2.gif, Garlic_body3.gif (same 60x59 canvas, three health states).
 Spikeweed: 0.gif (idle), Spikeweed.gif (attack).
 Spikerock: 0.gif (portrait/idle), Spikerock.gif (attack), 2.gif and 3.gif (damage stages).
@@ -13,3 +13,9 @@ The lower half of TwinSunflower.gif is the supplied glowing plant, not a newly d
 
 Missing matching portraits retain the game's existing presentation.
 No external path, personal setting or save file is required to use these packaged copies.
+HypnoShroom: original supplied 0.gif, HypnoShroom.gif, HypnoShroomSleep.gif and card_hypnoshroom.png.
+Blover: original supplied 0.gif and Blover.gif; the existing packet frame uses its supplied portrait.
+Both are bundled unchanged, with no generated replacement character or icon.
+TangleKlep: supplied 0.gif, Float.gif and TangleKlep.gif (the original folder spelling is preserved).
+SeaShroom: supplied 0.gif, SeaShroom.gif and SeaShroomSleep.gif.
+Native aquatic idle, shooting, sleep and grab atlases are in ../AquaticPlants/, with source records there.

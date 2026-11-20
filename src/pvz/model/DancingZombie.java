@@ -20,9 +20,12 @@ public final class DancingZombie extends Zombie {
     public BackupDancerZombie getFollower(int slot){return followers[slot];}
     public void setFollower(int slot,BackupDancerZombie follower){followers[slot]=follower;}
     public boolean consumeSummonVoice(){if(summonVoicePlayed){return false;}summonVoicePlayed=true;return true;}
+    @Override protected void onHypnotized(){followers=new BackupDancerZombie[4];state=State.DANCING;danceClock=0;}
     private boolean needsFollowers(GameModel game){for(int i=0;i<4;i++){int row=getRow()+(i==0?-1:i==1?1:0);if(game.isRowActive(row) && !game.isWaterRow(row) && (followers[i]==null || !followers[i].isAlive())){return true;}}return false;}
     @Override public void update(double seconds,GameModel game){
-        double acting=advanceChill(seconds);boolean touching=game.findBlockingPlant(this,getX()-getSpeed()*acting)!=null;
+        double acting=advanceChill(seconds);
+        if(game.tryZombieCombat(this,acting,false)){return;}
+        boolean touching=game.findBlockingPlant(this,getX()-getSpeed()*acting)!=null;
         // 啃食时暂停指挥动作，吃掉植物后从刚才的动作继续，不重播入场。
         if(touching){advanceWalkingAndBiting(acting,game);return;}stopEating();age+=acting;
         if(state==State.ENTERING){setX(getX()-50*acting);if(age>=ENTRY_SECONDS){state=State.POINTING;age=0;}return;}

@@ -1,0 +1,14 @@
+Original sounds, retrieved 2026-11-20:
+https://github.com/FregD156/PvZ_Assets/blob/main/sounds/blover.ogg
+https://github.com/FregD156/PvZ_Assets/blob/main/sounds/mindcontrolled.ogg
+
+Plant::BlowAwayFliers plays SOUND_BLOVER; Zombie::EatPlant and StartMindControlled play FOLEY_FLOOP plus SOUND_MINDCONTROLLED.
+Existing floop.wav is reused, not replaced.
+Offline conversion uses tools/Convert-Gulp.ps1; no tempo/pitch edits.
+Runtime only requires JDK PCM WAV decoding.
+
+SHA-256:
+blover.ogg 79fcf7b70bcef6d336a09122811e757fbf6926485ddd3e687aa556fa4bf24e76
+blover.wav f3586b5f339437113693ff938faeaabbe1941b484b89b413a5017e085ecd9f11
+mindcontrolled.ogg c15e3c1eccc297e671810206a81458b23fca51d59f6194095d0b5e4f0b781827
+mindcontrolled.wav b1412066ca7b8be230b36b61fabf42141af01fe3a45d22d91240d2a1f8fea702

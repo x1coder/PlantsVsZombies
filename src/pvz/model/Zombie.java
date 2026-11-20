@@ -23,7 +23,7 @@ public abstract class Zombie implements java.io.Serializable {
     public final double getLadderAltitude(){return ladderAltitude;}
     /** 钻地、车辆、巨人不使用梯子；撑杆和普通地面僵尸都能沿现成梯子翻越。 */
     public boolean canClimbLadders(){
-        return !isAirborne() && !isWalkingRight() && !(this instanceof DiggerZombie)
+        return !isHypnotized() && !isAirborne() && !isWalkingRight() && !(this instanceof DiggerZombie)
                 && !(this instanceof GargantuarZombie) && !(this instanceof Zomboni)
                 && !(this instanceof PoleVaultingZombie pole && pole.isJumping())
                 && !(this instanceof ImpZombie imp && imp.isLanding())
@@ -103,6 +103,35 @@ public abstract class Zombie implements java.io.Serializable {
     private double chillSeconds;
     private double butterSeconds;
     private double freezeSeconds;
+    private boolean hypnotized,blownAway,leftField;
+    private double blowAge;
+    private TangleKelp kelp;
+    public final TangleKelp getKelp(){return kelp;}
+    final void entangle(TangleKelp plant){kelp=plant;stopEating();}
+    public final boolean isEntangled(){return kelp!=null && kelp.isGrabbing() && !kelp.hasFinished();}
+    public final double getKelpSink(){return isEntangled()?Math.max(0,kelp.getGrabAge()-TangleKelp.DRAG_AT)*100:0;}
+    public final boolean isHypnotized(){return hypnotized;}
+    public final boolean isBlownAway(){return blownAway;}
+    public final boolean hasLeftField(){return leftField;}
+    public final double getBlowAge(){return blowAge;}
+    public final boolean isEnemy(){return isAlive() && !hypnotized && !blownAway && !leftField;}
+    final void becomeHypnotized(){
+        hypnotized=true;stopEating();garlicShift=0;climbingLadder=null;ladderAltitude=0;ladderFallRemaining=0;
+        onHypnotized();
+    }
+    protected void onHypnotized(){ }
+    final void beginBlowAway(){blownAway=true;blowAge=0;stopEating();}
+    final void updateBlowAway(double seconds){
+        blowAge+=seconds;x+=(180+blowAge*220)*seconds;
+        if(blowAge>=1.6 || x>GameConfig.LAWN_WIDTH+200){leftField=true;}
+    }
+    /** 双方沿用各自护甲与攻击节拍，普通咬击不伤害同阵营对象。 */
+    void fightZombie(double seconds,Zombie target,GameModel game){
+        eatingTime=eating?eatingTime+seconds:0;eating=true;biteTimer-=seconds;
+        if(biteTimer<=0 && isReadyToBite()){
+            target.hitByProjectile(getBiteDamage(),false);biteTimer=1;game.recordEvent(GameEvent.BITE);
+        }
+    }
     public boolean canBeButtered(){return true;}
     public boolean canBeDevoured(){return true;}
     public final boolean isButtered(){return butterSeconds>0;}
@@ -169,7 +198,8 @@ public abstract class Zombie implements java.io.Serializable {
         chillSeconds = Math.max(0, chillSeconds - seconds);
         return seconds - chilled * .5;
     }
-    public enum DeathCause { NORMAL, MINE, MOWER, EATEN, SQUASH }
+    public enum DeathCause { NORMAL, MINE, MOWER, EATEN, SQUASH, DROWN }
+    final void drown(){health=0;deathCause=DeathCause.DROWN;stopEating();}
     public final void devour(){health=0;deathCause=DeathCause.EATEN;}
     protected final void stopEating(){eating=false;biteTimer=0;eatingTime=0;}
     private DeathCause deathCause;
@@ -217,7 +247,7 @@ public abstract class Zombie implements java.io.Serializable {
     public boolean isAirborne() { return isRisingFromGrave(); }
     public boolean isUnderground(){return false;}
     public boolean canBeHitByStraightShot(){return true;}
-    public boolean isWalkingRight(){return false;}
+    public boolean isWalkingRight(){return hypnotized;}
     public boolean isFacingRight(){return isWalkingRight();}
     public boolean canBeMowed(){return !isUnderground();}
     protected final void setX(double value) { x = value; }
@@ -281,6 +311,18 @@ public abstract class Zombie implements java.io.Serializable {
     }
     /** 舞蹈类先判断队伍节拍，再复用相同的碰撞和啃食，避免减速计时扣两次。 */
     protected final void advanceWalkingAndBiting(double seconds,GameModel game){
+        if(game.tryZombieCombat(this,seconds,false)){return;}
+        if(hypnotized){
+            stopEating();
+            if(game.isSwimming(this) && !enteringWater){
+                double phase=getSwimPhase();x+=WalkMotion.swimDistance(phase+17*seconds/WalkMotion.STRIDE)-WalkMotion.swimDistance(phase);swimTime+=seconds;
+            }else{
+                String motion=movementProfile();double next=walkPhase+17*seconds/WalkMotion.stride(motion);
+                x+=WalkMotion.distance(next,motion)-WalkMotion.distance(walkPhase,motion);walkPhase=next;
+            }
+            if(x>GameConfig.LAWN_WIDTH+140){leftField=true;}
+            return;
+        }
         // 模型和画面共用动作相位；实际推进跟随原版地面曲线，换脚时减速、停顿。
         // speed表示整个步行周期的平均速度，而不是每帧都匀速拖动图片。
         String profile=movementProfile();
@@ -311,6 +353,7 @@ public abstract class Zombie implements java.io.Serializable {
             eatingTime = wasEating ? eatingTime + seconds : 0;
             biteTimer -= seconds;
             if (biteTimer <= 0 && isReadyToBite() && !(target instanceof Squash && !target.isTransforming()) && !target.protectsFuse(game)) {
+                if(target instanceof HypnoShroom shroom && shroom.eatenBy(this,game)){stopEating();return;}
                 // 旧存档中的普通啃咬也采用新的力度，保留特殊僵尸各自的攻击数值。
                 target.takeDamage(getBiteDamage());
                 // 最后一口用吞噬完成音效替代普通咬击，避免同一口叠两种声音。

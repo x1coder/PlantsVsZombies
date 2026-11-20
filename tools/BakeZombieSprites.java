@@ -38,6 +38,12 @@ public final class BakeZombieSprites {
         body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
     }
     public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--aquatic")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeAquatic(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--hypno-blover")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeHypnoBlover(Path.of(args[2]));return;
+        }
         if(args.length==4 && args[0].equals("--plant-polish")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePlantPolish(Path.of(args[2]));return;
         }
@@ -137,6 +143,70 @@ public final class BakeZombieSprites {
         if(args.length==3 && args[0].equals("--pea")) { bakePea(Path.of(args[1]),Path.of(args[2]));return; }
         if(args.length!=2)throw new IllegalArgumentException("java tools/BakeZombieSprites.java 原版reanim目录 输出目录");
         new BakeZombieSprites(Path.of(args[0]),Path.of(args[1])).bake();
+    }
+    private void bakeAquatic(Path extra)throws Exception{
+        loadParts(extra);Properties data=new Properties();
+        for(String type:new String[]{"kelp","sea","splash"}){
+            List<Track> rig=read(extra.resolve(type.equals("kelp")?"Tanglekelp.reanim":type.equals("sea")?"SeaShroom.reanim":"splash.reanim"));
+            for(String action:type.equals("kelp")?new String[]{"idle","grab-back","grab-front"}:type.equals("sea")?new String[]{"idle","shooting","sleep"}:new String[]{"splash"}){
+                boolean grab=action.startsWith("grab");
+                int[] range=type.equals("splash")?new int[]{0,rig.get(0).poses.size()-1}:markerRange(rig,grab?"grab":action);
+                int count=64,w=180,h=180,ax=90,ay=150;
+                BufferedImage atlas=new BufferedImage(w*8,h*8,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D sheet=atlas.createGraphics();
+                for(int i=0;i<count;i++){
+                    Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    if(grab){g.translate(-100,-92);}
+                    else if(type.equals("splash")){g.scale(1.3,1.3);g.translate(-60,-70);}
+                    else{g.translate(-40,-76+(type.equals("kelp")?24:28));}
+                    double frame=range[0]+(range[1]-range[0])*i/(action.equals("idle") || action.equals("sleep")?64.0:63.0);
+                    for(Track tr:rig){
+                        if(grab && !tr.name.equals(action.equals("grab-back")?"Layer 29":"Layer 32")){continue;}
+                        draw(g,at(tr,frame),null);
+                    }g.dispose();
+                }
+                sheet.dispose();String key=type+"-"+action;ImageIO.write(atlas,"png",output.resolve(key+".png").toFile());
+                double fps=type.equals("splash")?18:grab?24:action.equals("shooting")?35:12.5;
+                data.setProperty(key+".seconds",Double.toString((range[1]-range[0]+1)/fps));
+                System.out.println(key+": original frames "+range[0]+".."+range[1]);
+                if(type.equals("sea") && action.equals("shooting")){
+                    Pose mouth=at(track(rig,"SeahShroom_mouth"),range[0]+(range[1]-range[0])*pvzSeaFirePhase());
+                    BufferedImage image=images.get(mouth.image);var tip=mouth.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth(),image.getHeight()/2.0),null);
+                    data.setProperty("sea.launch.x",""+((tip.getX()-40)*.9));
+                    data.setProperty("sea.launch.y",""+(35+(tip.getY()+28-76)*.9));
+                }
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){data.store(writer,"Original aquatic rigs; 64 samples, 8 columns, 180x180, anchor90,150; height offsets kelp24/sea28");}
+    }
+    private static double pvzSeaFirePhase(){return .29/(14.0/35);}
+    /** 直接采样原骨骼，不裁边、不按动作重新缩放，所有动作共享原版格子坐标。 */
+    private void bakeHypnoBlover(Path extra)throws Exception{
+        loadParts(extra);
+        Properties data=new Properties();
+        for(String name:new String[]{"HypnoShroom","Blover"}){
+            List<Track> rig=read(extra.resolve(name+".reanim"));
+            String prefix=name.equals("Blover")?"blover":"hypno";
+            for(String action:name.equals("Blover")?new String[]{"idle","blow","loop"}:new String[]{"idle","sleep"}){
+                int[] range=markerRange(rig,action);int count=64,w=144,h=160,ax=72,ay=140;
+                String key=prefix+"-"+action;
+                BufferedImage atlas=new BufferedImage(w*8,h*8,BufferedImage.TYPE_INT_ARGB_PRE);
+                Graphics2D sheet=atlas.createGraphics();
+                for(int i=0;i<count;i++){
+                    Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);
+                    // (40,76) 是原版格内参考点。原部件的偏移和缩放全部保留。
+                    g.translate(ax-40,ay-76);
+                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    double frame=range[0]+(range[1]-range[0])*i/(action.equals("blow")?63.0:64.0);
+                    for(Track tr:rig){draw(g,at(tr,frame),null);}g.dispose();
+                }
+                sheet.dispose();ImageIO.write(atlas,"png",output.resolve(key+".png").toFile());
+                double fps=prefix.equals("hypno")?12.5:action.equals("idle")?10:20;
+                data.setProperty(key+".seconds",Double.toString((range[1]-range[0]+1)/fps));
+                System.out.println(key+": original frames "+range[0]+".."+range[1]+", "+fps+" fps, fixed (40,76)");
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){data.store(writer,"Original animation ranges and rates; 64 frames, 8 columns, 144x160; anchor 72,140");}
     }
     /** 原三线射手是身体加三个独立头部。分别烘焙，发射时身体仍继续待机摆动。 */
     private void bakePlantPolish(Path extra)throws Exception{

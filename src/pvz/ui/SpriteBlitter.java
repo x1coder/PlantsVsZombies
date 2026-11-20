@@ -29,7 +29,22 @@ final class SpriteBlitter {
         }
         copy.setRGB(0,0,w,h,pixels,0,w);cache.put(source,copy);registerTint(source,copy);return copy;
     }
+    static final RenderingHints.Key HYPNOTIZED=new RenderingHints.Key(0x50565c){
+        @Override public boolean isCompatibleValue(Object value){return value instanceof Boolean;}
+    };
+    private static final Map<BufferedImage,BufferedImage> HYPNO_PARTS=new WeakHashMap<>();
+    private static synchronized BufferedImage hypnotized(BufferedImage source){
+        BufferedImage known=HYPNO_PARTS.get(source);if(known!=null){return known;}
+        int w=source.getWidth(),h=source.getHeight();int[] pixels=source.getRGB(0,0,w,h,null,0,w);
+        for(int i=0;i<pixels.length;i++){
+            int p=pixels[i],r=p>>16&255,green=p>>8&255,b=p&255;
+            pixels[i]=(p&0xff000000)|(Math.min(255,(int)(r*.75+35))<<16)|((int)(green*.32)<<8)|Math.min(255,(int)(b*.85+70));
+        }
+        BufferedImage copy=new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB_PRE);copy.setRGB(0,0,w,h,pixels,0,w);
+        HYPNO_PARTS.put(source,copy);registerTint(source,copy);return copy;
+    }
     static BufferedImage plantColor(Graphics2D g,BufferedImage source){
+        if(Boolean.TRUE.equals(g.getRenderingHint(HYPNOTIZED))){return hypnotized(source);}
         Object filter=g.getRenderingHint(IMITATED);
         if(filter instanceof pvz.model.PlantType type){
             return washed(source,type==pvz.model.PlantType.SQUASH || type==pvz.model.PlantType.POTATO_MINE

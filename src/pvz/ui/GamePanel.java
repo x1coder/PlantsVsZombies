@@ -214,7 +214,7 @@ public final class GamePanel extends JPanel {
     /** 越过草坪后逐渐展示房屋入口；顶部工具条保持固定，输入同步换算。 */
     int getHousePan() {
         double leftmost=0;
-        for(Zombie zombie:model.getZombies()){if(zombie.isAlive()){leftmost=Math.min(leftmost,zombie.getX());}}
+        for(Zombie zombie:model.getZombies()){if(zombie.isEnemy()){leftmost=Math.min(leftmost,zombie.getX());}}
         return (int) Math.round(220 * Math.max(0, Math.min(1, leftmost / GameConfig.HOUSE_ENTRY_X)));
     }
     private int getCameraPan() { return model.isIntroPhase() ? (int) Math.round(model.getIntroPan()) : getHousePan(); }
@@ -343,7 +343,7 @@ public final class GamePanel extends JPanel {
         drawSunPickups(g);
         drawWaveNotice(g);
         if (!model.isResultRevealed()) {
-            text(g, aimedCannon!=null ? "选择炮弹落点 · 点击草坪开火 · 右键取消瞄准" : shovelSelected ? "选择植物铲除 · 右键取消" : model.isPool()?"水路先种莲叶，再放植物 · F11全屏":model.isNight()?"夜间没有天空阳光 · 大波留意墓碑伏兵 · F11全屏":model.isPlantAvailable(PlantType.REPEATER)
+            text(g, aimedCannon!=null ? "选择炮弹落点 · 点击草坪开火 · 右键取消瞄准" : shovelSelected ? "选择植物铲除 · 右键取消" : model.isPool()?"普通植物需莲叶，水生植物直接种水中 · F11全屏":model.isNight()?"夜间没有天空阳光 · 大波留意墓碑伏兵 · F11全屏":model.isPlantAvailable(PlantType.REPEATER)
                 ? "1射手 2向日葵 3铲子 4樱桃 5地雷 6坚果 7寒冰 8大嘴花 9双发 F11全屏" : model.isPlantAvailable(PlantType.SNOW_PEA)
                 ? "1 射手  2 向日葵  3 铲子  4 樱桃  5 地雷  6 坚果  7 寒冰  F11全屏" : model.isPlantAvailable(PlantType.WALL_NUT)
                 ? "1 射手  2 向日葵  3 铲子  4 樱桃  5 地雷  6 坚果  空格暂停" : model.isPlantAvailable(PlantType.POTATO_MINE)
@@ -662,7 +662,7 @@ public final class GamePanel extends JPanel {
                     :rowCenter(projectile.getRow())-8;
             if(projectile.isThreepeater()){y=(int)Math.round(projectile.threepeaterY());}
             if(projectile.isPuff()){
-                y=shotHeights.computeIfAbsent(projectile,shot->(int)Math.round(shotPlantY(shot)+pvz.model.ActorGeometry.puffLaunch().y()));
+                y=shotHeights.computeIfAbsent(projectile,shot->(int)Math.round(shotPlantY(shot)+pvz.model.ActorGeometry.sporeLaunch(shot.getSourceType()).y()));
             }
             drawStraightShot(g,projectile,x,y);
         }
@@ -782,10 +782,10 @@ public final class GamePanel extends JPanel {
         drawZombie(actor,zombie);
         double armor = zombie instanceof ConeheadZombie ? ((ConeheadZombie) zombie).getArmor() : zombie instanceof pvz.model.BucketheadZombie bucket?bucket.getArmor():0;
         double fullArmor=zombie instanceof pvz.model.BucketheadZombie?pvz.model.BucketheadZombie.ARMOR:ConeheadZombie.ARMOR;
-        if (armor > 0 && armor < fullArmor) {
+        if (!zombie.isEntangled() && armor > 0 && armor < fullArmor) {
             healthBar(actor, (int) zombie.getX() - 21, (zombie.getRow() + 1) * GameConfig.CELL_HEIGHT - 2,
                     42, armor / fullArmor);
-        } else if (zombie.getHealth() < zombie.getMaxHealth()) {
+        } else if (!zombie.isEntangled() && zombie.getHealth() < zombie.getMaxHealth()) {
             healthBar(actor, (int) zombie.getX() - 21, (zombie.getRow() + 1) * GameConfig.CELL_HEIGHT - 2,
                     42, zombie.getHealth() / zombie.getMaxHealth());
         }
@@ -1130,14 +1130,22 @@ public final class GamePanel extends JPanel {
         Graphics2D g=(Graphics2D)graphics.create();g.translate(x,baseline);g.scale(ZOMBIE_SIZE,ZOMBIE_SIZE);g.translate(-x,-baseline);return g;
     }
     private void drawZombie(Graphics2D graphics, Zombie zombie) {
-        int baseline=model.zombieVisualBaseline(zombie.getRow())-(zombie instanceof BungeeZombie?RoofThreatArt.LAWN_HANG_LIFT:0);
+        int baseline=model.zombieVisualBaseline(zombie.getRow())-(zombie instanceof BungeeZombie?RoofThreatArt.LAWN_HANG_LIFT:0)
+                -(zombie.isBlownAway()?(int)(zombie.getBlowAge()*zombie.getBlowAge()*65):0);
         Graphics2D g=(Graphics2D)graphics.create();
+        if(zombie.isEntangled()){
+            // 保持水面裁切线不动，只把身体往下拖，不能把整张贴图透明淡出。
+            int waterline=baseline+4;g.clipRect((int)zombie.getX()-180,waterline-350,360,350);g.translate(0,zombie.getKelpSink());
+        }
         double scale=ZOMBIE_SIZE*pvz.model.ActorGeometry.zombieSize(zombie);
-        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale*model.actorWidthScale(),
+        double direction=zombie.isHypnotized() && !(zombie instanceof pvz.model.DiggerZombie && zombie.isFacingRight())?-1:1;
+        g.setRenderingHint(SpriteBlitter.HYPNOTIZED,zombie.isHypnotized());
+        g.translate(zombie.drawX(renderFraction)-zombie.getX()*scale*model.actorWidthScale()*direction,
                 baseline*(1-scale)-zombie.getLadderAltitude()*scale+zombie.getLaneDrawOffset());
-        g.scale(scale*model.actorWidthScale(),scale);
+        g.scale(scale*model.actorWidthScale()*direction,scale);
         try{
             boolean swimming=model.isSwimming(zombie);
+            assets.localCharacters.aquatic.grab(g,zombie,baseline,false);
             if(zombie.isFrozen()){assets.iceShroom.trap(g,zombie,baseline,false);}
             if(zombie instanceof pvz.model.SnorkelZombie snorkel){
                 if(!assets.localCharacters.snorkel(g,snorkel,baseline,swimming,false)){
@@ -1168,6 +1176,7 @@ public final class GamePanel extends JPanel {
                 for(int i=0;i<2;i++){int px=x-14+i*23,py=y-28+i*21;double pulse=.45+.55*Math.sin(time*3.2+x*.04+i*2);if(pulse>.4){int arm=2+(int)(pulse*2);g.drawLine(px-arm,py,px+arm,py);g.drawLine(px,py-arm,px,py+arm);}}
             }
             drawButter(g,zombie,baseline,swimming);
+            assets.localCharacters.aquatic.grab(g,zombie,baseline,true);
         }finally{g.dispose();}
     }
     private void drawBungeePlant(Graphics2D g,Plant cargo,int lift){
@@ -1347,6 +1356,8 @@ public final class GamePanel extends JPanel {
 
     void drawFieldEffect(Graphics2D g,VisualEffect effect,GameModel scene){
         Graphics2D fx = (Graphics2D) g.create();
+        fx.setRenderingHint(SpriteBlitter.HYPNOTIZED,effect.wasHypnotized());
+        if(effect.wasHypnotized() && !"digger".equals(effect.getMonsterKind())){fx.translate(2*effect.getX(),0);fx.scale(-1,1);}
         double progress = effect.getProgress();
         int x = (int) effect.getX();
         int y = rowCenter(effect.getRow());
@@ -1374,6 +1385,10 @@ public final class GamePanel extends JPanel {
             case LADDER_DROP -> assets.ladderArt.drop(fx,effect,y+40);
             case BUCKET_DROP -> assets.drawBucketDrop(fx,effect,y+40);
             case DOOR_DROP -> assets.drawDoorDrop(fx,effect,y+40);
+            case KELP_SPLASH -> {
+                int splashY=plantDrawY(PlantType.TANGLE_KELP,effect.getRow(),effectPlantColumn(effect))+35;
+                Graphics2D water=actorGraphics(fx,x,splashY);assets.localCharacters.aquatic.splash(water,x,splashY,effect.getAge());water.dispose();
+            }
             case SWALLOWED -> { /* 吞入口中不生成倒地尸体。 */ }
             case FOOTBALL_HELMET -> {
                 double age=effect.getAge();int hx=(int)(x-28*age),hy=(int)Math.min(y+27,y-92-40*age+150*age*age);
@@ -1730,6 +1745,10 @@ public final class GamePanel extends JPanel {
 
     static GameAssets.Key pictureKey(PlantType type){
         return switch(type){
+            case HYPNO_SHROOM -> GameAssets.Key.HYPNO;
+            case BLOVER -> GameAssets.Key.BLOVER;
+            case TANGLE_KELP -> GameAssets.Key.TANGLE_KELP;
+            case SEA_SHROOM -> GameAssets.Key.SEA_SHROOM;
             case PEASHOOTER -> GameAssets.Key.PEASHOOTER;
             case SUNFLOWER -> GameAssets.Key.SUNFLOWER;
             case CHERRY_BOMB -> GameAssets.Key.CHERRY;
@@ -1776,6 +1795,10 @@ public final class GamePanel extends JPanel {
 
     static GameAssets.Key cardKey(PlantType type) {
         return switch (type) {
+            case HYPNO_SHROOM -> GameAssets.Key.HYPNO_CARD;
+            case BLOVER -> GameAssets.Key.BLOVER;
+            case TANGLE_KELP -> GameAssets.Key.TANGLE_KELP;
+            case SEA_SHROOM -> GameAssets.Key.SEA_SHROOM;
             case TALL_NUT -> GameAssets.Key.TALL_CARD;
             case PEASHOOTER -> GameAssets.Key.CARD;
             case SUNFLOWER -> GameAssets.Key.SUNFLOWER_CARD;

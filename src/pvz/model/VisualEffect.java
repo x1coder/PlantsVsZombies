@@ -3,7 +3,7 @@ package pvz.model;
 /** 临时显示对象不参与碰撞或占格，暂停时也不计时。 */
 public final class VisualEffect implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
-    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED,ICE_RELEASE,POGO_DROP }
+    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED,ICE_RELEASE,POGO_DROP,KELP_SPLASH }
     private double ladderAltitude;
     public double getLadderFallOffset(){return Math.max(0,ladderAltitude-220*age*age);}
     public static VisualEffect ladderDrop(LadderZombie z){VisualEffect e=new VisualEffect(Kind.LADDER_DROP,z.getX(),z.getRow(),null);e.captureMonster(z);e.monsterDamage=Math.min(2,z.getLadderStage());return e;}
@@ -14,7 +14,9 @@ public final class VisualEffect implements java.io.Serializable {
         if(actorSize==1.20 && monsterKind==null && advancedKind==null && !pole){return 1;}
         return actorSize>0?actorSize:1;
     }
-    public VisualEffect withActor(Zombie zombie){actorSize=ActorGeometry.zombieSize(zombie);return this;}
+    private boolean hypnotized;
+    public boolean wasHypnotized(){return hypnotized;}
+    public VisualEffect withActor(Zombie zombie){actorSize=ActorGeometry.zombieSize(zombie);hypnotized=zombie.isHypnotized();return this;}
     public static VisualEffect nutDrop(WallNutZombie zombie) {
         PlantType shell = zombie instanceof TallNutZombie?PlantType.TALL_NUT:PlantType.WALL_NUT;
         VisualEffect effect=new VisualEffect(Kind.NUT_DROP,zombie.getX(),zombie.getRow(),shell).withActor(zombie);
@@ -89,6 +91,7 @@ public final class VisualEffect implements java.io.Serializable {
                 : kind == Kind.ZOMBIE_DEATH ? 2.0 : kind == Kind.PLANT_DEATH ? 0.58
                 : kind == Kind.ARM_DROP ? 1.45 : 1.65;
         if(kind==Kind.ICE_BURST){duration=.4;}
+        if(kind==Kind.KELP_SPLASH){duration=14.0/18;}
         if(kind==Kind.ICE_RELEASE){duration=.5;}
         if(kind==Kind.POGO_DROP){duration=1;}
         if(kind==Kind.EXPLOSION && plantType==PlantType.JALAPENO){duration=1.65;}
@@ -122,7 +125,7 @@ public final class VisualEffect implements java.io.Serializable {
     public static VisualEffect zombieDeath(Zombie zombie, double time) {
         Kind kind = zombie.getDeathCause()==Zombie.DeathCause.MINE ? Kind.MINE_DEATH
                 : zombie.getDeathCause()==Zombie.DeathCause.MOWER ? zombie instanceof PoleVaultingZombie pole && pole.isJumping() ? Kind.MOWER_PUFF : Kind.MOWED : Kind.ZOMBIE_DEATH;
-        VisualEffect effect = new VisualEffect(kind, zombie.getX(), zombie.getRow(), null);
+        VisualEffect effect = new VisualEffect(kind, zombie.getX(), zombie.getRow(), null).withActor(zombie);
         effect.blackFootball=zombie instanceof BlackFootballZombie;effect.ladderAltitude=zombie.getLadderAltitude();
         effect.redPaper=zombie instanceof RedEyeNewspaperZombie;
         effect.eating = zombie.isEating();

@@ -564,6 +564,7 @@ public final class GameFrame extends JFrame {
             if(event==GameEvent.SQUASH_HMM){audio.playSquashHmm();continue;}
             if(event==GameEvent.DIGGER_RISE){audio.play(AudioManager.Cue.MINE_ARM);audio.play(AudioManager.Cue.WAKEUP);continue;}
             if(event==GameEvent.PUFF_SHOOT){audio.playCombat(AudioManager.Cue.SHOOT);audio.playCombat(AudioManager.Cue.PUFF);continue;}
+            if(event==GameEvent.HYPNOTIZE){audio.play(AudioManager.Cue.BUNGEE_GRAB);audio.play(AudioManager.Cue.MIND_CONTROLLED);continue;}
             if (event == GameEvent.GROAN) { audio.playGroan();continue; }
             if(event==GameEvent.VEHICLE_HIT){audio.playVehicleHit();continue;}
             if(event==GameEvent.ICE_SHOOT){audio.playCombat(AudioManager.Cue.SHOOT);}
@@ -650,6 +651,10 @@ public final class GameFrame extends JFrame {
                 case SHOVEL -> AudioManager.Cue.SHOVEL;
                 case SHOVEL_PICK -> AudioManager.Cue.SHOVEL_PICK;
                 // UNLOCK 表示奖励页已揭晓；refresh 已切换到独立的领奖音乐场景。
+                case HYPNOTIZE -> throw new IllegalStateException("魅惑已同时播放原版吞食与倒戈声音");
+                case BLOVER -> AudioManager.Cue.BLOVER;
+                case KELP_GRAB -> AudioManager.Cue.BUNGEE_GRAB;
+                case KELP_SPLASH -> AudioManager.Cue.ZOMBIE_SPLASH;
                 case UNLOCK -> null;
                 case MOWER -> AudioManager.Cue.MOWER;
                 case GROAN -> throw new IllegalStateException("嘶吼已单独随机选择");

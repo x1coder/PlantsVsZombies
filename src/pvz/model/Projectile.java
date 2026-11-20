@@ -10,9 +10,10 @@ public final class Projectile implements java.io.Serializable {
     private transient double previousDrawX;
     private transient boolean drawPositionKnown;
     private double maximumX;
-    public boolean isPuff(){return sourceType==PlantType.PUFF_SHROOM;}
+    public boolean isPuff(){return sourceType==PlantType.PUFF_SHROOM || sourceType==PlantType.SEA_SHROOM;}
     public boolean isExpired(){return maximumX>0 && x>=maximumX;}
     public static Projectile fromPuff(PuffShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.puffLaunch().x());p.sourceType=PlantType.PUFF_SHROOM;p.sourceX=plant.getX();p.maximumX=plant.getX()+PuffShroom.RANGE;return p;}
+    public static Projectile fromSeaShroom(SeaShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.sporeLaunch(PlantType.SEA_SHROOM).x());p.sourceType=PlantType.SEA_SHROOM;p.sourceX=plant.getX();p.maximumX=plant.getX()+PuffShroom.RANGE;return p;}
     private boolean fromPlant;
     private boolean ice;
     private boolean fire;
@@ -84,7 +85,7 @@ public final class Projectile implements java.io.Serializable {
     public double drawX(double fraction) {
         double draw = drawPositionKnown ? previousDrawX + (x - previousDrawX) * fraction : x;
         if (launchDrawOffsetX == 0) { return draw; }
-        double muzzle = isPuff() ? ActorGeometry.puffLaunch().x() : ActorGeometry.plantX(getSourceType(), 26);
+        double muzzle = isPuff() ? ActorGeometry.sporeLaunch(getSourceType()).x() : ActorGeometry.plantX(getSourceType(), 26);
         // 刚离开嘴部时使用美术坐标，随后平滑接回原来的碰撞轨迹。
         double progress = Math.max(0, Math.min(1, (draw - sourceX - muzzle) / 60));
         return draw + launchDrawOffsetX * (1 - progress);

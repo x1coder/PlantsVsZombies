@@ -25,8 +25,8 @@ public final class WaveManager implements java.io.Serializable {
     private boolean survivalRest;
     private boolean redGiantSpawned;
     private int redGiantBackupSlot = -1;
-    public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=12;
-    private static final double DENSE_CROWDED_REST=18;
+    public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=8;
+    private static final double DENSE_CROWDED_REST=8;
     public static final double FIRST_HORDE_EARLIEST=90, BETWEEN_HORDES_MINIMUM=75;
     public WaveManager() { this(LevelConfig.THIRD); }
     public WaveManager(LevelConfig level) {
@@ -113,7 +113,7 @@ public final class WaveManager implements java.io.Serializable {
         if(survival){
             // 保留本批尾部的一小队，让它在下一次预警前到场。原有总数和旗帜首批仍保留。
             if(dense && (wave==0 || inWave>0)){
-                int buildup=7+(day-CONTINUOUS_HORDE_DAY)/4+spawnRandom.nextInt(3);
+                int buildup=9+(day-CONTINUOUS_HORDE_DAY)/3+spawnRandom.nextInt(4);
                 int target=wave==0?buildup:inWave==1
                         ?Math.max(buildup*2+6,(counts[wave]*2+2)/3):Math.max(buildup+3,counts[wave]/2);
                 int remaining=counts[wave]-inWave;
@@ -121,15 +121,17 @@ public final class WaveManager implements java.io.Serializable {
                     group=Math.min(target,remaining-Math.min(8,remaining/4));
                 }else{group=remaining-target<5?remaining:target;}
             }else if(reinforcement){group=counts[wave]-inWave;}
+            else if(wave==0 && day>=6){group=Math.min(mainEnd-inWave,2+(day-1)/8+spawnRandom.nextInt(2));}
             else if(wave>=1 && inWave>0){group=Math.min(mainEnd-inWave,burstSize(game));}
         }
         if(wave>=1 && inWave==0){batchStartedAt=age;}
         boolean iceReady=survival && day>=13 && game.hasSledLane();
         var used=reinforcement?java.util.EnumSet.noneOf(SurvivalRoster.Kind.class):null;
+        var varied=survival && group>1 && !reinforcement?java.util.EnumSet.noneOf(SurvivalRoster.Kind.class):null;
         int lanes=game.getBoardRows();
-        double[] nextInLane=survival && group>1?new double[lanes]:null;
-        java.util.Map<Class<? extends Zombie>,double[]> behindSameType=nextInLane==null?null:new java.util.HashMap<>();
-        if(nextInLane!=null){
+        boolean spreadBatch=survival && group>1;
+        java.util.Map<Class<? extends Zombie>,double[]> behindSameType=spreadBatch?new java.util.HashMap<>():null;
+        if(spreadBatch){
             for(Zombie standing:game.getZombies()){
                 if(!standing.isAlive() || standing.getX()<GameConfig.LAWN_WIDTH+8
                         || standing.getX()>GameConfig.LAWN_WIDTH+96){continue;}
@@ -141,16 +143,16 @@ public final class WaveManager implements java.io.Serializable {
         for(int member=0;member<group;member++){
             int row=nextRow(game.isPool());
             double jitter=spawnRandom.nextDouble();
-            double depth=nextInLane==null?0:Math.min(75,(member/lanes)*12);
+            double depth=spreadBatch?Math.min(45,(member/lanes)*6):0;
             double x=GameConfig.LAWN_WIDTH+(reinforcement?14+jitter*25:24+jitter*48)+depth;
             Zombie zombie=reinforcement?SurvivalRoster.reinforcement(day,row,x,spawnRandom,
-                    game.isWaterRow(row),game.isPool(),used):chooseZombie(game,row,x,iceReady);
-            if(nextInLane!=null){
+                    game.isWaterRow(row),game.isPool(),used):chooseZombie(game,row,x,iceReady,varied);
+            if(spreadBatch){
                 int lane=zombie.getRow();
                 double[] afterType=behindSameType.computeIfAbsent(zombie.getClass(),type->new double[lanes]);
-                double entry=Math.max(zombie.getX(),Math.max(nextInLane[lane],afterType[lane]));
+                // 不同类型同时挤入入口；只把同路同类拉开，避免整群在屏幕外排成长队。
+                double entry=Math.max(zombie.getX(),afterType[lane]);
                 zombie.setX(entry);
-                nextInLane[lane]=entry+13;
                 afterType[lane]=entry+spawnSeparation(zombie);
             }
             game.spawnZombie(zombie);
@@ -171,7 +173,7 @@ public final class WaveManager implements java.io.Serializable {
                 else{timer+=Math.max(wave>=2?18:25,earliest-age);}
             }
         } else {
-            double interval=dense?(wave==0?3.8:game.liveZombiesUpTo(15)>=13?8.6:4.6):
+            double interval=dense?(wave==0?3.2:game.liveZombiesUpTo(35)>=30?6.2:4.0):
                     survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?4:inWave==1?2:burstInterval(game)):
                     level==LevelConfig.FIRST?5:wave==0?4:inWave==1?2:wave==1?
                     level==LevelConfig.SECOND?3:2.5:level==LevelConfig.SECOND?4:level.getNumber()>=11?1.8:1.1;
@@ -182,7 +184,7 @@ public final class WaveManager implements java.io.Serializable {
         return Math.max(40,zombie.getProjectileRadius()+15);
     }
 
-    private Zombie chooseZombie(GameModel game,int row,double x,boolean iceReady){
+    private Zombie chooseZombie(GameModel game,int row,double x,boolean iceReady,java.util.EnumSet<SurvivalRoster.Kind> varied){
         Zombie zombie;
         if (wave >= 1 && inWave == 0) {
             zombie = game.isSurvival() && game.getSurvivalRound()==1?new NormalZombie(row,x):new FlagZombie(row, x);
@@ -202,13 +204,7 @@ public final class WaveManager implements java.io.Serializable {
                 int landRow = game.isWaterRow(row) ? SurvivalRoster.landLane(spawnRandom) : row;
                 zombie = SurvivalRoster.create(SurvivalRoster.Kind.RED_GARGANTUAR,landRow,x,spawnRandom);
             } else {
-                zombie=SurvivalRoster.spawn(day,wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool(),iceReady);
-            }
-            if(day>=CONTINUOUS_HORDE_DAY && zombie instanceof RedEyeGargantuarZombie){
-                // 红眼仍随机参加后期各批次；已有一只在场时，新抽中的改为一般巨人。
-                if(game.getZombies().stream().anyMatch(z->z.isAlive() && z instanceof RedEyeGargantuarZombie)){
-                    zombie=new GargantuarZombie(zombie.getRow(),zombie.getX());
-                }
+                zombie=SurvivalRoster.spawn(day,wave,inWave,row,x,spawnRandom,game.isWaterRow(row),game.isPool(),iceReady,varied);
             }
             if (zombie instanceof RedEyeGargantuarZombie) { redGiantSpawned = true; }
             if(zombie instanceof BobsledZombie){
@@ -260,7 +256,7 @@ public final class WaveManager implements java.io.Serializable {
     }
     private double burstInterval(GameModel game){
         boolean crowded=game.liveZombiesUpTo(15)==15;
-        return crowded?18+game.getSurvivalRound()*.1:4.8;
+        return crowded?7+Math.min(3,game.getSurvivalRound()*.03):4.2;
     }
     private int nextRow(boolean pool){
         if(rowBag==null || rowIndex>=rowBag.length){

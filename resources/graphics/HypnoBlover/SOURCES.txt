@@ -1,0 +1,29 @@
+Original PC HypnoShroom and Blover reanimations and original PNG parts. No replacement character art.
+Retrieved 2026-11-20 from https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+Behavior reference: https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Plant.cpp
+
+Generated offline:
+java tools/BakeZombieSprites.java --hypno-blover tools/zombie-reference tools/hypno-blover-reference resources/graphics/HypnoBlover
+
+Fixed 144x160 canvas, 64 samples, 8 columns, atlas anchor (72,140).
+Original tile reference (40,76). Preserve every original part transform; no per-frame recenter or fit.
+Hypno idle 0..19 and sleep 20..39 at mean 12.5 fps (original random 10..15).
+Blover idle 0..32 at 10 fps, blow 33..52 then loop 52..61 at 20 fps.
+No runtime XML parsing or image generation. Portraits/cards remain the supplied original files.
+
+Input SHA-256:
+Blover.reanim 146933cda2189bf494ab74c6d268bd06b9224a3ad753a2475f8971c3ce85b132
+Blover_blink.png f7ae5816b68cae1439c26429ac4a4c64f157c1a0edc0588e95423c9ba72111b6
+Blover_dirt_back.png e28fc67f6aa61c964d11217bc3c49202c8ef8f69865b11b482bd7b1df4dd55fc
+Blover_dirt_front.png 9d4391ab86b42077a8d92cc4df028c3ed9fe08b152ded66774db7831fa6a4406
+Blover_head.png a84d40eaa3e276cf597c92f9f797101424566b24e3acd7c2cff65041742dda8d
+Blover_head2.png 9c1bc931370eae95ac0ad6e107b10b158f061d3fb1624952b423c9198af2ff39
+Blover_petal.png 945f22053b68f33fbb40d8bd5cca29f2df94f4b5dbf471144883a2ce0c7344fb
+Blover_stem1.png 4dfd74d89ef641eb462d84f27e83c757c55afa09c7b009f3f78d949384020733
+Blover_stem2.png 5888fde08fef54e7bb62efc9418339b39778c6f5dc519eff4fd46aab9dc60e50
+HypnoShroom.reanim 1060cf6509e7b2e9665406e050139d262a9aa8e94aed464de6078ce4deff5e2e
+HypnoShroom_body.png 03eae43f93c40d38ce5ec58f47e055f2868f17289ebadf7a9f21ad9d63c2ab9d
+HypnoShroom_eye1.png 0bbaab9ef70f43ba36602a00a8e247f5a0dcaa2a7fcdef62bd037834636de51e
+HypnoShroom_eye2.png efc4cf927b2c92b6ae6f0a5bfd9f59ca1a30d35f2c1142548a7ae099f3a00424
+HypnoShroom_head.png 53ae121da73324d132d486a3f1f92bec40b09e7c3c448f3f594955596af0fa03
+HypnoShroom_sleepeye.png ac56fc51e72586a059bee8465f72da9a17c36ee70bacebb08b1b062722af4b36

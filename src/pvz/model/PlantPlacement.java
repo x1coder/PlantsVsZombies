@@ -146,6 +146,10 @@ public final class PlantPlacement {
                 case FLOWER_POT -> new Anchor(42,60,0,31);
                 case MAGNET_SHROOM -> new Anchor(40,72,0,34);
                 case CABBAGE_PULT -> new Anchor(42,73,0,29);
+                // 原版骨骼直接保留格子原点，醒睡/吹风均用同一个 (40,76) 锚点。
+                case HYPNO_SHROOM, BLOVER -> new Anchor(40,76,0,35);
+                // 图集已包含原版水生高度偏移：海草24，海蘑菇28；水线仍落在本格。
+                case TANGLE_KELP, SEA_SHROOM -> new Anchor(40,76,0,35);
                 case GARLIC, SPIKEWEED, SPIKEROCK, CACTUS, TWIN_SUNFLOWER,THREEPEATER,STARFRUIT -> new Anchor(40,76,0,35);
             };
         }

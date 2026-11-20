@@ -60,6 +60,8 @@ public final class ActorGeometry {
         return 1;
     }
     static{
+        try(var input=ActorGeometry.class.getResourceAsStream("/graphics/AquaticPlants/motion.properties")){if(input!=null){DATA.load(input);}}
+        catch(java.io.IOException error){System.err.println("海蘑菇发射点无法读取，将使用备用位置");}
         try(var input=ActorGeometry.class.getResourceAsStream("/graphics/Actors10/attachments.properties")){
             if(input!=null){DATA.load(input);}
             try(var upgrades=ActorGeometry.class.getResourceAsStream("/graphics/Purple/purple.properties")){if(upgrades!=null){Properties purple=new Properties();purple.load(upgrades);for(String key:purple.stringPropertyNames()){if(key.startsWith("winter.") || key.startsWith("cob.")){DATA.setProperty(key,purple.getProperty(key));}}}}
@@ -87,6 +89,8 @@ public final class ActorGeometry {
     }
     public static double impReleaseX(){return number("imp.release.x",-65);}
     public static Offset puffLaunch(){return new Offset(plantX(PlantType.PUFF_SHROOM,number("puff.launch.x",15)),plantY(PlantType.PUFF_SHROOM,number("puff.launch.y",25)));}
+    public static Offset sporeLaunch(PlantType type){return type==PlantType.SEA_SHROOM?
+            new Offset(plantX(type,number("sea.launch.x",20)),plantY(type,number("sea.launch.y",27))):puffLaunch();}
     public static double impReleaseAltitude(){return number("imp.release.altitude",88);}
     public static Offset cobLaunch(){return new Offset(plantX(PlantType.COB_CANNON,number("cob.launch.x",-28)),plantY(PlantType.COB_CANNON,number("cob.launch.y",-95)));}
     public static double cobWidth(){return number("cob.launch.width",124)*plantSize(PlantType.COB_CANNON);}

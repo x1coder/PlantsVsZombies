@@ -4,7 +4,7 @@ import java.util.*;
 public final class MixedWavesAndShootersTest {
     public static void main(String[] args)throws Exception{
         mixed();threepeater();stars();migration();bungee();
-        System.out.println("PASS: max ten flags, growing mixed/strong armies, simultaneous mixed batch, three-lane peas, five-way stars, saved wave cap and slower bungee");
+        System.out.println("PASS: max fifteen flags, growing mixed/strong armies, simultaneous mixed batch, three-lane peas, five-way stars, saved wave cap and slower bungee");
     }
     private static void mixed()throws Exception{
         double earlier=share(25),later=share(70);check(later>earlier+.08,"强敌占比随天数增加");
@@ -21,7 +21,7 @@ public final class MixedWavesAndShootersTest {
         check(largest>=40 && types.size()>=10,"一大波同时进入多种类型，而非普通僵尸填充");
         int previous=0;for(int day=1;day<=70;day++){
             int[] counts=GameModel.survivalWaveCounts(day);int total=Arrays.stream(counts).sum();
-            check(counts.length<=11 && total>previous,"最多10波，总数量逐日增加");previous=total;
+            check(counts.length<=16 && total>previous,"最多15波，总数量逐日增加");previous=total;
         }
     }
     private static double share(int day){
@@ -62,7 +62,7 @@ public final class MixedWavesAndShootersTest {
     private static void migration()throws Exception{
         int[] old=new int[21];Arrays.fill(old,10);WaveManager waves=new WaveManager(LevelConfig.EIGHTH,5,old);
         set(waves,"wave",15);set(waves,"spawned",153);set(waves,"inWave",3);set(waves,"currentWave",16);set(waves,"warnedWave",15);
-        waves.capHugeWaves(10);check(waves.getHugeWaveCount()==10 && waves.getSpawned()==153 && waves.getTotalZombies()==210,"旧20波存档保留生成数和总数");
+        waves.capHugeWaves(15);check(waves.getHugeWaveCount()==15 && waves.getSpawned()==153 && waves.getTotalZombies()==210,"旧20波存档保留生成数和总数");
     }
     private static void bungee()throws Exception{
         GameModel game=selected();game.plant(PlantType.WALL_NUT,2,3);BungeeZombie b=new BungeeZombie(2,900);game.addZombie(b);

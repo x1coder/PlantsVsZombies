@@ -134,7 +134,7 @@ public final class BossBattleTest {
 
         for(GameModel survival:List.of(GameModel.survival(7),GameModel.poolSurvival(7))){
             survival.start();
-            check(survival.getSelectablePlants().equals(List.of(PlantType.values())),"两张生存图可选全部植物");
+            check(survival.getSelectablePlants().size()==PlantType.values().length && java.util.EnumSet.copyOf(survival.getSelectablePlants()).equals(java.util.EnumSet.allOf(PlantType.class)),"两张生存图按显示顺序提供全部植物且不重复");
             set(survival,"seedDeck",new java.util.ArrayList<>(survival.getSelectablePlants()));
             set(survival,"sunshine",2000);
             check(survival.plant(PlantType.FLOWER_POT,0,2) && survival.plant(PlantType.CABBAGE_PULT,0,2),"陆地上花盆能承托卷心菜");

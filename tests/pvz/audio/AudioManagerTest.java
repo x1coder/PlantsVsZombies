@@ -19,7 +19,7 @@ public final class AudioManagerTest {
         names=java.util.stream.Stream.concat(java.util.Arrays.stream(names),java.util.stream.Stream.of(
                 "shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner",
                 "title","title_flower","title_zombie","adventure_laugh","bowling_music","bowling","bowlingimpact","bowlingimpact2",
-                "coin","moneyfalls","column_music","magnetshroom","siren","yuck","yuck2")).toArray(String[]::new);
+                "coin","moneyfalls","column_music","magnetshroom","siren","yuck","yuck2","blover","mindcontrolled")).toArray(String[]::new);
         for (String name : names) {
             URL url = AudioManagerTest.class.getResource("/audio/" + name + ".wav");
             check(url != null, "音频资源缺失：" + name);

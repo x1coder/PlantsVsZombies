@@ -39,6 +39,10 @@ public final class SurvivalRoster {
         return spawn(day,wave,index,row,x,random,water,poolMap,true);
     }
     static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water,boolean poolMap,boolean iceReady){
+        return spawn(day,wave,index,row,x,random,water,poolMap,iceReady,null);
+    }
+    /** 大群的开头优先混入不同类型；后续继续有放回抽取，仍允许同类成群。 */
+    static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water,boolean poolMap,boolean iceReady,EnumSet<Kind> varied){
         List<Kind> pool=unlocked(day,poolMap);Kind chosen;
         Kind debut=newest(day);
         if(debut==Kind.DOLPHIN && !poolMap){debut=Kind.TALL_NUT;}
@@ -50,16 +54,18 @@ public final class SurvivalRoster {
         else{
             int total=0;
             boolean waterGroup=water && day>=WaveManager.CONTINUOUS_HORDE_DAY;
-            for(Kind kind:pool){if(eligible(kind,iceReady,waterGroup)){total+=weight(kind,day);}}
+            boolean preferNew=varied!=null && varied.size()<8 && pool.stream().anyMatch(kind->eligible(kind,iceReady,waterGroup) && !varied.contains(kind));
+            for(Kind kind:pool){if(eligible(kind,iceReady,waterGroup) && (!preferNew || !varied.contains(kind))){total+=weight(kind,day);}}
             int ticket=random.nextInt(total);
             chosen=Kind.NORMAL;
             for(Kind kind:pool){
-                if(!eligible(kind,iceReady,waterGroup)){continue;}
+                if(!eligible(kind,iceReady,waterGroup) || preferNew && varied.contains(kind)){continue;}
                 ticket-=weight(kind,day);
                 if(ticket<0){chosen=kind;break;}
             }
         }
-        // 大波除领旗者外全部有放回抽取。同一种可以连续、多次出现，不按图鉴轮流点名。
+        if(varied!=null){varied.add(chosen);}
+        // 混入不同类型后继续有放回抽取，同一种可多次出现，不按图鉴轮流点名。
         return create(chosen,waterOnly(chosen)?water?row:2+random.nextInt(2):water && !canSwim(chosen)?landLane(random):row,x,random);
     }
     private static boolean eligible(Kind kind,boolean iceReady,boolean waterGroup){
@@ -92,8 +98,8 @@ public final class SurvivalRoster {
         int progress=Math.max(0,Math.min(69,day-1));
         // 基础单位逐渐降低权重，重甲、快速单位和巨人随天数提高，不改变地图适用性。
         return switch(kind){
-            case NORMAL -> Math.max(12,65-progress);
-            case CONE -> Math.max(15,40-progress/2);
+            case NORMAL -> Math.max(5,65-progress);
+            case CONE -> Math.max(9,40-progress/2);
             case BUCKET -> 20+progress/4;
             case GARGANTUAR,RED_GARGANTUAR,BLACK_FOOTBALL,RED_PAPER,TALL_NUT -> 5+progress;
             case FOOTBALL,ZOMBONI,LADDER,DIGGER,CATAPULT,POGO -> 18+progress/2;

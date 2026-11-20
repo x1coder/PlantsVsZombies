@@ -32,7 +32,9 @@ public enum PlantType {
     TWIN_SUNFLOWER("双子向日葵",TwinSunflower.COST,TwinSunflower.COOLDOWN),
     SPIKEWEED("地刺",Spikeweed.COST,Spikeweed.COOLDOWN),
     SPIKEROCK("地刺王",125,50), CACTUS("仙人掌",125,7.5),
-    THREEPEATER("三线射手",325,7.5),STARFRUIT("杨桃",125,7.5);
+    THREEPEATER("三线射手",325,7.5),STARFRUIT("杨桃",125,7.5),
+    HYPNO_SHROOM("魅惑菇",HypnoShroom.COST,HypnoShroom.COOLDOWN),BLOVER("三叶草",Blover.COST,Blover.COOLDOWN),
+    TANGLE_KELP("缠绕海草",TangleKelp.COST,TangleKelp.COOLDOWN),SEA_SHROOM("海蘑菇",SeaShroom.COST,SeaShroom.COOLDOWN);
 
     private final String name;
     private final int cost;
@@ -44,10 +46,26 @@ public enum PlantType {
         this.cooldown = cooldown;
     }
     public String getName() { return name; }
+    /** 初代PC的种子编号，仅用于显示排序；不能重排枚举而破坏存档/冷却数组。 */
+    public int originalSeedOrder(){return switch(this){
+        case PEASHOOTER->0;case SUNFLOWER->1;case CHERRY_BOMB->2;case WALL_NUT->3;
+        case POTATO_MINE->4;case SNOW_PEA->5;case CHOMPER->6;case REPEATER->7;
+        case PUFF_SHROOM->8;case SUN_SHROOM->9;case FUME_SHROOM->10;case GRAVE_BUSTER->11;
+        case HYPNO_SHROOM->12;case ICE_SHROOM->14;case DOOM_SHROOM->15;
+        case LILY_PAD->16;case SQUASH->17;case THREEPEATER->18;case TANGLE_KELP->19;
+        case JALAPENO->20;case SPIKEWEED->21;case TORCHWOOD->22;case TALL_NUT->23;
+        case SEA_SHROOM->24;case CACTUS->26;case BLOVER->27;case STARFRUIT->29;
+        case PUMPKIN->30;case MAGNET_SHROOM->31;case CABBAGE_PULT->32;case FLOWER_POT->33;
+        case KERNEL_PULT->34;case COFFEE_BEAN->35;case GARLIC->36;case UMBRELLA_LEAF->37;
+        case MARIGOLD->38;case MELON_PULT->39;case GATLING_PEA->40;case TWIN_SUNFLOWER->41;
+        case GLOOM_SHROOM->42;case CATTAIL->43;case WINTER_MELON->44;case SPIKEROCK->46;
+        case COB_CANNON->47;case IMITATER->48;
+    };}
     public int getCost() { return cost; }
     public double getCooldown() { return cooldown; }
     public boolean canBeImitated(){return this!=IMITATER && upgradeBase()==null;}
-    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM || this==DOOM_SHROOM || this==MAGNET_SHROOM;}
+    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM || this==DOOM_SHROOM || this==MAGNET_SHROOM || this==HYPNO_SHROOM || this==SEA_SHROOM;}
+    public boolean isAquatic(){return this==LILY_PAD || this==TANGLE_KELP || this==SEA_SHROOM;}
     public PlantType upgradeBase(){return switch(this){
         case CATTAIL -> LILY_PAD;
         case GATLING_PEA -> REPEATER;
@@ -101,6 +119,10 @@ public enum PlantType {
             case CACTUS -> new Cactus(row,col);
             case THREEPEATER -> new Threepeater(row,col);
             case STARFRUIT -> new Starfruit(row,col);
+            case HYPNO_SHROOM -> new HypnoShroom(row,col);
+            case BLOVER -> new Blover(row,col);
+            case TANGLE_KELP -> new TangleKelp(row,col);
+            case SEA_SHROOM -> new SeaShroom(row,col);
         };
     }
 }

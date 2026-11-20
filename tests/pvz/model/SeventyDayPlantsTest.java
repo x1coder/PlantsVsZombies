@@ -8,9 +8,9 @@ public final class SeventyDayPlantsTest {
         int previous=0;
         for(int day=1;day<=70;day++){
             int[] waves=GameModel.survivalWaveCounts(day);int total=Arrays.stream(waves).sum();
-            check(total>previous && waves.length-1<=10,"每天总量增加且最多10次大波");previous=total;
+            check(total>previous && waves.length-1<=15,"每天总量增加且最多15次大波");previous=total;
         }
-        check(GameModel.survivalHugeWaves(70)==10 && GameModel.survivalHugeWaves(200)==10,"10波硬上限");
+        check(GameModel.survivalHugeWaves(70)==15 && GameModel.survivalHugeWaves(200)==15,"15波硬上限");
         for(boolean pool:new boolean[]{false,true}){
             GameModel game=pool?GameModel.poolSurvival(5):GameModel.survival(5);
             check(game.getSurvivalRounds()==70,"两张地图均70关");
@@ -35,7 +35,7 @@ public final class SeventyDayPlantsTest {
         step(game,1.6);check(!balloon.hasBalloon(),"伸高后直线尖刺扎破气球");
         step(game,.6);check(cactus.getExtension()==0,"气球消失后缩回");
         check(!Projectile.fromCactus(cactus,false).passTorch(4),"尖刺不会被树桩点燃");
-        System.out.println("PASS: 70-day scaling, 10 flag cap, old-save migration, certification, spikerock and cactus");
+        System.out.println("PASS: 70-day scaling, 15 flag cap, old-save migration, certification, spikerock and cactus");
     }
     private static GameModel selected()throws Exception{
         GameModel game=GameModel.survival(5);game.startIntro();step(game,3.6);

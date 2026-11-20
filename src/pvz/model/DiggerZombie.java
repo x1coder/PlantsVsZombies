@@ -18,7 +18,7 @@ public final class DiggerZombie extends Zombie {
     public int getHelmetStage(){return armor<=0?3:armor<=ARMOR/3?2:armor<=ARMOR*2/3?1:0;}
     @Override public boolean isUnderground(){return state==State.TUNNELING;}
     @Override public boolean isAirborne(){return isUnderground() || state==State.RISING || super.isAirborne();}
-    @Override public boolean isWalkingRight(){return state==State.WALKING;}
+    @Override public boolean isWalkingRight(){return isHypnotized() || state==State.WALKING;}
     /** 原版出土时就面向房子外侧；眩晕是停步，不能等开始走路才转身。 */
     @Override public boolean isFacingRight(){return state!=State.TUNNELING;}
     @Override public boolean canBeMowed(){return !isAirborne();}

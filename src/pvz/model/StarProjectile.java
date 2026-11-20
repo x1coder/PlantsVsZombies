@@ -24,7 +24,7 @@ public final class StarProjectile implements java.io.Serializable {
             }
         }return false;
     }
-    private static boolean canHit(Zombie zombie){return zombie.isAlive() && !zombie.isAirborne() && !zombie.isUnderground() && zombie.canBeHitByStraightShot();}
+    private static boolean canHit(Zombie zombie){return zombie.isEnemy() && !zombie.isAirborne() && !zombie.isUnderground() && zombie.canBeHitByStraightShot();}
     private static double intersection(double x,double y,double dx,double dy,Zombie zombie,GameModel game){
         double min=0,max=1;
         double ground=game.zombieVisualBaseline(zombie.getRow());
