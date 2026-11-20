@@ -18,6 +18,7 @@ final class SeedChooserArt {
     private boolean startHovered;
     void setHover(PlantType type){hover=type;}
     void setStartHovered(boolean value){startHovered=value;}
+    boolean isAnimating(GameModel model){for(Flight f:flights.values()){double age=model.getPreviewTime()-f.start();if(age>=0 && age<.20){return true;}}return false;}
     void update(GameModel model){var iterator=flights.values().iterator();while(iterator.hasNext()){Flight f=iterator.next();double age=model.getPreviewTime()-f.start();if(!model.isChoosingSeeds() || age>=.20 || age<0){packets.setInFlight(f.type(),false);iterator.remove();}}}
     SeedChooserArt(GameAssets assets,SeedBankArt packets){this.assets=assets;this.packets=packets;
         skin=new java.awt.image.BufferedImage(PANEL.width,PANEL.height,java.awt.image.BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=skin.createGraphics();

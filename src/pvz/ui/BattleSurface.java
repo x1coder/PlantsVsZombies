@@ -15,6 +15,7 @@ final class BattleSurface {
         this.width=width;
         this.height=height;
     }
+    boolean isBuffered(){return buffered;}
 
     Graphics2D begin(Graphics2D screen){
         var transform=screen.getTransform();

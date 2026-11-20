@@ -48,6 +48,10 @@ final class BowlingPanel extends JPanel {
     private final ArrayList<Zombie> visibleZombies=new ArrayList<>();
     private double mouseX,mouseY;
     private boolean trophyTaken;
+    private boolean storySuspended;
+    @SuppressWarnings("serial") private Runnable onStart=()->{};
+    void setStartAction(Runnable action){onStart=java.util.Objects.requireNonNull(action);}
+    void setStorySuspended(boolean suspended){storySuspended=suspended;clock.advance(System.nanoTime(),false);if(suspended){animation.stop();}else{animation.start();audio.setScene(AudioManager.Scene.BOWLING);}}
 
     BowlingPanel(GameAssets assets,BowlingArt art,AudioManager audio,Runnable onExit,Runnable onFullscreen){
         this.assets=assets;this.art=art;this.audio=audio;
@@ -92,6 +96,7 @@ final class BowlingPanel extends JPanel {
     }
 
     void start(){
+        storySuspended=false;
         model=new BowlingModel();
         trophyTaken=false;
         setCursor(Cursor.getDefaultCursor());
@@ -99,6 +104,7 @@ final class BowlingPanel extends JPanel {
         audio.setScene(AudioManager.Scene.BOWLING);
         animation.start();
         updateButtons();repaint();
+        onStart.run();
     }
 
     void stop(){animation.stop();}
@@ -116,6 +122,7 @@ final class BowlingPanel extends JPanel {
     }
 
     private void tick(){
+        if(storySuspended){return;}
         int steps=clock.advance(System.nanoTime(),true);
         GameState before=model.state();
         for(int i=0;i<steps;i++){model.update();}
@@ -199,6 +206,12 @@ final class BowlingPanel extends JPanel {
         for(var burst:model.bursts()){art.explosion.draw(world,(int)burst.x(),(int)burst.y(),model.elapsed()-burst.start());}
         for(var coin:model.coins()){art.rewards.coin(world,coin);}
         battleSurface.finish(g,world);
+        if(battleSurface.isBuffered()){
+            Graphics2D sharp=(Graphics2D)g.create();sharp.clipRect(0,0,WIDTH,BowlingArt.BELT_HEIGHT);
+            art.field(sharp);drawConveyor(sharp);drawMowers(sharp);drawRowActors(sharp);
+            for(var burst:model.bursts()){art.explosion.draw(sharp,(int)burst.x(),(int)burst.y(),model.elapsed()-burst.start());}
+            for(var coin:model.coins()){art.rewards.coin(sharp,coin);}sharp.dispose();
+        }
         drawPlacement(g);
         drawProgress(g);
         if(model.warning()){WaveNotice.HUGE.draw(g,800,600);}

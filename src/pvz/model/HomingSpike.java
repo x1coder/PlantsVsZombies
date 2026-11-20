@@ -17,7 +17,7 @@ public final class HomingSpike implements java.io.Serializable {
                 * (game.getElapsed() + game.getVictoryAmbientTime() + row + col * .25)));
         x = plant.getX() + tip.x() * scale;
         y = (row + .5) * GameConfig.CELL_HEIGHT + collisionOffsetY + 35 + tip.y() * scale;
-        launchDrawOffsetX = game.plantVisualX(PlantType.CATTAIL, col) - plant.getX()+tip.x()*scale*(game.actorWidthScale()-1);
+        launchDrawOffsetX = game.plantVisualX(PlantType.CATTAIL,row, col) - plant.getX()+tip.x()*scale*(game.actorWidthScale()-1);
         launchDrawOffsetY = game.plantVisualOffset(PlantType.CATTAIL, row, col) - collisionOffsetY;
     }
     public double getX(){return x;}

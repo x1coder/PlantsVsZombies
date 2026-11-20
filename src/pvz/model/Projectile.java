@@ -10,6 +10,11 @@ public final class Projectile implements java.io.Serializable {
     private transient double previousDrawX;
     private transient boolean drawPositionKnown;
     private double maximumX;
+    private boolean roofLine;
+    private double roofY;
+    void setRoofY(double y){roofLine=true;roofY=y;}
+    public boolean hasRoofLine(){return roofLine;}
+    public double getRoofY(){return roofY;}
     public boolean isPuff(){return sourceType==PlantType.PUFF_SHROOM || sourceType==PlantType.SEA_SHROOM;}
     public boolean isExpired(){return maximumX>0 && x>=maximumX;}
     public static Projectile fromPuff(PuffShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.puffLaunch().x());p.sourceType=PlantType.PUFF_SHROOM;p.sourceX=plant.getX();p.maximumX=plant.getX()+PuffShroom.RANGE;return p;}
@@ -31,7 +36,7 @@ public final class Projectile implements java.io.Serializable {
     }
     public static Projectile fromThreepeater(Threepeater plant,int targetRow,GameModel game){
         ActorGeometry.Offset mouth=ThreepeaterGeometry.muzzle(targetRow-plant.getRow(),plant.getAnimationTime(),plant.getActionAge());
-        Projectile shot=new Projectile(targetRow,game.plantVisualX(plant.getType(),plant.getCol())+mouth.x()*game.actorWidthScale());
+        Projectile shot=new Projectile(targetRow,game.plantVisualX(plant.getType(),plant.getRow(),plant.getCol())+mouth.x()*game.actorWidthScale());
         shot.sourceType=PlantType.THREEPEATER;shot.threeOriginX=shot.x;
         shot.threeStartY=(plant.getRow()+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(plant.getType(),plant.getRow(),plant.getCol())+mouth.y();
         shot.threeEndY=(targetRow+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(PlantType.PEASHOOTER,targetRow,plant.getCol())-8;
@@ -40,9 +45,13 @@ public final class Projectile implements java.io.Serializable {
     public boolean isCactus(){return sourceType==PlantType.CACTUS;}
     public boolean isHighSpike(){return highSpike;}
     public static Projectile fromCactus(Cactus plant,boolean high){
-        Projectile shot=new Projectile(plant.getRow(),plant.getX()+30);
-        shot.sourceType=PlantType.CACTUS;shot.highSpike=high;return shot;
+        Projectile shot=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.cactusLaunch(high).x());
+        shot.sourceType=PlantType.CACTUS;shot.highSpike=high;shot.sourceX=plant.getX();return shot;
     }
+    private boolean visualLaunchKnown;
+    private double visualLaunchY;
+    void setVisualLaunch(double x,double y){this.x=x;visualLaunchY=y;visualLaunchKnown=true;}
+    public double visualLaunchY(double fallback){return visualLaunchKnown?visualLaunchY:fallback;}
     // 保存最后经过的树桩列。一棵树不能把冰弹在同一帧先融化、再点燃。
     private int lastTorchColumn=-1;
     private PlantType sourceType;

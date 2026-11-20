@@ -25,6 +25,7 @@ import pvz.model.GameConfig;
 import pvz.model.GameEvent;
 import pvz.model.GameModel;
 import pvz.model.GameState;
+import pvz.model.DaveDialogue;
 import pvz.persistence.GameSaveStore;
 
 /** 用 CardLayout 切换开始菜单和战斗界面，同时协调输入、计时与声音。 */
@@ -37,6 +38,8 @@ public final class GameFrame extends JFrame {
     @SuppressWarnings("serial") private GameModel survivalModel;
     @SuppressWarnings("serial") private final GameSaveStore poolSaves;
     @SuppressWarnings("serial") private GameModel poolModel;
+    @SuppressWarnings("serial") private final GameSaveStore roofSaves;
+    @SuppressWarnings("serial") private GameModel roofModel;
     @SuppressWarnings("serial")
     private final AudioManager audio;
     @SuppressWarnings("serial")
@@ -46,8 +49,10 @@ public final class GameFrame extends JFrame {
     private final SurvivalMapPanel survivalMaps;
     private final BowlingPanel bowlingPanel;
     private final ColumnPanel columnPanel;
+    private VasePanel vasePanel;
     private final PuzzleMenuPanel puzzleMenu;
     private final CreditsPanel credits;
+    private final CrazyDaveOverlay daveOverlay;
     private final CardLayout cards = new CardLayout();
     private final JPanel screens = new JPanel(cards);
     private final JButton pauseButton = new GameButton("暂停游戏");
@@ -63,8 +68,10 @@ public final class GameFrame extends JFrame {
     private boolean showingMenu = true;
     private boolean choosingSurvivalMap;
     private boolean playingBowling;
+    private boolean playingVase;
     private boolean playingColumn,choosingPuzzle,playingCredits;
     private boolean survivalBoss;
+    private boolean playingRoofSurvival;
     private boolean creditsFromLobby;
     private double autosaveTime;
     private transient GameModel shownModel;
@@ -88,7 +95,7 @@ public final class GameFrame extends JFrame {
     private GameFrame(GameAssets prepared, GameSaveStore store, AudioManager audio) {
         this(new GameStartup.Prepared(prepared,new GamePanel.Art(prepared),SurvivalMapPanel.preview(prepared,false),
                 SurvivalMapPanel.preview(prepared,true),store.load().orElse(null),
-                GameStartup.Progress.read(store,"survival-"),GameStartup.Progress.read(store,"pool-"),null,new BowlingArt(prepared)),store,audio);
+                GameStartup.Progress.read(store,"survival-"),GameStartup.Progress.read(store,"pool-"),null,new BowlingArt(prepared),GameStartup.Progress.read(store,"roof-")),store,audio);
     }
     GameFrame(GameStartup.Prepared prepared,GameSaveStore store,AudioManager audio) {
         super("植物大战僵尸 · 面向对象课程设计");
@@ -103,6 +110,7 @@ public final class GameFrame extends JFrame {
         poolSaves=prepared.poolProgress().store();
         survivalModel=prepared.survival().model();
         poolModel=prepared.poolProgress().model();
+        roofSaves=prepared.roofProgress().store();roofModel=prepared.roofProgress().model();
         gamePanel=new GamePanel(model, assets, () -> audio.play(AudioManager.Cue.SELECT),prepared.battleArt());
         menuPanel=new MenuPanel(assets,this::startAdventure,this::showGuide,()->showGuide(2),this::toggleSound,this::exitWithSound,()->audio.play(AudioManager.Cue.GRAVE),this::showLevelSelection);
         menuPanel.setSurvivalAction(this::chooseSurvivalMap);
@@ -111,9 +119,9 @@ public final class GameFrame extends JFrame {
         bowlingPanel=new BowlingPanel(assets,prepared.bowling(),audio,this::choosePuzzle,this::togglePuzzleFullscreen);
         columnPanel=new ColumnPanel(assets,prepared.bowling(),gamePanel,audio,this::dispatchSounds,this::leaveRoof,
                 this::togglePuzzleFullscreen,()->showCredits(false));
-        puzzleMenu=new PuzzleMenuPanel(this::enterBowling,()->enterRoof(false),()->enterRoof(true),this::closePuzzle,this::togglePuzzleFullscreen);
+        puzzleMenu=new PuzzleMenuPanel(this::enterBowling,()->enterRoof(false),()->enterRoof(true),this::enterVase,this::closePuzzle,this::togglePuzzleFullscreen);
         credits=new CreditsPanel(audio,gamePanel,this::leaveCredits);
-        survivalMaps=new SurvivalMapPanel(prepared.lawn(),prepared.pool(),()->enterSurvival(false),()->enterSurvival(true),this::closeSurvivalMaps);
+        survivalMaps=new SurvivalMapPanel(prepared.lawn(),prepared.pool(),SurvivalMapPanel.roofPreview(assets),()->enterSurvival(false),()->enterSurvival(true),this::enterRoofSurvival,this::closeSurvivalMaps);
         gamePanel.setSeedActions(()->audio.play(AudioManager.Cue.SEED_PICK),()->{audio.play(AudioManager.Cue.CLICK);saveProgress();});
         if(savedGame!=null){audio.setMuted(savedGame.muted());}
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -136,12 +144,12 @@ public final class GameFrame extends JFrame {
         resultButton.setVisible(false);
         resultButton.addActionListener(event -> {
             if(model.isSurvival()){
-                model.reset();model.startIntro();gamePanel.clearSelection();battleMenu.setVisible(false);refresh();saveProgress();return;
+                model.reset();model.startIntro();gamePanel.clearSelection();battleMenu.setVisible(false);showLevelDave();refresh();saveProgress();return;
             }
             if (model.getLevel().next() != null) {
                 if (!model.advanceLevel()) { return; }
             } else { model.startNewCampaign(); }
-            gamePanel.clearSelection();battleMenu.setVisible(false);refresh();
+            gamePanel.clearSelection();battleMenu.setVisible(false);showLevelDave();refresh();
             saveProgress();
         });
         gamePanel.add(resultButton);
@@ -177,8 +185,15 @@ public final class GameFrame extends JFrame {
             }
         };
         viewport.setBackground(Color.BLACK);viewport.setPreferredSize(fieldSize);viewport.add(screens);add(viewport);
+        daveOverlay=new CrazyDaveOverlay(assets.crazyDaveArt,audio,this::saveDaveProgress);
+        setGlassPane(daveOverlay);
+        // 入口和“再玩一次”共用start回调，避免重试时漏掉戴夫。
+        bowlingPanel.setStartAction(()->showDave(adventureModel,DaveDialogue.Scene.BOWLING));
+        columnPanel.setStartAction(()->{if(columnPanel.isBoss()){showDave(adventureModel,DaveDialogue.Scene.BOSS);}});
+        columnPanel.setSurvivalActions(this::saveProgress,this::enterSurvivalBoss);
         bindKey("SPACE", "toggle", () -> {
-            if(playingBowling){bowlingPanel.togglePause();}
+            if(playingVase){vasePanel.pause();}
+            else if(playingBowling){bowlingPanel.togglePause();}
             else if(playingColumn){columnPanel.pause();}
             else if(!choosingSurvivalMap && !choosingPuzzle && !playingCredits){if(showingMenu){startAdventure();}else{togglePause();}}
         });
@@ -193,11 +208,12 @@ public final class GameFrame extends JFrame {
         bindKey("9","repeater",()->{if(!showingMenu){gamePanel.selectRepeater();}});
         bindKey("F11","fullscreen",this::toggleFullscreen);
         bindKey("alt ENTER","fullscreen-alt",this::toggleFullscreen);
-        bindKey("F", "speed", () -> { if (!showingMenu && !playingColumn && !playingCredits) { speedButton.doClick(0); } });
-        bindKey("R", "restart", () -> { if(playingBowling){bowlingPanel.start();}else if(playingColumn){columnPanel.start();}else if(!showingMenu){restart();} });
+        bindKey("F", "speed", () -> { if(playingRoofSurvival){columnPanel.cycleSpeed();}else if (!showingMenu && !playingVase && !playingColumn && !playingCredits) { speedButton.doClick(0); } });
+        bindKey("R", "restart", () -> { if(playingVase){vasePanel.start();}else if(playingBowling){bowlingPanel.start();}else if(playingColumn){columnPanel.start();}else if(!showingMenu){restart();} });
         bindKey("M", "sound", this::toggleSound);
         bindKey("ESCAPE", "menu", () -> {
-            if(playingCredits){leaveCredits();}
+            if(playingVase){vasePanel.pause();}
+            else if(playingCredits){leaveCredits();}
             else if(playingBowling){bowlingPanel.togglePause();}
             else if(playingColumn){columnPanel.pause();}
             else if(choosingPuzzle){closePuzzle();}
@@ -210,6 +226,7 @@ public final class GameFrame extends JFrame {
         // EDT 处理按钮、鼠标和规则更新；声卡操作交给 AudioManager 的后台线程。
         timer = new Timer(16, event -> {
             long now=System.nanoTime();
+            if(daveOverlay.active()){frameClock.advance(now,false);return;}
             int steps=frameClock.advance(now,!showingMenu && model.getState()!=GameState.PAUSED);
             for(int i=0;i<steps;i++){model.updateFrame(GameConfig.TICK_SECONDS);}
             boolean running=!showingMenu && model.getState()==GameState.RUNNING;
@@ -225,7 +242,7 @@ public final class GameFrame extends JFrame {
                 if(running || !showingMenu && steps>0){gamePanel.repaint();}
             }
             dispatchSounds(model);
-            if(!showingMenu){autosaveTime+=steps*GameConfig.TICK_SECONDS;if(autosaveTime>=3){saveProgress();}}
+            if(!showingMenu){autosaveTime+=steps*GameConfig.TICK_SECONDS;if(autosaveTime>=3 && !gamePanel.isSeedSelectionAnimating()){saveProgress();}}
         });
         menuStatus=new Timer(250,event->refreshMenuStatus());
         refreshMenuStatus();
@@ -271,7 +288,9 @@ public final class GameFrame extends JFrame {
         if(isDisplayable()){super.dispose();}
         setUndecorated(fullScreen);setBounds(target);fullscreenButton.setText(fullScreen?"窗口 F11":"全屏 F11");
         bowlingPanel.setFullscreen(fullScreen);columnPanel.setFullscreen(fullScreen);puzzleMenu.setFullscreen(fullScreen);
+        if(vasePanel!=null){vasePanel.setFullscreen(fullScreen);}
         if(wasVisible){setVisible(true);}validate();layoutBattleControls();gamePanel.repaint();
+        if(daveOverlay.active()){daveOverlay.requestFocusInWindow();}
         if(playingBowling){bowlingPanel.repaint();}
         if(playingColumn){columnPanel.repaint();}
     }
@@ -310,7 +329,7 @@ public final class GameFrame extends JFrame {
     }
 
     private void startAdventure(){
-        if(!showingMenu || choosingSurvivalMap || choosingPuzzle || playingBowling || playingColumn || playingCredits || menuPanel.opening()){return;}
+        if(!showingMenu || choosingSurvivalMap || choosingPuzzle || playingBowling || playingVase || playingColumn || playingCredits || menuPanel.opening()){return;}
         if(adventureModel.getState()==GameState.READY && openingArt!=null){
             menuPanel.playAdventureOpening(openingArt,()->audio.play(AudioManager.Cue.ADVENTURE_LAUGH),this::enterGame);
             audio.setScene(AudioManager.Scene.ADVENTURE_OPENING);
@@ -331,6 +350,7 @@ public final class GameFrame extends JFrame {
         showingMenu = false;
         battleMenu.setVisible(false);
         cards.show(screens, "battle");
+        showLevelDave();
         refresh();
         startBattleTimer();
         if (!fresh) { audio.play(AudioManager.Cue.CLICK); }
@@ -339,7 +359,7 @@ public final class GameFrame extends JFrame {
 
     private void chooseSurvivalMap(){
         choosingSurvivalMap=true;
-        survivalMaps.showProgress(hasSurvivalProgress(survivalModel),hasSurvivalProgress(poolModel));
+        survivalMaps.showProgress(hasSurvivalProgress(survivalModel),hasSurvivalProgress(poolModel),hasSurvivalProgress(roofModel));
         cards.show(screens,"survivalMaps");
         refresh();
     }
@@ -349,18 +369,26 @@ public final class GameFrame extends JFrame {
         playingBowling=true;
         menuStatus.stop();
         getRootPane().setDefaultButton(null);
-        bowlingPanel.start();
         cards.show(screens,"bowling");
         screens.getParent().doLayout();
+        bowlingPanel.start();
+    }
+    private void enterVase(){
+        choosingPuzzle=false;playingVase=true;menuStatus.stop();timer.stop();getRootPane().setDefaultButton(null);
+        if(vasePanel==null){vasePanel=new VasePanel(assets,audio,this::dispatchSounds,this::choosePuzzle,this::togglePuzzleFullscreen);
+            vasePanel.setStoryActions(()->{if(!adventureModel.isVasebreakerCompleted()){showDave(adventureModel,DaveDialogue.Scene.VASE);}},()->{adventureModel.completeVasebreaker();saveDaveProgress(adventureModel);});screens.add(vasePanel,"vase");}
+        vasePanel.setFullscreen(fullScreen);cards.show(screens,"vase");screens.getParent().doLayout();vasePanel.doLayout();vasePanel.start();
     }
 
     private void enterRoof(boolean boss){
+        playingRoofSurvival=false;
         choosingPuzzle=false;playingColumn=true;
         columnPanel.setSurvivalReturn(survivalBoss);
         menuStatus.stop();
-        getRootPane().setDefaultButton(null);cards.show(screens,"column");columnPanel.start(boss);
+        getRootPane().setDefaultButton(null);cards.show(screens,"column");
         screens.getParent().doLayout();
         if(boss){credits.prepare();}
+        columnPanel.start(boss);
     }
 
     private void enterSurvivalBoss(){
@@ -371,12 +399,17 @@ public final class GameFrame extends JFrame {
     }
 
     private void leaveRoof(){
+        if(playingRoofSurvival){
+            if(model.getState()==GameState.RUNNING || model.getState()==GameState.INTRO){model.togglePause();}
+            saveProgress();columnPanel.stop();playingColumn=false;playingRoofSurvival=false;showingMenu=true;chooseSurvivalMap();menuStatus.start();return;
+        }
         if(!survivalBoss){choosePuzzle();return;}
         survivalBoss=false;
         playingColumn=false;
         playingCredits=false;
         columnPanel.stop();
         credits.stop();
+        if(model.isRoof()){enterRoofSurvival();return;}
         cards.show(screens,"battle");
         screens.getParent().doLayout();
         refresh();
@@ -402,10 +435,12 @@ public final class GameFrame extends JFrame {
     }
 
     private void choosePuzzle(){
+        if(daveOverlay.active()){daveOverlay.skip();}
+        if(vasePanel!=null){vasePanel.stop();}playingVase=false;
         bowlingPanel.stop();
         columnPanel.stop();
         credits.stop();playingCredits=false;
-        playingBowling=false;playingColumn=false;choosingPuzzle=true;
+        playingBowling=false;playingColumn=false;playingRoofSurvival=false;choosingPuzzle=true;
         menuStatus.stop();getRootPane().setDefaultButton(null);
         cards.show(screens,"puzzleMenu");audio.setScene(AudioManager.Scene.MENU);
         screens.getParent().doLayout();
@@ -416,6 +451,7 @@ public final class GameFrame extends JFrame {
         showLobby();
     }
     private void showLobby(){
+        if(daveOverlay.active()){daveOverlay.skip();}
         cards.show(screens,"menu");
         screens.getParent().doLayout();
         refresh();
@@ -437,7 +473,14 @@ public final class GameFrame extends JFrame {
         if(model!=chosen){saveProgress();model=chosen;gamePanel.setModel(model);}
         if(model.getState()==GameState.READY){model.startIntro();}
         else if(model.getState()==GameState.PAUSED){model.togglePause();}
-        showingMenu=false;battleMenu.setVisible(false);cards.show(screens,"battle");refresh();startBattleTimer();audio.play(AudioManager.Cue.CLICK);saveProgress();
+        showingMenu=false;battleMenu.setVisible(false);cards.show(screens,"battle");showLevelDave();refresh();startBattleTimer();audio.play(AudioManager.Cue.CLICK);saveProgress();
+    }
+    private void enterRoofSurvival(){
+        choosingSurvivalMap=false;choosingPuzzle=false;playingRoofSurvival=true;playingColumn=true;showingMenu=false;timer.stop();menuStatus.stop();
+        if(roofModel==null){roofModel=GameModel.roofSurvival();}
+        if(model!=roofModel){saveProgress();model=roofModel;gamePanel.setModel(model);}
+        cards.show(screens,"column");screens.getParent().doLayout();columnPanel.setSurvivalReturn(true);columnPanel.startSurvival(model);
+        saveProgress();
     }
 
     private void restart() {
@@ -446,6 +489,7 @@ public final class GameFrame extends JFrame {
         model.startIntro();
         gamePanel.clearSelection();
         battleMenu.setVisible(false);
+        showLevelDave();
         refresh();
         saveProgress();
     }
@@ -477,7 +521,7 @@ public final class GameFrame extends JFrame {
 
     private void toggleSound() {
         audio.setMuted(!audio.isMuted());
-        if(!playingBowling && !playingColumn && !choosingPuzzle && !playingCredits){refresh();}
+        if(!playingBowling && !playingVase && !playingColumn && !choosingPuzzle && !playingCredits){refresh();}
         if (!audio.isMuted()) { audio.play(AudioManager.Cue.CLICK); }
         saveProgress();
     }
@@ -521,7 +565,7 @@ public final class GameFrame extends JFrame {
                     : model.isAwardVisible() ? AudioManager.Scene.AWARD : AudioManager.Scene.STOPPED;
             default -> AudioManager.Scene.STOPPED;
         };
-        audio.setScene(scene);
+        audio.setScene(daveOverlay.active()?AudioManager.Scene.MENU:scene);
         updateJackLoop();
         // 主菜单没有连续动画；悬停、通知与按钮自己请求重绘，不用50Hz重做整块石碑。
         if (!showingMenu) { gamePanel.repaint(); }
@@ -535,7 +579,7 @@ public final class GameFrame extends JFrame {
         menuPanel.setAdventureLevel(adventureModel.getLevel().getName());
         GameState state=adventureModel.getState();
         menuPanel.setResume(state==GameState.PAUSED || state==GameState.WON || state==GameState.LOST);
-        menuPanel.setSurvivalResume(hasSurvivalProgress(survivalModel) || hasSurvivalProgress(poolModel));
+        menuPanel.setSurvivalResume(hasSurvivalProgress(survivalModel) || hasSurvivalProgress(poolModel) || hasSurvivalProgress(roofModel));
     }
 
     private void startBattleTimer(){
@@ -559,6 +603,7 @@ public final class GameFrame extends JFrame {
 
     private void dispatchSounds(GameModel current) {
         for (GameEvent event : current.drainEvents()) {
+            if(event==GameEvent.VASE_BREAK){audio.play(AudioManager.Cue.BONK);audio.play(AudioManager.Cue.VASE_BREAK);continue;}
             if(event==GameEvent.GARLIC_DISGUST){audio.playGarlicDisgust();continue;}
             if(event==GameEvent.BUNGEE_SCREAM){audio.playBungeeScream();continue;}
             if(event==GameEvent.SQUASH_HMM){audio.playSquashHmm();continue;}
@@ -570,6 +615,8 @@ public final class GameFrame extends JFrame {
             if(event==GameEvent.ICE_SHOOT){audio.playCombat(AudioManager.Cue.SHOOT);}
             if (event == GameEvent.EXPLOSION) { audio.playCombat(AudioManager.Cue.EXPLOSION);audio.playCombat(AudioManager.Cue.JUICY);continue; }
             AudioManager.Cue cue = switch (event) {
+                case VASE_BREAK -> throw new IllegalStateException("砸罐子已同时播放原版敲击和破碎声");
+                case VASE_SWING -> AudioManager.Cue.VASE_SWING;
                 case BOSS_ENTRY_STEP -> AudioManager.Cue.GARG_THUMP;
                 case BOSS_HYDRAULIC -> AudioManager.Cue.BOSS_HYDRAULIC;
                 case BOSS_BALL -> AudioManager.Cue.BOSS_BALL;
@@ -681,7 +728,13 @@ public final class GameFrame extends JFrame {
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), actionName);
         getRootPane().getActionMap().put(actionName, new AbstractAction() {
             private static final long serialVersionUID = 1L;
-            @Override public void actionPerformed(ActionEvent event) { action.run(); }
+            @Override public void actionPerformed(ActionEvent event) {
+                if(daveOverlay.active() && !key.equals("F11") && !key.equals("alt ENTER") && !key.equals("M")){
+                    if(key.equals("ESCAPE")){daveOverlay.skip();}else if(key.equals("SPACE") || key.equals("ENTER")){daveOverlay.next();}
+                    return;
+                }
+                action.run();
+            }
         });
     }
 
@@ -695,7 +748,7 @@ public final class GameFrame extends JFrame {
             if(model!=adventureModel){saveProgress();model=adventureModel;gamePanel.setModel(model);}
             if(!model.selectLevel(level)){return;}
             gamePanel.clearSelection();showingMenu=false;battleMenu.setVisible(false);
-            cards.show(screens,"battle");refresh();startBattleTimer();audio.play(AudioManager.Cue.CLICK);saveProgress();
+            cards.show(screens,"battle");showLevelDave();refresh();startBattleTimer();audio.play(AudioManager.Cue.CLICK);saveProgress();
         }).setVisible(true);
     }
 
@@ -712,16 +765,35 @@ public final class GameFrame extends JFrame {
     @Override
     public void dispose() {
         if(disposed){return;}disposed=true;
+        if(daveOverlay!=null){daveOverlay.suspend();}
         if (timer != null) { timer.stop(); }
         if(menuStatus!=null){menuStatus.stop();}
         if(menuPanel!=null){menuPanel.stopAnimation();}
         if(bowlingPanel!=null){bowlingPanel.stop();}
+        if(vasePanel!=null){vasePanel.stop();}
         if(columnPanel!=null){columnPanel.stop();}
         if(credits!=null){credits.stop();}
         if(activated){saveProgress();}
-        saves.close();survivalSaves.close();poolSaves.close();
+        saves.close();survivalSaves.close();poolSaves.close();roofSaves.close();
         if (audio != null) { audio.close(); }
         super.dispose();
     }
-    private void saveProgress() { autosaveTime=0;(model.isPool()?poolSaves:model.isSurvival()?survivalSaves:saves).save(model,audio.isMuted()); }
+    private GameSaveStore storeFor(GameModel owner){return owner.isSurvival() && owner.isRoof()?roofSaves:owner.isPool()?poolSaves:owner.isSurvival()?survivalSaves:saves;}
+    private void saveProgress() { autosaveTime=0;storeFor(model).save(model,audio.isMuted()); }
+    private void saveDaveProgress(GameModel owner){storeFor(owner).save(owner,audio.isMuted());}
+    private void showLevelDave(){
+        DaveDialogue.Scene scene=DaveDialogue.levelScene(model);if(scene!=null){showDave(model,scene);}
+    }
+    private void showDave(GameModel owner,DaveDialogue.Scene scene){
+        if(!daveOverlay.open(owner,scene,()->{
+            if(playingVase){vasePanel.setStorySuspended(false);}
+            else if(playingBowling){bowlingPanel.setStorySuspended(false);}
+            else if(playingColumn){columnPanel.setStorySuspended(false);}
+            else{frameClock.advance(System.nanoTime(),false);refresh();startBattleTimer();}
+        })){return;}
+        if(playingVase){vasePanel.setStorySuspended(true);}
+        else if(playingBowling){bowlingPanel.setStorySuspended(true);}
+        else if(playingColumn){columnPanel.setStorySuspended(true);}
+        frameClock.advance(System.nanoTime(),false);
+    }
 }

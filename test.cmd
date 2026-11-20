@@ -13,6 +13,16 @@ if errorlevel 1 exit /b 1
 )
 javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.CrazyDaveTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.VasebreakerTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.RoofSurvivalTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SurvivalRoundFlowTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.PlantAttachmentConsistencyTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.BowlingModelTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.ColumnChallengeTest
@@ -38,6 +48,16 @@ if errorlevel 1 exit /b 1
 if /i "%~1"=="source" goto source_checks
 if not exist "resources\graphics\" goto source_checks
 if not exist "resources\audio\" goto source_checks
+java -Djava.awt.headless=true -cp out pvz.ui.CrazyDavePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.VasebreakerPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.ToolAndSeedPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.RoofPlantConsistencyTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SeedSelectionAndPotTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.SuppliedAssetsTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.OriginalMapPresentationTest
@@ -257,6 +277,24 @@ if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -Dpvz.audio.disabled=true -cp out pvz.ui.SurvivalPresentationTest ui
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.audio.AudioManagerTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.CrazyDaveAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.VasebreakerAudioTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.RoofSurvivalAudioTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.RoofSurvivalWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.RoofSurvivalAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.VasebreakerWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.VasebreakerAudioTest play
+if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.CrazyDaveWindowTest
+if errorlevel 1 exit /b 1
+if /i "%~1"=="audio" java -cp out pvz.audio.CrazyDaveAudioTest play
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.audio.CombatAudioTest
 if errorlevel 1 exit /b 1

@@ -28,6 +28,8 @@ public final class PlantPlacement {
     public static double roofWorldX(double screenX){
         return (screenX-ROOF_LEFT)*GameConfig.CELL_WIDTH/ROOF_CELL_WIDTH;
     }
+    public static double roofY(double worldX,double worldY){return 70+worldY*85/GameConfig.CELL_HEIGHT+Math.max(0,(440-roofX(worldX))/4);}
+    public static double roofWorldY(double worldX,double screenY){return (screenY-70-Math.max(0,(440-roofX(worldX))/4))*GameConfig.CELL_HEIGHT/85;}
     public static int roofTileTop(int row,int col){
         return 70+row*ROOF_ROW_HEIGHT+Math.max(0,5-col)*20;
     }
@@ -41,6 +43,11 @@ public final class PlantPlacement {
         return roofPlantY(row,col)+34;
     }
     public static int roofPottedPlantY(PlantType type,int row,int col){
+        return roofPlantY(row,col)+(int)Math.round(pottedOffset(type).y());
+    }
+    public static int roofPottedPlantX(PlantType type,int col){return ROOF_LEFT+col*ROOF_CELL_WIDTH+ROOF_CELL_WIDTH/2+(int)Math.round(pottedOffset(type).x());}
+    public static ActorGeometry.Offset pottedOffset(PlantType type){return Potted.OFFSETS[type.ordinal()];}
+    private static int legacyPotLift(PlantType type){
         // 不同图集的绘制原点不同。以盆口的土面为准，补偿根部到原点的距离。
         int lift=switch(type){
             case FLOWER_POT -> 0;
@@ -49,8 +56,20 @@ public final class PlantPlacement {
             case MELON_PULT, TALL_NUT -> 4;
             default -> 9;
         };
-        return roofPlantY(row,col)-lift;
+        return lift;
     }
+    private static final class Potted {
+        private static final ActorGeometry.Offset[] OFFSETS=load();
+        private static ActorGeometry.Offset[] load(){var values=new java.util.Properties();
+            try(var in=PlantPlacement.class.getResourceAsStream("/graphics/Column/potted-plants.properties")){if(in!=null){values.load(in);}}catch(java.io.IOException e){System.err.println("盆栽连接点不可用");}
+            var result=new ActorGeometry.Offset[PlantType.values().length];for(PlantType type:PlantType.values()){
+                String key=type.name();result[type.ordinal()]=new ActorGeometry.Offset(Double.parseDouble(values.getProperty(key+".x","0")),Double.parseDouble(values.getProperty(key+".y",""+(-legacyPotLift(type)))));
+            }return result;
+        }
+    }
+    /** 原版根部参考点与当前成图的接点；开发工具据此把植物根部放回盆口。 */
+    public static ActorGeometry.Offset originalContact(PlantType type){var a=ANCHORS[type.ordinal()];return new ActorGeometry.Offset(a.originalX(),a.originalY());}
+    public static ActorGeometry.Offset artworkContact(PlantType type){var a=ANCHORS[type.ordinal()];return new ActorGeometry.Offset(a.spriteX(),a.spriteY());}
 
     public static int x(PlantType type, boolean pool, int col) {
         Anchor anchor = ANCHORS[type.ordinal()];

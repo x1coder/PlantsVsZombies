@@ -25,7 +25,7 @@ public final class CatapultZombie extends Zombie {
     public String getPoseAction(){return state==State.DRIVING?"walk":state==State.SHOOTING?"shoot":"idle";}
     public static double stopX(GameModel game){
         // 屋顶仍用屋面坐标；平地按原版650处停车，加车身锚点80后映射到当前背景。
-        return game.getColumnChallenge()!=null?STOP_X:PlantPlacement.projectX(game.isPool(),0,730-40);
+        return game.isRoof()?STOP_X:PlantPlacement.projectX(game.isPool(),0,730-40);
     }
     public double getPosePhase(){return state==State.DRIVING?driveTime/2:state==State.SHOOTING?Math.min(.999999,age/SHOT_SECONDS):age/2;}
     @Override public void update(double seconds,GameModel game){

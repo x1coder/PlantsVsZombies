@@ -12,9 +12,13 @@ public final class CobProjectile implements java.io.Serializable {
         this(source,x,y,sourceX,plantVisualOffset,1);
     }
     CobProjectile(CobCannon source,double x,double y,double sourceX,int plantVisualOffset,double widthScale){
+        this(source,x,y,sourceX,plantVisualOffset,widthScale,false);
+    }
+    CobProjectile(CobCannon source,double x,double y,double sourceX,int plantVisualOffset,double widthScale,boolean roof){
         ActorGeometry.Offset muzzle=ActorGeometry.cobLaunch();
-        startX=sourceX+GameConfig.CELL_WIDTH*.5+muzzle.x()*widthScale;
-        startY=(source.getRow()+.5)*GameConfig.CELL_HEIGHT+muzzle.y()+plantVisualOffset;
+        startX=sourceX+GameConfig.CELL_WIDTH*.5+muzzle.x()*(roof?GameConfig.CELL_WIDTH/(double)PlantPlacement.ROOF_CELL_WIDTH:widthScale);
+        startY=roof?PlantPlacement.roofWorldY(startX,PlantPlacement.roofPottedPlantY(PlantType.COB_CANNON,source.getRow(),source.getCol())+muzzle.y())
+                :(source.getRow()+.5)*GameConfig.CELL_HEIGHT+muzzle.y()+plantVisualOffset;
         targetX=x;targetY=y;width=ActorGeometry.cobWidth();height=ActorGeometry.cobHeight();launchAngle=ActorGeometry.cobAngle();geometryVersion=1;
     }
     public boolean usesLegacyGeometry(){return geometryVersion==0;}

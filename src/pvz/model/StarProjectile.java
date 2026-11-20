@@ -9,7 +9,7 @@ public final class StarProjectile implements java.io.Serializable {
     private final double vx,vy;
     private boolean finished;
     StarProjectile(Starfruit plant,int direction,GameModel game){
-        x=game.plantVisualX(plant.getType(),plant.getCol());
+        x=game.plantVisualX(plant.getType(),plant.getRow(),plant.getCol());
         y=(plant.getRow()+.5)*GameConfig.CELL_HEIGHT+game.plantVisualOffset(plant.getType(),plant.getRow(),plant.getCol())+4;
         vx=DIRECTIONS[direction][0]*SPEED;vy=DIRECTIONS[direction][1]*SPEED;
     }

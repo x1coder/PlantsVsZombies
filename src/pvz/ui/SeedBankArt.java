@@ -7,19 +7,27 @@ import pvz.model.*;
 
 /** 原素材种子袋保持比例，分别缓存可用、阳光不足与冷却外观；每帧只画冷却遮罩。 */
 final class SeedBankArt {
+    private record PacketRaster(BufferedImage source,int width,int height){ }
+    private static final java.util.LinkedHashMap<PacketRaster,BufferedImage> RASTERS=new java.util.LinkedHashMap<>(128,.75f,true);
+    private static long rasterPixels;
+    private static final long RASTER_PIXEL_LIMIT=3_000_000;
+    private static long rasterBuilds;
     private static final boolean DIRECT=Boolean.getBoolean("pvz.ui.cache.disabled");
     private static void image(Graphics2D g,BufferedImage image,int x,int y){
         if(DIRECT){g.drawImage(image,x,y,null);}else{SpriteBlitter.draw(g,image,x,y,false);}
     }
     private final BufferedImage bank;
+    private final BufferedImage originalBank;
     private PlantType copiedTarget;
     private final EnumMap<PlantType,BufferedImage[]> packets=new EnumMap<>(PlantType.class);
+    private final EnumMap<PlantType,BufferedImage> usablePackets=new EnumMap<>(PlantType.class);
     private final java.util.EnumSet<PlantType> suppliedPackets=java.util.EnumSet.noneOf(PlantType.class);
     private final java.util.EnumSet<PlantType> inFlight=java.util.EnumSet.noneOf(PlantType.class);
     void setInFlight(PlantType type,boolean moving){if(moving){inFlight.add(type);}else{inFlight.remove(type);}}
     SeedBankArt(GameAssets assets){
         bank=new BufferedImage(674,GamePanel.BANK_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=bank.createGraphics();quality(g);
         BufferedImage source=assets.image(GameAssets.Key.SEED_BANK);
+        originalBank=source;
         if(source!=null){
             // 左侧太阳圆框保持原比例，右侧木槽单独延长，避免把太阳和纸牌一起横向拉宽。
             int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)source.getHeight());
@@ -34,13 +42,22 @@ final class SeedBankArt {
                 suppliedPackets.add(type);
                 continue;
             }
-            BufferedImage ready=new BufferedImage(GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D card=ready.createGraphics();quality(card);
-            if(!drawSurvivalPacket(assets,card,type,ready.getWidth(),ready.getHeight())
-                    && !drawRoofPacket(assets,card,type,ready.getWidth(),ready.getHeight())
-                    && !assets.draw(GamePanel.cardKey(type),card,0,0,ready.getWidth(),ready.getHeight(),0)){
-                card.setColor(new Color(224,226,170));card.fillRect(0,0,ready.getWidth(),ready.getHeight());card.setColor(new Color(42,72,35));card.setFont(new Font("Microsoft YaHei",Font.BOLD,11));
-                String title=type.getName();card.drawString(title,Math.max(1,(ready.getWidth()-card.getFontMetrics().stringWidth(title))/2),34);card.drawString(Integer.toString(type.getCost()),16,72);
+            BufferedImage ready=new BufferedImage(128,178,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D card=ready.createGraphics();quality(card);card.scale(2,2);
+            if(!drawSurvivalPacket(assets,card,type,64,89)
+                    && !drawRoofPacket(assets,card,type,64,89)
+                    && !assets.draw(GamePanel.cardKey(type),card,0,0,64,89,0)){
+                card.setColor(new Color(224,226,170));card.fillRect(0,0,64,89);card.setColor(new Color(42,72,35));card.setFont(new Font("Microsoft YaHei",Font.BOLD,11));
+                String title=type.getName();card.drawString(title,Math.max(1,(64-card.getFontMetrics().stringWidth(title))/2),34);card.drawString(Integer.toString(type.getCost()),16,80);
             }card.dispose();packets.put(type,new BufferedImage[]{ready,shade(ready,.58),shade(ready,.35)});
+        }
+        // 原版可用种子袋不显示阳光价格。复用原种子袋底图和同一份角色头像，不涂白遮价格。
+        for(PlantType type:PlantType.values()){
+            BufferedImage portrait=assets.characterPortrait(GamePanel.pictureKey(type));if(portrait==null){continue;}
+            BufferedImage packet=new BufferedImage(128,178,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D card=packet.createGraphics();quality(card);card.scale(2,2);
+            if(drawStockFrame(assets,card,64,89,false)){
+                double scale=Math.min(50.0/portrait.getWidth(),54.0/portrait.getHeight());int w=(int)Math.round(portrait.getWidth()*scale),h=(int)Math.round(portrait.getHeight()*scale);
+                card.drawImage(portrait,(64-w)/2,13+(54-h)/2,w,h,null);usablePackets.put(type,packet);
+            }card.dispose();
         }
     }
 
@@ -50,9 +67,9 @@ final class SeedBankArt {
         if(card!=null){return card;}
         BufferedImage portrait=assets.characterPortrait(GamePanel.pictureKey(type));
         if(portrait==null || assets.image(GameAssets.Key.ROOF_SEED_PACKET)==null){return null;}
-        card=new BufferedImage(64,89,BufferedImage.TYPE_INT_ARGB_PRE);
+        card=new BufferedImage(128,178,BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g=card.createGraphics();
-        quality(g);
+        quality(g);g.scale(2,2);
         drawStockFrame(assets,g,64,89,type.upgradeBase()!=null);
         double scale=Math.min(50.0/portrait.getWidth(),54.0/portrait.getHeight());
         int width=(int)Math.round(portrait.getWidth()*scale),height=(int)Math.round(portrait.getHeight()*scale);
@@ -115,7 +132,13 @@ final class SeedBankArt {
     }
     void draw(Graphics2D g,GameModel model,PlantType selected){
         refreshImitater(model);
-        image(g,bank,7,0);
+        if(originalBank==null){image(g,bank,7,0);}else{
+            // 直接从原木槽采样至当前窗口，不先缩成中间图片再二次拉伸。
+            Graphics2D wood=(Graphics2D)g.create();quality(wood);
+            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
+            wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
+            wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
+        }
         g.setColor(new Color(249,242,195));g.fillRect(17,65,58,19);g.setFont(new Font("Serif",Font.BOLD,21));g.setColor(new Color(28,29,16));
         String value=Integer.toString(model.getSunshine());g.drawString(value,46-g.getFontMetrics().stringWidth(value)/2,82);
         for(int i=0;i<model.getBankPlants().size();i++){
@@ -134,23 +157,42 @@ final class SeedBankArt {
     }
     void drawPacket(Graphics2D g,PlantType type,int x,int y,int width,int height,boolean dim){
         BufferedImage card=packets.get(type)[dim?1:0];
-        if(suppliedPackets.contains(type)){drawCardImage(g,card,x,y,width,height);}
-        else{g.drawImage(card,x,y,width,height,null);}
+        drawCardImage(g,card,x,y,width,height);
+    }
+    void drawUsablePacket(Graphics2D g,PlantType type,int x,int y,int width,int height){
+        BufferedImage card=usablePackets.get(type);if(card==null){drawPacket(g,type,x,y,width,height,false);}else{drawCardImage(g,card,x,y,width,height);}
+    }
+    boolean drawConveyorPacket(Graphics2D g,PlantType type,int x,int y,int width,int height){
+        BufferedImage card=usablePackets.get(type);if(card==null){return false;}drawCardImage(g,card,x,y,width,height);return true;
     }
     boolean drawProvidedPacket(Graphics2D g,PlantType type,int x,int y,int width,int height){
         if(!suppliedPackets.contains(type)){return false;}
         drawPacket(g,type,x,y,width,height,false);
         return true;
     }
-    private static void drawCardImage(Graphics2D g,BufferedImage card,int x,int y,int width,int height){
+    static void drawCardImage(Graphics2D g,BufferedImage card,int x,int y,int width,int height){
         double scale=Math.min(width/(double)card.getWidth(),height/(double)card.getHeight());
         int w=Math.max(1,(int)Math.round(card.getWidth()*scale)),h=Math.max(1,(int)Math.round(card.getHeight()*scale));
         Graphics2D cardGraphics=(Graphics2D)g.create();
-        cardGraphics.translate(x+(width-w)/2,y+(height-h)/2);
-        cardGraphics.scale(w/(double)card.getWidth(),h/(double)card.getHeight());
-        image(cardGraphics,card,0,0);
+        var transform=g.getTransform();double sx=transform.getScaleX(),sy=transform.getScaleY();
+        if(!DIRECT && sx>0 && sy>0 && sx<=4 && sy<=4 && Math.abs(transform.getShearX())<1e-7 && Math.abs(transform.getShearY())<1e-7){
+            // 固定格子的图标只在窗口尺寸变化时采样一次，飞牌移动不再让45张卡反复双三次缩放。
+            int dw=Math.max(1,(int)Math.round(w*sx)),dh=Math.max(1,(int)Math.round(h*sy));BufferedImage raster=packetRaster(card,dw,dh);
+            int dx=(int)Math.round(transform.getTranslateX()+(x+(width-w)/2)*sx),dy=(int)Math.round(transform.getTranslateY()+(y+(height-h)/2)*sy);
+            cardGraphics.setTransform(new java.awt.geom.AffineTransform());cardGraphics.drawImage(raster,dx,dy,null);
+        }else{quality(cardGraphics);cardGraphics.drawImage(card,x+(width-w)/2,y+(height-h)/2,w,h,null);}
         cardGraphics.dispose();
     }
+    private static synchronized BufferedImage packetRaster(BufferedImage source,int width,int height){
+        PacketRaster key=new PacketRaster(source,width,height);BufferedImage known=RASTERS.get(key);if(known!=null){return known;}
+        BufferedImage result=new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=result.createGraphics();quality(g);g.drawImage(source,0,0,width,height,null);g.dispose();
+        RASTERS.put(key,result);rasterPixels+=(long)width*height;rasterBuilds++;
+        var iterator=RASTERS.entrySet().iterator();while((rasterPixels>RASTER_PIXEL_LIMIT || RASTERS.size()>640) && iterator.hasNext()){
+            BufferedImage old=iterator.next().getValue();rasterPixels-=(long)old.getWidth()*old.getHeight();iterator.remove();
+        }return result;
+    }
+    static long packetRasterBuilds(){return rasterBuilds;}
+    static long packetRasterPixels(){return rasterPixels;}
     void refreshImitater(GameModel model){
         PlantType target=model.getImitaterTarget();if(target==null || target==copiedTarget){return;}copiedTarget=target;
         BufferedImage ready=packets.get(target)[0];
@@ -165,5 +207,5 @@ final class SeedBankArt {
             pixels[i]=(p&0xff000000)|((int)((r*.42+gray*.58)*strength)<<16)|((int)((g*.42+gray*.58)*strength)<<8)|(int)((b*.42+gray*.58)*strength);
         }output.setRGB(0,0,w,h,pixels,0,w);return output;
     }
-    private static void quality(Graphics2D g){g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);}
+    private static void quality(Graphics2D g){g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_QUALITY);g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);}
 }

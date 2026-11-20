@@ -1,0 +1,19 @@
+Flower-pot attachment metadata (no replacement artwork)
+
+References:
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Plant.cpp
+  PlantDrawHeightOffset: flower pot +26; PlantFlowerPotHeightOffset: -5, Chomper an extra -5.
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/reanim/Pot.reanim
+  Original Pot_top/Pot_bottom idle transforms; source saved under tools/potted-reference.
+
+pot-attachment.properties records the transformed soil center of the existing pot artwork.
+potted-plants.properties connects existing shared plant artwork to that soil using the original root references.
+Current atlas cropping/scales are compensated offline; the game only reads fixed offsets.
+Support pots, shared actor art and attributes are retained across maps.
+
+Regenerate from the repository root with JDK 17+:
+java tools/BakeZombieSprites.java --pot-attachment tools/zombie-reference tools/potted-reference resources/graphics/Column
+build.cmd
+javac -encoding UTF-8 --release 17 -cp out -d out tools/BakePottedAnchors.java
+java -Djava.awt.headless=true -cp out pvz.ui.BakePottedAnchors
+build.cmd

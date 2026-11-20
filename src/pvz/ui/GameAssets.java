@@ -142,9 +142,12 @@ final class GameAssets {
     private final NightTwoArt nightTwoArt;
     final SurvivalThirtyArt thirtyArt;
     final ImitaterArt imitaterArt;
+    final FlowerPotArt flowerPotArt=new FlowerPotArt();
     final RoofThreatArt roofArt;
     final PoolDefenseArt poolDefense;
     final LadderArt ladderArt;
+    final CrazyDaveArt crazyDaveArt;
+    final VaseArt vaseArt;
     final MenuSelectorArt menuSelector=new MenuSelectorArt();
     boolean drawPuff(Graphics2D g,pvz.model.PuffShroom plant,int x,int y){return nightTwoArt.puff(g,plant,x,y);}
     boolean drawPuffPreview(Graphics2D g,int x,int y,double time){return nightTwoArt.puffPose(g,x,y,time,-1,false);}
@@ -213,6 +216,8 @@ final class GameAssets {
         roofArt=new RoofThreatArt();
         poolDefense=new PoolDefenseArt();
         ladderArt=new LadderArt();
+        crazyDaveArt=new CrazyDaveArt();
+        vaseArt=new VaseArt();
         progress.accept(57);
         loadSprites(progress);
         fumes=new FumeArt(image(Key.PUFF_BALL));

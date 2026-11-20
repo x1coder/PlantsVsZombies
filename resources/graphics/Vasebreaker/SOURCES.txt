@@ -1,0 +1,44 @@
+Original PC Vasebreaker resources and first puzzle configuration. Integrated 2026-11-20.
+No replacement character, vase, hammer, seed portrait or backdrop artwork.
+
+Original sprite: Scary_Pot.png (3 columns x 2 rows, 80x102 per cel).
+https://github.com/FregD156/PvZ_Assets/blob/main/images/Scary_Pot.png
+Original particles, 9 shard images per row, brown/leaf/zombie variants:
+https://github.com/FregD156/PvZ_Assets/blob/main/particles/vase_chunks.png
+https://github.com/FregD156/PvZ_Assets/blob/main/particles/VaseShatter.xml
+https://github.com/FregD156/PvZ_Assets/blob/main/particles/VaseShatterLeaf.xml
+Original hammer rig and parts:
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/Hammer.reanim
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/hammer_1.png
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/Hammer_2.png
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/Hammer_3.png
+Original shadow:
+https://github.com/FregD156/PvZ_Assets/blob/main/images/plantshadow2.png
+
+Primary behavior references:
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Challenge.cpp
+ScaryPotterPopulate, SCARY_POTTER_1: columns4..8; 5 pea, 5 snow, 5 squash;
+6 normal, 3 bucket, 1 jack; 2 randomly selected plant vases use leaf skin.
+ScaryPotterMalletPot/Update: native hammer clip at40fps, release contents after strike.
+ScaryPotterOpenPot, IsCompleted and JackExplode: single-use card, no vase blocks left,
+no enemies remaining, jack opens nearby 3x3 vases. Runtime uses the existing combat balance/classes.
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/GridItem.cpp
+DrawScaryPot: original second sprite row, leaf column, tile origin offset-5,-15.
+The wide project view keeps the vase's original aspect rather than stretching it to a wide tile.
+Hover brightening is cached from the same original PNG. No per-frame sprite construction.
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Coin.cpp
+GetDisappearTime: usable seeds in Scary Potter last1500 original ticks (15s) after landing;
+last300 ticks blink. First drop back to the lawn retains at least300 ticks.
+
+The existing native night backdrop, plant and zombie sprites, seed packets and trophy are reused.
+Chinese controls/hints describe this project's existing rules. This release is the first puzzle,
+not all nine original puzzles or endless Vasebreaker.
+
+Rebuild native hammer offline (8 frames, 8 columns, cell160x120):
+java tools/BakeZombieSprites.java --vase-hammer tools/zombie-reference tools/vase-reference resources/graphics/Vasebreaker
+
+Runtime resource SHA-256:
+hammer.png bb1672515a8b8907d4c53d023178d140c3e989bf22ad1b2bee93b69ffb68ae66
+plantshadow2.png ace981fdcce6f0275d876bc8ff83ec20c82050d4336766759787a77860078b95
+Scary_Pot.png 867fbe702efc910c568c20b30e421a8a97b7290850a9dcc55ab59035f4b9c5d1
+vase_chunks.png 689ee3ec1dbba8e4193455970b614d24ac4ed0d58fa353681e210a26dea5ada6

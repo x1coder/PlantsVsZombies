@@ -79,6 +79,14 @@ public final class ActorGeometry {
         }catch(java.io.IOException|RuntimeException error){System.err.println("连接点数据不可用，将使用备用位置");}
     }
     private ActorGeometry(){ }
+    public static Offset cactusLaunch(boolean high){
+        return CactusMouth.point(high);
+    }
+    private static final class CactusMouth {
+        private static final Properties POINTS=load();
+        private static Properties load(){var p=new Properties();try(var in=ActorGeometry.class.getResourceAsStream("/graphics/Cactus/cactus.properties")){if(in!=null){p.load(in);}}catch(java.io.IOException e){System.err.println("仙人掌嘴部连接点不可用");}return p;}
+        private static Offset point(boolean high){String key=high?"cactus.high":"cactus.low";return new Offset(plantX(PlantType.CACTUS,Double.parseDouble(POINTS.getProperty(key+".x",high?"31.21":"15.13"))),plantY(PlantType.CACTUS,Double.parseDouble(POINTS.getProperty(key+".y",high?"-68.91":"-3.79"))));}
+    }
     public static Offset cattailLaunch(){return CattailMuzzle.VALUE;}
     public static Offset catapultLaunch(){return new Offset(number("catapult.launch.x",30),number("catapult.launch.y",-114));}
     private static final class CattailMuzzle {

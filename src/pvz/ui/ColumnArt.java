@@ -7,7 +7,6 @@ import java.awt.GradientPaint;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
-import java.util.Properties;
 import pvz.model.MagnetShroom;
 import pvz.model.ColumnChallenge;
 import pvz.model.PlantPlacement;
@@ -16,12 +15,10 @@ import pvz.model.PlantType;
 /** 原版屋顶画布。同一套斜屋面坐标同时用于绘图和鼠标命中。 */
 final class ColumnArt {
     static final int WIDTH=800, HEIGHT=600;
-    private static final BufferedImage POT_SHADOW=shadow(59,15,new Color(46,19,14,85));
     private static final BufferedImage ZOMBIE_SHADOW=shadow(57,13,new Color(51,23,18,85));
     private final GameAssets assets;
     private final BowlingArt conveyor;
-    private final BufferedImage roof,chimneyMask,pot,roofCleaner,shovel,shovelBank,packetPlants;
-    private final Sprite potIdle=loadPotIdle();
+    private final BufferedImage roof,chimneyMask,roofCleaner,shovel,shovelBank,packetPlants;
     private final BufferedImage coffeePortrait;
     private final EnumMap<MagnetShroom.Metal,BufferedImage> metals=new EnumMap<>(MagnetShroom.Metal.class);
     private final EnumMap<PlantType,BufferedImage> cards=new EnumMap<>(PlantType.class);
@@ -31,7 +28,7 @@ final class ColumnArt {
         this.assets=assets;this.conveyor=conveyor;
         roof=assets.image(GameAssets.Key.ROOF_BACKGROUND);
         chimneyMask=load("background5_gameover_mask.png");
-        pot=bakePot();roofCleaner=bakeCleaner();
+        roofCleaner=bakeCleaner();
         shovel=load("Shovel.png");shovelBank=load("ShovelBank.png");
         packetPlants=load("packet_plants.png");
         coffeePortrait=assets.trimmedImage(GameAssets.Key.COFFEE_BEAN);
@@ -105,22 +102,7 @@ final class ColumnArt {
         g.drawLine(x+17,158,x+126,141);
     }
     void pot(Graphics2D g,int x,int bottom,boolean empty,double idleFrame){
-        SpriteBlitter.drawAt(g,POT_SHADOW,x-29,bottom-9);
-        if(potIdle!=null){
-            potIdle.drawIndexAt(g,(int)idleFrame%potIdle.frameCount(),x-48,bottom-80);
-            return;
-        }
-        if(pot!=null){g.drawImage(pot,x-34,bottom-56,null);}
-        else{
-            g.setColor(new Color(168,81,37));g.fillRoundRect(x-30,bottom-40,60,40,26,26);
-            g.setColor(new Color(222,126,51));g.fillOval(x-34,bottom-53,68,36);
-            g.setColor(new Color(102,54,29));g.fillOval(x-27,bottom-47,54,24);
-        }
-        if(empty){
-            int sway=(int)Math.round(2*Math.sin(idleFrame*.19));
-            if(potStem!=null){g.drawImage(potStem,x-22,bottom-58,null);g.drawImage(leaf1,x-31+sway,bottom-64,null);g.drawImage(leaf2,x-12+sway,bottom-66,null);}
-            else{g.setColor(new Color(64,126,42));g.drawLine(x-16,bottom-50,x-23+sway,bottom-60);g.fillOval(x-28+sway,bottom-63,9,5);}
-        }
+        assets.flowerPotArt.draw(g,x,bottom,empty,idleFrame);
     }
     static void zombieShadow(Graphics2D g,int x,int y){
         SpriteBlitter.drawAt(g,ZOMBIE_SHADOW,x-27,y-8);
@@ -130,24 +112,6 @@ final class ColumnArt {
         var result=new BufferedImage(width+1,height+1,BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g=result.createGraphics();
         quality(g);g.setColor(color);g.fillOval(0,0,width,height);g.dispose();
-        return result;
-    }
-    private static Sprite loadPotIdle(){
-        if(Boolean.getBoolean("pvz.assets.disabled")){return null;}
-        try(var input=ColumnArt.class.getResourceAsStream("/graphics/Column/pot.properties")){
-            var url=ColumnArt.class.getResource("/graphics/Column/pot-idle.png");
-            if(input==null || url==null){return null;}
-            var data=new Properties();data.load(input);
-            return Sprite.loadAtlas(url,Integer.parseInt(data.getProperty("pot-idle.frames")),8,96,96);
-        }catch(java.io.IOException | NumberFormatException ex){return null;}
-    }
-    private final BufferedImage potStem=load("Pot_stem.png"),leaf1=load("Pot_leaf1.png"),leaf2=load("Pot_leaf2.png");
-    private BufferedImage bakePot(){
-        BufferedImage top=assets.image(GameAssets.Key.ROOF_POT),base=load("Pot_bottom.png");
-        if(top==null){return null;}
-        var result=new BufferedImage(68,58,BufferedImage.TYPE_INT_ARGB_PRE);
-        Graphics2D g=result.createGraphics();quality(g);
-        g.drawImage(base,8,42,54,15,null);g.drawImage(top,0,0,68,53,null);g.dispose();
         return result;
     }
     private static BufferedImage bakeCleaner(){
@@ -199,8 +163,10 @@ final class ColumnArt {
     }
     BufferedImage card(PlantType type,GamePanel painter){
         return cards.computeIfAbsent(type,key->{
-            BufferedImage image=new BufferedImage(ColumnChallenge.CARD_WIDTH,ColumnChallenge.CARD_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);
-            Graphics2D g=image.createGraphics();quality(g);g.scale(ColumnChallenge.CARD_WIDTH/50.0,1);
+            BufferedImage image=new BufferedImage(ColumnChallenge.CARD_WIDTH*2,ColumnChallenge.CARD_HEIGHT*2,BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D g=image.createGraphics();quality(g);g.scale(2,2);
+            if(painter.drawConveyorPacket(g,key,0,0,ColumnChallenge.CARD_WIDTH,ColumnChallenge.CARD_HEIGHT)){g.dispose();return image;}
+            g.scale(ColumnChallenge.CARD_WIDTH/50.0,1);
             g.drawImage(conveyor.blankPacket(),0,0,null);
             int cell=switch(key){
                 case POTATO_MINE -> 0;

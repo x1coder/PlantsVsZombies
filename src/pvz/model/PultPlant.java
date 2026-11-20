@@ -24,7 +24,7 @@ public abstract class PultPlant extends Plant {
                     double depth=game.isWaterRow(target.getRow())?target.getWaterDepth(game.isSwimming(target)):0;
                     BossBattle boss=game.getBossBattle();
                     game.addLobbedProjectile(new LobbedProjectile(this,target,kind,
-                            game.plantVisualX(getType(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),
+                            game.plantVisualX(getType(),getRow(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),
                             (ActorGeometry.SWIM_DEPTH*depth-target.getLadderAltitude())*ActorGeometry.ZOMBIE_SCALE*ActorGeometry.zombieSize(target)
                                     +game.zombieVisualBaseline(target.getRow())-((target.getRow()+.5)*GameConfig.CELL_HEIGHT+40),
                             boss!=null && boss.isHeadTarget(target),game.actorWidthScale()));

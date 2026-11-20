@@ -16,9 +16,11 @@ import javax.sound.sampled.FloatControl;
 
 /** 使用 JDK Java Sound 播放已转换好的 PCM WAV；所有声卡操作都在后台线程进行。 */
 public final class AudioManager implements AutoCloseable {
-    public enum Scene { TITLE, MENU, ADVENTURE_OPENING, BATTLE, NIGHT, POOL, BOWLING, COLUMN, BOSS, CHOOSING, AWARD, CREDITS, PAUSED, STOPPED }
+    public enum Scene { TITLE, MENU, ADVENTURE_OPENING, BATTLE, NIGHT, POOL, BOWLING, COLUMN, BOSS, CHOOSING, AWARD, CREDITS, PAUSED, STOPPED, VASE, ROOF }
 
     public enum Cue {
+        VASE_BREAK("vase_breaking"),
+        VASE_SWING("swing"),
         BOWLING_ROLL("bowling"), BOWLING_IMPACT("bowlingimpact"), BOWLING_EXPLODE("bowlingimpact2"),
         BOWLING_COIN("coin"), BOWLING_COIN_DROP("moneyfalls"),
         MAGNET_PULL("magnetshroom"), COLUMN_SIREN("siren"),
@@ -32,6 +34,9 @@ public final class AudioManager implements AutoCloseable {
         SHOOT("shoot"), HIT("hit"), BITE("bite"), BITE2("bite2"), SWALLOW("swallow"), PAUSE("pause"),
         GARLIC_YUCK("yuck"), GARLIC_YUCK2("yuck2"),
         BLOVER("blover"), MIND_CONTROLLED("mindcontrolled"),
+        DAVE_SHORT1("crazydaveshort1"),DAVE_SHORT2("crazydaveshort2"),DAVE_SHORT3("crazydaveshort3"),
+        DAVE_LONG1("crazydavelong1"),DAVE_LONG2("crazydavelong2"),DAVE_LONG3("crazydavelong3"),
+        DAVE_EXTRA1("crazydaveextralong1"),DAVE_EXTRA2("crazydaveextralong2"),DAVE_EXTRA3("crazydaveextralong3"),DAVE_CRAZY("crazydavecrazy"),
         ARMOR_BREAK("armorbreak"), HUGE_WAVE("hugewave"), FINAL_WAVE("finalwave"),
         GROAN1("groan1"), GROAN2("groan2"), GROAN3("groan3"),
         GROAN4("groan4"), GROAN5("groan5"), GROAN6("groan6"), MOWER("mower"),
@@ -60,6 +65,20 @@ public final class AudioManager implements AutoCloseable {
         return thread;
     });
     private volatile boolean jackWanted;
+    private volatile long daveGeneration;
+    /** 一句话只播一个原声；快速翻页先停上一句，旧排队请求也不能晚到后叠着播。 */
+    public void playDaveSpeech(Cue cue){
+        if(!cue.name().startsWith("DAVE_")){throw new IllegalArgumentException("不是戴夫语音");}
+        if(closed){return;}long generation=++daveGeneration;
+        worker.execute(()->{
+            stopDaveClips();
+            if(generation!=daveGeneration || muted || closed || requestedScene!=Scene.MENU){return;}
+            List<Clip> clips=effects.get(cue);if(clips==null || clips.isEmpty()){return;}
+            Clip clip=clips.get(0);clip.setFramePosition(0);clip.start();
+        });
+    }
+    public void stopDaveSpeech(){if(closed){return;}daveGeneration++;worker.execute(this::stopDaveClips);}
+    private void stopDaveClips(){for(var entry:effects.entrySet()){if(entry.getKey().name().startsWith("DAVE_")){for(Clip clip:entry.getValue()){clip.stop();}}}}
     private volatile boolean diggerWanted;
     public void setDiggerLoop(boolean wanted){if(diggerWanted==wanted || closed){return;}diggerWanted=wanted;worker.execute(this::applyJackLoop);}
     /** 全场共用一条摇盒旋律，多只小丑不会叠出多条音乐；跟随暂停、静音与场景。 */
@@ -80,6 +99,8 @@ public final class AudioManager implements AutoCloseable {
     private volatile Scene requestedScene = Scene.STOPPED;
     private volatile Clip creditsMusic;
     private boolean creditsLoadAttempted;
+    private boolean vaseLoadAttempted;
+    private boolean roofLoadAttempted;
     private Scene activeScene = Scene.STOPPED;
     private volatile boolean muted = Boolean.getBoolean("pvz.audio.muted");
     private volatile boolean ready;
@@ -142,6 +163,7 @@ public final class AudioManager implements AutoCloseable {
                         || cue == Cue.SWALLOW || cue == Cue.BRAIN_BITE || cue==Cue.METAL_HIT || cue==Cue.ICE_SHOOT || cue==Cue.CHILL
                         || cue==Cue.BIG_CHOMP || cue==Cue.PAPER_HIT || cue==Cue.PAPER_RIP || cue==Cue.PAPER_RAGE
                         || cue==Cue.VEHICLE_HIT1 || cue==Cue.VEHICLE_HIT2 || cue==Cue.VEHICLE_EXPLOSION ? 2 : 1;
+                if(cue==Cue.VASE_BREAK || cue==Cue.VASE_SWING){count=8;}
                 if(CombatSound.group(cue)!=null){count=cue==Cue.GLOOM_HIT?3:2;}
                 if(cue==Cue.DOLPHIN_APPEAR || cue==Cue.DOLPHIN_JUMP || cue==Cue.BONK){count=4;}
                 if(cue==Cue.GARLIC_YUCK || cue==Cue.GARLIC_YUCK2){count=4;}
@@ -273,6 +295,9 @@ public final class AudioManager implements AutoCloseable {
 
     private void applyScene() {
         Scene next = requestedScene;
+        if(next==Scene.VASE && !vaseLoadAttempted){vaseLoadAttempted=true;loadMusic(Scene.VASE,"vase_music");next=requestedScene;}
+        if(next==Scene.ROOF && !roofLoadAttempted){roofLoadAttempted=true;loadMusic(Scene.ROOF,"roof_music");next=requestedScene;}
+        if(next!=Scene.MENU){stopDaveClips();}
         if(next==Scene.CREDITS){
             loadCredits();
             next=requestedScene;
@@ -319,7 +344,7 @@ public final class AudioManager implements AutoCloseable {
 
     private static boolean isBattle(Scene scene) {
         return scene == Scene.BATTLE || scene == Scene.NIGHT || scene == Scene.POOL || scene == Scene.BOWLING
-                || scene == Scene.COLUMN || scene == Scene.BOSS;
+                || scene == Scene.COLUMN || scene == Scene.BOSS || scene == Scene.VASE || scene==Scene.ROOF;
     }
 
     public void play(Cue cue) {

@@ -35,6 +35,7 @@ public final class BowlingWindowTest {
     private static void verify(GameFrame frame)throws Exception{
         button(frame,"解谜模式").doClick(0);
         button(frame,"坚果保龄球").doClick(0);
+        ((CrazyDaveOverlay)frame.getGlassPane()).skip();
         BowlingPanel panel=(BowlingPanel)find(frame,c->c instanceof BowlingPanel && c.isShowing());
         check(panel!=null,"解谜按钮打开坚果保龄球");
         var field=BowlingPanel.class.getDeclaredField("model");field.setAccessible(true);
@@ -64,6 +65,7 @@ public final class BowlingWindowTest {
         button(frame,"菜单").doClick(0);check(game.state()==GameState.PAUSED,"菜单暂停");
         button(frame,"继续游戏").doClick(0);check(game.state()==GameState.RUNNING,"菜单恢复");
         button(frame,"菜单").doClick(0);button(frame,"再玩一次").doClick(0);
+        ((CrazyDaveOverlay)frame.getGlassPane()).skip();
         check(field.get(panel)!=game && ((BowlingModel)field.get(panel)).wave()==0,"重新开始退回第一批怪");
         verifyPrize(panel,(BowlingModel)field.get(panel),suffix);
         button(frame,"返回解谜模式").doClick(0);

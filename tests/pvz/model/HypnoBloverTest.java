@@ -71,7 +71,7 @@ public final class HypnoBloverTest {
     }
     private static void victory()throws Exception{
         GameModel game=board(false,PlantType.HYPNO_SHROOM);set(game,"survivalRound",70);set(game.getWaves(),"spawned",game.getWaves().getTotalZombies());NormalZombie ally=new NormalZombie(2,400);game.addZombie(ally);game.hypnotize(ally);step(game,.02);
-        check(game.getState()==GameState.WON,"最后一只敌人被魅惑后即可获胜，不等友军走出草坪");double x=ally.getX();step(game,.2);check(ally.getX()>x,"获胜后友军自然走出场地");
+        check(game.isSurvivalTransition(),"最后一只敌人被魅惑后进入清场提示，不等友军走出草坪");double x=ally.getX();step(game,.2);check(ally.getX()>x,"清场提示中友军自然走出场地");step(game,5.1);check(game.getState()==GameState.WON,"提示结束后获胜");
     }
     private static void waves()throws Exception{
         int previous=0;for(int day=1;day<=70;day++){int[] waves=GameModel.survivalWaveCounts(day);int total=java.util.Arrays.stream(waves).sum();check(waves.length-1<=15 && total>previous,"数量逐日增加且最多15大波");previous=total;}

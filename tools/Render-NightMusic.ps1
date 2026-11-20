@@ -1,10 +1,12 @@
-param([string]$OutputFile, [switch]$Pool, [switch]$Title, [switch]$Bowling, [switch]$Column, [switch]$Boss)
+param([string]$OutputFile, [switch]$Pool, [switch]$Title, [switch]$Bowling, [switch]$Column, [switch]$Boss, [switch]$Vase, [switch]$Roof)
 # 开发期转换原 mainmusic.mo3。起始位置取自原版 Music.cpp。
 # 游戏运行只读取 PCM，不加载开发工具的 DLL。
 $ErrorActionPreference='Stop'
 if ($Boss) { $startOrder=0x9e; $endOrder=0xa6; $track='Brainiac Maniac'; $name='boss_music.wav' }
 elseif ($Column) { $startOrder=0xd4; $endOrder=0xdd; $track='Ultimate Battle'; $name='column_music.wav' }
 elseif ($Bowling) { $startOrder=0xa6; $endOrder=0xb1; $track='Loonboon'; $name='bowling_music.wav' }
+elseif ($Vase) { $startOrder=0xb1; $endOrder=0xb8; $track='Cerebrawl'; $name='vase_music.wav' }
+elseif ($Roof) { $startOrder=0xb8; $endOrder=0xd4; $track='Graze the Roof'; $name='roof_music.wav' }
 elseif ($Title) { $startOrder=0x98; $endOrder=0x9e; $track='Crazy Dave'; $name='title.wav' }
 elseif ($Pool) { $startOrder=0x5e; $endOrder=0x7d; $track='Watery Graves'; $name='pool.wav' }
 else { $startOrder=0x30; $endOrder=0x5c; $track='Moongrains'; $name='night.wav' }

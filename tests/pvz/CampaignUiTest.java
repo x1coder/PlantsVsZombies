@@ -23,6 +23,10 @@ public final class CampaignUiTest {
                 SwingUtilities.invokeAndWait(() -> {
                     GameFrame frame = ref.get();GameModel game = model(frame);GamePanel panel = panel(frame);
                     check(game.getLevel() == level && game.getState() == GameState.INTRO, "每关按钮进入预览而非直接开战");
+                    // 戴夫教学由独立窗口测试覆盖；本项继续验证原有通关流程。
+                    if(frame.getGlassPane().isVisible()){
+                        frame.getRootPane().getActionMap().get("menu").actionPerformed(new java.awt.event.ActionEvent(frame,0,"ESCAPE"));
+                    }
                     for (int i = 0; i < 35; i++) { game.update(.1); }
                     save(frame, "campaign-ui-preview-" + level.getNumber() + ".png");
                     button(frame, "菜单").doClick(0);double frozen = game.getIntroTime();game.update(.1);
@@ -81,6 +85,9 @@ public final class CampaignUiTest {
                     // 高级卡的鼠标检查先花掉150/200阳光；重开后再从相同经济起点验证正常通关策略。
                     if (level == LevelConfig.THIRD || level.getNumber()>=7) {
                         button(frame, "菜单").doClick(0);button(frame, "重新开始").doClick(0);
+                        if(frame.getGlassPane().isVisible()){
+                            frame.getRootPane().getActionMap().get("menu").actionPerformed(new java.awt.event.ActionEvent(frame,0,"ESCAPE"));
+                        }
                         check(game.getLevel() == level && game.isCherryUnlocked() && game.getState() == GameState.INTRO, "重开保留当前关和解锁并重播预览");
                     }
                     CampaignModelTest.playLevel(game, false);

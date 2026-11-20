@@ -17,7 +17,7 @@ import javax.swing.Timer;
 import pvz.audio.AudioManager;
 import pvz.model.*;
 
-/** 屋顶小游戏窗口。规则继续使用 GameModel，面板负责传送带、斜屋面和输入。 */
+/** 共用屋顶窗口。生存使用选卡与阳光，小游戏使用传送带；角色和斜屋面绘制复用。 */
 @SuppressWarnings("serial")
 final class ColumnPanel extends JPanel {
     private static final long serialVersionUID=1L;
@@ -36,6 +36,12 @@ final class ColumnPanel extends JPanel {
     private final GameButton menu=new GameButton("菜单"),resume=new GameButton("继续游戏");
     private final GameButton retry=new GameButton("再玩一次"),back=new GameButton("返回解谜模式");
     private final GameButton fullscreen=new GameButton("全屏 F11");
+    private final GameButton speed=new GameButton("速度 ×1"),survivalBossButton=new GameButton("挑战僵王博士");
+    private final RoofSurvivalHud survivalHud;
+    private Runnable survivalSave=()->{},survivalBoss=()->{};
+    private double saveAge;
+    void setSurvivalActions(Runnable save,Runnable boss){survivalSave=save;survivalBoss=boss;}
+    private boolean survival(){return game!=null && game.isSurvival() && game.isRoof();}
     private final Timer animation=new Timer(16,event->tick());
     private final FrameClock clock=new FrameClock();
     private final transient BattleSurface battleSurface=new BattleSurface(ColumnArt.WIDTH,ColumnArt.HEIGHT);
@@ -43,12 +49,18 @@ final class ColumnPanel extends JPanel {
     private final BattleRenderOrder renderOrder=new BattleRenderOrder();
     private GameModel game;
     private boolean shovel,trophyTaken;
+    private boolean storySuspended;
+    private Runnable onStart=()->{};
+    void setStartAction(Runnable action){onStart=java.util.Objects.requireNonNull(action);}
+    boolean isBoss(){return game!=null && game.getBossBattle()!=null;}
+    void setStorySuspended(boolean suspended){storySuspended=suspended;clock.advance(System.nanoTime(),false);if(suspended){animation.stop();}else{animation.start();audio.setScene(game.getState()==GameState.INTRO?AudioManager.Scene.STOPPED:battleMusic());}}
     private double mouseX=-1,mouseY=-1,claimAge;
 
     ColumnPanel(GameAssets assets,BowlingArt belt,GamePanel actors,AudioManager audio,
                 Consumer<GameModel> playSounds,Runnable onBack,Runnable onFullscreen,Runnable onCredits){
         this.assets=assets;this.belt=belt;this.actors=actors;this.audio=audio;this.playSounds=playSounds;
         this.onCredits=onCredits;
+        survivalHud=new RoofSurvivalHud(assets,actors);
         art=new ColumnArt(assets,belt);
         setBackground(Color.BLACK);setLayout(null);
         getAccessibleContext().setAccessibleName("排山倒海");
@@ -59,6 +71,8 @@ final class ColumnPanel extends JPanel {
         menu.addActionListener(event->pause());resume.addActionListener(event->pause());
         retry.addActionListener(event->start());back.addActionListener(event->onBack.run());
         fullscreen.addActionListener(event->onFullscreen.run());
+        speed.addActionListener(event->cycleSpeed());add(speed);
+        survivalBossButton.addActionListener(event->survivalBoss.run());add(survivalBossButton);
         var input=new MouseAdapter(){
             @Override public void mouseMoved(MouseEvent event){mouse(event);repaint();}
             @Override public void mouseDragged(MouseEvent event){mouseMoved(event);}
@@ -68,9 +82,18 @@ final class ColumnPanel extends JPanel {
         addMouseListener(input);addMouseMotionListener(input);
     }
 
-    void start(){start(game!=null && game.getBossBattle()!=null);}
+    void start(){if(survival()){game.reset();startSurvival(game);survivalSave.run();}else{start(game!=null && game.getBossBattle()!=null);}}
+    void startSurvival(GameModel model){
+        game=model;storySuspended=false;shovel=false;saveAge=0;survivalHud.clear();
+        if(game.getState()==GameState.READY){game.startIntro();}else if(game.getState()==GameState.PAUSED){game.togglePause();}
+        trophyTaken=game.getState()==GameState.WON && !game.isRewardPacketVisible();claimAge=trophyTaken?1.6:0;
+        getAccessibleContext().setAccessibleName("屋顶生存");speed.setText("速度 ×"+game.getSpeedMultiplier());
+        clock.advance(System.nanoTime(),false);animation.start();audio.setScene(game.isChoosingSeeds()?AudioManager.Scene.CHOOSING:game.getState()==GameState.RUNNING?AudioManager.Scene.ROOF:AudioManager.Scene.STOPPED);controls();repaint();
+    }
+    void cycleSpeed(){if(survival()){game.cycleSpeed();speed.setText("速度 ×"+game.getSpeedMultiplier());survivalSave.run();audio.play(AudioManager.Cue.CLICK);}}
     void setSurvivalReturn(boolean survival){back.setText(survival?"返回生存模式":"返回解谜模式");}
     void start(boolean boss){
+        storySuspended=false;
         long seed=new Random().nextLong();
         game=boss?GameModel.bossChallenge(seed):GameModel.columnChallenge(seed);
         getAccessibleContext().setAccessibleName(boss?"僵王博士":"排山倒海");
@@ -78,6 +101,7 @@ final class ColumnPanel extends JPanel {
         shovel=false;trophyTaken=false;claimAge=0;
         audio.setJackLoop(false);audio.setScene(AudioManager.Scene.STOPPED);
         clock.advance(System.nanoTime(),false);animation.start();controls();repaint();
+        onStart.run();
     }
     void stop(){animation.stop();audio.setJackLoop(false);}
     void pause(){
@@ -85,20 +109,28 @@ final class ColumnPanel extends JPanel {
         game.togglePause();
         GameState state=game.getState();
         audio.setScene(state==GameState.PAUSED?AudioManager.Scene.PAUSED:
-                state==GameState.RUNNING?battleMusic():AudioManager.Scene.STOPPED);
+                game.isChoosingSeeds()?AudioManager.Scene.CHOOSING:state==GameState.RUNNING?battleMusic():AudioManager.Scene.STOPPED);
         audio.play(AudioManager.Cue.PAUSE);
         if(state==GameState.PAUSED){stop();}else{clock.advance(System.nanoTime(),false);animation.start();}
         controls();repaint();
     }
     private AudioManager.Scene battleMusic(){
-        return game.getBossBattle()==null?AudioManager.Scene.COLUMN:AudioManager.Scene.BOSS;
+        return survival()?AudioManager.Scene.ROOF:game.getBossBattle()==null?AudioManager.Scene.COLUMN:AudioManager.Scene.BOSS;
     }
 
     private void tick(){
+        if(storySuspended){return;}
         GameState before=game.getState();
         boolean lossInteractive=game.isLossInteractive();
+        boolean resultInteractive=game.isResultInteractive();
+        boolean choosing=game.isChoosingSeeds();int day=game.getSurvivalRound();
         int steps=clock.advance(System.nanoTime(),true);
-        for(int i=0;i<steps;i++){game.update(GameConfig.TICK_SECONDS);}
+        for(int i=0;i<steps;i++){if(survival()){game.updateFrame(GameConfig.TICK_SECONDS);}else{game.update(GameConfig.TICK_SECONDS);}}
+        if(survival()){
+            saveAge+=steps*GameConfig.TICK_SECONDS;
+            if(saveAge>=3 && !survivalHud.isSelecting() || choosing!=game.isChoosingSeeds() || day!=game.getSurvivalRound() || before!=game.getState()){saveAge=0;survivalSave.run();}
+            if(choosing!=game.isChoosingSeeds() || day!=game.getSurvivalRound()){audio.setScene(game.isChoosingSeeds()?AudioManager.Scene.CHOOSING:AudioManager.Scene.STOPPED);}
+        }
         if(trophyTaken){
             double previous=claimAge;claimAge+=steps*GameConfig.TICK_SECONDS;
             if(previous<1.6 && claimAge>=1.6){
@@ -112,14 +144,14 @@ final class ColumnPanel extends JPanel {
             if(now==GameState.WON || now==GameState.LOST){audio.setScene(AudioManager.Scene.STOPPED);}
             controls();
         }
-        if(!lossInteractive && game.isLossInteractive()){controls();}
+        if(!lossInteractive && game.isLossInteractive() || !resultInteractive && game.isResultInteractive()){controls();}
         if(game.getBossBattle()!=null && game.getBossBattle().phase()==BossBattle.Phase.DEFEATED){
             audio.setScene(AudioManager.Scene.STOPPED);
         }
         audio.setJackLoop(now==GameState.RUNNING && game.getZombies().stream().anyMatch(z->z instanceof JackInTheBoxZombie jack
                 && jack.hasBox() && !jack.isOpening() && PlantPlacement.roofX(jack.getX())<ColumnArt.WIDTH));
         playSounds.accept(game);repaint();
-        if(game.isLossInteractive() || trophyTaken && claimAge>=1.6){animation.stop();}
+        if(game.isLossInteractive() || !survival() && trophyTaken && claimAge>=1.6){animation.stop();}
     }
 
     private void finishAward(){
@@ -135,12 +167,15 @@ final class ColumnPanel extends JPanel {
     private void mouse(MouseEvent event){
         Rectangle v=view();
         mouseX=(event.getX()-v.x)*800.0/Math.max(1,v.width);mouseY=(event.getY()-v.y)*600.0/Math.max(1,v.height);
+        if(survival()){survivalHud.hover(game,mouseX,mouseY);}
     }
     private void click(int button){
         if(game==null){return;}
         if(button==MouseEvent.BUTTON1 && game.getState()==GameState.WON && !trophyTaken && prize().contains(mouseX,mouseY)){
+            if(survival()){game.collectRewardPacket();survivalSave.run();}
             trophyTaken=true;audio.play(AudioManager.Cue.CLICK);repaint();return;
         }
+        if(survival()){survivalHud.click(game,mouseX,mouseY,button);playSounds.accept(game);repaint();return;}
         if(game.getState()!=GameState.RUNNING){return;}
         ColumnChallenge column=game.getColumnChallenge();
         if(button==MouseEvent.BUTTON3){shovel=false;column.cancel();repaint();return;}
@@ -163,14 +198,25 @@ final class ColumnPanel extends JPanel {
         resume.setVisible(state==GameState.PAUSED);
         retry.setVisible(state==GameState.PAUSED || result);back.setVisible(state==GameState.PAUSED || result);
         fullscreen.setVisible(state==GameState.PAUSED);
+        speed.setVisible(survival() && (state==GameState.RUNNING || state==GameState.INTRO));
+        survivalBossButton.setVisible(survival() && state==GameState.WON && claimAge>=1.6);survivalBossButton.setEnabled(game.isResultInteractive());
         doLayout();
     }
     void setFullscreen(boolean enabled){fullscreen.setText(enabled?"窗口 F11":"全屏 F11");}
     @Override public void doLayout(){
         Rectangle v=view();
         place(menu,v,681,0,117,31);
-        place(resume,v,314,247,172,43);place(retry,v,314,302,172,43);place(back,v,314,358,172,43);
+        place(resume,v,314,247,172,43);
+        if(survival() && game.getState()==GameState.WON){
+            // 认证说明位于奖杯下方，结果按钮放在页面底部，不能盖住文字。
+            place(retry,v,198,514,192,38);place(back,v,410,514,192,38);
+            place(survivalBossButton,v,292,562,216,32);
+        }else{
+            place(retry,v,314,302,172,43);place(back,v,314,358,172,43);
+            place(survivalBossButton,v,292,467,216,36);
+        }
         place(fullscreen,v,314,412,172,43);
+        place(speed,v,582,0,97,31);
     }
     private static void place(GameButton button,Rectangle v,int x,int y,int w,int h){
         button.setBounds(v.x+x*v.width/800,v.y+y*v.height/600,w*v.width/800,h*v.height/600);
@@ -189,6 +235,7 @@ final class ColumnPanel extends JPanel {
         if(game==null){return;}
         Rectangle v=view();if(v.isEmpty()){return;}
         Graphics2D g=(Graphics2D)screen.create();
+        GamePanel.renderScene(g,game);
         g.clip(v);g.translate(v.x,v.y);g.scale(v.width/800.0,v.height/600.0);ColumnArt.quality(g);
         GameState state=game.getState();
         double intro=game.getIntroTime();
@@ -199,13 +246,49 @@ final class ColumnPanel extends JPanel {
         int scroll=lost?-(int)Math.round(220*smooth((lossTime-1.5)/2))
                 :preview && boss==null?(int)(246*smooth(Math.min((intro-.35)/1.3,(5.6-intro)/1.35))):0;
         Graphics2D world=battleSurface.begin(g);
+        drawWorld(world,scroll,preview,intro,boss,lost);
+        double iceAge=1;
+        for(VisualEffect effect:game.getEffects()){
+            if(effect.getKind()==VisualEffect.Kind.ICE_BURST){iceAge=Math.min(iceAge,effect.getAge());}
+        }
+        IceShroomArt.flash(world,800,600,iceAge);
+        battleSurface.finish(g,world);
+        if(battleSurface.isBuffered() && !lost && !game.isChoosingSeeds() && (!preview || intro>=5.6)){
+            // 战场可在原尺寸缓存；卡槽窄条按实际屏幕像素重绘，避免全屏时再次放大低清图标。
+            Graphics2D sharp=(Graphics2D)g.create();sharp.clipRect(0,0,800,88);
+            drawWorld(sharp,scroll,preview,intro,boss,lost);IceShroomArt.flash(sharp,800,600,iceAge);sharp.dispose();
+        }
+        if(lost){drawChimneyEntry(g,scroll,lossTime);}
+        else if(!preview){
+            if(survival()){survivalHud.progress(g);survivalHud.suns(g,game);survivalHud.hand(g,game,mouseX,mouseY);}
+            else if(boss==null){progress(g);}
+            else{ColumnArt.centered(g,"僵王博士",727,591,18,GOLD);}
+            if(!survival()){hand(g);}
+        }
+        if(survival() && game.isChoosingSeeds()){
+            // 选卡时卡槽是前景控件；战斗时仍保留角色盖在卡槽前方的原版层次。
+            survivalHud.bank(g);survivalHud.chooser(g);
+        }
+        if(game.isSurvivalTransition()){WaveNotice.MORE.draw(g,800,600,game.getVictoryAmbientTime());}
+        if(preview && intro>=6){ColumnArt.centered(g,intro<6.55?"准备…":intro<7.05?"预备…":"开始！",400,310,52,RED);}
+        if(!game.isSurvivalTransition() && (state==GameState.RUNNING || state==GameState.PAUSED)
+                && (survival()?game.getWaves().isHugeWaveWarning() || game.getWaves().isFinalBanner():game.getColumnChallenge().warning() || game.getColumnChallenge().finalWarning())){
+            WaveNotice notice=(survival()?game.getWaves().isHugeWaveWarning():game.getColumnChallenge().warning())?WaveNotice.HUGE:WaveNotice.FINAL;
+            notice.draw(g,ColumnArt.WIDTH,ColumnArt.HEIGHT);
+        }
+        if(state==GameState.WON){drawPrize(g);}
+        if(state==GameState.PAUSED || game.isLossInteractive() || claimAge>=1.6){drawResult(g,state);}
+        g.dispose();
+    }
+    /** 战场与顶部清晰重绘共用相同层次，卡槽不会重新挡住僵尸或机甲手臂。 */
+    private void drawWorld(Graphics2D world,int scroll,boolean preview,double intro,BossBattle boss,boolean lost){
         if(boss==null || !assets.bossArt.backdrop(world,scroll)){
             art.backdrop(world,scroll);
             if(boss!=null){world.setColor(new Color(18,19,57,133));world.fillRect(0,0,800,600);}
         }
         boolean showBelt=!lost && (!preview || intro>=5.6);
         // 初代在场景角色之前绘制传送带，第一排僵尸和机甲伸出的手都能盖在带面上。
-        if(showBelt){conveyor(world);}
+        if(showBelt && !game.isChoosingSeeds()){if(survival()){survivalHud.bank(world);}else{conveyor(world);}}
         Graphics2D field=(Graphics2D)world.create();field.translate(-scroll,0);
         if(boss!=null){assets.bossArt.robot(field,boss,preview?intro:-1,true);}
         crushedPlants(field);
@@ -213,7 +296,7 @@ final class ColumnPanel extends JPanel {
         visible.clear();
         var effects=game.getEffects();
         if(!lineup){
-            Zombie breaching=game.getColumnChallenge().getBreachingZombie();
+            Zombie breaching=game.getRoofBreachingZombie();
             for(Zombie zombie:game.getZombies()){
                 if(zombie!=breaching && PlantPlacement.roofX(zombie.getX())<965){visible.add(zombie);}
             }
@@ -264,28 +347,8 @@ final class ColumnPanel extends JPanel {
             assets.bossArt.ball(field,boss,assets);
         }
         field.dispose();
-        double iceAge=1;
-        for(VisualEffect effect:game.getEffects()){
-            if(effect.getKind()==VisualEffect.Kind.ICE_BURST){iceAge=Math.min(iceAge,effect.getAge());}
-        }
-        IceShroomArt.flash(world,800,600,iceAge);
-        battleSurface.finish(g,world);
-        if(lost){drawChimneyEntry(g,scroll,lossTime);}
-        else if(!preview){
-            if(boss==null){progress(g);}
-            else{ColumnArt.centered(g,"僵王博士",727,591,18,GOLD);}
-            hand(g);
-        }
-        if(preview && intro>=6){ColumnArt.centered(g,intro<6.55?"准备…":intro<7.05?"预备…":"开始！",400,310,52,RED);}
-        if((state==GameState.RUNNING || state==GameState.PAUSED)
-                && (game.getColumnChallenge().warning() || game.getColumnChallenge().finalWarning())){
-            WaveNotice notice=game.getColumnChallenge().warning()?WaveNotice.HUGE:WaveNotice.FINAL;
-            notice.draw(g,ColumnArt.WIDTH,ColumnArt.HEIGHT);
-        }
-        if(state==GameState.WON){drawPrize(g);}
-        if(state==GameState.PAUSED || game.isLossInteractive() || claimAge>=1.6){drawResult(g,state);}
-        g.dispose();
     }
+
     private static double smooth(double value){
         double t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);
     }
@@ -298,38 +361,39 @@ final class ColumnPanel extends JPanel {
         for(var packet:column.packets()){
             if(packet.x()>=BowlingModel.BELT_RIGHT){continue;}
             if(packet==column.selected()){strip.setComposite(AlphaComposite.SrcOver.derive(.55f));}
-            SpriteBlitter.drawAt(strip,art.card(packet.type(),actors),(int)Math.round(packet.x()),ColumnChallenge.CARD_Y);
+            SeedBankArt.drawCardImage(strip,art.card(packet.type(),actors),(int)Math.round(packet.x()),ColumnChallenge.CARD_Y,ColumnChallenge.CARD_WIDTH,ColumnChallenge.CARD_HEIGHT);
             strip.setComposite(AlphaComposite.SrcOver);
         }
         strip.dispose();art.shovelSlot(g,shovel);
     }
     private void drawRowPlants(Graphics2D g,int row){
+        GamePanel.renderScene(g,game);
         var mower=game.getMowers().get(row);
         if(mower.getState()!=LawnMower.State.SPENT){
             int x=mower.isReady()?-2:(int)PlantPlacement.roofX(mower.getX());
             art.cleaner(g,x,PlantPlacement.roofGroundY(row,x)+7,mower.isMoving()?game.getElapsed():0);
         }
         for(int col=0;col<GameConfig.COLS;col++){
+            FlowerPot pot=game.getFlowerPot(row,col);if(pot!=null && !pot.isHeldByBungee()){actors.drawSupportPot(g,pot,(int)PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH),PlantPlacement.roofPlantY(row,col),game.getPlant(row,col)==null);}
+        }
+        for(int col=0;col<GameConfig.COLS;col++){
             Plant plant=game.getPlant(row,col);Pumpkin shell=game.getPumpkin(row,col);
-            int x=(int)PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH);
+            int x=PlantPlacement.roofPottedPlantX(plant!=null && plant.isTransforming()?PlantType.IMITATER:plant!=null?plant.getType():PlantType.FLOWER_POT,col);
             int potY=PlantPlacement.roofPlantY(row,col);
-            FlowerPot pot=game.getFlowerPot(row,col);
-            if(pot!=null && !pot.isHeldByBungee()){
-                double frame=pot.getAnimationTime()*(10+(row*3+col*5)%6)+row*7+col*5;
-                art.pot(g,x,potY+56,plant==null,frame);
-            }
-            int plantY=plant==null?potY:PlantPlacement.roofPottedPlantY(plant.getType(),row,col);
+            if(plant!=null && plant.getCol()!=col){continue;}
+            int plantY=plant==null?potY:PlantPlacement.roofPottedPlantY(plant.isTransforming()?PlantType.IMITATER:plant.getType(),row,col);
             int shellY=PlantPlacement.roofPottedPlantY(PlantType.PUMPKIN,row,col);
+            int shellX=PlantPlacement.roofPottedPlantX(PlantType.PUMPKIN,col);
             boolean showShell=shell!=null && !shell.isHeldByBungee();
             boolean showPlant=plant!=null && !plant.isHeldByBungee();
-            if(showShell){assets.drawPumpkinLayer(g,x,shellY,shell.getAnimationTime(),shell.getDamageStage(),true);}
-            if(showPlant && plant instanceof Squash squash){
-                int sx=(int)PlantPlacement.roofX(squash.getDrawX());
+            if(showShell){actors.drawPumpkinLayer(g,shell,shellX,shellY,true);}
+            if(showPlant && !plant.isTransforming() && plant instanceof Squash squash){
+                int sx=(int)PlantPlacement.roofX(squash.getDrawX())+x-(int)PlantPlacement.roofX(squash.getX());
                 actors.drawPlantPose(g,squash,sx,plantY+PlantPlacement.roofGroundY(row,sx)
                         -PlantPlacement.roofGroundY(row,x)-(int)squash.getAltitude());
             }else if(showPlant){actors.drawPlantPose(g,plant,x,plantY);}
-            if(showPlant && plant instanceof MagnetShroom magnet){art.metal(g,magnet,x,plantY);}
-            if(showShell){assets.drawPumpkinLayer(g,x,shellY,shell.getAnimationTime(),shell.getDamageStage(),false);}
+            if(showPlant && !plant.isTransforming() && plant instanceof MagnetShroom magnet){art.metal(g,magnet,x,plantY);}
+            if(showShell){actors.drawPumpkinLayer(g,shell,shellX,shellY,false);}
             if(showPlant && plant.getCoffee()!=null){
                 // 咖啡豆在菌盖右侧。共用生存里的动画原点和碎屑阶段。
                 actors.drawCoffeeOverlay(g,plant,x+8,plantY+35);
@@ -367,13 +431,13 @@ final class ColumnPanel extends JPanel {
             int plantY=PlantPlacement.roofPottedPlantY(cargo.getType(),cargo.getRow(),cargo.getCol())
                     -(int)Math.round(bungee.getAltitude()*s);
             // 初代先画身体，再画植株，最后把前臂和手盖在植株上。
-            if(cargo instanceof FlowerPot){art.pot(g,plantX,plantY+56,true,cargo.getAnimationTime()*12);}
+            if(cargo instanceof FlowerPot pot){actors.drawSupportPot(g,pot,plantX,plantY,true);}
             else if(cargo instanceof Pumpkin shell){
-                assets.drawPumpkinLayer(g,plantX,plantY,shell.getAnimationTime(),shell.getDamageStage(),true);
-                assets.drawPumpkinLayer(g,plantX,plantY,shell.getAnimationTime(),shell.getDamageStage(),false);
+                actors.drawPumpkinLayer(g,shell,plantX,plantY,true);
+                actors.drawPumpkinLayer(g,shell,plantX,plantY,false);
             }else{
                 actors.drawPlantPose(g,cargo,plantX,plantY);
-                if(cargo instanceof MagnetShroom magnet){art.metal(g,magnet,plantX,plantY);}
+                if(!cargo.isTransforming() && cargo instanceof MagnetShroom magnet){art.metal(g,magnet,plantX,plantY);}
                 actors.drawCoffeeOverlay(g,cargo,plantX+8,plantY+35);
             }
             assets.roofArt.bungeeHands(actor,bungee,baseline);
@@ -389,7 +453,7 @@ final class ColumnPanel extends JPanel {
         assets.roofArt.target(g,zombie,PlantPlacement.roofX(zombie.getX()),y);
     }
     private void drawChimneyEntry(Graphics2D g,int scroll,double time){
-        Zombie zombie=game.getColumnChallenge().getBreachingZombie();
+        Zombie zombie=game.getRoofBreachingZombie();
         if(zombie!=null && time>1.5 && time<5){
             int chimneyX=-220-scroll;
             double drop=Math.max(0,time-4);
@@ -424,6 +488,7 @@ final class ColumnPanel extends JPanel {
         }
     }
     private void projectiles(Graphics2D g){
+        if(survival()){survivalHud.shots(g,game);}
         for(var shot:game.getLobbedProjectiles()){
             double x=PlantPlacement.roofX(shot.getDrawX());
             if(x<-60 || x>850){continue;}
@@ -491,7 +556,7 @@ final class ColumnPanel extends JPanel {
     }
     private void hand(Graphics2D g){
         if(game.getState()!=GameState.RUNNING || mouseX<0 || mouseY<0){return;}
-        if(shovel){art.shovel(g,(int)mouseX-10,(int)mouseY-53);return;}
+        if(shovel){actors.drawShovelCursor(g,mouseX,mouseY,800,600);return;}
         var packet=game.getColumnChallenge().selected();if(packet==null){return;}
         int col=ColumnArt.colAt(mouseX), row=ColumnArt.rowAt(mouseY,col);
         if(game.canPlantAt(packet.type(),row,col)){
@@ -499,8 +564,8 @@ final class ColumnPanel extends JPanel {
             for(int lane=0;lane<5;lane++){
                 if(game.getBossBattle()!=null && lane!=row){continue;}
                 if(!game.canPlantAt(packet.type(),lane,col)){continue;}
-                int x=(int)PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH);
                 PlantType type=packet.type();
+                int x=PlantPlacement.roofPottedPlantX(type,col);
                 if(type==PlantType.COFFEE_BEAN){
                     int hostY=PlantPlacement.roofPottedPlantY(game.getPlant(lane,col).getType(),lane,col);
                     actors.drawCoffee(ghost,x+8,hostY+35,.67,false);
@@ -534,6 +599,7 @@ final class ColumnPanel extends JPanel {
         if(trophyTaken){g.setColor(new Color(255,255,255,(int)(255*smooth((claimAge-.42)/1.18))));g.fillRect(0,0,800,600);}
     }
     private void drawResult(Graphics2D g,GameState state){
+        if(survival() && state==GameState.WON){survivalHud.result(g);return;}
         g.setColor(new Color(17,11,12,150));g.fillRect(0,0,800,600);
         int height=state==GameState.PAUSED?309:260;
         g.setColor(new Color(94,87,88));g.fillRoundRect(248,163,304,height,18,18);

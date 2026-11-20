@@ -26,7 +26,7 @@ public final class SpikerockCactusBalanceTest {
         GameModel game=game();NormalZombie front=new NormalZombie(2,200),back=new NormalZombie(2,210),otherLane=new NormalZombie(1,205);
         BucketheadZombie armored=new BucketheadZombie(2,205);BalloonZombie flying=new BalloonZombie(2,205);
         game.addZombie(back);game.addZombie(armored);game.addZombie(front);game.addZombie(otherLane);game.addZombie(flying);
-        Projectile spike=Projectile.fromCactus(new Cactus(2,1),false);game.addProjectile(spike);move(game,.1);
+        Projectile spike=Projectile.fromCactus(new Cactus(2,1),false);game.addProjectile(spike);move(game,.16);
         check(front.getHealth()==60 && back.getHealth()==60,"同一根尖刺在单帧移动区间内击中多个目标，不受列表顺序影响");
         check(armored.getArmor()==1060 && armored.getHealth()==270,"穿透经过铁桶僵尸，但不绕过护甲");
         check(otherLane.getHealth()==100 && flying.hasBalloon() && flying.getHealth()==270,"低空尖刺不伤其他行、不伤空中目标");
@@ -35,7 +35,7 @@ public final class SpikerockCactusBalanceTest {
         GameModel resumed=copy(game);move(resumed,.01);
         check(resumed.getZombies().get(0).getHealth()==60 && ((BucketheadZombie)resumed.getZombies().get(1)).getArmor()==1060,
                 "存档保存已命中目标引用，读档后不重复扣血");
-        game.addProjectile(Projectile.fromCactus(new Cactus(2,1),false));move(game,.1);
+        game.addProjectile(Projectile.fromCactus(new Cactus(2,1),false));move(game,.16);
         check(front.getHealth()==20 && back.getHealth()==20 && armored.getArmor()==1020,"第二根尖刺仍可独立命中");
         move(game,4);check(game.getProjectiles().isEmpty(),"穿透尖刺离开草坪后正常移除");
     }

@@ -74,7 +74,7 @@ final class BowlingArt {
         for(int x=left+5-(int)(elapsed*25)%6;x<right;x+=6){g.drawLine(x,64,x,78);}
     }
 
-    void packet(Graphics2D g,Nut type,int x){g.drawImage(type==Nut.WALL_NUT?normalCard:redCard,x,8,null);}
+    void packet(Graphics2D g,Nut type,int x){SeedBankArt.drawCardImage(g,type==Nut.WALL_NUT?normalCard:redCard,x,8,BowlingModel.PACKET_WIDTH,BowlingModel.PACKET_HEIGHT);}
 
     void rollingNut(Graphics2D g,BowlingModel.Ball ball){
         Sprite motion=ball.nut()==Nut.WALL_NUT?normalRoll:redRoll;
@@ -116,8 +116,8 @@ final class BowlingArt {
         g.dispose();return result;
     }
     private BufferedImage card(Nut type){
-        BufferedImage result=blankPacket();
-        Graphics2D g=result.createGraphics();
+        BufferedImage result=new BufferedImage(BowlingModel.PACKET_WIDTH*2,BowlingModel.PACKET_HEIGHT*2,BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g=result.createGraphics();g.scale(2,2);g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(blankPacket(),0,0,null);
         nut(g,type,26,36,0,38);
         g.dispose();return result;
     }

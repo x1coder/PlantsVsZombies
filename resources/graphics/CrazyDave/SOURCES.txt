@@ -1,0 +1,67 @@
+Original PC Crazy Dave character parts, animation and lawn speech bubble.
+Retrieved 2026-11-20. No replacement character artwork, portrait or synthetic voice.
+
+Original animation and PNG/JPEG/mask parts:
+https://github.com/FregD156/PvZ_Assets/blob/main/reanim/CrazyDave.reanim
+https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+Original Store_SpeechBubble2.png:
+https://github.com/FregD156/PvZ_Assets/tree/main/images
+
+Behavior references, CrazyDaveEnter, CrazyDaveTalkMessage, UpdateCrazyDave and CrazyDaveDraw:
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/LawnApp.cpp
+First night/pool and bowling/boss context references:
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/CutScene.cpp
+SCARY_POTTER_1 starts Dave message3000 only while HasBeatenChallenge is false.
+The first Vasebreaker puzzle follows this condition: entry/retry before first win,
+then no opening Dave after completion. Completion is persisted in the profile.
+Official readme, Crazy Dave introduces new game elements and special challenges:
+https://akamai.cdn.ea.com/eadownloads/u/f/manuals/GAME-PVZ/en_US_readme.html
+
+Runtime uses the original rig and original individual image parts, loaded once.
+The original body JPEG is combined with its supplied grayscale alpha mask into a lossless PNG.
+Coordinates and layering remain native; 600px canvas scales uniformly to the 680px game view.
+Enter frames0..17 and leave18..32 use24fps. Idle64..84, smalltalk85..93,
+mediumtalk130..147, blahblah33..63 and crazy94..129 use12fps.
+Only a single Dave is rendered over one frozen backdrop. No per-frame disk reads or image construction.
+The Chinese tips describe the simplified project's actual game rules, not the full original script.
+
+Reproduce runtime resources offline:
+java tools/BakeZombieSprites.java --crazy-dave tools/zombie-reference tools/dave-reference resources/graphics/CrazyDave
+
+SHA-256 of runtime rig and image parts:
+crazydave_beard.png 0c771fab201c83ec27c913565c709dfdb6a83a63d9dcdb198b7368adcd011a7c
+crazydave_blink1.png 2cbbfa58a59e4ece100348765a789b94bdd7ee40fe23e9b4dc9800333e54a60e
+crazydave_blink2.png e13d251a2521545b558e4e46e6e8808e988a406e56974836be33db9a8936c973
+crazydave_body1.png ccde89293673cc0b22f03195fd96feb6eddaf5e37a8180e57d4de51e57819541
+crazydave_body2.png 5b75019d52419c7b0a5cb257a290c5456e2c89a2c4a120ba8a9fb2bb3052e7a2
+crazydave_eye.png ce1679107f080e1f5fcc022ebf16c26e3b1be11a7d1fe3735d9265678ea55e2a
+crazydave_eyebrow.png 7d22a897b3818bb4b748e095cdcddde51bb9a8123a49fbb92446701d63723a3e
+crazydave_foot1.png 3126d1b0df8c2ffccc4eafbcb6a631d1c50daf7fb8546cb9d8de6fed80df6ee1
+crazydave_foot2.png ebd28cfc7744c191523e6228d89fb60ac1e91e6969d24ff49abcbafb65557831
+crazydave_handinghand.png 9ebe0ee1cf2ff687b80a5a1e2077877d88ddf18a1fe029d38b2d3e21fcd1ebaa
+crazydave_handinghand2.png 0322fea9099d56b8c886b0b203d21342f958e33cd17eece8f30401ac97827d99
+crazydave_handinghand3.png 4161bf5a0d5f920b4d5e04890383679a9cdad8885aaf9aa428b20087c76a3aa9
+crazydave_head.png 7c2e903777fd68934de17c76cf48ca6fc79b3297766fbdccde29ce294003bd91
+crazydave_innerarm.png 32cb8da1c15c9e0f7e78867052c8df4762e1d10dca8374a6a8e16090bf54e23c
+crazydave_innerfinger1.png 88c7a706a78da41821c2cad0d43e9212d737719a1f560081856bfabfbd5d2634
+crazydave_innerfinger2.png 587bd21c9698ef7d559fb44c2b6c0a2230862931b4932f2da9f69efc159fd725
+crazydave_innerfinger3.png 969c4fa6ad6860b9b680a629e65468e51e416a75df007f769a81a32b21a50c22
+crazydave_innerfinger4.png 3358fcef690945b973b8ad5a8a3f2870522a2c99d9abe655563fe89eeb1ff580
+crazydave_innerhand.png ea61b1bafadc2d13da043e00680481a87bcfe455bf7aa38733695898e4a4d2a0
+crazydave_innerpants.png a678671cc0c65a420c7d50e7ed6c27e1acb733595b2605263f31b24e48b184d5
+crazydave_mouth1.png 88ddfef511ffa3f07634aca442b75c7905a2c6647fd633489e371698a65c40f3
+crazydave_mouth2.png bd3f2f2ce4775eb84ff303c2e4c638ee2c07b24a42dae4d3612d66b804b55d08
+crazydave_mouth3.png bcdbaae76535e8d2d49f2675ebaa197ef0445fb7208c6fbe78f2ddeb97ddfe0c
+crazydave_mouth4.png 98d85ef26e778c3a89d445dc224dd33de61adbfe7ee4fb88d3761924df3a3f20
+crazydave_mouth5.png 5e1bd76bcf11dee0e673acfc13054fb24d71c98a2699daf0e87bd6df86f67ad2
+crazydave_mouth6.png a8e5da96eda141f787986bed34cb2a3a161d93cc8f81ef47f5b210d2354912d5
+crazydave_outerarm.png 52d8c6cabc4de3f0b43cd193262fb16c51dfd3d376590031610d19c23ebf0286
+crazydave_outerfinger1.png e89c5522d03fce1d9f5a8fa0825875bc49e41965af452286c721a0d161c52a31
+crazydave_outerfinger2.png 2bcbffb18ddf273e5de1549b12bbca30b46bd6924e351a0b260cb0fb5fcec2bd
+crazydave_outerfinger3.png e686c2ddc7c5ec29f4a7e88185e664cbbed7941273b9843f70bcd6272c620043
+crazydave_outerfinger4.png f320d59ac6085507a0dc59bbdf109b5d1dae2dd3b0830f0fdf098060cff0da55
+crazydave_outerhand.png c9ac971c480d94e005af6c861b9c9e6e79e15a178e4c1d8894b25814732c7145
+crazydave_pot_inside.png 38f6e6dee156eb18fa381eac7f2d925a27bd7dbbda8f28cb1119d21af9dc93fc
+crazydave_pot.png 555a98d8afcedfb13f4279b6f088ff95184075352827ff4f21bbe588135d7836
+CrazyDave.reanim 45bece26cc0f564ad5cb5d16e5b6102902dafef4e15d40e4356ce1d2c502bee8
+speechbubble.png 4610a881b758d06ff519975e62d5a8b8deb0f739de41781bf87f6384c5430028

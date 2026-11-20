@@ -5,13 +5,14 @@ import java.awt.image.BufferedImage;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
-/** 生存地图一页显示，两张场景预览分别对应各自的存档。 */
+/** 生存地图一页显示，三张场景预览分别对应各自的存档。 */
 final class SurvivalMapPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final Color IVORY = new Color(255, 239, 185);
     private final JButton back = new GameButton("返回主菜单");
     private final MapCard lawn;
     private final MapCard pool;
+    private final MapCard roof;
     private final transient BufferedImage garden;
 
     SurvivalMapPanel(GameAssets assets, Runnable onLawn, Runnable onPool, Runnable onBack) {
@@ -19,23 +20,32 @@ final class SurvivalMapPanel extends JPanel {
     }
 
     SurvivalMapPanel(BufferedImage lawnImage, BufferedImage poolImage, Runnable onLawn, Runnable onPool, Runnable onBack) {
+        this(lawnImage,poolImage,lawnImage,onLawn,onPool,()->{},onBack);
+    }
+    SurvivalMapPanel(BufferedImage lawnImage,BufferedImage poolImage,BufferedImage roofImage,Runnable onLawn,Runnable onPool,Runnable onRoof,Runnable onBack){
         setLayout(null);
         garden = lawnImage;
         lawn = new MapCard("白天草坪","5 条草地路线",pvz.model.GameModel.SURVIVAL_ROUNDS,garden,onLawn);
         pool = new MapCard("白天泳池","4 条草地路线 · 2 条水路",pvz.model.GameModel.POOL_SURVIVAL_ROUNDS,poolImage,onPool);
+        roof = new MapCard("屋顶生存","5 条坡面路线 · 需要花盆",pvz.model.GameModel.ROOF_SURVIVAL_ROUNDS,roofImage,onRoof);
         back.setFont(new Font("Microsoft YaHei",Font.BOLD,17));
-        add(lawn);add(pool);add(back);
+        add(lawn);add(pool);add(roof);add(back);
         back.addActionListener(e -> onBack.run());
     }
 
     void showProgress(boolean lawnSaved, boolean poolSaved) {
+        showProgress(lawnSaved,poolSaved,false);
+    }
+    void showProgress(boolean lawnSaved,boolean poolSaved,boolean roofSaved){
         lawn.setSaved(lawnSaved);
         pool.setSaved(poolSaved);
+        roof.setSaved(roofSaved);
     }
 
     @Override public void doLayout() {
-        place(lawn,112,173,448,346);
-        place(pool,600,173,448,346);
+        place(lawn,55,206,326,252);
+        place(pool,417,206,326,252);
+        place(roof,779,206,326,252);
         place(back,485,563,190,44);
     }
 
@@ -74,6 +84,9 @@ final class SurvivalMapPanel extends JPanel {
         }
         g.dispose();
         return image;
+    }
+    static BufferedImage roofPreview(GameAssets assets){
+        BufferedImage image=new BufferedImage(448,262,BufferedImage.TYPE_INT_RGB);Graphics2D g=image.createGraphics();quality(g);g.scale(448.0/800,262.0/600);new ColumnArt(assets,null).backdrop(g,0);g.dispose();return image;
     }
 
     private static void quality(Graphics2D g) {

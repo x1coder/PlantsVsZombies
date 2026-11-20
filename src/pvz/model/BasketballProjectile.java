@@ -10,10 +10,10 @@ public final class BasketballProjectile implements java.io.Serializable {
     public BasketballProjectile(CatapultZombie source,Plant target,GameModel game){
         row=source.getRow();col=target==null?Math.max(0,(int)((source.getX()-300)/GameConfig.CELL_WIDTH)):target.getCol();
         var muzzle=ActorGeometry.catapultLaunch();
-        boolean roof=game.getColumnChallenge()!=null;
+        boolean roof=game.isRoof();
         double scale=(roof?ActorGeometry.ROOF_ZOMBIE_SCALE:ActorGeometry.ZOMBIE_SCALE)*ActorGeometry.zombieSize(source);
         PlantType targetType=target==null?PlantType.PEASHOOTER:target.getType();
-        endX=game.plantVisualX(targetType,col)+(targetType==PlantType.COB_CANNON?GameConfig.CELL_WIDTH/2.0:0);
+        endX=game.plantVisualX(targetType,row,col)+(targetType==PlantType.COB_CANNON?GameConfig.CELL_WIDTH/2.0:0);
         double rowCenter=(row+.5)*GameConfig.CELL_HEIGHT;
         if(roof){
             // 发射点按投篮车骨骼定位，落点贴着目标花盆，两端分别取各自的屋面高度。

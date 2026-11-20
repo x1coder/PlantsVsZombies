@@ -24,6 +24,8 @@ public final class WaveManager implements java.io.Serializable {
     private double survivalRestAge;
     private boolean survivalRest;
     private boolean redGiantSpawned;
+    private boolean developmentTimingStarted;
+    private static final int DEVELOPMENT_DAYS=7;
     private int redGiantBackupSlot = -1;
     public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=8;
     private static final double DENSE_CROWDED_REST=8;
@@ -76,6 +78,12 @@ public final class WaveManager implements java.io.Serializable {
         if(spawnRandom==null){spawnRandom=new java.util.Random();}
         boolean survival=game.isSurvival();
         int day=game.getSurvivalRound();
+        boolean developing=survival && day<=DEVELOPMENT_DAYS;
+        // 仅前七天延长开局和零散前奏，后期混编、大波首批以及地图总量保持原规则。
+        if(!developmentTimingStarted){
+            developmentTimingStarted=true;
+            if(developing && spawned==0){timer=Math.max(timer,18);}
+        }
         boolean dense=survival && day>=CONTINUOUS_HORDE_DAY;
         if(dense && inWave>1){timer=Math.min(timer,10);}
         int reserve=survival && !dense && wave<counts.length-1
@@ -85,7 +93,7 @@ public final class WaveManager implements java.io.Serializable {
             // 旧存档可能正处在原来的长等待中，也把剩余时间收敛到新的上限。
             if(!survivalRest){survivalRest=true;survivalRestAge=0;}
             int remaining=game.liveZombiesUpTo(15);
-            double rest=remaining<=3?SURVIVAL_CLEAR_REST:remaining<=8?3:remaining<=14?7:SURVIVAL_MAX_REST;
+            double rest=remaining<=3?(developing?4:SURVIVAL_CLEAR_REST):remaining<=8?(developing?4:3):remaining<=14?7:SURVIVAL_MAX_REST;
             // 只有场上仍有整群僵尸时才拉开旗帜间隔，清场后不留长空档。
             if(dense && remaining>=13){rest=DENSE_CROWDED_REST;}
             timer=Math.min(timer,Math.max(0,rest-survivalRestAge));
@@ -174,7 +182,7 @@ public final class WaveManager implements java.io.Serializable {
             }
         } else {
             double interval=dense?(wave==0?3.2:game.liveZombiesUpTo(35)>=30?6.2:4.0):
-                    survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?4:inWave==1?2:burstInterval(game)):
+                    survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?(developing?6:4):inWave==1?2:burstInterval(game)):
                     level==LevelConfig.FIRST?5:wave==0?4:inWave==1?2:wave==1?
                     level==LevelConfig.SECOND?3:2.5:level==LevelConfig.SECOND?4:level.getNumber()>=11?1.8:1.1;
             timer+=wave>=1 && inWave==1?2:interval*(.9+.2*spawnRandom.nextDouble());

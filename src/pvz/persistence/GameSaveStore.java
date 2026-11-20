@@ -58,7 +58,8 @@ public final class GameSaveStore implements AutoCloseable {
         return Optional.empty();
     }
     public void save(GameModel model,boolean muted) {
-        if(!enabled || closed || model.getState()==GameState.READY){return;}
+        // 尚未开始冒险也可能先玩小游戏；此时仍需保存戴夫的已读/未读对话。
+        if(!enabled || closed || model.getState()==GameState.READY && model.getDaveDialogue()==null && !model.isVasebreakerCompleted()){return;}
         try {
             // 此处不把仍会变化的model引用交给后台，而是先取得不可变字节快照。
             byte[] snapshot=encode(model);

@@ -128,6 +128,7 @@ public final class ColumnWindowTest {
     private static void verifySurvivalBoss(GameFrame frame)throws Exception{
         button(frame,"生存模式").doClick(0);
         button(frame,"白天泳池").doClick(0);
+        ((CrazyDaveOverlay)frame.getGlassPane()).skip();
         GamePanel field=(GamePanel)find(frame,c->c instanceof GamePanel && c.isShowing());
         check(field!=null,"进入泳池生存");
         var active=GameFrame.class.getDeclaredField("model");active.setAccessible(true);
@@ -159,6 +160,7 @@ public final class ColumnWindowTest {
         set(game,"victoryTime",9.0);
         var refresh=GameFrame.class.getDeclaredMethod("refresh");refresh.setAccessible(true);refresh.invoke(frame);
         button(frame,"挑战僵王博士").doClick(0);
+        ((CrazyDaveOverlay)frame.getGlassPane()).skip();
         var roof=(ColumnPanel)find(frame,c->c instanceof ColumnPanel && c.isShowing());
         check(roof!=null && "僵王博士".equals(roof.getAccessibleContext().getAccessibleName()),"结算页启动现有屋顶博士战");
         frame.getRootPane().getActionMap().get("menu").actionPerformed(null);
@@ -300,6 +302,7 @@ public final class ColumnWindowTest {
     }
     private static void verifyBoss(GameFrame frame,ColumnPanel panel,java.lang.reflect.Field field)throws Exception{
         button(frame,"僵王博士").doClick(0);
+        ((CrazyDaveOverlay)frame.getGlassPane()).skip();
         panel.stop();
         var game=(GameModel)field.get(panel);
         check(panel.isShowing() && game.getBossBattle()!=null,"第三个小游戏可以从解谜页进入");
@@ -335,7 +338,7 @@ public final class ColumnWindowTest {
         check(frame.isFullscreen() && game.getState()==GameState.PAUSED,"暂停菜单可无缝切换全屏");
         button(frame,"窗口 F11").doClick(0);
         check(!frame.isFullscreen() && field.get(panel)==game,"切回窗口保留原对局");
-        button(frame,"再玩一次").doClick(0);panel.stop();
+        button(frame,"再玩一次").doClick(0);((CrazyDaveOverlay)frame.getGlassPane()).skip();panel.stop();
         var replay=(GameModel)field.get(panel);
         check(replay.getBossBattle()!=null,"重开保持博士关");
         step(replay,8);

@@ -24,7 +24,7 @@ final class GameStartup {
     }
 
     record Prepared(GameAssets assets,GamePanel.Art battleArt,BufferedImage lawn,BufferedImage pool,
-                    GameSaveStore.SavedGame saved,Progress survival,Progress poolProgress,MenuOpeningArt opening,BowlingArt bowling) { }
+                    GameSaveStore.SavedGame saved,Progress survival,Progress poolProgress,MenuOpeningArt opening,BowlingArt bowling,Progress roofProgress) { }
     private record TitleReady(TitleArt art,boolean muted) { }
 
     private final JFrame window = new JFrame("植物大战僵尸");
@@ -55,7 +55,7 @@ final class GameStartup {
             BowlingArt bowling=new BowlingArt(assets);
             setProgress(96);
             return new Prepared(assets,battleArt,lawn,pool,saved,Progress.read(saves,"survival-"),
-                    Progress.read(saves,"pool-"),opening,bowling);
+                    Progress.read(saves,"pool-"),opening,bowling,Progress.read(saves,"roof-"));
         }
 
         @Override protected void process(List<TitleReady> results) {

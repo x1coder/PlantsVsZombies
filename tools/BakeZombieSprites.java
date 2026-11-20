@@ -38,6 +38,12 @@ public final class BakeZombieSprites {
         body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
     }
     public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--crazy-dave")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeCrazyDave(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--vase-hammer")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeVaseHammer(Path.of(args[2]));return;
+        }
         if(args.length==4 && args[0].equals("--aquatic")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeAquatic(Path.of(args[2]));return;
         }
@@ -53,8 +59,14 @@ public final class BakeZombieSprites {
         if(args.length==4 && args[0].equals("--cactus")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeCactus(Path.of(args[2]));return;
         }
+        if(args.length==4 && args[0].equals("--cactus-muzzle")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeCactusMuzzle(Path.of(args[2]));return;
+        }
         if(args.length==4 && args[0].equals("--column-pot")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeFlowerPot(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--pot-attachment")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakePotAttachment(Path.of(args[2]));return;
         }
         if(args.length==4 && args[0].equals("--column-magnet")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeMagnet(Path.of(args[2]));return;
@@ -143,6 +155,32 @@ public final class BakeZombieSprites {
         if(args.length==3 && args[0].equals("--pea")) { bakePea(Path.of(args[1]),Path.of(args[2]));return; }
         if(args.length!=2)throw new IllegalArgumentException("java tools/BakeZombieSprites.java 原版reanim目录 输出目录");
         new BakeZombieSprites(Path.of(args[0]),Path.of(args[1])).bake();
+    }
+    private void bakeCrazyDave(Path extra)throws Exception{
+        loadParts(extra);images.put("CRAZYDAVE_BODY1",readMasked(extra,"CrazyDave_body1"));
+        List<Track> rig=read(extra.resolve("CrazyDave.reanim"));Properties data=new Properties();
+        for(String action:new String[]{"enter","leave","idle","smalltalk","mediumtalk","blahblah","crazy"}){
+            int[] range=markerRange(rig,action);
+            double fps=action.equals("enter") || action.equals("leave")?24:12;
+            data.setProperty(action+".seconds",""+((range[1]-range[0]+1)/fps));
+            System.out.println("Dave "+action+": original "+range[0]+".."+range[1]+", "+fps+" fps");
+        }
+        Set<String> used=new HashSet<>();
+        for(Track tr:rig){for(Pose pose:tr.poses){used.add(pose.image);}}
+        for(String name:used){BufferedImage image=images.get(name);if(image!=null){ImageIO.write(image,"png",output.resolve(name.toLowerCase(Locale.ROOT)+".png").toFile());}}
+        Files.copy(extra.resolve("CrazyDave.reanim"),output.resolve("CrazyDave.reanim"),StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(extra.resolve("Store_SpeechBubble2.png"),output.resolve("speechbubble.png"),StandardCopyOption.REPLACE_EXISTING);
+        try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){data.store(writer,"Original CrazyDave rig and parts; native coordinates and viewport crop; no full-body atlases");}
+    }
+    private void bakeVaseHammer(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("Hammer.reanim"));int[] range=markerRange(rig,"open_pot");
+        BufferedImage sheet=new BufferedImage(160*8,120,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=sheet.createGraphics();
+        for(int i=0;i<8;i++){
+            Graphics2D cell=(Graphics2D)g.create();cell.translate(i*160,0);cell.clipRect(0,0,160,120);cell.translate(25,45);
+            cell.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            for(Track track:rig){draw(cell,at(track,range[0]+(range[1]-range[0])*i/7.0),null);}cell.dispose();
+        }
+        g.dispose();ImageIO.write(sheet,"png",output.resolve("hammer.png").toFile());
     }
     private void bakeAquatic(Path extra)throws Exception{
         loadParts(extra);Properties data=new Properties();
@@ -272,6 +310,7 @@ public final class BakeZombieSprites {
     }
 
     private void bakeCactus(Path extra)throws Exception{
+        bakeCactusMuzzle(extra);
         loadParts(extra);List<Track> rig=read(extra.resolve("Cactus.reanim"));
         var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"cactus");double scale=78/bounds.getHeight();
         for(String action:new String[]{"idle","shooting","rise","idlehigh","shootinghigh","lower"}){
@@ -286,6 +325,21 @@ public final class BakeZombieSprites {
         }
     }
 
+    private void bakeCactusMuzzle(Path extra)throws Exception{
+        loadParts(extra);List<Track> rig=read(extra.resolve("Cactus.reanim"));
+        var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"cactus");double scale=78/bounds.getHeight();
+        var data=new Properties();
+        for(boolean high:new boolean[]{false,true}){
+            int[] range=markerRange(rig,high?"shootinghigh":"shooting");
+            Pose mouth=at(track(rig,"Cactus_lips"),range[0]+(range[1]-range[0])*.4);BufferedImage part=images.get(mouth.image);
+            var point=mouth.matrix().transform(new java.awt.geom.Point2D.Double(part.getWidth()/2.0,part.getHeight()/2.0),null);
+            String key=high?"cactus.high":"cactus.low";
+            data.setProperty(key+".x",""+(.9*scale*(point.getX()-bounds.getCenterX())));
+            data.setProperty(key+".y",""+(35+.9*scale*(point.getY()-bounds.getMaxY())));
+        }
+        try(var out=Files.newOutputStream(output.resolve("cactus.properties"))){data.store(out,"Original Cactus.reanim lips at the shared .16s release frame, no replacement artwork");}
+        System.out.println("Original cactus mouths: "+data);
+    }
     private void loadParts(Path directory)throws Exception{
         try(var files=Files.list(directory)){for(Path file:files.filter(p->p.toString().endsWith(".png")).toList()){
             images.put(file.getFileName().toString().replace(".png","").toUpperCase(Locale.ROOT),ImageIO.read(file.toFile()));
@@ -995,6 +1049,15 @@ public final class BakeZombieSprites {
         ImageIO.write(atlas,"png",output.resolve("pot-idle.png").toFile());
         nightMeta("pot-idle",count,size,size,anchorX,anchorY);
         try(var writer=Files.newBufferedWriter(output.resolve("pot.properties"))){metadata.store(writer,"Original flower pot idle track, fixed roof anchor");}
+    }
+    private void bakePotAttachment(Path extra)throws Exception{
+        loadParts(Path.of("resources/graphics/Column"));List<Track> rig=read(extra.resolve("Pot.reanim"));int[] range=markerRange(rig,"idle");
+        var bowl=rig.stream().filter(t->t.name.equals("Pot_top") || t.name.equals("Pot_bottom")).toList();var bounds=heavyBounds(bowl,range[0],"pot");
+        Pose top=at(track(rig,"Pot_top"),range[0]);BufferedImage part=images.get(top.image);
+        var soil=top.matrix().transform(new java.awt.geom.Point2D.Double(part.getWidth()/2.0,part.getHeight()*.48),null);double scale=68/bounds.getWidth();
+        var data=new Properties();data.setProperty("pot.soil.native.x",""+soil.getX());data.setProperty("pot.soil.native.y",""+(soil.getY()+26));data.setProperty("pot.scale",""+scale);
+        data.setProperty("pot.soil.x",""+((soil.getX()-bounds.getCenterX())*scale));data.setProperty("pot.soil.y",""+(56+(soil.getY()-bounds.getMaxY())*scale));
+        try(var out=Files.newOutputStream(output.resolve("pot-attachment.properties"))){data.store(out,"Original Pot.reanim soil attachment, native flower-pot26 offset, existing68px bowl");}System.out.println(data);
     }
     private void bakeMagnet(Path extra)throws Exception{
         loadParts(extra);

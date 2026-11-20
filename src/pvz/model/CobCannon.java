@@ -38,7 +38,7 @@ public final class CobCannon extends Plant {
                 if(!launched && age>=RELEASE_AT){
                     launched=true;
                     if(battle){game.addCobProjectile(new CobProjectile(this,targetX,targetY,
-                            game.plantVisualX(getType(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),game.actorWidthScale()));}
+                            game.plantVisualX(getType(),getRow(),getCol()),game.plantVisualOffset(getType(),getRow(),getCol()),game.actorWidthScale(),game.isRoof()));}
                 }
                 if(age>=FIRE_SECONDS){age=0;wait=RELOAD;state=State.ARMING;}
             }

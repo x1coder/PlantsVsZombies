@@ -46,10 +46,10 @@ final class LadderArt {
     static void placed(Graphics2D graphics,GameAssets assets,GameModel game,PlacedLadder ladder){
         int row=ladder.getRow(),col=ladder.getCol();
         PlantType support=ladder.getSupport().getType();
-        boolean roof=game.getColumnChallenge()!=null,pool=game.isPool();
+        boolean roof=game.isRoof(),pool=game.isPool();
         double scaleX=roof?1:(PlantPlacement.projectX(pool,col,1)-PlantPlacement.projectX(pool,col,0))*game.actorWidthScale();
         double scaleY=roof?1:PlantPlacement.projectRowY(pool,row,1)-PlantPlacement.projectRowY(pool,row,0);
-        double plantX=roof?PlantPlacement.roofX((col+.5)*GameConfig.CELL_WIDTH):game.plantVisualX(support,col);
+        double plantX=roof?PlantPlacement.roofPottedPlantX(support,col):game.plantVisualX(support,row,col);
         // 使用初代的梯子和比例。根据本项目中防御植物的根部位置，让梯脚落在植株右侧。
         // 套了南瓜时以外壳为支撑，内株是什么都不改变落点。
         double footX=plantX+scaleX*switch(support){case TALL_NUT -> 29;case PUMPKIN -> 35;default -> 32;};
