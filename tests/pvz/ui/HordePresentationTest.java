@@ -21,7 +21,9 @@ public final class HordePresentationTest {
     }
     private static void crowd(GameAssets assets,double scale)throws Exception {
         GameModel model=game(false,20);WaveManager waves=new WaveManager(LevelConfig.EIGHTH,71,new int[]{3,40});set(model,"waves",waves);set(waves,"wave",1);set(waves,"spawned",3);set(waves,"timer",0.0);
-        GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));model.update(.02);check(waves.isHugeWaveWarning(),"真实四秒预警");step(model,4.02);check(model.getZombies().stream().filter(Zombie::isAlive).count()==1,"旗帜先出");capture(panel,"horde-flag-"+scale+".png");
+        GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
+        for(int tick=0;tick<1000 && !waves.isHugeWaveWarning();tick++){model.update(.02);}
+        check(waves.isHugeWaveWarning() && model.getElapsed()>=WaveManager.SURVIVAL_CLEAR_REST-.02,"完成波间休整后进入真实四秒预警");step(model,4.02);check(model.getZombies().stream().filter(Zombie::isAlive).count()==1,"旗帜先出");capture(panel,"horde-flag-"+scale+".png");
         int before=waves.getSpawned();step(model,2);
         int burst=waves.getSpawned()-before;
         check(burst>=22 && burst<=28,"40个名额的大波首批同帧出现22至28只");

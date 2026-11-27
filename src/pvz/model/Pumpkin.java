@@ -13,8 +13,7 @@ public final class Pumpkin extends Plant {
     @Override public void update(double seconds, GameModel game) { }
 
     public int getDamageStage() {
-        return getHealth() < getMaxHealth() / 3.0 ? 2 : canReplace() ? 1 : 0;
+        return getHealth() < getMaxHealth() / 3.0 ? 2 : getHealth()<getMaxHealth()*(2.0/3)?1:0;
     }
 
-    public boolean canReplace() { return !isTransforming() && getHealth() < getMaxHealth() * (2.0 / 3); }
 }

@@ -4,7 +4,7 @@ package pvz.model;
 public final class Jalapeno extends Plant {
     private static final long serialVersionUID = 1L;
     public static final int COST = 125;
-    public static final int DAMAGE = 1800;
+    public static final int DAMAGE = 2700;
     public static final double COOLDOWN = 50, FUSE_SECONDS = 1.0;
     private double fuse;
 

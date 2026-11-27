@@ -1,0 +1,25 @@
+“我是僵尸”第一题素材与规则（2026-11-26）
+
+brain.png 原素材镜像：
+https://github.com/FregD156/PvZ_Assets/blob/master/images/brain.png
+卡袋、夜间草坪、阳光、植物、僵尸头像、战斗动作及小游戏奖杯复用项目已有原素材；
+纸板轮廓与暖色滤色来自原 IZombieDrawPlant，植物处于静态纸板姿态，仍使用公共战斗实现。
+
+规则原代码：
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Challenge.cpp
+IZombieInit / IZombiePlacePlants / IZombieGetBrainPosition / IZombieUpdate / IZombieDrawPlant。
+第一题150阳光，左四列纸板：9向日葵、3窝瓜、6豌豆射手、2寒冰射手，各300生命。
+向日葵受到40伤害掉25阳光，死亡补齐共8份；没有自动阳光、自动出怪、墓碑或小推车。
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Board.cpp
+GetCurrentPlantCost：普通僵尸50、铁桶125、橄榄球175。
+本题普通僵尸使用原纸板题270生命及100/秒啃食，冒险已有普通僵尸参数保留。
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/System/Music.cpp
+此模式沿用 Cerebrawl（项目 Scene.VASE）的原谜题音乐。
+
+本项目实现第一张随机纸板题；五个脑子全部吃完即胜利，资源耗尽且无僵尸或可拾阳光时失败。
+1/2/3选僵尸，点击红线右侧部署，右键取消，点击阳光收集；暂停和全屏使用公共窗口功能。
+
+卡牌清晰度调整：按原 SeedPacket.cpp 的普通卡底选择绿色种子袋，使用原 SeedPacket_Larger.png。
+https://github.com/FregD156/PvZ_Assets/blob/main/images/SeedPacket_Larger.png
+三个角色统一使用公共 drawIdleZombie 的原待机姿态；包围框只用于布局，直接在256×356画布合成原角色，不再二次缩放小图。
+费用在最终界面直接绘制到纸条，保留阳光图标，不做重复缩放或偏移阴影；阳光不足蒙版随卡片透明边界，不盖住外侧木槽。

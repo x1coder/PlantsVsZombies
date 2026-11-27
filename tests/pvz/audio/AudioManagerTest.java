@@ -11,7 +11,7 @@ public final class AudioManagerTest {
     private AudioManagerTest() { }
 
     public static void main(String[] args) throws Exception {
-        String[] names = {"menu", "battle", "click", "select", "plant", "collect", "shoot", "hit",
+        String[] names = {"plantern", "menu", "battle", "click", "select", "plant", "collect", "shoot", "hit",
                 "bite", "swallow", "pause", "ready", "win", "lose", "armorbreak", "hugewave", "finalwave", "gravebutton",
                 "groan1", "groan2", "groan3", "groan4", "groan5", "groan6", "mower", "shovel", "shovelpick", "unlock",
                 "bombarm", "explosion", "juicy", "defeat", "brainbite", "bite2", "dirt_rise", "potato_mine", "polevault","metalhit","iceshoot","frozen","bigchomp","paperhit","paperrip","paperrage","choose","seedremove","lobthrow","kernelhit","butterhit","melonhit","zamboni","crush","vehiclehit1","vehiclehit2","vehicleexplode",

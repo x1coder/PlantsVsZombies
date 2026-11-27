@@ -31,6 +31,7 @@ public abstract class Plant implements java.io.Serializable {
             imitation=null;shouldSleep(game);game.recordEvent(game.isWaterRow(row)?GameEvent.PLANT_WATER:GameEvent.IMITATER_MORPH);
             if(getType()==PlantType.CHERRY_BOMB || getType()==PlantType.JALAPENO){game.recordEvent(GameEvent.BOMB_ARM);}
             if(getType()==PlantType.GRAVE_BUSTER){game.recordEvent(GameEvent.GRAVE_CHOMP);}
+            if(getType()==PlantType.PLANTERN){game.recordEvent(GameEvent.PLANTERN);}
         }
         return true;
     }
@@ -56,6 +57,8 @@ public abstract class Plant implements java.io.Serializable {
         double ratio=value/maxHealth;health=Math.min(value,health*ratio);maxHealth=value;return ratio;
     }
     public final boolean isAlive() { return getHealth() > 0; }
+    /** 受伤且仍在格子里的植物可用同种卡牌换新；变身、离地和被蹦极抓住时不能换。 */
+    public final boolean canReplace(){return isAlive() && getHealth()<getMaxHealth() && !isTransforming() && !isOffGround() && !isHeldByBungee();}
     /** 从本株种下时开始计时，后来种下的植物不会追随全场统一相位。 */
     public final double getAnimationTime() { return animationTime; }
     public final void advanceAnimation(double seconds) { animationTime += seconds; }

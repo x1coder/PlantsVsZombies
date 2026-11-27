@@ -16,16 +16,19 @@ final class PuzzleMenuPanel extends JPanel {
     private final transient BufferedImage thumbnails=ColumnArt.load("Challenge_Thumbnails.jpg");
     private final transient BufferedImage frame=ColumnArt.load("Challenge_Window.png");
     private final transient BufferedImage highlight=ColumnArt.load("Challenge_Window_Highlight.png");
-    private final JButton bowling,column,boss,vase,back=new GameButton("返回主菜单");
+    private final JButton bowling,column,boss,vase,advancedVase,iZombie,back=new GameButton("返回主菜单");
     private final transient BufferedImage vaseIcon=VaseArt.load("Scary_Pot.png");
+    private final transient BufferedImage brainIcon=IZombieArt.brainImage();
     private final JButton fullscreen=new GameButton("全屏 F11");
 
-    PuzzleMenuPanel(Runnable onBowling,Runnable onColumn,Runnable onBoss,Runnable onVase,Runnable onBack,Runnable onFullscreen){
+    PuzzleMenuPanel(Runnable onBowling,Runnable onColumn,Runnable onBoss,Runnable onVase,Runnable onAdvancedVase,Runnable onIZombie,Runnable onBack,Runnable onFullscreen){
         setLayout(null);setBackground(Color.BLACK);
         bowling=tile("坚果保龄球",6,onBowling);
         column=tile("排山倒海",4,onColumn);
         boss=tile("僵王博士",19,onBoss);
         vase=tile("砸罐子",-1,onVase);
+        advancedVase=tile("进阶砸罐子",-1,onAdvancedVase);
+        iZombie=tile("我是僵尸",-2,onIZombie);
         back.setFont(new Font("Microsoft YaHei",Font.BOLD,18));
         back.addActionListener(event->onBack.run());add(back);
         fullscreen.addActionListener(event->onFullscreen.run());add(fullscreen);
@@ -40,7 +43,8 @@ final class PuzzleMenuPanel extends JPanel {
                 if(frame!=null){
                     g.drawImage(frame,0,0,null);
                     if(index>=0 && thumbnails!=null){g.drawImage(thumbnails,18,5,98,69,index*80,0,(index+1)*80,64,null);}
-                    if(index<0 && vaseIcon!=null){g.drawImage(vaseIcon,36,4,83,67,0,102,80,204,null);}
+                    if(index==-1 && vaseIcon!=null){g.drawImage(vaseIcon,36,4,83,67,0,102,80,204,null);}
+                    if(index==-2 && brainIcon!=null){g.drawImage(brainIcon,28,16,62,43,null);}
                     if(getModel().isRollover() || hasFocus()){g.drawImage(highlight,0,0,null);}
                 }else{
                     g.setColor(new Color(88,101,89));g.fillRoundRect(0,0,116,118,12,12);
@@ -59,6 +63,8 @@ final class PuzzleMenuPanel extends JPanel {
         column.setBounds(x+(int)(237*scale),y+(int)(185*scale),(int)(151*scale),(int)(153*scale));
         boss.setBounds(x+(int)(412*scale),y+(int)(185*scale),(int)(151*scale),(int)(153*scale));
         vase.setBounds(x+(int)(587*scale),y+(int)(185*scale),(int)(151*scale),(int)(153*scale));
+        iZombie.setBounds(x+(int)(237*scale),y+(int)(350*scale),(int)(151*scale),(int)(153*scale));
+        advancedVase.setBounds(x+(int)(412*scale),y+(int)(350*scale),(int)(151*scale),(int)(153*scale));
         back.setBounds(x+(int)(29*scale),y+(int)(528*scale),(int)(142*scale),(int)(43*scale));
         fullscreen.setBounds(x+(int)(634*scale),y+(int)(528*scale),(int)(134*scale),(int)(43*scale));
     }

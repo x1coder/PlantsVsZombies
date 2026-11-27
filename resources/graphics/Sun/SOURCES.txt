@@ -1,0 +1,6 @@
+Original Sun1.png, Sun2.png, Sun3.png and Sun.reanim: PopCap Games.
+Reference asset mirror: https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+Native transforms, opacity and layer order are baked with tools/BakeSun.java.
+96 poses / 8 columns / 160 x 160 canvas; twelve native intervals at 6 fps = 2 seconds.
+The canvas includes a transparent margin: SunArt scales by 2.2 relative to the nominal sun size so the actual rays retain their intended diameter.
+This file records provenance; it does not grant a license to the original artwork.

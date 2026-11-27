@@ -34,7 +34,8 @@ public enum PlantType {
     SPIKEROCK("地刺王",125,50), CACTUS("仙人掌",125,7.5),
     THREEPEATER("三线射手",325,7.5),STARFRUIT("杨桃",125,7.5),
     HYPNO_SHROOM("魅惑菇",HypnoShroom.COST,HypnoShroom.COOLDOWN),BLOVER("三叶草",Blover.COST,Blover.COOLDOWN),
-    TANGLE_KELP("缠绕海草",TangleKelp.COST,TangleKelp.COOLDOWN),SEA_SHROOM("海蘑菇",SeaShroom.COST,SeaShroom.COOLDOWN);
+    TANGLE_KELP("缠绕海草",TangleKelp.COST,TangleKelp.COOLDOWN),SEA_SHROOM("海蘑菇",SeaShroom.COST,SeaShroom.COOLDOWN),
+    SCAREDY_SHROOM("胆小菇",ScaredyShroom.COST,ScaredyShroom.COOLDOWN),PLANTERN("路灯花",Plantern.COST,Plantern.COOLDOWN),SPLIT_PEA("裂荚射手",SplitPea.COST,SplitPea.COOLDOWN);
 
     private final String name;
     private final int cost;
@@ -60,11 +61,12 @@ public enum PlantType {
         case MARIGOLD->38;case MELON_PULT->39;case GATLING_PEA->40;case TWIN_SUNFLOWER->41;
         case GLOOM_SHROOM->42;case CATTAIL->43;case WINTER_MELON->44;case SPIKEROCK->46;
         case COB_CANNON->47;case IMITATER->48;
+        case SCAREDY_SHROOM->13;case PLANTERN->25;case SPLIT_PEA->28;
     };}
     public int getCost() { return cost; }
     public double getCooldown() { return cooldown; }
     public boolean canBeImitated(){return this!=IMITATER && upgradeBase()==null;}
-    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM || this==DOOM_SHROOM || this==MAGNET_SHROOM || this==HYPNO_SHROOM || this==SEA_SHROOM;}
+    public boolean isMushroom(){return this==SUN_SHROOM || this==PUFF_SHROOM || this==FUME_SHROOM || this==GLOOM_SHROOM || this==ICE_SHROOM || this==DOOM_SHROOM || this==MAGNET_SHROOM || this==HYPNO_SHROOM || this==SEA_SHROOM || this==SCAREDY_SHROOM;}
     public boolean isAquatic(){return this==LILY_PAD || this==TANGLE_KELP || this==SEA_SHROOM;}
     public PlantType upgradeBase(){return switch(this){
         case CATTAIL -> LILY_PAD;
@@ -78,6 +80,9 @@ public enum PlantType {
     };}
     public Plant create(int row, int col) {
         return switch (this) {
+            case SCAREDY_SHROOM -> new ScaredyShroom(row,col);
+            case PLANTERN -> new Plantern(row,col);
+            case SPLIT_PEA -> new SplitPea(row,col);
             case TALL_NUT -> new TallNut(row,col);
             case UMBRELLA_LEAF -> new UmbrellaLeaf(row,col);
             case SQUASH -> new Squash(row,col);

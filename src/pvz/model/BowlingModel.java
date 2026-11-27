@@ -317,7 +317,7 @@ public final class BowlingModel {
                 events.add(Event.EXPLODE);bursts.add(new Burst(ball.x,ball.y,elapsed));
                 for(Zombie zombie:zombies){
                     if(zombie.isAlive() && Math.abs(zombie.getRow()-ball.lane)<=1
-                            && Math.abs(zombie.getX()-ball.x)<=90){zombie.burn(1800);}
+                            && Math.abs(zombie.getX()-ball.x)<=90){zombie.burn(CherryBomb.DAMAGE);}
                 }
                 return false;
             }

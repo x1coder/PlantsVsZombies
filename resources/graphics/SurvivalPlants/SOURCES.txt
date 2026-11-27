@@ -1,0 +1,34 @@
+胆小菇 / 路灯花 / 裂荚射手（2026-11-26）
+
+素材：原 ScaredyShroom.reanim、Plantern.reanim、SplitPea.reanim 及各自引用的原PNG部件。
+本项目此前收到的原素材包中，已导入三种植物的0.gif与完整GIF，胆小菇完整卡片亦直接保留。
+动画骨骼、补充部件、LanternShine.xml/PNG和plantern.ogg使用公开原素材镜像：
+https://github.com/FregD156/PvZ_Assets/tree/main/reanim
+https://github.com/FregD156/PvZ_Assets/tree/main/particles
+https://github.com/FregD156/PvZ_Assets/blob/main/sounds/plantern.ogg
+离线原文件位于tools/last-three-reference，不重新绘制角色。
+
+行为核对：
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Plant.cpp
+PlantDefinition：胆小菇25/750ticks、路灯花25/3000ticks、裂荚射手125/750ticks。
+UpdateScaredyShroom：三排范围与120原像素警戒圆，scared→scaredidle→grow→idle；
+进行中的吐射先完成，白天受蘑菇睡眠与咖啡唤醒规则控制。
+UpdateShooter/UpdateShooting：裂荚前头单发、后头双发，两头各自检查本行目标。
+原头部图集分别跟随身体anim_idle连接点；第二次后射使用20ticks的姿态衔接。
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Board.cpp
+ClearFogAroundPlant：路灯花原雾格范围，横向3/纵向2，去除四个最远角。
+当前三张生存地图没有浓雾，显示原照明、摇摆与种植声音；不额外添加攻击或阳光。
+
+再生成（项目根目录，JDK17+）：
+java tools/BakeZombieSprites.java --survival-plants tools/zombie-reference tools/last-three-reference resources/graphics/SurvivalPlants
+64帧、8列、每格180x220；固定画布连接点90,175对应原格内40,76。
+motion.properties共用原吐射点、周期、身体到头部的矩阵。光晕预先烘焙，游戏中只取帧。
+
+路灯花、裂荚射手完整卡：使用原绿色种子袋+原部件待机头像合成256x356缓存。
+重新生成后复制plantern-card.png、split-card.png到ProvidedCharacters/Cards/对应完整卡路径。
+胆小菇沿用ProvidedCharacters/Cards/card_scaredyshroom.png原完整卡，优先于合成版本。
+
+花盆连接点只校准新类型，不修改已有植物：
+javac -encoding UTF-8 --release 17 -cp out -d out tools/BakePottedAnchors.java
+java -cp out pvz.ui.BakePottedAnchors SCAREDY_SHROOM PLANTERN SPLIT_PEA
+正常运行使用已生成资源，不需要开发工具或额外安装库。

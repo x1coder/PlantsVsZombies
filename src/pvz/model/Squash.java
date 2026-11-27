@@ -1,9 +1,9 @@
 package pvz.model;
-/** 一次性近战：观察0.8秒、起跳蓄力0.3秒、跃起0.5秒、落下0.1秒；命中范围内每只1800伤害。 */
+/** 一次性近战：观察0.8秒、起跳蓄力0.3秒、跃起0.5秒、落下0.1秒；命中范围内每只2700伤害。 */
 public final class Squash extends Plant {
     private static final long serialVersionUID=1L;
     public static final int COST=50;
-    public static final double COOLDOWN=30,HEALTH=300,DAMAGE=1800;
+    public static final double COOLDOWN=30,HEALTH=300,DAMAGE=2700;
     public enum State { IDLE, LOOKING, WINDUP, RISING, FALLING, LANDED }
     private State state=State.IDLE;
     private double age,targetX;
@@ -38,7 +38,7 @@ public final class Squash extends Plant {
         }
         else if(state==State.RISING && age>=.5){state=State.FALLING;age-=.5;}
         else if(state==State.FALLING){
-            // 一次落地只结算一次，不能每帧重复造成1800伤害。
+            // 一次落地只结算一次，不能每帧重复造成整次压击伤害。
             if(!hit && age>=.05){hit=true;game.squashImpact(this,targetX);}
             if(age>=.1){state=State.LANDED;age-=.1;game.recordEvent(game.isWaterRow(getRow())?GameEvent.PLANT_WATER:GameEvent.SQUASH_THUMP);}
         }else if(state==State.LANDED && age>=(game.isWaterRow(getRow())?.05:1)){takeDamage(getHealth());}

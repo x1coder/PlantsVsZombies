@@ -38,8 +38,8 @@ public final class HordeAndTallZombieTest {
             for(Zombie zombie:first.getZombies()){zombie.takeDamage(Double.MAX_VALUE);}
             if(first.drainEvents().contains(GameEvent.HUGE_WAVE)){break;}
         }
-        check(lastBatch==3 && first.getWaves().isHugeWaveWarning() && first.getElapsed()-tailTime>=3.9 && first.getElapsed()-tailTime<4.2,
-                "前七天援兵后清场留四秒发育时间，再进入预警");
+        check(lastBatch==3 && first.getWaves().isHugeWaveWarning() && first.getElapsed()-tailTime>=11.9 && first.getElapsed()-tailTime<12.2,
+                "前七天援兵后清场也留十二秒补种装填时间，再进入预警");
         int early=exercise(1,false),late=exercise(20,false),poolMaximum=exercise(30,true);check(late>early && poolMaximum>=late,"后期同批出现更多，数量不倒退");
         int previous=0;for(int day=1;day<=30;day++){int count=Arrays.stream(GameModel.survivalWaveCounts(day)).sum();check(count>previous,"逐日总数继续增加");previous=count;}
         Set<Integer> dailyTotals=new HashSet<>(),firstGroups=new HashSet<>();

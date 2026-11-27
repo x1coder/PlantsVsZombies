@@ -38,6 +38,18 @@ public final class BakeZombieSprites {
         body=read(source.resolve("Zombie.reanim"));flag=read(source.resolve("Zombie_flagpole.reanim"));
     }
     public static void main(String[] args)throws Exception {
+        if(args.length==4 && args[0].equals("--survival-plants")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSurvivalPlants(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--vehicle-deaths")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeVehicleDeaths(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--sign-garg")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSignGarg(Path.of(args[2]));return;
+        }
+        if(args.length==4 && args[0].equals("--red-sign-garg")){
+            new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeSignGarg(Path.of(args[2]),true);return;
+        }
         if(args.length==4 && args[0].equals("--crazy-dave")){
             new BakeZombieSprites(Path.of(args[1]),Path.of(args[3])).bakeCrazyDave(Path.of(args[2]));return;
         }
@@ -246,6 +258,59 @@ public final class BakeZombieSprites {
         }
         try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){data.store(writer,"Original animation ranges and rates; 64 frames, 8 columns, 144x160; anchor 72,140");}
     }
+    /** 最后三种常规植物：固定原格子原点，裂荚射手身体与两头分别烘焙。 */
+    private void bakeSurvivalPlants(Path extra)throws Exception{
+        loadParts(extra);Properties data=new Properties();int width=180,height=220,ax=90,ay=175;
+        for(String name:new String[]{"ScaredyShroom","Plantern","SplitPea"}){
+            List<Track> rig=read(extra.resolve(name+".reanim"));boolean split=name.equals("SplitPea"),scared=name.equals("ScaredyShroom");
+            String[][] actions=split?new String[][]{{"split-body-idle","idle"},{"split-front-idle","head_idle"},{"split-front-shooting","shooting"},{"split-rear-idle","splitpea_idle"},{"split-rear-shooting","splitpea_shooting"},{"split-rear-burst","splitpea_shooting"}}:
+                scared?new String[][]{{"scaredy-idle","idle"},{"scaredy-sleep","sleep"},{"scaredy-scared","scared"},{"scaredy-scaredidle","scaredidle"},{"scaredy-grow","grow"},{"scaredy-shooting","shooting"}}:new String[][]{{"plantern-idle","idle"}};
+            int[] idle=markerRange(rig,"idle");
+            if(split){
+                var inverse=at(track(rig,"anim_idle"),idle[0]).matrix().createInverse();
+                for(int i=0;i<64;i++){var matrix=at(track(rig,"anim_idle"),idle[0]+(idle[1]-idle[0])*i/64.0).matrix();matrix.concatenate(inverse);double[] m=new double[6];matrix.getMatrix(m);StringJoiner value=new StringJoiner(",");for(double v:m){value.add(""+v);}data.setProperty("attach."+i,value.toString());}
+            }
+            for(String[] action:actions){
+                String key=action[0];int[] range=markerRange(rig,action[1]);boolean burst=key.endsWith("burst"),shoot=key.contains("shooting") || burst;
+                double fps=shoot?35:key.endsWith("scared")?10:key.endsWith("grow")?9.5:split?17.5:12.5;
+                double duration=(range[1]-range[0]+1)/fps+(burst?.25:0);data.setProperty(key+".seconds",""+duration);
+                BufferedImage atlas=new BufferedImage(width*8,height*8,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D canvas=atlas.createGraphics();
+                for(int i=0;i<64;i++){
+                    double time=duration*i/(shoot || key.endsWith("scared") || key.endsWith("grow")?63.0:64.0);
+                    double frame=range[0]+Math.min(range[1]-range[0],time*fps);
+                    Graphics2D g=(Graphics2D)canvas.create();g.translate(i%8*width+ax,i/8*height+ay);g.clipRect(-ax,-ay,width,height);g.translate(-40,-76);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                    for(Track tr:rig){Pose p=survivalPlantPose(tr,range,time,fps,burst);draw(g,p,null);}g.dispose();
+                    int mouth=scared && shoot?0:split && key.equals("split-front-shooting")?1:split && key.equals("split-rear-shooting")?2:burst?3:-1;
+                    if(mouth>=0){Track tr=track(rig,mouth==0?"ScaredyShroom_lips":mouth==1?"idle_mouth":"SplitPea_mouth");Pose p=survivalPlantPose(tr,range,time,fps,burst);BufferedImage image=images.get(p.image);
+                        if(image==null){throw new IllegalStateException("Missing native mouth "+key+"/"+frame);}
+                        var point=p.matrix().transform(new java.awt.geom.Point2D.Double(image.getWidth()*(mouth==0?.5:.87),image.getHeight()*.5),null);data.setProperty("mouth."+mouth+"."+i,point.getX()+","+point.getY());
+                    }
+                }
+                canvas.dispose();ImageIO.write(atlas,"png",output.resolve(key+".png").toFile());
+            }
+            BufferedImage portrait=new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=portrait.createGraphics();g.translate(ax-40,ay-76);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            for(Track tr:rig){draw(g,at(tr,idle[0]),null);}
+            if(split){for(String layer:new String[]{"head_idle","splitpea_idle"}){int[] range=markerRange(rig,layer);for(Track tr:rig){draw(g,at(tr,range[0]),null);}}}
+            g.dispose();String prefix=scared?"scaredy":split?"split":"plantern";ImageIO.write(portrait,"png",output.resolve(prefix+"-portrait.png").toFile());
+            // 原种子袋第三幅为常规绿色纸袋；原完整卡片存在时由资源导入步骤优先保留。
+            BufferedImage frame=ImageIO.read(Path.of("resources/graphics/Bowling/seeds.png").toFile()),card=new BufferedImage(256,356,BufferedImage.TYPE_INT_ARGB_PRE);g=card.createGraphics();g.scale(4,4);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(frame,0,0,64,89,100,0,150,70,null);
+            Rectangle bounds=opaqueBounds(portrait);double scale=Math.min(54.0/bounds.width,55.0/bounds.height);int w=(int)Math.round(bounds.width*scale),h=(int)Math.round(bounds.height*scale);g.drawImage(portrait,32-w/2,67-h,32-w/2+w,67,bounds.x,bounds.y,bounds.x+bounds.width,bounds.y+bounds.height,null);
+            String cost=split?"125":"25";g.setFont(new Font("Dialog",Font.BOLD,15));g.setColor(new Color(37,35,24));g.drawString(cost,(64-g.getFontMetrics().stringWidth(cost))/2,83);g.dispose();ImageIO.write(card,"png",output.resolve(prefix+"-card.png").toFile());
+        }
+        Path glowFile=output.resolve("shine.png");if(Files.isRegularFile(glowFile)){
+            BufferedImage texture=ImageIO.read(glowFile.toFile()),atlas=new BufferedImage(width*8,height*8,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D sheet=atlas.createGraphics();
+            for(int i=0;i<64;i++){double t=i/64.0;for(int j=0;j<6;j++){Graphics2D g=(Graphics2D)sheet.create();g.translate(i%8*width+ax,i/8*height+ay-36);g.clipRect(-ax,-ay+36,width,height);g.setComposite(AlphaComposite.SrcOver.derive((float)(.14+.02*Math.sin(t*Math.PI*2))));g.rotate(j*Math.PI/3+(j%2==0?1:-1)*t*Math.PI*2/3);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);g.drawImage(texture,-64,-64,128,128,null);g.dispose();}}
+            sheet.dispose();ImageIO.write(atlas,"png",output.resolve("plantern-glow.png").toFile());data.setProperty("plantern-glow.seconds","6");
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("motion.properties"))){data.store(writer,"Original three plant rigs; fixed 40,76 root; 64 frames/8 columns/180x220, anchor 90,175; native mouth and attachment transforms");}
+    }
+    private Pose survivalPlantPose(Track tr,int[] range,double time,double fps,boolean burst){
+        double frame=range[0]+Math.min(range[1]-range[0],Math.max(0,time-(burst && time>=.25?.25:0))*fps);Pose p=at(tr,frame);
+        if(!burst || time<.25 || time>=.45){return p;}
+        Pose a=at(tr,Math.min(range[1],range[0]+.25*fps));double t=(time-.25)/.2;
+        return new Pose(a.x+(p.x-a.x)*t,a.y+(p.y-a.y)*t,a.kx+(p.kx-a.kx)*t,a.ky+(p.ky-a.ky)*t,a.sx+(p.sx-a.sx)*t,a.sy+(p.sy-a.sy)*t,a.alpha+(p.alpha-a.alpha)*t,p.show,p.image);
+    }
+    private static Rectangle opaqueBounds(BufferedImage image){int left=image.getWidth(),top=image.getHeight(),right=0,bottom=0;for(int y=0;y<image.getHeight();y++){for(int x=0;x<image.getWidth();x++){if((image.getRGB(x,y)>>>24)>16){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x+1);bottom=Math.max(bottom,y+1);}}}return new Rectangle(left,top,Math.max(1,right-left),Math.max(1,bottom-top));}
     /** 原三线射手是身体加三个独立头部。分别烘焙，发射时身体仍继续待机摆动。 */
     private void bakePlantPolish(Path extra)throws Exception{
         loadParts(extra);loadParts(Path.of("tools/size-reference"));
@@ -1184,6 +1249,46 @@ public final class BakeZombieSprites {
         for(int damage=0;damage<3;damage++){heavySheet(rig,"red-garg"+damage+"-throw","throw","garg",damage,true,false,scale,cx,floor);}
         try(var writer=Files.newBufferedWriter(output.resolve("redeye.properties"))){metadata.store(writer,"Original red Gargantuar head, per-frame color overlays");}
     }
+    private void bakeVehicleDeaths(Path extra)throws Exception{
+        for(boolean ice:new boolean[]{true,false}){
+            Path parts=ice?extra:Path.of("tools/roof-threat-reference");loadParts(parts);String type=ice?"zamboni":"catapult";List<Track> rig=read(parts.resolve(ice?"Zombie_zamboni.reanim":"Zombie_catapult.reanim"));
+            int[] idle=markerRange(rig,ice?"drive":"idle");java.awt.geom.Rectangle2D bounds=null;
+            if(ice){for(int i=0;i<24;i++){double frame=idle[0]+(idle[1]-idle[0])*i/23.0;for(Track tr:rig){Pose p=at(tr,frame);BufferedImage part=images.get(p.image);if(p.show<0 || p.alpha<=0 || part==null){continue;}var box=p.matrix().createTransformedShape(new Rectangle(0,0,part.getWidth(),part.getHeight())).getBounds2D();bounds=bounds==null?box:bounds.createUnion(box);}}}
+            else{bounds=heavyBounds(rig,idle[0],type);}
+            double scale=ice?.9:.76,cx=bounds.getCenterX(),floor=bounds.getMaxY();
+            metadata.setProperty(type+".front.x",""+((bounds.getMinX()+10-cx)*scale));metadata.setProperty(type+".tire.x",""+((bounds.getMinX()+29-cx)*scale));metadata.setProperty(type+".crush.width",""+(40*scale));
+            metadata.setProperty(type+".explosion.x",""+((80-cx)*scale));metadata.setProperty(type+".explosion.y",""+((60-floor)*scale));
+            for(String action:ice?new String[]{"wheelie1","wheelie2"}:new String[]{"bounce"}){
+                int[] range=markerRange(rig,action);int count=40,w=420,h=320,ax=210,ay=290;BufferedImage atlas=new BufferedImage(w*8,h*5,BufferedImage.TYPE_INT_ARGB_PRE);
+                for(int i=0;i<count;i++){Graphics2D g=atlas.createGraphics();g.translate(i%8*w,i/8*h);g.clipRect(0,0,w,h);g.translate(ax,ay);g.scale(scale,scale);g.translate(-cx,-floor);g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    double frame=range[0]+(range[1]-range[0])*i/(count-1.0);
+                    for(Track tr:rig){String n=tr.name.toLowerCase(Locale.ROOT),override=null;Pose p=at(tr,frame);
+                        if(ice && (n.equals("zombie_zamboni_1") || n.equals("zombie_zamboni_2"))){override=n.toUpperCase(Locale.ROOT)+"_DAMAGE2";}
+                        if(!ice){if(n.startsWith("zombie_catapult_body_overlays")){if(!n.endsWith("2")){continue;}p=new Pose(p.x,p.y,p.kx,p.ky,p.sx,p.sy,p.alpha,0,p.image);}if(n.contains("siding")){override="ZOMBIE_CATAPULT_SIDING_DAMAGE";}}
+                        draw(g,p,override);
+                    }g.dispose();
+                }
+                String name=type+"-"+action;ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());nightMeta(name,count,w,h,ax,ay);metadata.setProperty(name+".duration",""+((range[1]-range[0]+1)/(action.equals("wheelie2")?10.0:12.0)));
+            }
+        }
+        try(var writer=Files.newBufferedWriter(output.resolve("vehicles.properties"))){metadata.store(writer,"Original wheelie1/wheelie2/bounce and original attack rectangle x10, front tire x29; same living-car anchors");}
+    }
+    private void bakeSignGarg(Path extra)throws Exception{
+        bakeSignGarg(extra,false);
+    }
+    private void bakeSignGarg(Path extra,boolean red)throws Exception{
+        loadParts(Path.of("tools/stage-reference"));loadParts(extra);
+        List<Track> rig=read(extra.resolve("Zombie_gargantuar.reanim"));var bounds=heavyBounds(rig,markerRange(rig,"idle")[0],"garg");
+        double scale=160/bounds.getHeight(),cx=bounds.getCenterX(),floor=bounds.getMaxY();
+        String prefix=red?"red-sign-garg":"sign-garg";
+        heavySheet(rig,prefix+"-idle","idle","garg",0,true,false,scale,cx,floor);
+        for(boolean carry:new boolean[]{true,false}){
+            String suffix=carry?"-back":"-empty";heavySheet(rig,prefix+"-death"+suffix,"death","garg",0,carry,false,scale,cx,floor);
+            for(int damage=0;damage<3;damage++){for(String action:new String[]{"walk","smash"}){heavySheet(rig,prefix+damage+"-"+action+suffix,action,"garg",damage,carry,false,scale,cx,floor);}}
+        }
+        for(int damage=0;damage<3;damage++){heavySheet(rig,prefix+damage+"-throw","throw","garg",damage,true,false,scale,cx,floor);}
+        try(var writer=Files.newBufferedWriter(output.resolve(red?"red-sign.properties":"sign.properties"))){metadata.store(writer,"Original duck-crossing sign image override on Gargantuar telephone-pole track; cropped difference patches");}
+    }
     private void heavySheet(List<Track> rig,String name,String action,String type,int damage,boolean carry,boolean lost,double scale,double cx,double floor)throws Exception{
         int[] range=action.equals("charred")?new int[]{0,rig.stream().mapToInt(t->t.poses.size()).max().orElseThrow()-1}:markerRange(rig,action);
         int count=action.equals("walk") || action.equals("idle")?48:action.equals("death") || action.equals("charred")?48:36;
@@ -1201,6 +1306,7 @@ public final class BakeZombieSprites {
                     if(damage>0){if(lower.equals("zombie_gargantua_body1")){override="ZOMBIE_GARGANTUAR_BODY1_"+(damage+1);}if(lower.equals("zombie_gargantuar_outerarm_lower")){override="ZOMBIE_GARGANTUAR_OUTERARM_LOWER2";}}
                     if(damage==2){if(lower.equals("zombie_gargantuar_outerleg_foot")){override="ZOMBIE_GARGANTUAR_FOOT2";}if(n.equals("anim_head1")){override="ZOMBIE_GARGANTUAR_HEAD2";}}
                     if(red && n.equals("anim_head1")){override=damage==2?"ZOMBIE_GARGANTUAR_HEAD2_REDEYE":"ZOMBIE_GARGANTUAR_HEAD_REDEYE";}
+                    if(name.contains("sign-") && lower.equals("zombie_gargantuar_telephonepole")){override="ZOMBIE_GARGANTUAR_DUCKXING";}
                 }else if(lost){
                     if(type.equals("jack") && lower.equals("zombie_jackbox_outerarm_lower")){override="ZOMBIE_JACKBOX_OUTERARM_LOWER2";}
                     if(type.equals("imp") && lower.equals("zombie_imp_outerarm_lower")){continue;}
@@ -1212,31 +1318,47 @@ public final class BakeZombieSprites {
             cell.dispose();
         }g.dispose();
         if(name.equals("red-garg-idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve("red-garg-portrait.png").toFile());}
-        if(red){atlas=redHeadPatch(atlas,name,count,width,height);}
+        if(name.equals("sign-garg-idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve("sign-garg-portrait.png").toFile());}
+        if(name.equals("red-sign-garg-idle")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve("red-sign-garg-portrait.png").toFile());}
+        if(red || name.startsWith("sign-")){atlas=redHeadPatch(atlas,name,count,width,height);}
         ImageIO.write(atlas,"png",output.resolve(name+".png").toFile());metadata.setProperty(name+".frames",""+count);metadata.setProperty(name+".width",""+width);metadata.setProperty(name+".height",""+height);metadata.setProperty(name+".anchorX",""+ax);metadata.setProperty(name+".anchorY",""+ay);
         if(name.equals("garg-idle") || name.equals("jack-idle") || name.equals("imp-walk")){ImageIO.write(atlas.getSubimage(0,0,width,height),"png",output.resolve(type+"-portrait.png").toFile());}
     }
     // 只保存原头部与红眼头部有差异的区域，保留原图的半透明边缘。
     private BufferedImage redHeadPatch(BufferedImage red,String name,int count,int cellW,int cellH)throws Exception{
-        BufferedImage base=ImageIO.read(output.resolve(name.substring(4)+".png").toFile());
+        BufferedImage base=ImageIO.read(output.resolve(name.substring(name.startsWith("red-sign-")?9:name.startsWith("sign-")?5:4)+".png").toFile());
         // 两组先做同样的PNG色彩转换，避免预乘透明边缘的舍入误差被误判为部件变化。
         var encoded=new java.io.ByteArrayOutputStream();
         ImageIO.write(red,"png",encoded);
         red=ImageIO.read(new java.io.ByteArrayInputStream(encoded.toByteArray()));
         int left=cellW,top=cellH,right=0,bottom=0;
+        boolean sign=name.contains("sign-");
+        Rectangle[] clips=new Rectangle[count];
         for(int i=0;i<count;i++){
             int x=i%8*cellW,y=i/8*cellH;
             int[] original=base.getRGB(x,y,cellW,cellH,null,0,cellW),pixels=red.getRGB(x,y,cellW,cellH,null,0,cellW);
+            int frameLeft=cellW,frameTop=cellH,frameRight=0,frameBottom=0;
             for(int p=0;p<pixels.length;p++){
                 if(original[p]==pixels[p]){continue;}
                 left=Math.min(left,p%cellW);right=Math.max(right,p%cellW+1);
                 top=Math.min(top,p/cellW);bottom=Math.max(bottom,p/cellW+1);
+                frameLeft=Math.min(frameLeft,p%cellW);frameRight=Math.max(frameRight,p%cellW+1);
+                frameTop=Math.min(frameTop,p/cellW);frameBottom=Math.max(frameBottom,p/cellW+1);
             }
+            clips[i]=frameRight>frameLeft?new Rectangle(frameLeft,frameTop,frameRight-frameLeft,frameBottom-frameTop):new Rectangle();
+            if(sign){Rectangle c=clips[i];metadata.setProperty(name+".clip."+i,c.x+","+c.y+","+c.width+","+c.height);}
         }
         int w=right-left,h=bottom-top;
         metadata.setProperty(name+".patch",left+","+top+","+w+","+h);
         BufferedImage overlay=new BufferedImage(w*8,h*((count+7)/8),BufferedImage.TYPE_INT_ARGB);
         for(int i=0;i<count;i++){
+            if(sign){
+                // 武器在每帧所占范围不同，只保存该帧发生变化的局部，避免重复存储整个巨人身体。
+                Rectangle c=clips[i];if(c.isEmpty()){continue;}
+                int[] pixels=red.getRGB(i%8*cellW+c.x,i/8*cellH+c.y,c.width,c.height,null,0,c.width);
+                overlay.setRGB(i%8*w+c.x-left,i/8*h+c.y-top,c.width,c.height,pixels,0,c.width);
+                continue;
+            }
             int[] pixels=red.getRGB(i%8*cellW+left,i/8*cellH+top,w,h,null,0,w);
             overlay.setRGB(i%8*w,i/8*h,w,h,pixels,0,w);
         }

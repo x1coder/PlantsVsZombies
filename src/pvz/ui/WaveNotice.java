@@ -59,7 +59,7 @@ enum WaveNotice {
         int height = (int)Math.round(artwork.getHeight() * scale);
         int y=(viewportHeight-height)/2;
         if(clearMessage){
-            int top=viewportHeight/2,bandHeight=(int)Math.round(110*scale);
+            int bandHeight=(int)Math.round(110*scale),top=(viewportHeight-bandHeight)/2;
             Graphics2D notice=(Graphics2D)g.create();notice.setColor(new Color(0,0,0,128));notice.fillRect(0,top,viewportWidth,bandHeight);
             float opacity=(float)(192.0/255+(63.0/255)*(.5+.5*Math.cos(age*2*Math.PI/.75)));
             notice.setComposite(AlphaComposite.SrcOver.derive(opacity));y=top+(bandHeight-height)/2;

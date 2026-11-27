@@ -13,13 +13,30 @@ if errorlevel 1 exit /b 1
 )
 javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
 if errorlevel 1 exit /b 1
+if /i "%~1"=="polish" goto polish_checks
+java -Djava.awt.headless=true -cp out pvz.audio.SunCollectionConcurrencyTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SunMotionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.UiSoundReliabilityTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.CrazyDaveTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.VasebreakerTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.IZombieChallengeTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.AdvancedVaseAndAshTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SurvivalThreePlantsTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.VehicleAndSignTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.RoofSurvivalTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.SurvivalRoundFlowTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SurvivalBalanceAndReplantTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.PlantAttachmentConsistencyTest
 if errorlevel 1 exit /b 1
@@ -52,7 +69,15 @@ java -Djava.awt.headless=true -cp out pvz.ui.CrazyDavePresentationTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.VasebreakerPresentationTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.IZombieAndVehiclePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.AdvancedVasePresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalThreePlantsPresentationTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.ToolAndSeedPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.SurvivalBalancePresentationTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.RoofPlantConsistencyTest
 if errorlevel 1 exit /b 1
@@ -290,6 +315,8 @@ if /i "%~1"=="audio" java -cp out pvz.audio.RoofSurvivalAudioTest play
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.VasebreakerWindowTest
 if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.NewPuzzleWindowTest
+if errorlevel 1 exit /b 1
 if /i "%~1"=="audio" java -cp out pvz.audio.VasebreakerAudioTest play
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.CrazyDaveWindowTest
@@ -351,5 +378,32 @@ if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -cp out pvz.ui.ColumnWindowTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -Dpvz.assets.disabled=true -cp out pvz.DisplayModeTest
+if errorlevel 1 exit /b 1
+exit /b 0
+
+:polish_checks
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.RenderingCacheTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.SunCollectionConcurrencyTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SunMotionTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.UiSoundReliabilityTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.PresentationPolishTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.ControlsAndHudPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -cp out pvz.ui.StoneMenuSoundWindowTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.RoofPlantConsistencyTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -cp out pvz.ui.WindowRestoreAndDaveTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -cp out pvz.ui.CrazyDaveWindowTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -cp out pvz.ui.NewPuzzleWindowTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.audio.AudioManagerTest
 if errorlevel 1 exit /b 1
 exit /b 0

@@ -13,8 +13,8 @@ public final class AquaticPlantsPresentationTest {
     public static void main(String[] args)throws Exception{
         System.setProperty("pvz.graphics.dir","out/no-external-graphics");
         GameAssets assets=new GameAssets();GameModel game=GameModel.poolSurvival(42);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize(1740,1020);
-        game.startIntro();step(game,3.6);check(game.getSelectablePlants().size()==45,"45种植物都可在生存模式选择");
-        for(int i=0;i<45;i++){check(SeedChooserArt.gridBounds(i).getMaxY()<519,"新增两张卡不能挡住说明或开始按钮");}capture(panel,"aquatic-seed-chooser");
+        game.startIntro();step(game,3.6);check(game.getSelectablePlants().size()==PlantType.values().length,"所有现有植物都可在生存模式选择");
+        for(int i=0;i<game.getSelectablePlants().size();i++){check(SeedChooserArt.gridBounds(i).getMaxY()<519,"卡牌不能挡住说明或开始按钮");}capture(panel,"aquatic-seed-chooser");
         for(PlantType type:new PlantType[]{PlantType.TANGLE_KELP,PlantType.SEA_SHROOM,PlantType.COFFEE_BEAN,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.PUMPKIN}){
             Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+10,r.y+10);
         }

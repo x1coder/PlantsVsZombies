@@ -20,6 +20,7 @@ public final class MenuPanel extends JPanel {
     private static final long serialVersionUID = 1L;
     private static final String CREDITS_TITLE = "片尾动画";
     @SuppressWarnings("serial") private final GameAssets assets;
+    @SuppressWarnings("serial") private final Runnable onStoneClick;
     private final MenuButton start;
     private final MenuButton sound;
     private final MenuButton levelSelect;
@@ -72,29 +73,28 @@ public final class MenuPanel extends JPanel {
     MenuPanel(GameAssets assets, Runnable onStart, Runnable onAlmanac, Runnable onHelp,
               Runnable onSound, Runnable onExit, Runnable onStoneClick, Runnable onSelectLevel) {
         this.assets = assets;
+        this.onStoneClick=onStoneClick;
         setLayout(null);
         setBackground(Color.BLACK);
         setPreferredSize(new Dimension(1160, 740));
         start = entry("冒险模式", MenuSelectorArt.Entry.ADVENTURE, () -> {
-            onStoneClick.run();
             onStart.run();
         });
         levelSelect=entry("通关后选关", MenuSelectorArt.Entry.LEVELS, () -> {
-            onStoneClick.run();
             if(levelSelectionUnlocked){onSelectLevel.run();}
             else{notice="首次冒险请依次通关，通关后开放选关";repaint();}
         });
         levelSelect.setToolTipText("首次冒险需要按顺序通关");
         entry("解谜模式", MenuSelectorArt.Entry.PUZZLE, () -> {
-            onStoneClick.run();onPuzzle.run();
+            onPuzzle.run();
         }).setToolTipText("坚果保龄球、排山倒海、僵王博士");
         survivalButton=entry("生存模式", MenuSelectorArt.Entry.SURVIVAL, () -> {
-            onStoneClick.run();onSurvival.run();
+            onSurvival.run();
         });
         survivalButton.setToolTipText("选择白天草坪或白天泳池，各有独立进度");
         entry("图鉴", MenuSelectorArt.Entry.ALMANAC, onAlmanac);
         entry(CREDITS_TITLE, MenuSelectorArt.Entry.CREDITS, () -> {
-            onStoneClick.run();onCredits.run();
+            onCredits.run();
         }).setToolTipText("播放向日葵演唱的片尾动画");
         sound=entry("选项",MenuSelectorArt.Entry.OPTIONS,onSound);
         entry("帮助",MenuSelectorArt.Entry.HELP,onHelp);
@@ -104,7 +104,7 @@ public final class MenuPanel extends JPanel {
     private MenuButton entry(String title,MenuSelectorArt.Entry entry,Runnable action) {
         MenuButton button=new MenuButton(title,entry);
         if(entry.stone()){button.putClientProperty("stoneEntry",Boolean.TRUE);}
-        button.addActionListener(event -> action.run());
+        button.addActionListener(event -> {if(entry.stone()){onStoneClick.run();}action.run();});
         add(button);
         return button;
     }

@@ -71,7 +71,8 @@ public final class SurvivalLateRosterTest {
         check(stroller.getHealth()==80 && !stroller.isEating() && spikes.getHealth()==300,"地刺接触伤害，不受普通啃咬");
         step(game,1);
         check(stroller.getHealth()==60,"持续接触时每秒只扎一次，不按动画帧重复扣血");
-        Zomboni car=new Zomboni(0,spikes.getX()+54);
+        Zomboni probe=new Zomboni(0,0);
+        Zomboni car=new Zomboni(0,spikes.getX()-VehicleGeometry.tire(probe,game));
         game.addZombie(car);
         step(game,.12);
         check(!car.isAlive() && !spikes.isAlive(),"地刺与冰车同时消耗");
@@ -147,7 +148,7 @@ public final class SurvivalLateRosterTest {
             if(count==0){continue;}
             double at=tick*.02;
             if(waves.getCurrentWave()==1){
-                check(count>=5 && (lastGroup==0 || at-lastGroup<5),"普通时段每批至少5只且连续出怪");
+                check(count>=5 && (lastGroup==0 || at-lastGroup>=4.29 && at-lastGroup<=5.31),"普通时段每批至少5只，延长后的混编间隔约4.8秒");
                 largestPrelude=Math.max(largestPrelude,count);
                 lastGroup=at;
                 for(Zombie z:game.getZombies().subList(prior,game.getZombies().size())){duringPrelude.add(z.getClass());}

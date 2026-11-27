@@ -6,7 +6,7 @@ public final class CherryBomb extends Plant {
     public static final int COST = 150;
     public static final double COOLDOWN = 50;
     public static final double FUSE_SECONDS = 1.0;
-    public static final double DAMAGE = 1800;
+    public static final double DAMAGE = 2700;
     private double age;
     public CherryBomb(int row, int col) { super(row, col, 300); }
     @Override public String getName() { return "樱桃炸弹"; }

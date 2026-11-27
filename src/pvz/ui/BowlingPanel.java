@@ -63,7 +63,7 @@ final class BowlingPanel extends JPanel {
         }
         menu.addActionListener(event->togglePause());
         resume.addActionListener(event->togglePause());
-        retry.addActionListener(event->start());
+        retry.addActionListener(event->{audio.play(AudioManager.Cue.CLICK);start();});
         exit.addActionListener(event->onExit.run());
         fullscreen.addActionListener(event->onFullscreen.run());
         MouseAdapter mouse=new MouseAdapter(){

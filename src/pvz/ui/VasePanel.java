@@ -16,6 +16,7 @@ final class VasePanel extends JPanel {
     private GameModel game;
     private Runnable onStart=()->{},onWin=()->{};
     private boolean storySuspended,winReported;
+    private boolean advanced;
     void setStoryActions(Runnable start,Runnable win){onStart=start;onWin=win;}
     void setStorySuspended(boolean suspended){storySuspended=suspended;clock.advance(System.nanoTime(),false);if(suspended){timer.stop();}else{audio.setScene(AudioManager.Scene.VASE);timer.start();}}
     private final GameButton menu=new GameButton("菜单"),resume=new GameButton("继续游戏"),retry=new GameButton("再玩一次"),back=new GameButton("返回解谜模式"),fullscreen=new GameButton("全屏 F11");
@@ -27,9 +28,10 @@ final class VasePanel extends JPanel {
         board=new GamePanel(game,assets,()->audio.play(game.getState()==GameState.WON?AudioManager.Cue.CLICK:AudioManager.Cue.SELECT));add(board);
         menu.putClientProperty("stoneMenu",true);
         for(var button:new GameButton[]{menu,resume,retry,back,fullscreen}){button.setFont(new Font("Microsoft YaHei",Font.BOLD,18));board.add(button);}
-        menu.addActionListener(e->pause());resume.addActionListener(e->pause());retry.addActionListener(e->start());back.addActionListener(e->onBack.run());fullscreen.addActionListener(e->onFullscreen.run());controls();
+        menu.addActionListener(e->pause());resume.addActionListener(e->pause());retry.addActionListener(e->{audio.play(AudioManager.Cue.CLICK);start();});back.addActionListener(e->onBack.run());fullscreen.addActionListener(e->onFullscreen.run());controls();
     }
-    void start(){storySuspended=false;winReported=false;game=GameModel.vasebreaker(new java.util.Random().nextLong());board.setModel(game);board.clearSelection();clock.advance(System.nanoTime(),false);audio.setScene(AudioManager.Scene.VASE);audio.setJackLoop(false);timer.start();controls();repaint();onStart.run();}
+    void start(boolean advanced){this.advanced=advanced;getAccessibleContext().setAccessibleName(advanced?"进阶砸罐子":"砸罐子");start();}
+    void start(){storySuspended=false;winReported=false;game=GameModel.vasebreaker(new java.util.Random().nextLong(),advanced);board.setModel(game);board.clearSelection();clock.advance(System.nanoTime(),false);audio.setScene(AudioManager.Scene.VASE);audio.setJackLoop(false);timer.start();controls();repaint();onStart.run();}
     void stop(){timer.stop();audio.setJackLoop(false);}
     void setFullscreen(boolean enabled){fullscreen.setText(enabled?"窗口 F11":"全屏 F11");}
     void pause(){
@@ -50,11 +52,11 @@ final class VasePanel extends JPanel {
     private void controls(){
         boolean paused=game.getState()==GameState.PAUSED,result=game.isLossInteractive() || game.getState()==GameState.WON && game.getVaseChallenge().claimed();
         menu.setVisible(game.getState()==GameState.RUNNING);resume.setVisible(paused);retry.setVisible(paused || result);back.setVisible(paused || result);
-        fullscreen.setVisible(!paused && !result);
+        fullscreen.setVisible(paused);
     }
     @Override public void doLayout(){
         board.setBounds(0,0,getWidth(),getHeight());double x=getWidth()/1160.0,y=getHeight()/680.0;
-        menu.setBounds((int)(1010*x),0,(int)(144*x),(int)(48*y));fullscreen.setBounds((int)(875*x),(int)(4*y),(int)(125*x),(int)(40*y));
+        menu.setBounds((int)(1010*x),0,(int)(144*x),(int)(48*y));fullscreen.setBounds((int)(450*x),(int)(428*y),(int)(260*x),(int)(46*y));
         resume.setBounds((int)(450*x),(int)(245*y),(int)(260*x),(int)(46*y));retry.setBounds((int)(450*x),(int)(306*y),(int)(260*x),(int)(46*y));back.setBounds((int)(450*x),(int)(367*y),(int)(260*x),(int)(46*y));
     }
 }

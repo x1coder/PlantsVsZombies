@@ -81,7 +81,7 @@ public final class SurvivalMixedProgressionTest {
         List<PlantType> deck=GameModel.survival(42).getSelectablePlants();
         check(deck.size()==PlantType.values().length && EnumSet.copyOf(deck).equals(EnumSet.allOf(PlantType.class)),"卡片无遗漏无重复");
         check(deck.subList(0,8).equals(List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.SNOW_PEA,PlantType.CHOMPER,PlantType.REPEATER)),"原版白天前八张的先后顺序");
-        check(deck.subList(8,15).equals(List.of(PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER,PlantType.HYPNO_SHROOM,PlantType.ICE_SHROOM,PlantType.DOOM_SHROOM)),"夜间植物按原版顺序，跳过尚未实现的胆小菇");
+        check(deck.subList(8,16).equals(List.of(PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM,PlantType.FUME_SHROOM,PlantType.GRAVE_BUSTER,PlantType.HYPNO_SHROOM,PlantType.SCAREDY_SHROOM,PlantType.ICE_SHROOM,PlantType.DOOM_SHROOM)),"夜间植物按原版顺序，胆小菇位于魅惑菇与寒冰菇之间");
         check(deck.subList(deck.size()-7,deck.size()).equals(List.of(PlantType.GATLING_PEA,PlantType.TWIN_SUNFLOWER,PlantType.GLOOM_SHROOM,PlantType.CATTAIL,PlantType.WINTER_MELON,PlantType.SPIKEROCK,PlantType.COB_CANNON)),"七张紫卡按原版顺序集中在最末尾");
         check(deck.get(deck.size()-8)==PlantType.IMITATER && deck.equals(GameModel.poolSurvival(42).getSelectablePlants()),"模仿者在普通植物之后，两张地图顺序一致");
         check(PlantType.POTATO_MINE.ordinal()==3,"只改变显示顺序，不重排原枚举");

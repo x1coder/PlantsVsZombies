@@ -2,10 +2,10 @@ package pvz.model;
 
 import java.util.*;
 
-/** 原版解谜砸罐子第一关。罐子内容只在开局随机分配一次，不能每次点击再抽签。 */
+/** 砸罐子基础题与进阶混编题。罐子内容开局确定，存读档或点击不会重抽。 */
 public final class VaseChallenge implements java.io.Serializable {
     private static final long serialVersionUID=1L;
-    public enum Enemy { NORMAL, BUCKET, JACK }
+    public enum Enemy { NORMAL, BUCKET, JACK, CONE, PAPER, POLE, FOOTBALL }
     public record Vase(int row,int col,PlantType plant,Enemy enemy,boolean green) implements java.io.Serializable { }
     public static final class Packet implements java.io.Serializable {
         private static final long serialVersionUID=1L;
@@ -29,18 +29,30 @@ public final class VaseChallenge implements java.io.Serializable {
     private Packet selected;
     private Vase malleting;
     private boolean claimed;
+    private final boolean advanced;
+    public boolean isAdvanced(){return advanced;}
     public boolean claimed(){return claimed;}
     public boolean claim(GameModel game){if(game.getState()!=GameState.WON || claimed){return false;}claimed=true;return true;}
     private double hammerAge=10;private int hammerRow,hammerCol;
-    public VaseChallenge(long seed){
+    public VaseChallenge(long seed){this(seed,false);}
+    public VaseChallenge(long seed,boolean advanced){
+        this.advanced=advanced;
         Random random=new Random(seed);ArrayList<Integer> cells=new ArrayList<>();
-        for(int row=0;row<5;row++){for(int col=4;col<9;col++){cells.add(row*9+col);}}
+        for(int row=0;row<5;row++){for(int col=advanced?3:4;col<9;col++){cells.add(row*9+col);}}
         Collections.shuffle(cells,random);int index=0;
-        Set<Integer> greens=new HashSet<>();while(greens.size()<2){greens.add(random.nextInt(15));}
-        for(PlantType type:List.of(PlantType.PEASHOOTER,PlantType.SNOW_PEA,PlantType.SQUASH)){
-            for(int i=0;i<5;i++){int cell=cells.get(index++);vases.add(new Vase(cell/9,cell%9,type,null,greens.contains(index-1)));}
+        List<PlantType> plants=new ArrayList<>();List<Enemy> enemies;
+        if(advanced){
+            // 免费掉落可直接部署的植物：不放入需要升级底座、咖啡或水面的卡，避免无用罐子。
+            plants.addAll(Collections.nCopies(4,PlantType.PEASHOOTER));plants.addAll(Collections.nCopies(3,PlantType.SNOW_PEA));plants.addAll(Collections.nCopies(3,PlantType.REPEATER));
+            plants.addAll(Collections.nCopies(2,PlantType.THREEPEATER));plants.addAll(Collections.nCopies(2,PlantType.STARFRUIT));plants.addAll(Collections.nCopies(2,PlantType.SQUASH));plants.addAll(Collections.nCopies(2,PlantType.CHERRY_BOMB));plants.add(PlantType.FUME_SHROOM);plants.add(PlantType.HYPNO_SHROOM);
+            enemies=List.of(Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.CONE,Enemy.CONE,Enemy.BUCKET,Enemy.PAPER,Enemy.POLE,Enemy.FOOTBALL,Enemy.JACK);
+        }else{
+            for(PlantType type:List.of(PlantType.PEASHOOTER,PlantType.SNOW_PEA,PlantType.SQUASH)){plants.addAll(Collections.nCopies(5,type));}
+            enemies=List.of(Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.BUCKET,Enemy.BUCKET,Enemy.BUCKET,Enemy.JACK);
         }
-        for(int i=0;i<10;i++){int cell=cells.get(index++);vases.add(new Vase(cell/9,cell%9,null,i<6?Enemy.NORMAL:i<9?Enemy.BUCKET:Enemy.JACK,false));}
+        Set<Integer> greens=new HashSet<>();while(greens.size()<(advanced?4:2)){greens.add(random.nextInt(plants.size()));}
+        for(PlantType type:plants){int cell=cells.get(index++);vases.add(new Vase(cell/9,cell%9,type,null,greens.contains(index-1)));}
+        for(Enemy enemy:enemies){int cell=cells.get(index++);vases.add(new Vase(cell/9,cell%9,null,enemy,false));}
     }
     public List<Vase> vases(){return Collections.unmodifiableList(vases);}
     public List<Packet> packets(){return Collections.unmodifiableList(packets);}
@@ -70,6 +82,7 @@ public final class VaseChallenge implements java.io.Serializable {
         double x=(vase.col()+.5)*GameConfig.CELL_WIDTH;
         game.addZombie(switch(vase.enemy()){
             case NORMAL->new NormalZombie(vase.row(),x);case BUCKET->new BucketheadZombie(vase.row(),x);case JACK->new JackInTheBoxZombie(vase.row(),x);
+            case CONE->new ConeheadZombie(vase.row(),x);case PAPER->new NewspaperZombie(vase.row(),x);case POLE->new PoleVaultingZombie(vase.row(),x);case FOOTBALL->new FootballZombie(vase.row(),x);
         });
     }
     /** 小丑炸开的罐子下一帧统一释放，避免遍历僵尸集合时向其中添加新僵尸。 */

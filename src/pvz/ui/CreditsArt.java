@@ -66,8 +66,10 @@ final class CreditsArt {
     boolean draw(BufferedImage frame,double seconds){
         Graphics2D g=frame.createGraphics();
         ColumnArt.quality(g);
+        g.setComposite(AlphaComposite.Src);
         g.setColor(Color.BLACK);
         g.fillRect(0,0,frame.getWidth(),frame.getHeight());
+        g.setComposite(AlphaComposite.SrcOver);
         boolean nativeFrame=frame.getType()==BufferedImage.TYPE_INT_RGB && frame.getWidth()==ColumnArt.WIDTH
                 && frame.getHeight()==ColumnArt.HEIGHT && frame.getRaster().getParent()==null;
         int[] pixels=nativeFrame?((DataBufferInt)frame.getRaster().getDataBuffer()).getData():null;
@@ -243,6 +245,7 @@ final class CreditsArt {
         private double fps=12;
         private int length=1;
         private DanceFrame[] danceFrames;
+        private final java.util.Set<Integer> sceneCuts=new java.util.HashSet<>();
 
         Rig(String name,Element xml){
             this.name=name;
@@ -251,7 +254,15 @@ final class CreditsArt {
                 if(element.getTagName().equals("fps")){fps=Double.parseDouble(element.getTextContent());}
                 else if(element.getTagName().equals("track")){addTrack(element);}
             }
-            if(name.startsWith("credits_main")){tracks.sort(Comparator.comparingInt(t->layer(t.name())));}
+            if(name.startsWith("credits_main")){
+                tracks.sort(Comparator.comparingInt(t->layer(t.name())));
+                // 原时间轴的相邻布景会共存一帧。统一找出所有切镜，而非只修补某三个时间点。
+                for(Track track:tracks){if(track.name().startsWith("Background")){
+                    for(int i=0;i+1<track.frames().size();i++){
+                        if(track.frames().get(i).shown() && !track.frames().get(i+1).shown()){sceneCuts.add(i);}
+                    }
+                }}
+            }
         }
 
         private void addTrack(Element track){
@@ -368,8 +379,7 @@ final class CreditsArt {
             float opacity=g.getComposite() instanceof AlphaComposite alpha?alpha.getAlpha():1;
             int keyframe=(int)frame;
             // 素材让新旧舞台在交接处重叠一帧。切到新镜头时一并关掉旧背景、灯光和舞者。
-            boolean sceneCut=(name.equals("credits_main2") && (keyframe==188 || keyframe==248))
-                    || (name.equals("credits_main3") && keyframe==216);
+            boolean sceneCut=sceneCuts.contains(keyframe);
             for(Track track:tracks){
                 int index=Math.min(track.frames().size()-1,Math.max(0,keyframe));
                 int next=loopStart>=0?loopStart:index+1;

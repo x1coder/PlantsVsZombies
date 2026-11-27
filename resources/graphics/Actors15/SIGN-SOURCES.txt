@@ -1,0 +1,23 @@
+告示牌伽刚特尔僵尸（2026-11-26）
+
+原部件与骨骼：tools/survival15-reference/Zombie_gargantuar.reanim、Zombie_gargantuar_duckxing.png。
+原版部件切换依据：
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Zombie.cpp
+原版将 Zombie_gargantuar_telephonepole 图像替换为 ZOMBIE_GARGANTUAR_DUCKXING，保留相同骨骼动作。
+本项目按用户要求设为独立5000生命类型；不是原作普通巨人的生命参数。
+
+再生成（项目根目录，JDK17+）：
+java tools/BakeZombieSprites.java --sign-garg tools/zombie-reference tools/survival15-reference resources/graphics/Actors15
+
+sign-garg-portrait.png 为原部件合成头像；其他 sign-garg*.png 是按帧裁剪的武器替换区域。
+sign.properties 保存同一巨人画布中的连接点、帧数和每帧替换范围，角色身体继续复用已有巨人图集。
+原动作覆盖待机、三个受损阶段的行走/砸击/投小鬼、背小鬼与空背的死亡。
+
+本轮新增红眼告示牌巨人（15000生命）：红眼头部与告示牌使用现有原部件一起合成，
+不在运行时把红眼头图直接压到告示牌图上，避免挥杆时相互覆盖或出现电线杆残片。
+原巨人身体继续复用，联合变化的局部按帧裁剪存储；红眼与告示牌标记一起保留到死亡。
+第16天起可由三张生存地图的陆路随机选中，半血7500以下投出小鬼。
+15000生命、出场日和独立种类为本项目指定配置。
+再生成：
+java tools/BakeZombieSprites.java --red-sign-garg tools/zombie-reference tools/survival15-reference resources/graphics/Actors15
+输出 red-sign.properties、red-sign-garg*.png；普通5000血告示牌巨人继续使用原 sign.* 文件。

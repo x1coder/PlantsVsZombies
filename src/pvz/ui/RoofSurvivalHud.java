@@ -20,13 +20,20 @@ final class RoofSurvivalHud {
         if(button!=java.awt.event.MouseEvent.BUTTON1){return;}
         if(game.isChoosingSeeds()){actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
         if(game.getState()!=GameState.RUNNING){return;}
-        if(y<90*UI_SCALE && x<760*UI_SCALE){actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
-        for(Sun sun:game.getSuns()){if(Math.hypot(x-PlantPlacement.roofX(sun.getX()),y-roofY(sun.getX(),sun.getY()))<28){game.collectSun(sun.getX(),sun.getY());return;}}
+        if(aiming!=null && (!aiming.isReady() || game.getPlant(aiming.getRow(),aiming.getCol())!=aiming)){aiming=null;}
+        if(y<90*UI_SCALE && x<760*UI_SCALE){aiming=null;actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
+        if(aiming!=null && y>=90*UI_SCALE && y<600 && x>=0 && x<800){
+            double targetX=Math.max(0,Math.min(GameConfig.LAWN_WIDTH-.01,PlantPlacement.roofWorldX(x)));
+            double targetY=Math.max(0,Math.min(game.getBoardHeight()-.01,worldY(x,y)));
+            if(game.fireCobCannon(aiming,targetX,targetY)){aiming=null;}return;
+        }
+        for(Sun sun:game.getSuns()){if(Math.hypot(x-PlantPlacement.roofX(sun.getX()),y-roofY(sun.getX(),sun.getY()))<Math.max(22,38*sun.getScale())){game.collectSun(sun.getX(),sun.getY());return;}}
+        if(!actors.isShovelSelected() && !actors.isPlantSelected()){
+            CobCannon cannon=actors.readyCannonAt(game,x,y);if(cannon!=null){aiming=cannon;return;}
+        }
         int col=ColumnArt.colAt(x),row=ColumnArt.rowAt(y,col);if(col<0 || col>=9 || row<0 || row>=5){return;}
-        if(aiming!=null){if(game.fireCobCannon(aiming,PlantPlacement.roofWorldX(x),(row+.5)*GameConfig.CELL_HEIGHT)){aiming=null;}return;}
         if(actors.isShovelSelected()){if(game.shovel(row,col)){actors.clearSelection();}return;}
         if(actors.isPlantSelected()){if(game.plant(actors.selectedPlant(),row,col)){actors.clearSelection();}return;}
-        if(game.getPlant(row,col) instanceof CobCannon cannon && cannon.isReady()){aiming=cannon;}
     }
     void bank(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.scale(UI_SCALE,UI_SCALE);actors.drawRoofBank(ui);ui.dispose();}
     void chooser(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.scale(UI_SCALE,UI_SCALE);actors.drawRoofChooser(ui);ui.dispose();}
@@ -50,6 +57,7 @@ final class RoofSurvivalHud {
         if(aiming!=null){assets.draw(GameAssets.Key.COB_TARGET,g,(int)x-38,(int)y-38,76,76,0);return;}
         if(!actors.isPlantSelected()){return;}int col=ColumnArt.colAt(x),row=ColumnArt.rowAt(y,col);
         if(col<0 || col>=9 || row<0 || row>=5){return;}PlantType type=game.effectivePlant(actors.selectedPlant());if(type==null){return;}
+        col=game.upgradeColumn(type,row,col);
         Graphics2D ghost=(Graphics2D)g.create();ghost.setComposite(AlphaComposite.SrcOver.derive(game.canPlantAt(type,row,col)?.5f:.2f));
         int px=PlantPlacement.roofPottedPlantX(type,col),py=PlantPlacement.roofPottedPlantY(type,row,col);
         if(type==PlantType.COFFEE_BEAN && game.getPlant(row,col)!=null){PlantType host=game.getPlant(row,col).getType();actors.drawCoffee(ghost,PlantPlacement.roofPottedPlantX(host,col)+8,PlantPlacement.roofPottedPlantY(host,row,col)+35,.67,false);}else{actors.drawPlantAtTime(ghost,type,px,py,0);}ghost.dispose();

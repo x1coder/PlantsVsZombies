@@ -8,7 +8,7 @@ import pvz.model.*;
 final class SeedChooserArt {
     static final Rectangle PANEL=new Rectangle(10,102,490,538);
     static final Rectangle START=new Rectangle(139,581,232,44);
-    private static final int X=28,Y=153,STEP_X=51,STEP_Y=72,W=46,H=64,COLUMNS=9;
+    private static final int X=22,Y=153,STEP_X=47,STEP_Y=72,W=44,H=62,COLUMNS=10;
     private record Flight(PlantType type,Rectangle from,Rectangle to,double start){ }
     private final EnumMap<PlantType,Flight> flights=new EnumMap<>(PlantType.class);
     private final GameAssets assets;
@@ -75,6 +75,9 @@ final class SeedChooserArt {
         }
     }
     private static String description(PlantType type){return switch(type){
+        case SCAREDY_SHROOM->"25阳光 · 长程孢子；敌人靠近会躲藏，白天需咖啡豆。";
+        case PLANTERN->"25阳光 · 照亮周围、驱散浓雾；没有攻击。";
+        case SPLIT_PEA->"125阳光 · 前头单发、后头双发，分别寻找同排目标。";
         case TANGLE_KELP->"直接种在空水格；抓住并拖走一只附近的水中僵尸。";
         case SEA_SHROOM->"直接种在空水格；短程孢子，白天需咖啡豆唤醒。";
         case HYPNO_SHROOM->"醒着时被咬会使僵尸倒戈；白天需要咖啡豆。";
@@ -88,7 +91,7 @@ final class SeedChooserArt {
         case CATTAIL->"紫卡 · 升级水中的莲叶，全场追踪并优先扎破气球。";
         case GATLING_PEA->"紫卡 · 种在双发射手上，每轮连射四颗豌豆。";
         case WINTER_MELON->"紫卡 · 种在西瓜投手上，冰瓜溅射并减速。";
-        case COB_CANNON->"紫卡 · 升级相邻两株玉米投手，装填后点击瞄准。";
+        case COB_CANNON->"紫卡 · 升级相邻两株玉米投手；手动瞄准，范围"+(int)CobProjectile.DAMAGE+"伤害。";
         case FUME_SHROOM->"向前四格喷雾，穿过铁门；白天可用咖啡豆唤醒。";
         case GLOOM_SHROOM->"紫卡 · 升级大喷菇，连续四次喷向周围八格。";
         case GRAVE_BUSTER->"只能种在墓碑上，吃完后可以在空格种植。";

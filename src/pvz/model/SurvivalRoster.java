@@ -2,7 +2,7 @@ package pvz.model;
 import java.util.*;
 /** 生存自己的解锁表，不再借用冒险第八关的全种类阵容。 */
 public final class SurvivalRoster {
-    public enum Kind { NORMAL,CONE,BUCKET,POLE,PAPER,DOOR,FOOTBALL,DANCER,JACK,ZOMBONI,GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,WALL_NUT,BOBSLED,RED_GARGANTUAR,BALLOON,DIGGER,LADDER,CATAPULT,BUNGEE,DOLPHIN,TALL_NUT,POGO,SNORKEL }
+    public enum Kind { NORMAL,CONE,BUCKET,POLE,PAPER,DOOR,FOOTBALL,DANCER,JACK,ZOMBONI,GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,WALL_NUT,BOBSLED,RED_GARGANTUAR,BALLOON,DIGGER,LADDER,CATAPULT,BUNGEE,DOLPHIN,TALL_NUT,POGO,SNORKEL,SIGN_GARGANTUAR,RED_SIGN_GARGANTUAR }
     private static final List<Kind> BASE=List.of(Kind.NORMAL,Kind.CONE,Kind.BUCKET);
     private static final List<Kind> ORDER=List.of(Kind.POLE,Kind.PAPER,Kind.DOOR,Kind.FOOTBALL,Kind.DANCER,Kind.JACK,Kind.ZOMBONI,Kind.GARGANTUAR,Kind.RED_PAPER,Kind.BLACK_FOOTBALL,Kind.WALL_NUT,Kind.BOBSLED,Kind.RED_GARGANTUAR,Kind.BALLOON,Kind.DIGGER,Kind.LADDER,Kind.CATAPULT,Kind.BUNGEE,Kind.DOLPHIN);
     private SurvivalRoster(){ }
@@ -14,6 +14,8 @@ public final class SurvivalRoster {
         if(day>=unlockDay(Kind.POGO)){result.add(Kind.POGO);}
         if(day>=unlockDay(Kind.TALL_NUT)){result.add(Kind.TALL_NUT);}
         if(pool && day>=unlockDay(Kind.SNORKEL)){result.add(Kind.SNORKEL);}
+        if(day>=unlockDay(Kind.SIGN_GARGANTUAR)){result.add(Kind.SIGN_GARGANTUAR);}
+        if(day>=unlockDay(Kind.RED_SIGN_GARGANTUAR)){result.add(Kind.RED_SIGN_GARGANTUAR);}
         return Collections.unmodifiableList(result);
     }
     public static Kind newest(int day){return day>=2 && day<=ORDER.size()+1?ORDER.get(day-2):null;}
@@ -22,6 +24,8 @@ public final class SurvivalRoster {
             case TALL_NUT -> 20;
             case POGO -> 18;
             case SNORKEL -> 21;
+            case SIGN_GARGANTUAR -> 13;
+            case RED_SIGN_GARGANTUAR -> 16;
             default -> {int index=ORDER.indexOf(kind);yield index<0?1:index+2;}
         };
     }
@@ -101,7 +105,7 @@ public final class SurvivalRoster {
             case NORMAL -> Math.max(5,65-progress);
             case CONE -> Math.max(9,40-progress/2);
             case BUCKET -> 20+progress/4;
-            case GARGANTUAR,RED_GARGANTUAR,BLACK_FOOTBALL,RED_PAPER,TALL_NUT -> 5+progress;
+            case GARGANTUAR,SIGN_GARGANTUAR,RED_GARGANTUAR,RED_SIGN_GARGANTUAR,BLACK_FOOTBALL,RED_PAPER,TALL_NUT -> 5+progress;
             case FOOTBALL,ZOMBONI,LADDER,DIGGER,CATAPULT,POGO -> 18+progress/2;
             default -> 18+progress/4;
         };
@@ -111,13 +115,15 @@ public final class SurvivalRoster {
             case NORMAL -> 85;
             case CONE -> 40;
             case RED_GARGANTUAR -> 4;
-            case GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,TALL_NUT -> 5;
+            case GARGANTUAR,SIGN_GARGANTUAR,RED_SIGN_GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,TALL_NUT -> 5;
             case DANCER,ZOMBONI,BOBSLED -> 6;
             case BUCKET -> 12;
             default -> 20;
         };
     }
     public static Zombie create(Kind kind,int row,double x,Random random){return switch(kind){
+        case SIGN_GARGANTUAR->new SignGargantuarZombie(row,x+30);
+        case RED_SIGN_GARGANTUAR->new RedEyeSignGargantuarZombie(row,x+30);
         case TALL_NUT->new TallNutZombie(row,x);
         case DOLPHIN->new DolphinRiderZombie(row,x);
         case SNORKEL->new SnorkelZombie(row,x);

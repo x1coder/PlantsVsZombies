@@ -25,7 +25,7 @@ public final class NightSixTest {
         check(target.isAlive(),"暂停冻结蓄力");
         game.togglePause();
         step(game,.02);
-        check(target.isBurned() && far.isAlive() && giant.getHealth()==GargantuarZombie.HEALTH-1800,"范围、烧焦、巨人1800伤害");
+        check(target.isBurned() && far.isAlive() && giant.getHealth()==GargantuarZombie.HEALTH-DoomShroom.DAMAGE,"范围、烧焦、巨人2700伤害");
         check(game.getPlant(2,2)==null && game.hasCraterAt(2,2) && !game.canPlantAt(PlantType.PEASHOOTER,2,2),"弹坑占格");
         check(game.drainEvents().stream().filter(e->e==GameEvent.DOOM_EXPLOSION).count()==1,"独立爆炸声音");
         game=save(game);

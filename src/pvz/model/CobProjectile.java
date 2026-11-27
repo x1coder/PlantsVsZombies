@@ -3,6 +3,7 @@ package pvz.model;
 public final class CobProjectile implements java.io.Serializable {
     private static final long serialVersionUID=1L;
     public static final double FLIGHT_SECONDS=2.0;
+    public static final double DAMAGE=2700;
     private final double startX,startY,targetX,targetY;
     private int geometryVersion;
     private double width,height,launchAngle;

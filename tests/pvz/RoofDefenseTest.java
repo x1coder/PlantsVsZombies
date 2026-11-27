@@ -10,7 +10,7 @@ public final class RoofDefenseTest {
     private RoofDefenseTest(){}
     public static void main(String[] args)throws Exception{
         plants();catapult();bungee();squash();roster();
-        System.out.println("PASS: umbrella 3x3/multiple balls/bungee bounce/late plant; squash windup/jump/multi-target 1800/no-body/pause/save; catapult 850hp/20x75/left target/layers/control/crush; bungee marker/450hp/steal/rescue/layers/cannon guard/shared saved cargo; day18/19 gates");
+        System.out.println("PASS: umbrella 3x3/multiple balls/bungee bounce/late plant; squash windup/jump/multi-target 2700/no-body/pause/save; catapult 850hp/20x75/left target/layers/control/crush; bungee marker/450hp/steal/rescue/layers/cannon guard/shared saved cargo; day18/19 gates");
     }
     private static GameModel game(boolean pool)throws Exception{
         GameModel g=pool?GameModel.poolSurvival(41):GameModel.survival(41);g.start();set(g,"seedDeck",new ArrayList<>(List.of(PlantType.values())));set(g,"sunshine",20000);set(g.getWaves(),"timer",100000.0);return g;
@@ -69,7 +69,7 @@ public final class RoofDefenseTest {
         check(g.findBlockingPlant(a,a.getX()-1)==null,"成熟窝瓜不让僵尸停步空啃");
         step(g,1.3);check(s.getSquashState()==Squash.State.RISING && s.getAltitude()>0 && a.isAlive(),"先观察、蓄力，再跃起，不提前伤害");
         GameModel saved=copy(g);Squash restored=(Squash)saved.getPlant(2,3);check(restored.getSquashState()==s.getSquashState(),"中途保存跳跃动作");step(saved,.6);
-        check(!saved.getZombies().stream().anyMatch(z->z instanceof NormalZombie || z instanceof ConeheadZombie) && saved.getZombies().stream().anyMatch(z->z instanceof GargantuarZombie && z.getHealth()==1200),"同落点多目标1800，巨人存活");
+        check(!saved.getZombies().stream().anyMatch(z->z instanceof NormalZombie || z instanceof ConeheadZombie) && saved.getZombies().stream().anyMatch(z->z instanceof GargantuarZombie && z.getHealth()==GargantuarZombie.HEALTH-Squash.DAMAGE),"同落点多目标2700，巨人存活");
         check(saved.getEffects().stream().noneMatch(e->e.getKind()==VisualEffect.Kind.CHARRED || e.getKind()==VisualEffect.Kind.ZOMBIE_DEATH) && saved.getEffects().stream().anyMatch(e->e.getKind()==VisualEffect.Kind.SQUASH_DUST),"压击灰尘，无烧焦或普通倒地");
         GameModel airborne=game(false);airborne.plant(PlantType.SQUASH,2,3);Squash guard=(Squash)airborne.getPlant(2,3);airborne.addZombie(new BalloonZombie(2,guard.getX()+30));airborne.addZombie(new DiggerZombie(2,guard.getX()+40));step(airborne,.3);check(guard.getSquashState()==Squash.State.IDLE,"不为气球和地下矿工起跳");
     }

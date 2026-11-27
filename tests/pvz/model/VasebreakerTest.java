@@ -15,7 +15,7 @@ public final class VasebreakerTest {
         check(game.isNight() && game.getMowers().isEmpty() && game.getGraves().isEmpty() && game.getSunshine()==0,"夜间，无小推车、墓碑和初始阳光");
         check(challenge.vases().size()==25 && challenge.vases().stream().filter(VaseChallenge.Vase::green).count()==2,"25罐两绿罐");
         for(var type:List.of(PlantType.PEASHOOTER,PlantType.SNOW_PEA,PlantType.SQUASH)){check(challenge.vases().stream().filter(v->v.plant()==type).count()==5,"每种植物各五张");}
-        for(var enemy:VaseChallenge.Enemy.values()){long count=challenge.vases().stream().filter(v->v.enemy()==enemy).count();check(count==(enemy==VaseChallenge.Enemy.NORMAL?6:enemy==VaseChallenge.Enemy.BUCKET?3:1),"六普通三铁桶一小丑");}
+        for(var enemy:VaseChallenge.Enemy.values()){long count=challenge.vases().stream().filter(v->v.enemy()==enemy).count();int expected=switch(enemy){case NORMAL->6;case BUCKET->3;case JACK->1;default->0;};check(count==expected,"基础题仍六普通三铁桶一小丑");}
         check(challenge.vases().stream().allMatch(v->v.col()>=4 && (!v.green() || v.plant()!=null)),"右侧五列，绿罐只装植物");
         check(!challenge.vases().equals(GameModel.vasebreaker(43).getVaseChallenge().vases()),"不同场次布局不同");
         step(game,20);check(game.getZombies().isEmpty() && game.getSuns().isEmpty() && game.getWaves().getSpawned()==0 && game.getState()==GameState.RUNNING,"不自动出怪、掉阳光或提前获胜");

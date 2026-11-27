@@ -21,6 +21,7 @@ final class LocalCharacterArt {
     private static final String SNORKEL="Zombies/SnorkelZombie/";
     private static final double DIVER_SCALE=.85;
     private static final Map<GameAssets.Key,String> CARDS=Map.ofEntries(
+            Map.entry(GameAssets.Key.SCAREDY_CARD,"card_scaredyshroom.png"),Map.entry(GameAssets.Key.PLANTERN_CARD,"card_plantern.png"),Map.entry(GameAssets.Key.SPLIT_CARD,"card_splitpea.png"),
             Map.entry(GameAssets.Key.CARD,"card_peashooter.png"),
             Map.entry(GameAssets.Key.SUNFLOWER_CARD,"card_sunflower.png"),
             Map.entry(GameAssets.Key.CHERRY_CARD,"card_cherrybomb.png"),
@@ -38,6 +39,7 @@ final class LocalCharacterArt {
             Map.entry(GameAssets.Key.SQUASH_CARD,"card_squash.png"),
             Map.entry(GameAssets.Key.SPIKEWEED_CARD,"card_spikeweed.png"));
     private static final Map<GameAssets.Key,String> PORTRAITS=Map.ofEntries(
+            plant(GameAssets.Key.SCAREDY_SHROOM,"ScaredyShroom"),plant(GameAssets.Key.PLANTERN,"Plantern"),plant(GameAssets.Key.SPLIT_PEA,"SplitPea"),
             plant(GameAssets.Key.PEASHOOTER,"Peashooter"),plant(GameAssets.Key.SUNFLOWER,"SunFlower"),
             plant(GameAssets.Key.CHERRY,"CherryBomb"),plant(GameAssets.Key.POTATO,"PotatoMine"),
             plant(GameAssets.Key.WALL_NUT,"WallNut"),plant(GameAssets.Key.TALL_NUT,"TallNut"),
@@ -72,6 +74,7 @@ final class LocalCharacterArt {
     private final PlantPolishArt polished=new PlantPolishArt();
     private final HypnoBloverArt hypnoBlover=new HypnoBloverArt();
     final AquaticPlantArt aquatic=new AquaticPlantArt();
+    private final SurvivalPlantArt survivalPlants=new SurvivalPlantArt();
     private final Map<BufferedImage,BufferedImage> twinGlowFrames=new java.util.IdentityHashMap<>();
 
     LocalCharacterArt(){
@@ -165,6 +168,7 @@ final class LocalCharacterArt {
     }
 
     boolean plant(Graphics2D g,Plant plant,int x,int y){
+        if(survivalPlants.plant(g,plant,x,y)){return true;}
         if(aquatic.plant(g,plant,x,y)){return true;}
         if(plant instanceof pvz.model.HypnoShroom){return newPlant(g,plant.getType(),x,y,plant.getAnimationTime(),plant.isAsleep(),true);}
         if(plant instanceof pvz.model.Blover blover){return newPlant(g,plant.getType(),x,y,blover.getAge(),false,true);}
@@ -184,6 +188,7 @@ final class LocalCharacterArt {
     }
 
     boolean plant(Graphics2D g,PlantType type,int x,int y,double time,double condition){
+        if(survivalPlants.preview(g,type,x,y,time)){return true;}
         if(aquatic.preview(g,type,x,y,time)){return true;}
         if(type==PlantType.HYPNO_SHROOM || type==PlantType.BLOVER){return newPlant(g,type,x,y,time,false,false);}
         if(polished.draw(g,type,x,y,time,-1)){return true;}

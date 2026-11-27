@@ -16,7 +16,7 @@ public final class VisualEffect implements java.io.Serializable {
     }
     private boolean hypnotized;
     public boolean wasHypnotized(){return hypnotized;}
-    public VisualEffect withActor(Zombie zombie){actorSize=ActorGeometry.zombieSize(zombie);hypnotized=zombie.isHypnotized();return this;}
+    public VisualEffect withActor(Zombie zombie){actorSize=ActorGeometry.zombieSize(zombie);hypnotized=zombie.isHypnotized();signGargantuar=zombie instanceof SignGargantuarZombie || zombie instanceof RedEyeSignGargantuarZombie;return this;}
     public static VisualEffect nutDrop(WallNutZombie zombie) {
         PlantType shell = zombie instanceof TallNutZombie?PlantType.TALL_NUT:PlantType.WALL_NUT;
         VisualEffect effect=new VisualEffect(Kind.NUT_DROP,zombie.getX(),zombie.getRow(),shell).withActor(zombie);
@@ -31,6 +31,13 @@ public final class VisualEffect implements java.io.Serializable {
     private double monsterHeadX,monsterHeadY;
     public ActorGeometry.Offset getMonsterHead(){return new ActorGeometry.Offset(monsterHeadX,monsterHeadY);}
     private boolean impCarried,redGargantuar;
+    private boolean signGargantuar;
+    public boolean isSignGargantuar(){return signGargantuar;}
+    private boolean tirePopped,tireFlipped;
+    public boolean wasTirePopped(){return tirePopped;}
+    public boolean wasTireFlipped(){return tireFlipped;}
+    public double getVehicleExplosionAge(){return age-(tirePopped?VehicleGeometry.TIRE_DELAY:0);}
+    public static VisualEffect vehicleTireDeath(Zombie z){VisualEffect effect=new VisualEffect(Kind.ZAMBONI_DEATH,z.getX(),z.getRow(),null).withActor(z);effect.monsterKind=VehicleGeometry.type(z);effect.tirePopped=true;effect.tireFlipped=z.isTireFlipped();effect.duration=VehicleGeometry.TIRE_DELAY+1;return effect;}
     public boolean isRedGargantuar(){return redGargantuar;}
     private int monsterDamage;
     public String getMonsterKind(){return monsterKind;}

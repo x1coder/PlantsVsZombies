@@ -8,8 +8,10 @@ public final class NormalZombie extends Zombie {
     public static final int BITE_DAMAGE = 30;
 
     public NormalZombie(int row, double x) {
-        super(row, x, HEALTH, SPEED, BITE_DAMAGE);
+        this(row,x,HEALTH);
     }
+    /** 纸板解谜采用原版270生命；其他关卡继续使用既有简化生命。 */
+    NormalZombie(int row,double x,double health){super(row,x,health,SPEED,BITE_DAMAGE);}
 
     @Override
     public String getName() { return isArmLost() ? "断臂僵尸" : "普通僵尸"; }

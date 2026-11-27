@@ -15,7 +15,7 @@ public final class ActorGeometry {
         case WALL_NUT -> .91;case TALL_NUT -> 1;case SNOW_PEA -> .98;case CHOMPER -> .94;
         case UMBRELLA_LEAF -> 1.14;case SQUASH -> 1.16;
         case REPEATER -> 1;case GATLING_PEA -> 1.08;case TORCHWOOD -> 1.14;
-        case MELON_PULT -> .95;case WINTER_MELON -> .92;case COB_CANNON -> 1.13;
+        case MELON_PULT -> .95;case WINTER_MELON -> .92;case COB_CANNON -> 1.19;
         case MARIGOLD -> .83;case SUN_SHROOM -> .75;case PUFF_SHROOM -> .74;
         case FUME_SHROOM -> 1.07;case GLOOM_SHROOM -> .92;case GRAVE_BUSTER -> 1.20;
         case ICE_SHROOM -> .88;case CATTAIL -> 1.03;case IMITATER -> 1/PLANT_SCALE;

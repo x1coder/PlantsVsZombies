@@ -21,6 +21,8 @@ public final class AudioManager implements AutoCloseable {
     public enum Cue {
         VASE_BREAK("vase_breaking"),
         VASE_SWING("swing"),
+        TIRE_POP("balloonpop"),
+        PLANTERN("plantern"),
         BOWLING_ROLL("bowling"), BOWLING_IMPACT("bowlingimpact"), BOWLING_EXPLODE("bowlingimpact2"),
         BOWLING_COIN("coin"), BOWLING_COIN_DROP("moneyfalls"),
         MAGNET_PULL("magnetshroom"), COLUMN_SIREN("siren"),
@@ -95,6 +97,8 @@ public final class AudioManager implements AutoCloseable {
     private final Map<Scene, Clip> music = new EnumMap<>(Scene.class);
     private final Map<Cue, List<Clip>> effects = new EnumMap<>(Cue.class);
     private final Map<Cue, Integer> nextVoice = new EnumMap<>(Cue.class);
+    // 收集声保留独立尾音；预留时间弥补声卡 isRunning 状态上报晚于 start 的情况。
+    private final Map<Clip,Long> collectBusyUntil=new java.util.IdentityHashMap<>();
     private final Map<Cue,Integer> cannonStarts=new EnumMap<>(Cue.class);
     private volatile Scene requestedScene = Scene.STOPPED;
     private volatile Clip creditsMusic;
@@ -163,7 +167,10 @@ public final class AudioManager implements AutoCloseable {
                         || cue == Cue.SWALLOW || cue == Cue.BRAIN_BITE || cue==Cue.METAL_HIT || cue==Cue.ICE_SHOOT || cue==Cue.CHILL
                         || cue==Cue.BIG_CHOMP || cue==Cue.PAPER_HIT || cue==Cue.PAPER_RIP || cue==Cue.PAPER_RAGE
                         || cue==Cue.VEHICLE_HIT1 || cue==Cue.VEHICLE_HIT2 || cue==Cue.VEHICLE_EXPLOSION ? 2 : 1;
-                if(cue==Cue.VASE_BREAK || cue==Cue.VASE_SWING){count=8;}
+                if(cue==Cue.VASE_BREAK || cue==Cue.VASE_SWING || cue==Cue.TIRE_POP){count=8;}
+                if(cue==Cue.PLANTERN){count=4;}
+                if(isUiCue(cue)){count=8;}
+                if(cue==Cue.COLLECT){count=32;}
                 if(CombatSound.group(cue)!=null){count=cue==Cue.GLOOM_HIT?3:2;}
                 if(cue==Cue.DOLPHIN_APPEAR || cue==Cue.DOLPHIN_JUMP || cue==Cue.BONK){count=4;}
                 if(cue==Cue.GARLIC_YUCK || cue==Cue.GARLIC_YUCK2){count=4;}
@@ -325,7 +332,9 @@ public final class AudioManager implements AutoCloseable {
             for(Clip clip:effects.getOrDefault(Cue.ADVENTURE_LAUGH,List.of())){clip.stop();}
         }
         if (muted || next == Scene.PAUSED || next == Scene.STOPPED) {
-            for (List<Clip> pool : effects.values()) { for (Clip clip : pool) { clip.stop(); } }
+            // 界面点击不属于战斗尾音，不能被随后排队的暂停、重开或返回菜单吞掉。
+            for (var entry : effects.entrySet()) { if(muted || !isUiCue(entry.getKey())){for (Clip clip : entry.getValue()) { clip.stop(); }} }
+            if(muted){collectBusyUntil.clear();}
             busyUntil.clear();lastCombat.clear();
         }
         if(next!=activeScene && (next==Scene.MENU || next==Scene.CHOOSING || next==Scene.AWARD || next==Scene.CREDITS)){
@@ -354,11 +363,22 @@ public final class AudioManager implements AutoCloseable {
         boolean titleCue=cue==Cue.TITLE_FLOWER || cue==Cue.TITLE_ZOMBIE;
         worker.execute(() -> {
             if(titleCue && requestedScene!=Scene.TITLE){return;}
-            if (muted || (requestedScene == Scene.PAUSED && cue != Cue.PAUSE && cue != Cue.CLICK)) { return; }
+            if (muted || (requestedScene == Scene.PAUSED && !isUiCue(cue))) { return; }
             List<Clip> pool = effects.get(cue);
             if (pool == null || pool.isEmpty()) { return; }
-            // 快速收集也轮换声道，不依赖异步isRunning标记，避免连续点击互相截断。
+            // 普通音效轮换起点；收集声结合预计结束时间寻找空闲声道，保护尚未播完的尾音。
             int voice = nextVoice.getOrDefault(cue, 0) % pool.size();
+            long now=System.nanoTime();
+            if(cue==Cue.COLLECT){
+                int first=voice;long earliest=Long.MAX_VALUE;
+                for(int i=0;i<pool.size();i++){
+                    int candidate=(first+i)%pool.size();Clip clip=pool.get(candidate);
+                    long until=collectBusyUntil.getOrDefault(clip,Long.MIN_VALUE);
+                    if(!clip.isRunning() && now>=until){voice=candidate;break;}
+                    // 极端超出并发上限时复用最早的一声，仍为这次成功收集启动声音。
+                    if(until<earliest){earliest=until;voice=candidate;}
+                }
+            }
             nextVoice.put(cue, voice + 1);
             Clip selected = pool.get(voice);
             selected.stop();
@@ -368,9 +388,12 @@ public final class AudioManager implements AutoCloseable {
                 gain.setValue(Math.max(gain.getMinimum(),Math.min(gain.getMaximum(),level)));
             }
             selected.setFramePosition(0);
+            if(cue==Cue.COLLECT){collectBusyUntil.put(selected,now+selected.getMicrosecondLength()*1000);}
             selected.start();
         });
     }
+
+    private static boolean isUiCue(Cue cue){return cue==Cue.CLICK || cue==Cue.GRAVE || cue==Cue.SELECT || cue==Cue.SEED_PICK || cue==Cue.PAUSE || cue==Cue.COLLECT;}
 
     /** 正常游戏使用此入口；每组最多一个待播请求，不让密集攻击塞满音频任务队列。 */
     public void playCombat(Cue cue){if(CombatSound.group(cue)==null){play(cue);}else{queueCombat(cue,true);}}

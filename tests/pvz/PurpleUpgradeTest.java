@@ -7,11 +7,11 @@ import java.util.*;
 /** 紫卡规则、两格占位、定点炮击、范围受寒、强化读报与中途保存。 */
 public final class PurpleUpgradeTest {
     private PurpleUpgradeTest(){ }
-    public static void main(String[] args)throws Exception{selection();upgrades();winter();cannon();red();spawnGate();save();System.out.println("PASS: all plants choose 8 with upgrade bases, 200/500 purple upgrades, single two-cell cannon ownership/contact/shovel, manual aim/load/reload/1800 blast/pause, 80/26 ice splash through shields, red paper 450/body 2700/rage and day-10 gate, saved cannon/flight/red variant");}
+    public static void main(String[] args)throws Exception{selection();upgrades();winter();cannon();red();spawnGate();save();System.out.println("PASS: all plants choose 8 with upgrade bases, 200/500 purple upgrades, single two-cell cannon ownership/contact/shovel, manual aim/load/reload/2700 blast/pause, 80/26 ice splash through shields, red paper 450/body 2700/rage and day-10 gate, saved cannon/flight/red variant");}
     private static GameModel fixture()throws Exception{GameModel g=GameModel.survival(42L);g.start();set(g,"sunshine",20000);set(g,"seedDeck",new ArrayList<>(List.of(PlantType.values())));return g;}
     private static Plant[][] plants(GameModel g)throws Exception{var f=GameModel.class.getDeclaredField("plants");f.setAccessible(true);return (Plant[][])f.get(g);}
     private static void selection(){
-        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && g.getRequiredSeedCount()==8,"生存所有植物选8");
+        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && EnumSet.copyOf(g.getSelectablePlants()).equals(EnumSet.allOf(PlantType.class)) && g.getRequiredSeedCount()==8,"生存所有植物选8；显示顺序另由原版选卡顺序测试检查");
         PlantType[] deck={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WINTER_MELON,PlantType.COB_CANNON};
         for(PlantType p:deck){check(g.toggleSeed(p),"选卡");}check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("提示"),"缺底座只提示");
         check(g.confirmSeeds() && g.getSeedDeck().contains(PlantType.WINTER_MELON) && g.getSeedDeck().contains(PlantType.COB_CANNON),"可以忽略提示带入紫卡");
@@ -38,7 +38,7 @@ public final class PurpleUpgradeTest {
         NormalZombie target=new NormalZombie(2,650),neighbor=new NormalZombie(1,650),far=new NormalZombie(4,650);RedEyeNewspaperZombie red=new RedEyeNewspaperZombie(3,650);for(Zombie z:List.of(target,neighbor,far,red)){g.addZombie(z);}
         check(!g.fireCobCannon(c,Double.NaN,100) && !g.fireCobCannon(c,-1,100),"无效落点拒绝");check(g.fireCobCannon(c,650,205),"手动指定落点");check(!g.fireCobCannon(c,650,205),"不能重复开火");step(g,2.10);check(g.getCobProjectiles().size()==1,"按释放点生成一枚炮弹");
         double flight=g.getCobProjectiles().get(0).getAge(),pose=c.getActionAge();g.togglePause();step(g,1);near(g.getCobProjectiles().get(0).getAge(),flight,"暂停飞行");near(c.getActionAge(),pose,"暂停炮身");g.togglePause();step(g,2.0);
-        check(!target.isAlive() && !neighbor.isAlive() && red.getHealth()==1350 && far.getHealth()==100,"1800范围爆炸与范围外安全");check(g.drainEvents().contains(GameEvent.COB_EXPLOSION),"独立落地爆炸事件");
+        check(!target.isAlive() && !neighbor.isAlive() && red.getHealth()==450 && far.getHealth()==100,"2700范围爆炸与范围外安全");check(g.drainEvents().contains(GameEvent.COB_EXPLOSION),"独立落地爆炸事件");
         for(int i=0;i<1600;i++){c.update(.02,g);}check(c.isReady(),"发射后30秒再装填");
         GameModel border=fixture();NormalZombie twoRowsUp=new NormalZombie(1,650),up=new NormalZombie(2,650),down=new NormalZombie(4,650);for(Zombie z:List.of(twoRowsUp,up,down)){border.addZombie(z);}
         border.addCobProjectile(new CobProjectile(new CobCannon(3,0),650,GameConfig.CELL_HEIGHT*3));step(border,2.02);

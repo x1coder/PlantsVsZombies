@@ -567,8 +567,8 @@ public final class GameModelTest {
 
     private static void originalSunMotion() {
         Sun sun = Sun.fromPlant(new Sunflower(2, 2));double x = sun.getX(), y = sun.getY();
-        check(sun.getScale() == 1 && sun.getOpacity() == 1, "恢复原阳光的大小和亮度，不使用新圆形阳光的淡入缩放");
-        sun.update(.18);check(sun.getX() == x && sun.getY() > y, "保留原阳光的竖直落下方式");
+        check(sun.getScale() == .4 && sun.getOpacity() == 1, "原星芒素材由小变大，不使用替代圆形图案");
+        sun.update(.18);check(sun.getX() == x && sun.getY() < y, "植物产生的阳光先抛起，再自然落下");
         sun.update(.8);double settled = sun.getY();sun.update(.5);
         check(sun.getY() == settled && sun.getX() == x, "到原停留点后不再移动");
         GameModel game = running();game.plantSunflower(2, 2);step(game, 6.2);

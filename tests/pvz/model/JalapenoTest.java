@@ -44,7 +44,7 @@ public final class JalapenoTest {
         check(game.getPlant(2,2) instanceof Jalapeno && armored.isAlive(),"暂停冻结引信");
         game.togglePause();step(game,.02);
         check(armored.isBurned() && flying.isBurned() && miner.isBurned(),"整行覆盖护甲、气球和地下矿工");
-        check(giant.getHealth()==10200-20 && !giant.isChilled() && !giant.isFrozen(),"红眼受1800伤害并解冻");
+        check(giant.getHealth()==RedEyeGargantuarZombie.HEALTH-Jalapeno.DAMAGE-20 && !giant.isChilled() && !giant.isFrozen(),"红眼受2700伤害并解冻");
         check(other.isAlive() && other.isFrozen() && outside.isAlive(),"其他行、尚未入场的僵尸不受影响");
         check(!game.isIced(2,8) && game.isIced(1,8) && game.getLadderAt(2,4)==null && game.getLadderAt(1,6)!=null,
                 "整行清冰与梯子");
@@ -87,7 +87,7 @@ public final class JalapenoTest {
                 step(game,.22);
                 check(eater.isEating() && plant.getHealth()==plant.getMaxHealth(),"引信期间阻挡僵尸且不会被吃 "+plant.getName());
                 game.smashPlant(new GargantuarZombie(2,plant.getX()+38));
-                game.crushPlants(new Zomboni(2,plant.getX()+29),plant.getX()+31);
+                Zomboni car=new Zomboni(2,0);car.setX(plant.getX()-VehicleGeometry.front(car,game));game.crushPlants(car,car.getX()+2);
                 if(roof){game.crushRoofArea(2,2,2,2);}
                 check(game.getPlant(2,2)==plant && plant.isAlive()
                         && game.getEffects().stream().noneMatch(e->e.getKind()==VisualEffect.Kind.CRUSHED_PLANT),

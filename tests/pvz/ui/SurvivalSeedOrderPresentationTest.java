@@ -29,7 +29,7 @@ public final class SurvivalSeedOrderPresentationTest {
             Rectangle r=SeedChooserArt.gridBounds(types.indexOf(PlantType.GATLING_PEA));tap(panel,r.x+10,r.y+10);check(game.getBankPlants().get(7)==PlantType.GATLING_PEA,"放回后仍可从末排重新选择");
             tap(panel,SeedChooserArt.START.x+30,SeedChooserArt.START.y+20);step(game,3.4);check(game.getState()==GameState.RUNNING && game.getBankPlants().size()==8,"普通/紫卡可以混选并正常开局");
         }
-        System.out.println("PASS: original ordered 45-card lawn/pool screens, all purple cards on last row, real 150% mouse hits/remove/reselect/start and chosen eight-slot order preserved");
+        System.out.println("PASS: original ordered full-roster lawn/pool screens, all purple cards on last row, real 150% mouse hits/remove/reselect/start and chosen eight-slot order preserved");
     }
     private static void capture(GamePanel panel,String name)throws Exception{BufferedImage image=new BufferedImage(panel.getWidth(),panel.getHeight(),BufferedImage.TYPE_INT_RGB);Graphics2D g=image.createGraphics();panel.paint(g);g.dispose();ImageIO.write(image,"png",Path.of("out",name+".png").toFile());}
     private static void tap(GamePanel panel,int x,int y){panel.dispatchEvent(new MouseEvent(panel,MouseEvent.MOUSE_PRESSED,0,0,x*panel.getWidth()/1160,y*panel.getHeight()/680,1,false,MouseEvent.BUTTON1));}

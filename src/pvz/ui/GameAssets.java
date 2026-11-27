@@ -13,6 +13,9 @@ final class GameAssets {
     // 素材已经整体预载，解码中间数据留在内存，避免PNG临时磁盘缓存与文件系统停顿。
     static { javax.imageio.ImageIO.setUseCache(false); }
     enum Key {
+        SCAREDY_SHROOM("SurvivalPlants/scaredy-portrait.png"),SCAREDY_CARD("ProvidedCharacters/Cards/card_scaredyshroom.png"),
+        PLANTERN("SurvivalPlants/plantern-portrait.png"),PLANTERN_CARD("ProvidedCharacters/Cards/card_plantern.png"),
+        SPLIT_PEA("SurvivalPlants/split-portrait.png"),SPLIT_CARD("ProvidedCharacters/Cards/card_splitpea.png"),
         HYPNO("Plants/HypnoShroom/HypnoShroom.gif"),HYPNO_SLEEP("Plants/HypnoShroom/HypnoShroomSleep.gif"),
         HYPNO_CARD("Cards/card_hypnoshroom.png"),BLOVER("Plants/Blover/Blover.gif"),
         TANGLE_KELP("ProvidedCharacters/Plants/TangleKlep/0.gif"),SEA_SHROOM("ProvidedCharacters/Plants/SeaShroom/0.gif"),
@@ -44,6 +47,8 @@ final class GameAssets {
         ICE_TRAP("IceShroom/icetrap.png"), ICE_TRAP_BACK("IceShroom/icetrap2.png"), ICE_TRAP_PARTICLES("IceShroom/icetrap_particles.png"),
         SNOWFLAKES("IceShroom/snowflakes.png"),
         RED_GARG("Actors15/red-garg-portrait.png"),
+        SIGN_GARG("Actors15/sign-garg-portrait.png"),
+        RED_SIGN_GARG("Actors15/red-sign-garg-portrait.png"),
         GRAVE_BUSTER("Graves/buster-portrait.png"), GRAVE_BUSTER_CARD("Cards/card_gravebuster.png"),
         TOMBSTONES("Graves/stones.png"), TOMBSTONE_MOUNDS("Graves/mounds.png"),
         GRAVE_ROCK_CHIPS("Graves/RockSmall.png"), GRAVE_DIRT_CHIPS("Graves/dirtsmall.png"),
@@ -134,6 +139,7 @@ final class GameAssets {
     private final ScreenDoorArt doorArt;
     private final AdvancedArt advancedArt;
     private final SurvivalArt survivalArt;
+    private final VehicleDeathArt vehicleDeaths=new VehicleDeathArt();
     private final PlantMotion plantMotion;
     private final UpgradeArt upgradeArt;
     private final HeavyZombieArt heavyArt;
@@ -149,6 +155,7 @@ final class GameAssets {
     final CrazyDaveArt crazyDaveArt;
     final VaseArt vaseArt;
     final MenuSelectorArt menuSelector=new MenuSelectorArt();
+    private final SunArt sunArt=new SunArt();
     boolean drawPuff(Graphics2D g,pvz.model.PuffShroom plant,int x,int y){return nightTwoArt.puff(g,plant,x,y);}
     boolean drawPuffPreview(Graphics2D g,int x,int y,double time){return nightTwoArt.puffPose(g,x,y,time,-1,false);}
     boolean drawSunShroom(Graphics2D g,pvz.model.SunShroom plant,int x,int y){return nightArt.mushroom(g,plant,x,y);}
@@ -168,7 +175,7 @@ final class GameAssets {
     }
     boolean drawCannon(Graphics2D g,pvz.model.CobCannon cannon,int x,int y){return upgradeArt.cannon(g,cannon,x,y);}
     boolean drawCannonPreview(Graphics2D g,int x,int y,double time){return upgradeArt.cannonPreview(g,x,y,time);}
-    void drawCarDeath(Graphics2D g,pvz.model.VisualEffect effect,double baseline){VehicleExplosionArt.draw(this,g,effect,baseline);}
+    void drawCarDeath(Graphics2D g,pvz.model.VisualEffect effect,double baseline){vehicleDeaths.draw(this,g,effect,baseline);}
     int advancedStateCount(){return advancedArt.stateCount();}
     boolean drawChomper(Graphics2D g,pvz.model.Chomper plant,int x,int y){return advancedArt.drawChomper(g,plant,x,y);}
     boolean drawAdvancedDeath(Graphics2D g,pvz.model.VisualEffect effect,double x,double baseline){return bossArt.pogoEffect(g,effect,x,baseline,true) || poolDefense.effect(g,effect,x,baseline,true) || roofArt.effect(g,effect,x,baseline,true) || ladderArt.effect(g,effect,x,baseline,true) || thirtyArt.effect(g,effect,x,baseline,true) || nightTwoArt.effect(g,effect,x,baseline,true) || gardenArt.effect(g,effect,x,baseline,true) || heavyArt.effect(g,effect,x,baseline,true) || advancedArt.drawEffect(g,effect,x,baseline,true);}
@@ -292,7 +299,7 @@ final class GameAssets {
         BufferedImage supplied=localCharacters.portrait(key);if(supplied!=null){return supplied;}
         return switch(key){
             case CORN,MELON,WINTER,COB,MARIGOLD,CATTAIL,IMITATER,UMBRELLA,ROOF_POT,ROOF_MAGNET,
-                    GARG,RED_GARG,JACK,IMP,DANCER,BACKUP,BALLOON,DIGGER,LADDER_ZOMBIE,CATAPULT,
+                    GARG,RED_GARG,SIGN_GARG,RED_SIGN_GARG,JACK,IMP,DANCER,BACKUP,BALLOON,DIGGER,LADDER_ZOMBIE,CATAPULT,
                     BUNGEE,DOLPHIN,TALL_NUT_ZOMBIE,BOBSLED,NUT_ZOMBIE -> trimmedImage(key);
             case CABBAGE -> bossArt.cabbageIcon();
             default -> null;
@@ -436,6 +443,7 @@ final class GameAssets {
     }
 
     boolean draw(Key key, Graphics2D graphics, int x, int y, int width, int height, double seconds) {
+        if(key==Key.SUN && sunArt.draw(graphics,x,y,width,height,seconds)){return true;}
         Sprite sprite = sprites.get(key);
         if (sprite == null) { return false; }
         BufferedImage image = SpriteBlitter.plantColor(graphics,plantFrame(key,seconds));

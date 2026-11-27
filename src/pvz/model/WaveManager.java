@@ -27,8 +27,10 @@ public final class WaveManager implements java.io.Serializable {
     private boolean developmentTimingStarted;
     private static final int DEVELOPMENT_DAYS=7;
     private int redGiantBackupSlot = -1;
-    public static final double SURVIVAL_CLEAR_REST=1.25,SURVIVAL_MAX_REST=8;
-    private static final double DENSE_CROWDED_REST=8;
+    public static final double SURVIVAL_CLEAR_REST=12,SURVIVAL_MAX_REST=18;
+    private static final double DENSE_CROWDED_REST=SURVIVAL_MAX_REST;
+    private static final double SURVIVAL_BATCH_INTERVAL_SCALE=1.5;
+    private static final double SURVIVAL_FAST_FORWARD_AFTER=5;
     public static final double FIRST_HORDE_EARLIEST=90, BETWEEN_HORDES_MINIMUM=75;
     public WaveManager() { this(LevelConfig.THIRD); }
     public WaveManager(LevelConfig level) {
@@ -85,21 +87,20 @@ public final class WaveManager implements java.io.Serializable {
             if(developing && spawned==0){timer=Math.max(timer,18);}
         }
         boolean dense=survival && day>=CONTINUOUS_HORDE_DAY;
-        if(dense && inWave>1){timer=Math.min(timer,10);}
         int reserve=survival && !dense && wave<counts.length-1
                 ?Math.min(counts[wave]/(wave==0?2:4),3+(day-1)/9):0;
         int mainEnd=counts[wave]-reserve;
         if(survival && wave>=1 && inWave==0 && warnedWave!=wave){
-            // 旧存档可能正处在原来的长等待中，也把剩余时间收敛到新的上限。
+            // 清场后仍留出补种和玉米炮装填的时间；读档也按已休整时长继续。
             if(!survivalRest){survivalRest=true;survivalRestAge=0;}
             int remaining=game.liveZombiesUpTo(15);
-            double rest=remaining<=3?(developing?4:SURVIVAL_CLEAR_REST):remaining<=8?(developing?4:3):remaining<=14?7:SURVIVAL_MAX_REST;
-            // 只有场上仍有整群僵尸时才拉开旗帜间隔，清场后不留长空档。
+            double rest=remaining<=3?SURVIVAL_CLEAR_REST:remaining<=8?14:remaining<=14?16:SURVIVAL_MAX_REST;
+            // 场上压力大时再多留几秒，但不改变波数、僵尸总量和旗帜领队规则。
             if(dense && remaining>=13){rest=DENSE_CROWDED_REST;}
-            timer=Math.min(timer,Math.max(0,rest-survivalRestAge));
+            timer=Math.max(0,rest-survivalRestAge);
             survivalRestAge+=seconds;
         }
-        if(survival && inWave>1 && age-lastBurstAt>=1.5){
+        if(survival && inWave>1 && age-lastBurstAt>=SURVIVAL_FAST_FORWARD_AFTER){
             if(reserve>0 && inWave>=mainEnd && game.liveZombiesUpTo(5)<=4){timer=Math.min(timer,1);}
             else if(wave>=1 && age-lastBurstAt>=2 && game.liveZombiesUpTo(3)<=2){timer=Math.min(timer,1);}
         }
@@ -185,6 +186,8 @@ public final class WaveManager implements java.io.Serializable {
                     survival?(reserve>0 && inWave==mainEnd?2.8:wave==0?(developing?6:4):inWave==1?2:burstInterval(game)):
                     level==LevelConfig.FIRST?5:wave==0?4:inWave==1?2:wave==1?
                     level==LevelConfig.SECOND?3:2.5:level==LevelConfig.SECOND?4:level.getNumber()>=11?1.8:1.1;
+            // 旗帜仍单独领先两秒；后续混编批次间隔延长一半，避免连续催出下一群。
+            if(survival && (wave>0 || dense)){interval*=SURVIVAL_BATCH_INTERVAL_SCALE;}
             timer+=wave>=1 && inWave==1?2:interval*(.9+.2*spawnRandom.nextDouble());
         }
     }

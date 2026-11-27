@@ -3,7 +3,7 @@ package pvz.model;
 /** 夜间自行蓄力，白天由咖啡豆唤醒。爆炸与弹坑交给战场统一处理。 */
 public final class DoomShroom extends Plant {
     private static final long serialVersionUID = 1L;
-    public static final int COST = 125, DAMAGE = 1800;
+    public static final int COST = 125, DAMAGE = 2700;
     public static final double COOLDOWN = 50, FUSE_SECONDS = 1, CRATER_SECONDS = 180;
     private double fuse;
 

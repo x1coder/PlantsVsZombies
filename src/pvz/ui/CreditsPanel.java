@@ -38,7 +38,7 @@ final class CreditsPanel extends JPanel {
             button.setFont(new Font("Microsoft YaHei",Font.BOLD,16));add(button);
         }
         back.addActionListener(event->onBack.run());
-        replay.addActionListener(event->restart());
+        replay.addActionListener(event->{audio.play(AudioManager.Cue.CLICK);restart();});
     }
 
     void prepare(){

@@ -69,7 +69,7 @@ final class ColumnPanel extends JPanel {
             button.setFont(new Font("Microsoft YaHei",Font.BOLD,18));add(button);
         }
         menu.addActionListener(event->pause());resume.addActionListener(event->pause());
-        retry.addActionListener(event->start());back.addActionListener(event->onBack.run());
+        retry.addActionListener(event->{audio.play(AudioManager.Cue.CLICK);start();});back.addActionListener(event->onBack.run());
         fullscreen.addActionListener(event->onFullscreen.run());
         speed.addActionListener(event->cycleSpeed());add(speed);
         survivalBossButton.addActionListener(event->survivalBoss.run());add(survivalBossButton);

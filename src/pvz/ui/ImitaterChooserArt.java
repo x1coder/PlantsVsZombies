@@ -5,7 +5,7 @@ import pvz.model.*;
 
 /** 与原版一样，先给模仿者指定一张普通植物卡，再占用一个携带卡槽。 */
 final class ImitaterChooserArt {
-    // 37种可复制植物需要五行；卡牌保持原尺寸，底部单独留出取消按钮区域。
+    // 常规复制目标放五行；卡牌保持原尺寸，底部单独留出取消按钮区域。
     static final Rectangle PANEL=new Rectangle(286,112,618,538);
     static final Rectangle BODY=new Rectangle(293,119,604,524);
     static final Rectangle CLOSE=new Rectangle(521,598,150,39);

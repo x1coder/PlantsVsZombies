@@ -7,7 +7,10 @@ public final class SunPickup implements java.io.Serializable {
     private double targetX,targetY;
     private int value;
     private double age;
-    public SunPickup(Sun sun){x=sun.getX();y=sun.getY();}
+    private double animationStart,initialScale;
+    public SunPickup(Sun sun){x=sun.getX();y=sun.getY();animationStart=sun.getAnimationTime();initialScale=sun.getScale();}
+    public double getAnimationTime(){return animationStart+age;}
+    public double getInitialScale(){return initialScale>0?initialScale:1;}
     public SunPickup(Sun sun,Marigold collector){this(sun);destinationVersion=1;targetX=collector.getX();targetY=(collector.getRow()+.5)*GameConfig.CELL_HEIGHT-17;value=sun.getValue();}
     public double getX(){return x;}
     public double getY(){return y;}

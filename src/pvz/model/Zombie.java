@@ -104,11 +104,22 @@ public abstract class Zombie implements java.io.Serializable {
     private double butterSeconds;
     private double freezeSeconds;
     private boolean hypnotized,blownAway,leftField;
+    private boolean tirePopped,tireFlipped;
+    public final boolean isTirePopped(){return tirePopped;}
+    public final boolean isTireFlipped(){return tireFlipped;}
+    final void popTires(boolean flipped){
+        if(!isAlive()){return;}
+        // 扎胎直接进入死亡过程，不能调用车辆的子弹扣血入口，否则会凭空多播金属受击声。
+        tirePopped=true;tireFlipped=flipped;health=0;
+    }
+    final void leaveIZombieField(){leftField=true;}
     private double blowAge;
     private TangleKelp kelp;
     public final TangleKelp getKelp(){return kelp;}
     final void entangle(TangleKelp plant){kelp=plant;stopEating();}
     public final boolean isEntangled(){return kelp!=null && kelp.isGrabbing() && !kelp.hasFinished();}
+    /** 啃脑子沿用啃食姿态与受寒计时，不再向房屋推进。 */
+    final double eatBrainPose(double seconds){double acting=advanceChill(seconds);eating=true;eatingTime+=acting;return acting;}
     public final double getKelpSink(){return isEntangled()?Math.max(0,kelp.getGrabAge()-TangleKelp.DRAG_AT)*100:0;}
     public final boolean isHypnotized(){return hypnotized;}
     public final boolean isBlownAway(){return blownAway;}
@@ -355,7 +366,8 @@ public abstract class Zombie implements java.io.Serializable {
             if (biteTimer <= 0 && isReadyToBite() && !(target instanceof Squash && !target.isTransforming()) && !target.protectsFuse(game)) {
                 if(target instanceof HypnoShroom shroom && shroom.eatenBy(this,game)){stopEating();return;}
                 // 旧存档中的普通啃咬也采用新的力度，保留特殊僵尸各自的攻击数值。
-                target.takeDamage(getBiteDamage());
+                // “我是僵尸”的纸板按原版100伤害/秒啃食，普通战场仍用现有数值。
+                target.takeDamage(game.getIZombieChallenge()!=null?100:getBiteDamage());
                 // 最后一口用吞噬完成音效替代普通咬击，避免同一口叠两种声音。
                 game.recordEvent(!target.isAlive()?GameEvent.PLANT_EATEN:target instanceof WallNut || target instanceof TallNut || target instanceof Pumpkin?GameEvent.BITE_SOFT:GameEvent.BITE);
                 biteTimer = 1.0;

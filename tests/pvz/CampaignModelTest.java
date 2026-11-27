@@ -17,7 +17,7 @@ public final class CampaignModelTest {
             if(game.isPlantAvailable(PlantType.GRAVE_BUSTER) && game.getSunshine()>=275 && game.getElapsed()>75
                     && game.getPlantCooldown(PlantType.GRAVE_BUSTER)<=0){
                 for(var grave:game.getGraves()){
-                    if(game.plant(PlantType.GRAVE_BUSTER,grave.row(),grave.col())){break;}
+                    if(game.getPlant(grave.row(),grave.col())==null && game.plant(PlantType.GRAVE_BUSTER,grave.row(),grave.col())){break;}
                 }
             }
             if(game.isPlantAvailable(PlantType.PUFF_SHROOM) && game.getPlantCooldown(PlantType.PUFF_SHROOM)<=0){
@@ -25,7 +25,8 @@ public final class CampaignModelTest {
                     for(Zombie zombie:game.getZombies()){
                         if(zombie.isAlive() && zombie.getX()>=55 && zombie.getX()<380){
                             int cell=(int)((zombie.getX()-55)/GameConfig.CELL_WIDTH);
-                            if(game.plant(PlantType.PUFF_SHROOM,zombie.getRow(),cell)){break;}
+                            // 本夹具沿用铺开阵地的策略；同种补种由专项测试覆盖，避免挤占其他路线的卡片冷却。
+                            if(game.getPlant(zombie.getRow(),cell)==null && game.plant(PlantType.PUFF_SHROOM,zombie.getRow(),cell)){break;}
                         }
                     }
                 }
@@ -62,7 +63,7 @@ public final class CampaignModelTest {
             if(game.isPlantAvailable(PlantType.ICE_SHROOM) && game.getSunshine()>=75
                     && game.getPlantCooldown(PlantType.ICE_SHROOM)<=0
                     && game.getZombies().stream().filter(z->z.isAlive() && z.getX()<390).count()>=3){
-                for(int row=0;row<5;row++){if(game.plant(PlantType.ICE_SHROOM,row,3)){break;}}
+                for(int row=0;row<5;row++){if(game.getPlant(row,3)==null && game.plant(PlantType.ICE_SHROOM,row,3)){break;}}
             }
             if(game.isNight() && game.getSunshine()>=25 && game.getPlantCooldown(PlantType.POTATO_MINE)<=0){
                 Zombie threat=game.getZombies().stream().filter(z->z.isAlive()).min(Comparator.comparingDouble(Zombie::getX)).orElse(null);

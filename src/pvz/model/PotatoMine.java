@@ -5,7 +5,7 @@ public final class PotatoMine extends Plant {
     private static final long serialVersionUID = 1L;
     public static final int COST = 25;
     public static final double COOLDOWN = 30, HEALTH = 100, ARM_SECONDS = 14, RISE_SECONDS = 1;
-    public static final double DAMAGE = 1800, BLAST_RADIUS = 60;
+    public static final double DAMAGE = 2700, BLAST_RADIUS = 60;
     private double age;
     private boolean exploded, rising;
     private double blinkInterval = 1;

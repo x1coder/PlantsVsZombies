@@ -18,6 +18,10 @@ final class SeedBankArt {
     }
     private final BufferedImage bank;
     private final BufferedImage originalBank;
+    private record BankScale(double x,double y){ }
+    private final java.util.LinkedHashMap<BankScale,BufferedImage> bankRasters=new java.util.LinkedHashMap<>(4,.75f,true);
+    private long bankRasterBuilds;
+    long bankRasterBuilds(){return bankRasterBuilds;}
     private PlantType copiedTarget;
     private final EnumMap<PlantType,BufferedImage[]> packets=new EnumMap<>(PlantType.class);
     private final EnumMap<PlantType,BufferedImage> usablePackets=new EnumMap<>(PlantType.class);
@@ -132,13 +136,7 @@ final class SeedBankArt {
     }
     void draw(Graphics2D g,GameModel model,PlantType selected){
         refreshImitater(model);
-        if(originalBank==null){image(g,bank,7,0);}else{
-            // 直接从原木槽采样至当前窗口，不先缩成中间图片再二次拉伸。
-            Graphics2D wood=(Graphics2D)g.create();quality(wood);
-            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
-            wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
-            wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
-        }
+        drawBank(g);
         g.setColor(new Color(249,242,195));g.fillRect(17,65,58,19);g.setFont(new Font("Serif",Font.BOLD,21));g.setColor(new Color(28,29,16));
         String value=Integer.toString(model.getSunshine());g.drawString(value,46-g.getFontMetrics().stringWidth(value)/2,82);
         for(int i=0;i<model.getBankPlants().size();i++){
@@ -154,6 +152,31 @@ final class SeedBankArt {
             }
             if(selected==type){g.setColor(new Color(245,239,153));g.setStroke(new BasicStroke(1.3f));g.drawRect(x-1,y-1,GamePanel.CARD_WIDTH+1,GamePanel.CARD_HEIGHT+1);}
         }
+    }
+    private void drawBank(Graphics2D g){
+        var transform=g.getTransform();double sx=transform.getScaleX(),sy=transform.getScaleY();
+        if(originalBank==null){image(g,bank,7,0);return;}
+        if(DIRECT || sx<=0 || sy<=0 || sx>4 || sy>4 || Math.abs(transform.getShearX())>1e-7 || Math.abs(transform.getShearY())>1e-7){drawOriginalBank(g);return;}
+        if(sx==1 && sy==1){g.drawImage(bank,7,0,null);return;}
+        BankScale scale=new BankScale(sx,sy);BufferedImage raster=bankRasters.get(scale);
+        if(raster==null){
+            raster=new BufferedImage((int)Math.ceil(681*sx),(int)Math.ceil(GamePanel.BANK_HEIGHT*sy),BufferedImage.TYPE_INT_ARGB_PRE);
+            Graphics2D wood=raster.createGraphics();quality(wood);wood.scale(sx,sy);
+            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
+            // 每种显示比例只从原木槽采样一次；不把已经缩小的底图再放大。
+            wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
+            wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
+            bankRasters.put(scale,raster);bankRasterBuilds++;
+            if(bankRasters.size()>2){var oldest=bankRasters.keySet().iterator();oldest.next();oldest.remove();}
+        }
+        Graphics2D screen=(Graphics2D)g.create();screen.setTransform(new java.awt.geom.AffineTransform());
+        screen.drawImage(raster,(int)Math.round(transform.getTranslateX()),(int)Math.round(transform.getTranslateY()),null);screen.dispose();
+    }
+    private void drawOriginalBank(Graphics2D g){
+        Graphics2D wood=(Graphics2D)g.create();quality(wood);
+        int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
+        wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
+        wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
     }
     void drawPacket(Graphics2D g,PlantType type,int x,int y,int width,int height,boolean dim){
         BufferedImage card=packets.get(type)[dim?1:0];

@@ -1,0 +1,25 @@
+原车辆爆胎动画与连接点（2026-11-26）
+
+动作：原 Zombie_zamboni.reanim 的 anim_wheelie1 / anim_wheelie2；
+原 Zombie_catapult.reanim 的 anim_bounce。使用现有完整部件，保留最终受损外观。
+smoke.png 复制自 tools/zamboni-polish-reference/ZamboniSmoke.png（三帧原烟雾）。
+爆炸碎片继续使用现有 CAR_*、RoofThreats/catapult-*、basketball.png 原素材。
+
+原代码参考：
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Lawn/Zombie.cpp
+ZamboniDeath / CatapultDeath / UpdateZamboni / CheckSquish：扎胎后停留280原计时（2.8秒），
+播放一次后保持的原动作；冰车有25%概率翻倒（尚未走到原600位置时）。随后才爆炸。
+https://github.com/ruslan831/PlantsVsZombies-decompilation/blob/master/Sexy.TodLib/TodFoley.cpp
+FOLEY_TIRE_POP 对应 SOUND_BALLOON_POP；使用项目已有 balloonpop.wav，区别于后续爆炸声。
+
+粒子参数：tools/zamboni-polish-reference/ZamboniExplosion.xml、ZamboniExplosion2.xml、
+CatapultExplosion.xml、ZamboniTire.xml；原素材公开镜像：
+https://github.com/FregD156/PvZ_Assets/tree/master/particles
+按原碎片种类、14+14烟云、发射速度、重力、缩放和淡出阶段换算为秒；
+粒子随机方向由本项目固定序列分散，因此并非逐像素复刻原粒子引擎的每次随机结果。
+
+再生成图集（项目根目录）：
+java tools/BakeZombieSprites.java --vehicle-deaths tools/zombie-reference tools/survival10-reference resources/graphics/VehicleDeaths
+
+vehicles.properties：原部件连接点转成当前车身中心/脚线坐标；车头窄接触区用于碾压，
+前轮连接点用于地刺扎胎，同一份几何数据用于草坪、泳池陆路和屋顶。

@@ -10,12 +10,19 @@ public final class Projectile implements java.io.Serializable {
     private transient double previousDrawX;
     private transient boolean drawPositionKnown;
     private double maximumX;
+    private int direction=1;
+    public int getDirection(){return direction<0?-1:1;}
+    public boolean isSplitPea(){return sourceType==PlantType.SPLIT_PEA;}
+    public static Projectile fromScaredy(ScaredyShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX());p.sourceType=PlantType.SCAREDY_SHROOM;p.sourceX=plant.getX();p.poseTime=plant.getAnimationTime();p.actionAge=plant.getActionAge();return p;}
+    public static Projectile fromSplit(SplitPea plant,boolean rear){Projectile p=new Projectile(plant.getRow(),plant.getX());p.direction=rear?-1:1;p.sourceType=PlantType.SPLIT_PEA;p.sourceX=plant.getX();p.poseTime=plant.getAnimationTime();p.actionAge=rear?plant.getRearAge():plant.getFrontAge();p.splitBurst=rear && plant.isRearBurst();return p;}
+    private boolean splitBurst;
+    boolean isSplitBurst(){return splitBurst;}
     private boolean roofLine;
     private double roofY;
     void setRoofY(double y){roofLine=true;roofY=y;}
     public boolean hasRoofLine(){return roofLine;}
     public double getRoofY(){return roofY;}
-    public boolean isPuff(){return sourceType==PlantType.PUFF_SHROOM || sourceType==PlantType.SEA_SHROOM;}
+    public boolean isPuff(){return sourceType==PlantType.PUFF_SHROOM || sourceType==PlantType.SEA_SHROOM || sourceType==PlantType.SCAREDY_SHROOM;}
     public boolean isExpired(){return maximumX>0 && x>=maximumX;}
     public static Projectile fromPuff(PuffShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.puffLaunch().x());p.sourceType=PlantType.PUFF_SHROOM;p.sourceX=plant.getX();p.maximumX=plant.getX()+PuffShroom.RANGE;return p;}
     public static Projectile fromSeaShroom(SeaShroom plant){Projectile p=new Projectile(plant.getRow(),plant.getX()+ActorGeometry.sporeLaunch(PlantType.SEA_SHROOM).x());p.sourceType=PlantType.SEA_SHROOM;p.sourceX=plant.getX();p.maximumX=plant.getX()+PuffShroom.RANGE;return p;}
@@ -102,6 +109,6 @@ public final class Projectile implements java.io.Serializable {
 
     public void move(double seconds) {
         previousDrawX=x;drawPositionKnown=true;
-        x += SPEED * seconds;if(maximumX>0){x=Math.min(x,maximumX);}
+        x += getDirection()*SPEED * seconds;if(maximumX>0){x=Math.min(x,maximumX);}
     }
 }

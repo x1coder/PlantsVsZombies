@@ -1,0 +1,14 @@
+原版资源归档：
+https://github.com/FregD156/PvZ_Assets
+reanim/ScaredyShroom.reanim、reanim/Plantern.reanim、reanim/SplitPea.reanim，
+以及三个文件中<i>引用的原reanim PNG部件（包括共用Peashooter部件）。
+particles/LanternShine.xml 与 particles/LanternShine.png；声音sounds/plantern.ogg。
+
+用户原素材包导入到resources/graphics/ProvidedCharacters的对应三个Plants目录，
+原完整胆小菇卡位于ProvidedCharacters/Cards/card_scaredyshroom.png。
+不将原本机绝对目录或个人资料记录到项目。
+
+路灯音效离线生成：
+powershell -ExecutionPolicy Bypass -File tools/Convert-Gulp.ps1 -InputFile tools/last-three-reference/plantern.ogg -OutputFile resources/audio/plantern.wav
+转换器只在开发时使用；交付的WAV为16位PCM，游戏运行只需JDK。
+具体动作、原逻辑链接和图集再生成命令见resources/graphics/SurvivalPlants/SOURCES.txt。
