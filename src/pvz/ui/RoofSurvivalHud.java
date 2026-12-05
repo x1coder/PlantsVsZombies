@@ -21,7 +21,7 @@ final class RoofSurvivalHud {
         if(game.isChoosingSeeds()){actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
         if(game.getState()!=GameState.RUNNING){return;}
         if(aiming!=null && (!aiming.isReady() || game.getPlant(aiming.getRow(),aiming.getCol())!=aiming)){aiming=null;}
-        if(y<90*UI_SCALE && x<760*UI_SCALE){aiming=null;actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
+        if(y<90*UI_SCALE && x<(GamePanel.SHOVEL_X+GamePanel.SHOVEL_WIDTH+8)*UI_SCALE){aiming=null;actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
         if(aiming!=null && y>=90*UI_SCALE && y<600 && x>=0 && x<800){
             double targetX=Math.max(0,Math.min(GameConfig.LAWN_WIDTH-.01,PlantPlacement.roofWorldX(x)));
             double targetY=Math.max(0,Math.min(game.getBoardHeight()-.01,worldY(x,y)));
@@ -56,11 +56,14 @@ final class RoofSurvivalHud {
         if(actors.isShovelSelected()){actors.drawShovelCursor(g,x,y,800,600);return;}
         if(aiming!=null){assets.draw(GameAssets.Key.COB_TARGET,g,(int)x-38,(int)y-38,76,76,0);return;}
         if(!actors.isPlantSelected()){return;}int col=ColumnArt.colAt(x),row=ColumnArt.rowAt(y,col);
-        if(col<0 || col>=9 || row<0 || row>=5){return;}PlantType type=game.effectivePlant(actors.selectedPlant());if(type==null){return;}
+        PlantType type=game.effectivePlant(actors.selectedPlant());if(type==null){return;}
+        if(col<0 || col>=9 || row<0 || row>=5){actors.drawHeldPlant(g,actors.selectedPlant(),x,y,game);return;}
         col=game.upgradeColumn(type,row,col);
-        Graphics2D ghost=(Graphics2D)g.create();ghost.setComposite(AlphaComposite.SrcOver.derive(game.canPlantAt(type,row,col)?.5f:.2f));
-        int px=PlantPlacement.roofPottedPlantX(type,col),py=PlantPlacement.roofPottedPlantY(type,row,col);
-        if(type==PlantType.COFFEE_BEAN && game.getPlant(row,col)!=null){PlantType host=game.getPlant(row,col).getType();actors.drawCoffee(ghost,PlantPlacement.roofPottedPlantX(host,col)+8,PlantPlacement.roofPottedPlantY(host,row,col)+35,.67,false);}else{actors.drawPlantAtTime(ghost,type,px,py,0);}ghost.dispose();
+        if(!game.canPlantAt(actors.selectedPlant(),row,col)){actors.drawHeldPlant(g,actors.selectedPlant(),x,y,game);return;}
+        Graphics2D ghost=(Graphics2D)g.create();ghost.setComposite(AlphaComposite.SrcOver.derive(100/255f));
+        PlantType card=actors.selectedPlant();int px=PlantPlacement.roofPottedPlantX(card,col),py=PlantPlacement.roofPottedPlantY(card,row,col);
+        if(card==PlantType.COFFEE_BEAN && game.getPlant(row,col)!=null){PlantType host=game.getPlant(row,col).getType();actors.drawCoffee(ghost,PlantPlacement.roofPottedPlantX(host,col)+8,PlantPlacement.roofPottedPlantY(host,row,col)+35,.67,false);}else{actors.drawPlantPreviewPose(ghost,card,px,py,game);}ghost.dispose();
+        actors.drawHeldPlant(g,actors.selectedPlant(),x,y,game);
     }
     void shots(Graphics2D g,GameModel game){
         for(Projectile shot:game.getProjectiles()){int x=(int)PlantPlacement.roofX(shot.drawX(1)),y=shot.hasRoofLine()?(int)shot.getRoofY():PlantPlacement.roofGroundY(shot.getRow(),x)-70;

@@ -17,8 +17,13 @@ public final class AssetLoadingTest {
         boolean disabled = Boolean.getBoolean("pvz.assets.disabled");
         GameAssets assets = new GameAssets();
         check(assets.nativeStateCount() == (disabled ? 0 : 20), "完整左臂/路障状态图集必须随项目打包");
+        // 这些角色由原素材角色加载器提供，Key没有基础图片路径；验证实际图鉴入口而非旧sprites映射。
+        Set<GameAssets.Key> characterAssets=java.util.EnumSet.of(GameAssets.Key.GARLIC,GameAssets.Key.SPIKEWEED,
+                GameAssets.Key.SPIKEROCK,GameAssets.Key.CACTUS,GameAssets.Key.THREEPEATER,GameAssets.Key.STARFRUIT,
+                GameAssets.Key.TWIN_SUNFLOWER,GameAssets.Key.SNORKEL);
         for (GameAssets.Key key : GameAssets.Key.values()) {
-            check(assets.has(key) != disabled, "资源加载/禁用状态不正确：" + key);
+            boolean loaded=characterAssets.contains(key)?assets.characterPortrait(key)!=null:assets.has(key);
+            check(loaded != disabled, "资源加载/禁用状态不正确：" + key);
         }
         if (!disabled) {
             verifyAnimation("Plants/Peashooter/1.gif", 13);

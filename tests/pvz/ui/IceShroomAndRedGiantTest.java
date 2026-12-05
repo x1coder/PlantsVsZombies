@@ -63,7 +63,7 @@ public final class IceShroomAndRedGiantTest {
         GameModel game=GameModel.survival(42);game.startIntro();step(game,3.6);
         for(PlantType type:List.of(PlantType.ICE_SHROOM,PlantType.COFFEE_BEAN,PlantType.SUNFLOWER,PlantType.PEASHOOTER,
                 PlantType.REPEATER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE)){check(game.toggleSeed(type),"生存选择寒冰菇牌组");}
-        check(game.confirmSeeds(),"确认八张卡");
+        check(pvz.SeedTestSupport.confirm(game),"确认八张卡");
         step(game,4);
         check(game.plant(PlantType.ICE_SHROOM,2,0),"白天可先种下寒冰菇");
         Zombie normal=new NormalZombie(2,500);game.addZombie(normal);step(game,1.2);

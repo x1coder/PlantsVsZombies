@@ -6,7 +6,7 @@ import java.util.Properties;
 /** 戴夫的对话状态机：独立于战斗时间，语音、动作和当前页都可以随存档恢复。 */
 public final class DaveDialogue implements java.io.Serializable {
     private static final long serialVersionUID=1L;
-    public enum Scene { BOWLING, NIGHT, POOL, BOSS, VASE }
+    public enum Scene { BOWLING, NIGHT, POOL, BOSS, VASE, STORM }
     public enum State { ENTERING, SPEAKING, WAITING, LEAVING, DONE }
     public enum Voice { SHORT, LONG, EXTRA, CRAZY }
     public record Line(String text,Voice voice){ }
@@ -53,7 +53,7 @@ public final class DaveDialogue implements java.io.Serializable {
     }
     public void skip(){state=State.DONE;}
     /** 小游戏的对话属于全局记录，不能让返回冒险后的关卡被另一个模式的待播对话卡住。 */
-    boolean blocks(GameModel game){return !done() && (scene==Scene.NIGHT && !game.isSurvival() && game.getLevel()==LevelConfig.NINTH || scene==Scene.POOL && game.isPool());}
+    boolean blocks(GameModel game){return !done() && (scene==Scene.NIGHT && !game.isSurvival() && game.getLevel()==LevelConfig.NINTH || scene==Scene.POOL && game.isPool() || scene==Scene.STORM && game.getLawnChallenge()!=null && game.getLawnChallenge().isStormNight());}
     public static Scene introScene(GameModel game){
         if(game.getState()!=GameState.INTRO){return null;}
         return levelScene(game);
@@ -61,11 +61,14 @@ public final class DaveDialogue implements java.io.Serializable {
     /** 从大厅继续第一关也会触发；领奖或失败画面不重新插入教学。 */
     public static Scene levelScene(GameModel game){
         if(game.getState()!=GameState.INTRO && game.getState()!=GameState.RUNNING){return null;}
+        if(game.getLawnChallenge()!=null){return game.getLawnChallenge().isStormNight()?Scene.STORM:null;}
         if(!game.isSurvival() && game.getLevel()==LevelConfig.NINTH){return Scene.NIGHT;}
         return game.isPool() && game.getSurvivalRound()==1?Scene.POOL:null;
     }
     /** 中文教学按本项目已有规则适配；形象、动作、咕哝语音使用原版素材。 */
     public static List<Line> lines(Scene scene){return switch(scene){
+        case STORM->List.of(new Line("怎么突然变得这么黑？",Voice.LONG),new Line("这可不是个好兆头。",Voice.SHORT),
+                new Line("唉，希望你能平安度过这个夜晚！",Voice.LONG));
         case BOWLING->List.of(new Line("你好，邻居！",Voice.SHORT),new Line("我是疯狂戴夫！",Voice.SHORT),
                 new Line("今天玩点特别的：坚果保龄球。",Voice.LONG),new Line("从传送带拿坚果，放到发射线左侧，让它滚向僵尸。",Voice.EXTRA),new Line("因为我疯狂！",Voice.CRAZY));
         case NIGHT->List.of(new Line("太阳下山了，蘑菇们该上班了。",Voice.LONG),

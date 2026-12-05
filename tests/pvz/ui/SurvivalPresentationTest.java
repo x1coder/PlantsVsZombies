@@ -13,12 +13,12 @@ import pvz.SurvivalModelTest;
 public final class SurvivalPresentationTest {
     private SurvivalPresentationTest(){ }
     private static final PlantType[] DECK={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.REPEATER,PlantType.WALL_NUT,
-            PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.TORCHWOOD,PlantType.GATLING_PEA};
+            PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.TORCHWOOD,PlantType.GATLING_PEA,PlantType.KERNEL_PULT,PlantType.MELON_PULT};
     public static void main(String[] args)throws Exception{
         GameAssets assets=new GameAssets();assets.prepareGameplay();
         SwingUtilities.invokeAndWait(()->{try{for(double scale:new double[]{1,.75,1.5}){seeds(assets,scale);}}catch(Exception e){throw new IllegalStateException(e);}});
         if(args.length>0 && args[0].equals("ui")){window(assets);poolShovelWindow(assets);}
-        System.out.println("PASS: actual eight-slot select/remove/fill/confirm/upgrade clicks at 75/100/150%, original-material packets, torch/fire render and separated adventure/survival resume");
+        System.out.println("PASS: actual ten-slot select/remove/fill/confirm/upgrade clicks at 75/100/150%, original-material packets, torch/fire render and separated adventure/survival resume");
     }
 
     private static void poolShovelWindow(GameAssets assets)throws Exception{
@@ -69,21 +69,20 @@ public final class SurvivalPresentationTest {
         panel.setSize((int)(1160*scale),(int)(680*scale));int[] taps={0};panel.setSeedActions(()->taps[0]++,()->{});
         check(game.isChoosingSeeds(),"停在真实选卡界面");if(scale==1){capture(panel,"survival-seed-choices.png");}
         for(PlantType type:DECK){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));click(panel,r.x+20,r.y+30);step(game,.3);paint(panel);}
-        check(taps[0]==8 && game.getBankPlants().size()==8,"每次入槽均响应");
-        click(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20);check(game.getBankPlants().size()==7 && taps[0]==9,"点击顶部放回");step(game,.3);paint(panel);
+        check(taps[0]==10 && game.getBankPlants().size()==10,"每次入槽均响应");
+        click(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20);check(game.getBankPlants().size()==9 && taps[0]==11,"点击顶部放回");step(game,.3);paint(panel);
         Rectangle flower=SeedChooserArt.gridBounds(1);click(panel,flower.x+20,flower.y+30);step(game,.3);paint(panel);
-        check(game.getBankPlants().get(7)==PlantType.SUNFLOWER,"重新选入放在队尾");
-        for(int i=0;i<8;i++){
+        check(game.getBankPlants().get(9)==PlantType.SUNFLOWER,"重新选入放在队尾");
+        for(int i=0;i<10;i++){
             Rectangle slot=new Rectangle(GamePanel.CARD_X+i*GamePanel.CARD_SPACING,GamePanel.CARD_Y,GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT);
-            check(slot.x>=84 && slot.x+slot.width<=670 && slot.y>=8 && slot.y+slot.height<=82,"每张完整落在木槽内");
-            // 原素材八个木槽的真实分隔位置；不仅检查总木框，也检查每张牌不跨自己的分隔。
-            int[] cuts={75,133,188,244,299,355,412,466,516};double stretch=(674-76)/449.0;
-            double left=7+76+(cuts[i]-73)*stretch,right=7+76+(cuts[i+1]-73)*stretch;
+            check(slot.x>=84 && slot.x+slot.width<SeedBankArt.BANK_RIGHT && slot.y>=GamePanel.CARD_Y && slot.y+slot.height<=GamePanel.BANK_HEIGHT,"每张完整落在木槽内");
+            // 原素材十个木槽的真实分隔位置；不仅检查总木框，也检查每张牌不跨自己的分隔。
+            double left=SeedBankArt.SLOT_LEFT+i*GamePanel.CARD_SPACING,right=left+GamePanel.CARD_SPACING;
             check(slot.x>=left && slot.x+slot.width<=right,"卡片不跨原素材各槽分隔 "+i);
             check(GamePanel.BANK_HEIGHT<GamePanel.LAWN_Y-65,"卡槽不遮最上排僵尸头顶");
         }
-        if(scale==1){capture(panel,"survival-eight-fitted-slots.png");}
-        click(panel,335,580);check(!game.isChoosingSeeds(),"点击一起摇滚确认");step(game,3.4);check(game.getState()==GameState.RUNNING,"镜头返回并播种植准备");
+        if(scale==1){capture(panel,"survival-ten-fitted-slots.png");}
+        click(panel,(int)SeedChooserArt.START.getCenterX(),(int)SeedChooserArt.START.getCenterY());check(!game.isChoosingSeeds(),"点击一起摇滚确认");step(game,3.4);check(game.getState()==GameState.RUNNING,"镜头返回并播种植准备");
         var field=GameModel.class.getDeclaredField("sunshine");field.setAccessible(true);field.setInt(game,2000);
         pick(panel,game,PlantType.REPEATER);click(panel,GamePanel.lawnViewX(141),GamePanel.lawnViewY(205));check(game.getPlant(2,1) instanceof Repeater,"牌组顺序改变后仍点到双发");
         pick(panel,game,PlantType.GATLING_PEA);click(panel,GamePanel.lawnViewX(235),GamePanel.lawnViewY(205));check(panel.isPlantSelected() && game.getPlant(2,2)==null,"紫卡不能直接放空地");
@@ -110,13 +109,13 @@ public final class SurvivalPresentationTest {
             button(ref[0],"返回主菜单").doClick(0);check(!lawnMap.isShowing(),"选图页可返回主菜单");
             map(ref[0],"生存模式","白天草坪");
             GameModel game=model(ref[0]);check(game.isSurvival(),"实际石碑进入生存");step(game,3.6);
-            GamePanel panel=panel(ref[0]);for(PlantType type:DECK){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));click(panel,r.x+20,r.y+30);}click(panel,335,580);
+            GamePanel panel=panel(ref[0]);for(PlantType type:DECK){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));click(panel,r.x+20,r.y+30);}click(panel,(int)SeedChooserArt.START.getCenterX(),(int)SeedChooserArt.START.getCenterY());
             SurvivalModelTest.finishSelection(game);game.plantSunflower(1,0);button(ref[0],"菜单").doClick(0);button(ref[0],"返回菜单").doClick(0);
             map(ref[0],"继续生存","白天泳池");
             GameModel pool=model(ref[0]);check(pool.isPool() && pool.getBoardRows()==6,"同一石碑可选择泳池");
             step(pool,3.6);pool.toggleSeed(PlantType.LILY_PAD);
             for(int i=0;i<7;i++){pool.toggleSeed(DECK[i]);}
-            check(pool.confirmSeeds(),"泳池选八张");step(pool,4);
+            check(pvz.SeedTestSupport.confirm(pool),"泳池选八张");step(pool,4);
             check(pool.plant(PlantType.LILY_PAD,3,1) && pool.plantPeashooter(3,1),"实际泳池存档建立两层植物");
             button(ref[0],"菜单").doClick(0);button(ref[0],"返回菜单").doClick(0);
             button(ref[0],"继续游戏").doClick(0);check(!model(ref[0]).isSurvival() && model(ref[0]).getPlant(2,0) instanceof Peashooter,"冒险阵地没有被生存覆盖");

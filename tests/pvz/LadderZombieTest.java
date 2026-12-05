@@ -14,7 +14,7 @@ public final class LadderZombieTest {
     private static GameModel game()throws Exception{
         GameModel g=GameModel.survival(42);g.startIntro();step(g,3.6);
         for(PlantType type:new PlantType[]{PlantType.WALL_NUT,PlantType.PUMPKIN,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.KERNEL_PULT,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.POTATO_MINE}){g.toggleSeed(type);}
-        check(g.confirmSeeds(),"完整牌组");CampaignModelTest.finishIntro(g);set(GameModel.class,g,"sunshine",10000);set(WaveManager.class,g.getWaves(),"timer",100000.0);return g;
+        check(pvz.SeedTestSupport.confirm(g),"完整牌组");CampaignModelTest.finishIntro(g);set(GameModel.class,g,"sunshine",10000);set(WaveManager.class,g.getWaves(),"timer",100000.0);return g;
     }
     private static void bites()throws Exception{
         for(double oldDamage:new double[]{24,27,28,30}){

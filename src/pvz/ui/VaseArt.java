@@ -11,7 +11,6 @@ final class VaseArt {
     private final BufferedImage pots=load("Scary_Pot.png"),chunks=load("vase_chunks.png"),shadow=load("plantshadow2.png");
     private final BufferedImage highlighted=highlight(pots);
     private final Sprite hammer=hammer();
-    private final BowlingRewardArt rewards=new BowlingRewardArt();
     static BufferedImage load(String name){
         if(Boolean.getBoolean("pvz.assets.disabled")){return null;}
         var url=VaseArt.class.getResource("/graphics/Vasebreaker/"+name);
@@ -55,8 +54,7 @@ final class VaseArt {
     void hud(Graphics2D g,GameModel game,SeedBankArt cards,int pointerX,int pointerY){
         VaseChallenge challenge=game.getVaseChallenge();
         if(game.getState()==GameState.WON){
-            if(!challenge.claimed()){rewards.trophy(g,PRIZE.x,PRIZE.y,PRIZE.width,PRIZE.height,PRIZE.contains(pointerX,pointerY));}
-            ColumnArt.centered(g,"砸罐子成功！",580,235,29,new Color(255,231,150));return;
+            return;
         }
         if(game.getState()!=GameState.LOST){
             for(var packet:challenge.packets()){
@@ -65,7 +63,7 @@ final class VaseArt {
                 if(packet.age()>VaseChallenge.DROP_SECONDS+VaseChallenge.PACKET_SECONDS-3 && (int)(packet.age()*100)%60<30){card.setComposite(AlphaComposite.SrcOver.derive(.5f));}
                 cards.drawUsablePacket(card,packet.type(),GamePanel.lawnViewX(packet.x())-28,GamePanel.lawnViewY(packet.y())-37,56,74);card.dispose();
             }
-            ColumnArt.centered(g,challenge.isAdvanced()?"进阶砸罐子 · 利用混合植物守住五路":"砸开罐子，利用掉落的植物卡消灭僵尸",370,48,20,new Color(255,235,177));
+            ColumnArt.centered(g,challenge.version()==3?"砸罐子3.0 · 逐步布防，小心强敌":challenge.isAdvanced()?"砸罐子2.0 · 利用混合植物守住五路":"砸开罐子，利用掉落的植物卡消灭僵尸",370,48,20,new Color(255,235,177));
             ColumnArt.centered(g,"绿罐一定有植物 · 右键放回植物卡 · 剩余罐子 "+challenge.vases().size(),580,668,15,new Color(239,230,189));
         }
     }

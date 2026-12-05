@@ -58,7 +58,7 @@ public final class HypnoBloverNativePoseTest {
     private static void poolScene(GameAssets assets)throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.HYPNO_SHROOM,PlantType.BLOVER,PlantType.LILY_PAD,PlantType.COFFEE_BEAN,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT}){game.toggleSeed(type);}
-        check(game.confirmSeeds(),"确认原版新植物牌组");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);
+        check(pvz.SeedTestSupport.confirm(game),"确认原版新植物牌组");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);
         var cooldown=GameModel.class.getDeclaredField("plantCooldowns");cooldown.setAccessible(true);
         for(int row=0;row<6;row++){for(int col:new int[]{1,3}){
             if(game.isWaterRow(row)){((java.util.Map<?,?>)cooldown.get(game)).clear();check(game.plant(PlantType.LILY_PAD,row,col),"先种莲叶");}

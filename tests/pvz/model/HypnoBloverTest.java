@@ -12,7 +12,7 @@ public final class HypnoBloverTest {
     private static GameModel board(boolean pool,PlantType copy)throws Exception{
         GameModel game=pool?GameModel.poolSurvival(91):GameModel.survival(91);game.startIntro();step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.HYPNO_SHROOM,PlantType.BLOVER,PlantType.COFFEE_BEAN,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB}){check(game.toggleSeed(type),"生存直接选择新植物");}
-        check(game.chooseImitater(copy) && game.confirmSeeds(),"八槽牌组包含新植物和模仿者");step(game,3.4);
+        check(game.chooseImitater(copy) && pvz.SeedTestSupport.confirm(game),"八槽牌组包含新植物和模仿者");step(game,3.4);
         set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);game.drainEvents();return game;
     }
     private static void sleepAndCoffee()throws Exception{

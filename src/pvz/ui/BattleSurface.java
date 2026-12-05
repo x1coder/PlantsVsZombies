@@ -1,6 +1,9 @@
 package pvz.ui;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
+import pvz.model.GameModel;
+import pvz.model.GargantuarZombie;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
@@ -17,14 +20,24 @@ final class BattleSurface {
     }
     boolean isBuffered(){return buffered;}
 
-    Graphics2D begin(Graphics2D screen){
+    /** 包括四种巨人的活体、开场候场及死亡特效；所有地图使用同一个选择规则。 */
+    static boolean needsOpaqueCompositing(GameModel game){
+        for(var zombie:game.getZombies()){if(zombie instanceof GargantuarZombie){return true;}}
+        if(game.isIntroPhase()){for(var zombie:game.getPreviewZombies()){if(zombie instanceof GargantuarZombie){return true;}}}
+        for(var effect:game.getEffects()){if("garg".equals(effect.getMonsterKind())){return true;}}
+        return false;
+    }
+    Graphics2D begin(Graphics2D screen){return begin(screen,false);}
+    Graphics2D begin(Graphics2D screen,boolean opaqueCompositing){
         var transform=screen.getTransform();
-        buffered=Math.max(transform.getScaleX(),transform.getScaleY())>=1.25;
+        buffered=opaqueCompositing || Math.max(transform.getScaleX(),transform.getScaleY())>=1.25;
         Graphics2D field;
         if(buffered){
             if(image==null){image=new BufferedImage(width,height,BufferedImage.TYPE_INT_RGB);}
             field=image.createGraphics();
             field.setRenderingHints(screen.getRenderingHints());
+            // 每帧重画完整不透明底图，动作帧的矩形空白不直接参与窗口透明纹理合成。
+            if(opaqueCompositing){field.setColor(Color.BLACK);field.fillRect(0,0,width,height);}
         }else{
             field=(Graphics2D)screen.create();
         }

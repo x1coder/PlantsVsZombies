@@ -32,7 +32,7 @@ public final class BattleRenderingTest {
             }
         }
         checkViewport();
-        checkClipping();
+        checkClipping();checkGiantSurfaces();
         System.out.println("PASS: melon/ice-melon particle bounds and alpha, viewport across scale changes, offscreen/partially visible cached sprites");
     }
 
@@ -96,6 +96,28 @@ public final class BattleRenderingTest {
         check(image.getRGB(41,10)==0,"缓存绘制保留边缘裁剪");
     }
 
+    private static void checkGiantSurfaces(){
+        pvz.model.GameModel model=pvz.model.GameModel.survival(42);model.start();
+        check(!BattleSurface.needsOpaqueCompositing(model),"普通开局保留原绘制路径");
+        for(pvz.model.Zombie giant:new pvz.model.Zombie[]{new pvz.model.GargantuarZombie(2,400),new pvz.model.RedEyeGargantuarZombie(2,400),new pvz.model.SignGargantuarZombie(2,400),new pvz.model.RedEyeSignGargantuarZombie(2,400)}){
+            pvz.model.GameModel game=pvz.model.GameModel.survival(42);game.start();game.addZombie(giant);
+            check(BattleSurface.needsOpaqueCompositing(game),"四种巨人共用不透明战场");giant.takeDamage(Double.MAX_VALUE);game.update(.02);
+            check(BattleSurface.needsOpaqueCompositing(game),"巨人死亡过程继续保持同一合成路径");
+        }
+        pvz.model.GameModel intro=pvz.model.GameModel.columnChallenge(42);intro.startIntro();
+        check(BattleSurface.needsOpaqueCompositing(intro),"开场候场巨人也覆盖");
+        BattleSurface surface=new BattleSurface(80,60);
+        for(double scale:new double[]{.75,1,1.5,2,1}){
+            BufferedImage screen=new BufferedImage(220,160,BufferedImage.TYPE_INT_RGB);Graphics2D g=screen.createGraphics();g.setColor(Color.MAGENTA);g.fillRect(0,0,220,160);g.translate(11,9);g.scale(scale,scale);
+            for(int frame=0;frame<2;frame++){
+                Graphics2D field=surface.begin(g,true);check(surface.isBuffered() && field.getDeviceConfiguration().getColorModel().getTransparency()==java.awt.Transparency.OPAQUE,"屏幕只接收不透明画布");
+                field.setColor(Color.GREEN);field.fillRect(0,0,80,60);
+                BufferedImage actor=new BufferedImage(frame==0?60:28,frame==0?48:30,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D a=actor.createGraphics();a.setColor(new Color(220,70,30,180));a.fillOval(8,4,12,20);a.dispose();field.drawImage(actor,15,10,null);surface.finish(g,field);
+                check(screen.getRGB(11+(int)(70*scale),9+(int)(52*scale))==Color.GREEN.getRGB(),"动作包围框变化不在空白背景留痕");
+                check(screen.getRGB(10,9)==Color.MAGENTA.getRGB(),"窗口外缘保留");
+            }g.dispose();
+        }
+    }
     private static void check(boolean condition,String message){
         if(!condition){throw new AssertionError(message);}
     }

@@ -34,7 +34,7 @@ final class CrazyDaveOverlay extends JPanel {
     boolean open(GameModel game,DaveDialogue.Scene scene,Runnable onFinished){
         if(active() || !game.beginDaveDialogue(scene)){return false;}
         owner=game;finished=onFinished;announcedPage=-1;captureBackdrop();
-        audio.setJackLoop(false);audio.setDiggerLoop(false);audio.setScene(AudioManager.Scene.MENU);
+        audio.setJackLoop(false);audio.setDiggerLoop(false);audio.setScene(scene==DaveDialogue.Scene.STORM?AudioManager.Scene.STORM:AudioManager.Scene.MENU);
         lastTick=System.nanoTime();setVisible(true);requestFocusInWindow();animation.start();save.accept(owner);syncSpeech();repaint();return true;
     }
     private void captureBackdrop(){

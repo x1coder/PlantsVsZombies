@@ -53,7 +53,7 @@ public final class NightTwoModelTest {
     private static void selection(){
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && g.getSelectablePlants().containsAll(List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM)),"生存植物无需冒险解锁");
         for(PlantType type:List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.SNOW_PEA,PlantType.POTATO_MINE)){check(g.toggleSeed(type),"可携带 "+type);}
-        check(g.confirmSeeds(),"蘑菇可以带入白天");step(g,3.4);check(g.plant(PlantType.SUN_SHROOM,2,0) && g.plant(PlantType.PUFF_SHROOM,2,1),"蘑菇可种");step(g,.1);check(((SunShroom)g.getPlant(2,0)).isAsleep() && ((PuffShroom)g.getPlant(2,1)).isAsleep(),"仍保留原版昼夜区别");
+        check(pvz.SeedTestSupport.confirm(g),"蘑菇可以带入白天");step(g,3.4);check(g.plant(PlantType.SUN_SHROOM,2,0) && g.plant(PlantType.PUFF_SHROOM,2,1),"蘑菇可种");step(g,.1);check(((SunShroom)g.getPlant(2,0)).isAsleep() && ((PuffShroom)g.getPlant(2,1)).isAsleep(),"仍保留原版昼夜区别");
     }
     private static <T> T copy(T value)throws Exception{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(ObjectOutputStream out=new ObjectOutputStream(bytes)){out.writeObject(value);}try(ObjectInputStream in=new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))){@SuppressWarnings("unchecked") T result=(T)in.readObject();return result;}}
     private static void set(Object o,String name,Object value)throws Exception{var f=o.getClass().getDeclaredField(name);f.setAccessible(true);f.set(o,value);}

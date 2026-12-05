@@ -11,7 +11,7 @@ import pvz.model.*;
 /** 从第三张地图进入，实际选卡、落盆、种植、暂停、倍速及全屏输入。 */
 public final class RoofSurvivalWindowTest {
     private RoofSurvivalWindowTest(){ }
-    private static final PlantType[] DECK={PlantType.SUNFLOWER,PlantType.FLOWER_POT,PlantType.CABBAGE_PULT,PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WALL_NUT,PlantType.COFFEE_BEAN};
+    private static final PlantType[] DECK={PlantType.SUNFLOWER,PlantType.FLOWER_POT,PlantType.CABBAGE_PULT,PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WALL_NUT,PlantType.COFFEE_BEAN,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB};
     public static void main(String[] args)throws Exception{
         System.setProperty("pvz.save.disabled","true");System.setProperty("pvz.audio.disabled","true");
         SwingUtilities.invokeAndWait(()->{GameFrame frame=new GameFrame();try{frame.setVisible(true);verify(frame);}catch(Exception e){throw new IllegalStateException(e);}finally{frame.dispose();}});
@@ -20,14 +20,16 @@ public final class RoofSurvivalWindowTest {
     private static void verify(GameFrame frame)throws Exception{
         button(frame,"生存模式").doClick(0);check(button(frame,"屋顶生存").isShowing(),"第三张地图入口");capture(frame,"roof-survival-map-menu");
         button(frame,"屋顶生存").doClick(0);frame.validate();ColumnPanel panel=(ColumnPanel)get(frame,"columnPanel");panel.stop();GameModel game=(GameModel)get(frame,"model");
-        check(game.isRoof() && game.isSurvival() && game.getSurvivalRounds()==20 && get(panel,"game")==game,"屋顶拥有自己的生存模型");
-        step(game,2.5);capture(frame,"roof-survival-preview");step(game,1.1);check(game.isChoosingSeeds(),"出现原八槽选卡");
+        check(game.isRoof() && game.isSurvival() && game.getSurvivalRounds()==40 && get(panel,"game")==game,"屋顶拥有自己的生存模型");
+        step(game,2.5);capture(frame,"roof-survival-preview");step(game,1.1);check(game.isChoosingSeeds(),"出现十槽选卡");
         for(PlantType type:DECK){var box=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));click(panel,box.getCenterX()*RoofSurvivalHud.UI_SCALE,box.getCenterY()*RoofSurvivalHud.UI_SCALE,MouseEvent.BUTTON1);}
         var imitater=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(PlantType.IMITATER));click(panel,imitater.getCenterX()*RoofSurvivalHud.UI_SCALE,imitater.getCenterY()*RoofSurvivalHud.UI_SCALE,MouseEvent.BUTTON1);
         var copy=ImitaterChooserArt.card(game.getImitaterChoices().indexOf(PlantType.MELON_PULT));click(panel,copy.getCenterX()*RoofSurvivalHud.UI_SCALE,copy.getCenterY()*RoofSurvivalHud.UI_SCALE,MouseEvent.BUTTON1);
-        check(game.getBankPlants().size()==8 && game.getImitaterTarget()==PlantType.MELON_PULT,"模仿者共用弹窗可选");capture(frame,"roof-survival-chooser");
+        check(game.getBankPlants().size()==10 && game.getImitaterTarget()==PlantType.MELON_PULT,"模仿者共用弹窗可选");capture(frame,"roof-survival-chooser");
         click(panel,SeedChooserArt.START.getCenterX()*RoofSurvivalHud.UI_SCALE,SeedChooserArt.START.getCenterY()*RoofSurvivalHud.UI_SCALE,MouseEvent.BUTTON1);step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);
         check(game.getState()==GameState.RUNNING,"选卡后正式开战");
+        frame.getRootPane().getActionMap().get("tenth-slot").actionPerformed(new ActionEvent(frame,0,"0"));
+        GamePanel actorBoard=(GamePanel)get(panel,"actors");check(actorBoard.selectedPlant()==game.getSeedDeck().get(9) && actorBoard.isPlantSelected(),"0键实际选中屋顶第十张卡");actorBoard.clearSelection();
         pick(panel,game,PlantType.CABBAGE_PULT);tile(panel,0,0);check(game.getPlant(0,0) instanceof CabbagePult,"卷心菜种在坡面花盆中央");
         pick(panel,game,PlantType.FLOWER_POT);tile(panel,4,7);check(game.getFlowerPot(4,7)!=null,"最下排空屋面可放花盆");pick(panel,game,PlantType.KERNEL_PULT);tile(panel,4,7);check(game.getPlant(4,7) instanceof KernelPult,"盆上单株种植");
         pick(panel,game,PlantType.SUNFLOWER);tile(panel,1,0);pick(panel,game,PlantType.IMITATER);tile(panel,2,1);step(game,4);
@@ -50,13 +52,13 @@ public final class RoofSurvivalWindowTest {
         check(game.getPlant(3,0) instanceof CobCannon && game.getPlant(3,0)==game.getPlant(3,1),"两格升级由右格点击解析，不重复生成");
         pick(panel,game,PlantType.FUME_SHROOM);tile(panel,4,0);check(game.getPlant(4,0).isAsleep(),"屋顶白天蘑菇睡觉");pick(panel,game,PlantType.COFFEE_BEAN);tile(panel,4,0);step(game,6.5);
         check(!game.getPlant(4,0).isAsleep(),"咖啡豆沿用共用唤醒规则");tile(panel,3,0);tile(panel,1,6);step(game,2.08);check(!game.getCobProjectiles().isEmpty(),"炮口发射且屋顶瞄准可用");capture(frame,"roof-survival-cannon");step(game,3);
-        set(game,"state",GameState.WON);set(game,"survivalRound",20);panel.startSurvival(game);panel.stop();
+        set(game,"state",GameState.WON);set(game,"survivalRound",40);panel.startSurvival(game);panel.stop();
         var method=ColumnPanel.class.getDeclaredMethod("prize");method.setAccessible(true);Rectangle prize=(Rectangle)method.invoke(panel);click(panel,prize.getCenterX(),prize.getCenterY(),MouseEvent.BUTTON1);check(!game.isRewardPacketVisible(),"最终奖杯可领取");
         step(game,6.75);set(panel,"claimAge",2.0);var controls=ColumnPanel.class.getDeclaredMethod("controls");controls.setAccessible(true);controls.invoke(panel);
         check(!button(frame,"挑战僵王博士").isEnabled(),"白光结束前不提前接受挑战");
         set(get(panel,"clock"),"previous",System.nanoTime()-110_000_000L);var tick=ColumnPanel.class.getDeclaredMethod("tick");tick.setAccessible(true);tick.invoke(panel);capture(frame,"roof-survival-certification");
         check(button(frame,"挑战僵王博士").isEnabled(),"白光结束后按钮在真实更新中启用");
-        check(game.hasEndlessCertification() && game.isResultInteractive(),"20关认证结果可交互");button(frame,"挑战僵王博士").doClick(0);
+        check(game.hasEndlessCertification() && game.isResultInteractive(),"40关认证结果可交互");button(frame,"挑战僵王博士").doClick(0);
         CrazyDaveOverlay dave=(CrazyDaveOverlay)get(frame,"daveOverlay");if(dave.active()){dave.skip();}panel.stop();check(((GameModel)get(panel,"game")).getBossBattle()!=null,"最终结算可继续挑战僵王");
         button(frame,"菜单").doClick(0);button(frame,"返回生存模式").doClick(0);panel.stop();check(get(panel,"game")==game && get(frame,"model")==game && game.getState()==GameState.WON,"僵王返回屋顶结算，原阵地未被替换");
     }

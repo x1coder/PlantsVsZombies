@@ -7,7 +7,7 @@ public final class CampaignModelTest {
     public record Run(double seconds, List<GameEvent> events) { }
     public static void finishIntro(GameModel game) {
         for(int tick=0;tick<2000 && game.getState()==GameState.INTRO;tick++){
-            if(game.isChoosingSeeds()){check(game.confirmSeeds(),"冒险当前已解锁卡片可确认");}game.update(.02);
+            if(game.isChoosingSeeds()){check(pvz.SeedTestSupport.confirm(game),"冒险当前已解锁卡片可确认");}game.update(.02);
         }
         check(game.getState()!=GameState.INTRO,"确认卡片后预览必须结束");
     }

@@ -34,11 +34,14 @@ final class BowlingRewardArt {
     }
 
     void coin(Graphics2D g,BowlingModel.Coin coin){
-        int frame=Math.floorMod((int)(coin.age()*24+coin.x()*.052),COIN_FRAMES);
-        int x=(int)Math.round(coin.x()),y=(int)Math.round(coin.y());
+        coin(g,coin.x(),coin.y(),coin.gold(),coin.age());
+    }
+    void coin(Graphics2D g,double coinX,double coinY,boolean gold,double age){
+        int frame=Math.floorMod((int)(age*24+coinX*.052),COIN_FRAMES);
+        int x=(int)Math.round(coinX),y=(int)Math.round(coinY);
         g.setColor(new Color(22,39,17,90));
         g.fillOval(x-9,y+12,18,5);
-        g.drawImage((coin.gold()?goldCoins:silverCoins)[frame],x-COIN_SIZE/2,y-COIN_SIZE/2,null);
+        g.drawImage((gold?goldCoins:silverCoins)[frame],x-COIN_SIZE/2,y-COIN_SIZE/2,null);
     }
 
     private static BufferedImage loadCup(){

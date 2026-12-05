@@ -7,7 +7,7 @@ import pvz.model.PlantType;
 
 /** 在同一株素材上应用原射手的轻微收缩/吐射曲线，脚底与待机相位保持不变。 */
 final class PlantArt {
-    static final double SCALE=.9, MINE_FACTOR=.76, CHOMPER_FACTOR=1.12;
+    static final double SCALE=pvz.model.ActorGeometry.PLANT_SCALE, MINE_FACTOR=.76, CHOMPER_FACTOR=1.12;
     private static final Map<BufferedImage,java.awt.geom.Point2D.Double> MOUTHS=Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<BufferedImage,Source> SOURCES=Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<BufferedImage,BufferedImage> PADDED=Collections.synchronizedMap(new WeakHashMap<>());

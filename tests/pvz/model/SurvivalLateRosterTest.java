@@ -170,7 +170,7 @@ public final class SurvivalLateRosterTest {
                 PlantType.SPIKEWEED,PlantType.LILY_PAD,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.PEASHOOTER)){
             check(game.toggleSeed(type),"可选 "+type);
         }
-        check(game.confirmSeeds(),"确认八张卡");
+        check(pvz.SeedTestSupport.confirm(game),"确认八张卡");
         step(game,3.4);
         set(game.getWaves(),"timer",999.0);
         return game;

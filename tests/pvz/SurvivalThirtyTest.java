@@ -15,7 +15,7 @@ public final class SurvivalThirtyTest {
     private static GameModel game()throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.LILY_PAD,PlantType.CATTAIL,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.PUMPKIN,PlantType.ICE_SHROOM}){check(game.toggleSeed(type),"携带新卡");}
-        check(game.confirmSeeds(),"八张确认");CampaignModelTest.finishIntro(game);set(game,"sunshine",10000);set(game.getWaves(),"timer",100000.0);return game;
+        check(pvz.SeedTestSupport.confirm(game),"八张确认");CampaignModelTest.finishIntro(game);set(game,"sunshine",10000);set(game.getWaves(),"timer",100000.0);return game;
     }
     private static void upgrade()throws Exception{
         GameModel g=game();check(!g.plant(PlantType.CATTAIL,2,2) && !g.canPlantAt(PlantType.CATTAIL,0,2),"猫尾草不能凭空或陆地种植");

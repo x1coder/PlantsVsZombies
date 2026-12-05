@@ -15,9 +15,9 @@ public final class AdvancedVaseAndAshTest {
         check(!c.vases().equals(GameModel.vasebreaker(43,true).getVaseChallenge().vases()),"每局重新随机");
         var plant=c.vases().stream().filter(v->v.plant()!=null).findFirst().orElseThrow();smash(g,plant);var packet=c.packets().get(0);check(c.pick(packet.x(),packet.y()),"实际拾取免费卡");
         double age=packet.age();g.togglePause();step(g,2);check(packet.age()==age,"暂停不丢进阶卡");g.togglePause();GameModel clone=copy(g);check(clone.getVaseChallenge().isAdvanced() && clone.getVaseChallenge().selected()==clone.getVaseChallenge().packets().get(0),"存档保留题型、选卡引用和内容");clone.reset();check(clone.getVaseChallenge().isAdvanced() && clone.getVaseChallenge().vases().size()==30,"重新开始仍为进阶");
-        for(VaseChallenge.Enemy enemy:VaseChallenge.Enemy.values()){
+        for(VaseChallenge.Enemy enemy:List.of(VaseChallenge.Enemy.NORMAL,VaseChallenge.Enemy.CONE,VaseChallenge.Enemy.BUCKET,VaseChallenge.Enemy.PAPER,VaseChallenge.Enemy.POLE,VaseChallenge.Enemy.FOOTBALL,VaseChallenge.Enemy.JACK)){
             g=GameModel.vasebreaker(8,true);var vase=g.getVaseChallenge().vases().stream().filter(v->v.enemy()==enemy).findFirst().orElseThrow();smash(g,vase);
-            Zombie z=g.getZombies().get(0);boolean correct=switch(enemy){case NORMAL->z instanceof NormalZombie;case CONE->z instanceof ConeheadZombie;case BUCKET->z instanceof BucketheadZombie;case PAPER->z instanceof NewspaperZombie;case POLE->z instanceof PoleVaultingZombie;case FOOTBALL->z instanceof FootballZombie;case JACK->z instanceof JackInTheBoxZombie;};check(correct,"释放原有僵尸子类："+enemy);
+            Zombie z=g.getZombies().get(0);boolean correct=switch(enemy){case NORMAL->z instanceof NormalZombie;case CONE->z instanceof ConeheadZombie;case BUCKET->z instanceof BucketheadZombie;case PAPER->z instanceof NewspaperZombie;case POLE->z instanceof PoleVaultingZombie;case FOOTBALL->z instanceof FootballZombie;case JACK->z instanceof JackInTheBoxZombie;default->false;};check(correct,"释放原有僵尸子类："+enemy);
         }
         ashDamage();redSign();for(long seed:new long[]{42,71,117,2026}){natural(seed);}
         System.out.println("PASS: advanced 30-vase/9-plant/7-zombie/free packets/pause/save/reset and four natural combat wins; all five burst plants 2700 on three maps; 15000HP red sign giant/roster/imp/death");

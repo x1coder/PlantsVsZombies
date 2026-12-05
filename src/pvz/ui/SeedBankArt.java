@@ -16,6 +16,7 @@ final class SeedBankArt {
     private static void image(Graphics2D g,BufferedImage image,int x,int y){
         if(DIRECT){g.drawImage(image,x,y,null);}else{SpriteBlitter.draw(g,image,x,y,false);}
     }
+    static final int BANK_LEFT=7,SLOT_LEFT=GamePanel.CARD_X-12,BANK_RIGHT=SLOT_LEFT+GameModel.SEED_CAPACITY*GamePanel.CARD_SPACING+8;
     private final BufferedImage bank;
     private final BufferedImage originalBank;
     private record BankScale(double x,double y){ }
@@ -29,16 +30,9 @@ final class SeedBankArt {
     private final java.util.EnumSet<PlantType> inFlight=java.util.EnumSet.noneOf(PlantType.class);
     void setInFlight(PlantType type,boolean moving){if(moving){inFlight.add(type);}else{inFlight.remove(type);}}
     SeedBankArt(GameAssets assets){
-        bank=new BufferedImage(674,GamePanel.BANK_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D g=bank.createGraphics();quality(g);
-        BufferedImage source=assets.image(GameAssets.Key.SEED_BANK);
-        originalBank=source;
-        if(source!=null){
-            // 左侧太阳圆框保持原比例，右侧木槽单独延长，避免把太阳和纸牌一起横向拉宽。
-            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)source.getHeight());
-            g.drawImage(source,0,0,left,GamePanel.BANK_HEIGHT,0,0,73,source.getHeight(),null);
-            g.drawImage(source,left,0,674,GamePanel.BANK_HEIGHT,73,0,source.getWidth(),source.getHeight(),null);
-        }else{g.setColor(new Color(122,64,28));g.fillRoundRect(0,0,674,GamePanel.BANK_HEIGHT,9,9);g.setColor(new Color(249,215,72));g.fillOval(12,8,48,48);}
-        g.dispose();
+        originalBank=assets.image(GameAssets.Key.SEED_BANK);
+        bank=new BufferedImage(BANK_RIGHT-BANK_LEFT,GamePanel.BANK_HEIGHT,BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D g=bank.createGraphics();g.translate(-BANK_LEFT,0);drawOriginalBank(g);g.dispose();
         for(PlantType type:PlantType.values()){
             BufferedImage supplied=providedPacket(assets,type);
             if(supplied!=null){
@@ -160,12 +154,10 @@ final class SeedBankArt {
         if(sx==1 && sy==1){g.drawImage(bank,7,0,null);return;}
         BankScale scale=new BankScale(sx,sy);BufferedImage raster=bankRasters.get(scale);
         if(raster==null){
-            raster=new BufferedImage((int)Math.ceil(681*sx),(int)Math.ceil(GamePanel.BANK_HEIGHT*sy),BufferedImage.TYPE_INT_ARGB_PRE);
+            raster=new BufferedImage((int)Math.ceil(BANK_RIGHT*sx),(int)Math.ceil(GamePanel.BANK_HEIGHT*sy),BufferedImage.TYPE_INT_ARGB_PRE);
             Graphics2D wood=raster.createGraphics();quality(wood);wood.scale(sx,sy);
-            int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
-            // 每种显示比例只从原木槽采样一次；不把已经缩小的底图再放大。
-            wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
-            wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
+            // 每种比例直接采样原木槽；十个分隔使用同一块原纹理，不拉胖卡片。
+            drawOriginalBank(wood);wood.dispose();
             bankRasters.put(scale,raster);bankRasterBuilds++;
             if(bankRasters.size()>2){var oldest=bankRasters.keySet().iterator();oldest.next();oldest.remove();}
         }
@@ -174,9 +166,14 @@ final class SeedBankArt {
     }
     private void drawOriginalBank(Graphics2D g){
         Graphics2D wood=(Graphics2D)g.create();quality(wood);
-        int left=(int)Math.round(73*GamePanel.BANK_HEIGHT/(double)originalBank.getHeight());
-        wood.drawImage(originalBank,7,0,7+left,GamePanel.BANK_HEIGHT,0,0,73,originalBank.getHeight(),null);
-        wood.drawImage(originalBank,7+left,0,681,GamePanel.BANK_HEIGHT,73,0,originalBank.getWidth(),originalBank.getHeight(),null);wood.dispose();
+        if(originalBank==null){wood.setColor(new Color(122,64,28));wood.fillRoundRect(BANK_LEFT,0,BANK_RIGHT-BANK_LEFT,GamePanel.BANK_HEIGHT,9,9);wood.setColor(new Color(249,215,72));wood.fillOval(19,8,48,48);wood.dispose();return;}
+        int height=GamePanel.BANK_HEIGHT,sourceHeight=originalBank.getHeight();
+        int left=(int)Math.round(73*height/(double)sourceHeight);
+        wood.drawImage(originalBank,BANK_LEFT,0,BANK_LEFT+left,height,0,0,73,sourceHeight,null);
+        wood.drawImage(originalBank,BANK_LEFT+left,0,SLOT_LEFT,height,73,0,75,sourceHeight,null);
+        // 原版中段木槽重复十次，右端另接圆角；卡片均在自己的分隔内。
+        for(int i=0;i<GameModel.SEED_CAPACITY;i++){int x=SLOT_LEFT+i*GamePanel.CARD_SPACING;wood.drawImage(originalBank,x,0,x+GamePanel.CARD_SPACING,height,244,0,299,sourceHeight,null);}
+        wood.drawImage(originalBank,BANK_RIGHT-8,0,BANK_RIGHT,height,516,0,originalBank.getWidth(),sourceHeight,null);wood.dispose();
     }
     void drawPacket(Graphics2D g,PlantType type,int x,int y,int width,int height,boolean dim){
         BufferedImage card=packets.get(type)[dim?1:0];

@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/** 排山倒海专用的传送带和出怪表。放置、伤害和啃食仍交给 GameModel。 */
+/** 屋顶传送带玩法共用时钟与交互，角色放置、伤害和啃食交给GameModel。 */
 public final class ColumnChallenge implements java.io.Serializable {
     private static final long serialVersionUID=1L;
     public static final int WAVES=30;
@@ -36,6 +36,12 @@ public final class ColumnChallenge implements java.io.Serializable {
 
     private final Random spawns,cards;
     private final BossBattle boss;
+    private final RoofConveyorRules roofDefense;
+    private final AdvancedColumnRules advancedRules;
+    public boolean isAdvanced(){return advancedRules!=null;}
+    public boolean isRoofDefense(){return roofDefense!=null;}
+    public boolean singlePlant(){return boss!=null || isRoofDefense();}
+    public String name(){return isRoofDefense()?"屋顶":boss!=null?"僵王博士":isAdvanced()?"排山倒海2.0":"排山倒海";}
     private final ArrayList<Packet> packets=new ArrayList<>();
     private final ArrayList<Zombie> lastBatch=new ArrayList<>();
     private Packet selected;
@@ -46,16 +52,22 @@ public final class ColumnChallenge implements java.io.Serializable {
     private double waveClock=24,cardClock=7.5,elapsedInWave,healthToAdvance,warning,finalBanner,progress;
 
     ColumnChallenge(long seed){this(seed,false);}
-    ColumnChallenge(long seed,boolean bossMode){
+    ColumnChallenge(long seed,boolean bossMode){this(seed,bossMode,false);}
+    ColumnChallenge(long seed,boolean bossMode,boolean roofMode){this(seed,bossMode,roofMode,false);}
+    ColumnChallenge(long seed,boolean bossMode,boolean roofMode,boolean advanced){
+        if((bossMode?1:0)+(roofMode?1:0)+(advanced?1:0)>1){throw new IllegalArgumentException("屋顶挑战版本不能同时启用");}
         spawns=new Random(seed);cards=new Random(~seed);
         boss=bossMode?new BossBattle(spawns):null;
-        List<PlantType> opening=bossMode?BOSS_OPENING:OPENING;
+        roofDefense=roofMode?new RoofConveyorRules(seed):null;advancedRules=advanced?new AdvancedColumnRules(seed):null;
+        List<PlantType> opening=advanced?AdvancedColumnRules.OPENING:roofMode?RoofConveyorRules.OPENING:bossMode?BOSS_OPENING:OPENING;
+        if(roofMode){wave=0;waveClock=6;cardClock=4;}
+        if(advanced){wave=0;waveClock=34;cardClock=5;}
         if(bossMode){cardClock=10;}
         for(int i=0;i<opening.size();i++){packets.add(new Packet(opening.get(i),CARD_ENTRY_X+i*CARD_FEED_SPACING));}
     }
 
     public BossBattle boss(){return boss;}
-    List<PlantType> plants(){return boss==null?PLANTS:BOSS_CARDS;}
+    List<PlantType> plants(){return isAdvanced()?AdvancedColumnRules.PLANTS:isRoofDefense()?RoofConveyorRules.PLANTS:boss==null?PLANTS:BOSS_CARDS;}
     public List<Packet> packets(){return Collections.unmodifiableList(packets);}
     public Packet selected(){return selected;}
     public Zombie getBreachingZombie(){return breachingZombie;}
@@ -87,7 +99,7 @@ public final class ColumnChallenge implements java.io.Serializable {
     public boolean plant(GameModel game,int row,int col){
         if(selected==null || game.getState()!=GameState.RUNNING || !game.canPlantAt(selected.type,row,col)){return false;}
         PlantType type=selected.type;
-        if(boss!=null){
+        if(singlePlant()){
             if(!game.plant(type,row,col)){return false;}
         }else{
             for(int lane=0;lane<GameConfig.ROWS;lane++){
@@ -97,13 +109,14 @@ public final class ColumnChallenge implements java.io.Serializable {
         game.recordEvent(GameEvent.PLANT);
         packets.remove(selected);selected=null;
         // 库存变少时立即缩短等待，不沿用快满时的长间隔。
-        if(boss==null){cardClock=Math.min(cardClock,feedInterval(packets.size()));}
+        if(boss==null){cardClock=Math.min(cardClock,isRoofDefense() || isAdvanced()?roofFeedInterval(packets.size()):feedInterval(packets.size()));}
         return true;
     }
 
     private static double feedInterval(int count){
         return count>8?18:count>6?12:count>4?9:7.5;
     }
+    private static double roofFeedInterval(int count){return count>8?10:count>6?5:count>4?4.25:4;}
 
     void update(double seconds,GameModel game){
         for(int i=0;i<packets.size();i++){
@@ -114,8 +127,8 @@ public final class ColumnChallenge implements java.io.Serializable {
         int count=packets.size();
         if(cardClock==0 && count<BowlingModel.CAPACITY){
             double x=count==0?CARD_ENTRY_X:Math.max(CARD_ENTRY_X,packets.get(count-1).x+CARD_FEED_SPACING);
-            packets.add(new Packet(boss==null?draw(game):drawBossCard(game),x));
-            cardClock=boss==null?feedInterval(packets.size()):.875*(count>8?10:count>6?5:count>4?4.25:4);
+            packets.add(new Packet(isAdvanced()?advancedRules.draw(game,packets):isRoofDefense()?roofDefense.draw(game,packets):boss==null?draw(game):drawBossCard(game),x));
+            cardClock=isRoofDefense() || isAdvanced()?roofFeedInterval(packets.size()):boss==null?feedInterval(packets.size()):.875*(count>8?10:count>6?5:count>4?4.25:4);
         }
         if(boss!=null){boss.update(seconds,game);return;}
         if(finalBanner>0){
@@ -124,6 +137,7 @@ public final class ColumnChallenge implements java.io.Serializable {
         }
         elapsedInWave+=seconds;
         double length=wave==WAVES?150:(wave-1+Math.min(1,elapsedInWave/(elapsedInWave+Math.max(1,waveClock))))*114/29+wave/10*12;
+        if(isRoofDefense() || isAdvanced()){length=wave==WAVES?150:Math.max(0,wave-1+Math.min(1,elapsedInWave/(elapsedInWave+Math.max(1,waveClock))))*150/WAVES;}
         if(length>progress){progress=Math.min(length,progress+seconds*(length-progress>4?20:5));}
         if(finished()){return;}
         if(warning>0){
@@ -133,7 +147,7 @@ public final class ColumnChallenge implements java.io.Serializable {
         }
         waveClock-=seconds;
         // 与初代一样，大波前给足准备时间。前一批清完后可提前进入预警。
-        if(wave>9 && waveClock>2 && elapsedInWave>4 && health()<=healthToAdvance){waveClock=2;}
+        if(wave>(isRoofDefense() || isAdvanced()?0:9) && waveClock>2 && elapsedInWave>(isAdvanced()?9:4) && health()<=healthToAdvance){waveClock=2;}
         if(waveClock<=0){
             if(wave%10==9){warning=7.5;game.recordEvent(GameEvent.HUGE_WAVE);}
             else{spawnNext(game);}
@@ -141,11 +155,11 @@ public final class ColumnChallenge implements java.io.Serializable {
     }
 
     private void spawnNext(GameModel game){
-        if(wave%10==9){game.recordEvent(GameEvent.COLUMN_SIREN);}
+        if(!isRoofDefense() && wave%10==9){game.recordEvent(GameEvent.COLUMN_SIREN);}
         if(wave==29){finalBanner=2.8;}
-        lastBatch.clear();spawn(game);wave++;
+        lastBatch.clear();if(isAdvanced()){advancedRules.spawn(wave+1,zombie->addZombie(game,zombie));}else if(isRoofDefense()){roofDefense.spawn(wave+1,zombie->addZombie(game,zombie));}else{spawn(game);}wave++;
         boolean beforeFlag=wave%10==9;
-        waveClock=beforeFlag?45:7.5;elapsedInWave=0;
+        waveClock=beforeFlag?45:isAdvanced()?14+spawns.nextDouble()*3:isRoofDefense()?25+spawns.nextDouble()*6:7.5;elapsedInWave=0;
         healthToAdvance=beforeFlag?0:health()*(.50+.15*spawns.nextDouble());
     }
 
@@ -232,7 +246,7 @@ public final class ColumnChallenge implements java.io.Serializable {
     }
 
     private void addZombie(GameModel game,Zombie zombie){
-        game.addZombie(zombie);lastBatch.add(zombie);
+        if(isRoofDefense() || isAdvanced()){game.spawnZombie(zombie);}else{game.addZombie(zombie);}lastBatch.add(zombie);
     }
 
     private double health(){

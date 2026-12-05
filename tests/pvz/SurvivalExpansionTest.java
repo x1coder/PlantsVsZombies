@@ -105,7 +105,7 @@ public final class SurvivalExpansionTest {
         for (PlantType plantType : new PlantType[]{PlantType.SUNFLOWER, PlantType.PEASHOOTER, PlantType.REPEATER, PlantType.TORCHWOOD, PlantType.GATLING_PEA, PlantType.WALL_NUT, PlantType.KERNEL_PULT, PlantType.MELON_PULT}) {
             SurvivalExpansionTest.check(gameModel.toggleSeed(plantType), "12选8包含投手");
         }
-        SurvivalExpansionTest.check(gameModel.confirmSeeds(), "确认投手牌组");
+        SurvivalExpansionTest.check(pvz.SeedTestSupport.confirm(gameModel), "确认投手牌组");
         CampaignModelTest.finishIntro(gameModel);
         return gameModel;
     }

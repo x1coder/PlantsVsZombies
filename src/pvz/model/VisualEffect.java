@@ -3,7 +3,19 @@ package pvz.model;
 /** 临时显示对象不参与碰撞或占格，暂停时也不计时。 */
 public final class VisualEffect implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
-    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED,ICE_RELEASE,POGO_DROP,KELP_SPLASH }
+    public enum Kind { LADDER_DROP, ARM_DROP, CONE_DROP, ZOMBIE_DEATH, PLANT_DEATH, EXPLOSION, CHARRED, MINE_DEATH, MOWED, MOWER_PUFF, BUCKET_DROP, DOOR_DROP, ICE_HIT, SWALLOWED, FOOTBALL_HELMET, ZAMBONI_DEATH, CRUSHED_PLANT, MELON_HIT, COB_EXPLOSION, BLAST_MARK, JACK_EXPLOSION, BLASTED_PLANT,NUT_DROP,FUME_CLOUD,GLOOM_CLOUD,GRAVE_DUST,GRAVE_CRUMBLE,ICE_BURST,SQUASH_DUST,VANISHED,ICE_RELEASE,POGO_DROP,KELP_SPLASH,PLANTING_DIRT,PLANTING_WATER }
+    private int plantingVariant;
+    public int getPlantingVariant(){return plantingVariant;}
+    static VisualEffect planting(Plant plant,GameModel game){
+        int row=plant.getRow(),col=plant.getCol();PlantType type=plant.getType();
+        boolean water=game.isWaterRow(row);int offset=type==PlantType.LILY_PAD?15:type==PlantType.FLOWER_POT?30:0;
+        double x=game.isRoof()?plant.getX():PlantPlacement.projectX(game.isPool(),col,41);
+        double y=game.isRoof()?(row+.5)*GameConfig.CELL_HEIGHT+PlantPlacement.roofTileTop(row,col)+74+offset
+                -(PlantPlacement.roofGroundY(row,PlantPlacement.roofX(x))-40):PlantPlacement.projectRowY(game.isPool(),row,74+offset);
+        VisualEffect effect=new VisualEffect(water?Kind.PLANTING_WATER:Kind.PLANTING_DIRT,x,row,type).atY(y);
+        effect.plantingVariant=Math.floorMod((int)Math.round(game.getElapsed()*100)+row*13+col*7+type.ordinal(),4);
+        return effect;
+    }
     private double ladderAltitude;
     public double getLadderFallOffset(){return Math.max(0,ladderAltitude-220*age*age);}
     public static VisualEffect ladderDrop(LadderZombie z){VisualEffect e=new VisualEffect(Kind.LADDER_DROP,z.getX(),z.getRow(),null);e.captureMonster(z);e.monsterDamage=Math.min(2,z.getLadderStage());return e;}
@@ -99,6 +111,8 @@ public final class VisualEffect implements java.io.Serializable {
                 : kind == Kind.ARM_DROP ? 1.45 : 1.65;
         if(kind==Kind.ICE_BURST){duration=.4;}
         if(kind==Kind.KELP_SPLASH){duration=14.0/18;}
+        if(kind==Kind.PLANTING_DIRT){duration=.3;}
+        if(kind==Kind.PLANTING_WATER){duration=.4;}
         if(kind==Kind.ICE_RELEASE){duration=.5;}
         if(kind==Kind.POGO_DROP){duration=1;}
         if(kind==Kind.EXPLOSION && plantType==PlantType.JALAPENO){duration=1.65;}

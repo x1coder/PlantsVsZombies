@@ -16,6 +16,16 @@ public final class Graveyard implements Serializable {
     private java.util.HashMap<Grave, Double> newGraves;
     private int spawned;
 
+    /** 原夜间2-10在右侧六列放十三块墓碑，伏兵只从尚未清除的墓碑出现。 */
+    static Graveyard conveyor(long seed){return new Graveyard(seed);}
+    private Graveyard(long seed){
+        Random layout=new Random(seed);spawnRandom=new Random(layout.nextLong());
+        ArrayList<Integer> cells=new ArrayList<>();
+        for(int row=0;row<5;row++){for(int col=3;col<9;col++){cells.add(row*9+col);}}
+        java.util.Collections.shuffle(cells,layout);
+        for(int i=0;i<13;i++){int cell=cells.get(i);graves.add(new Grave(cell/9,cell%9,layout.nextInt(10),layout.nextInt(9)-4,layout.nextInt(7)-3));}
+    }
+
     /** 生存中为带上吞噬者的玩家保留一个可清理的旧墓位。 */
     static Graveyard survival(int row,int col,long seed){
         return new Graveyard(new Random(seed),row,col);

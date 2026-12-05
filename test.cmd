@@ -14,6 +14,18 @@ if errorlevel 1 exit /b 1
 javac -encoding UTF-8 --release 17 -Xlint:all -cp out -d out @out\test-sources.txt
 if errorlevel 1 exit /b 1
 if /i "%~1"=="polish" goto polish_checks
+java -Djava.awt.headless=true -cp out pvz.model.LawnChallengeTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.NightConveyorTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.PoolConveyorTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.StormConveyorTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.RoofConveyorTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.PlantingEffectsTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.audio.SunCollectionConcurrencyTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.SunMotionTest
@@ -26,11 +38,21 @@ java -Djava.awt.headless=true -cp out pvz.model.VasebreakerTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.IZombieChallengeTest
 if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.TenSlotTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.ExpertIZombieTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.AdvancedIZombieTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.ExpertVaseTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.AdvancedVaseAndAshTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.SurvivalThreePlantsTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.VehicleAndSignTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.SurvivalExtensionTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.RoofSurvivalTest
 if errorlevel 1 exit /b 1
@@ -41,6 +63,8 @@ if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.PlantAttachmentConsistencyTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.BowlingModelTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.model.AdvancedColumnTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.model.ColumnChallengeTest
 if errorlevel 1 exit /b 1
@@ -382,6 +406,42 @@ if errorlevel 1 exit /b 1
 exit /b 0
 
 :polish_checks
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.ExpertIZombiePresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.ActorTransparencyTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.AdvancedIZombiePresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.audio.disabled=true -cp out pvz.ui.PlantingPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.audio.disabled=true -Dpvz.assets.disabled=true -cp out pvz.ui.PlantingPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.AdvancedColumnPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.RoofConveyorPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.RoofConveyorPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.StormPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.StormPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.PoolFeedbackAndStreetTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PoolFeedbackAndStreetTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.PoolConveyorPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.PoolConveyorPresentationTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.ConveyorEntryTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.ConveyorEntryTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.PoolHoverFeedbackTest
+if errorlevel 1 exit /b 1
+java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.LawnPresentationTest
+if errorlevel 1 exit /b 1
 java -Xmx1800m -Djava.awt.headless=true -cp out pvz.ui.RenderingCacheTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.audio.SunCollectionConcurrencyTest

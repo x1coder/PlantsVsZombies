@@ -73,7 +73,7 @@ public final class MixedWavesAndShootersTest {
         GameModel game=GameModel.survival(19);game.startIntro();step(game,3.6);
         for(PlantType t:new PlantType[]{PlantType.THREEPEATER,PlantType.STARFRUIT,PlantType.WALL_NUT,PlantType.LILY_PAD,
                 PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.TORCHWOOD,PlantType.CACTUS}){game.toggleSeed(t);}
-        check(game.confirmSeeds(),"新卡在八槽生存选卡中可用");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",999.0);return game;
+        check(pvz.SeedTestSupport.confirm(game),"新卡在八槽生存选卡中可用");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",999.0);return game;
     }
     private static void step(GameModel game,double seconds){for(int i=0;i<Math.round(seconds/.02);i++){game.update(.02);}}
     private static void set(Object value,String name,Object data)throws Exception{var f=value.getClass().getDeclaredField(name);f.setAccessible(true);f.set(value,data);}

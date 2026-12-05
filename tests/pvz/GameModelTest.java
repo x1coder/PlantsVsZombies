@@ -540,11 +540,12 @@ public final class GameModelTest {
         GameModel game = new GameModel(pvz.model.LevelConfig.THIRD,42L);check(!game.shovel(0, 0), "开始前不能铲除");game.start();
         game.plantSunflower(1, 1);game.drainEvents();
         int money = game.getSunshine();double cooldown = game.getPlantCooldown(PlantType.SUNFLOWER);
+        var plantingEffects=java.util.List.copyOf(game.getEffects());
         game.togglePause();check(!game.shovel(1, 1) && game.getPlant(1, 1) != null, "暂停时不能铲除");game.togglePause();
         check(!game.shovel(-1, 1) && !game.shovel(5, 9) && !game.shovel(0, 0), "空格及边界不铲除");
         check(game.shovel(1, 1) && game.getPlant(1, 1) == null, "成功释放格子");
         check(game.getSunshine() == money && game.getPlantCooldown(PlantType.SUNFLOWER) == cooldown, "不退费也不重置冷却");
-        check(game.drainEvents().equals(java.util.List.of(GameEvent.SHOVEL)) && game.getEffects().isEmpty(), "专用铲除音效，不冒充被吃死亡");
+        check(game.drainEvents().equals(java.util.List.of(GameEvent.SHOVEL)) && game.getEffects().equals(plantingEffects), "专用铲除音效，不冒充被吃死亡或额外种植粒子");
         step(game, 4.1);check(game.plantSunflower(1, 1), "冷却结束后可在原格重种");
         passed++;
     }

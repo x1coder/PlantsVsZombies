@@ -28,7 +28,7 @@ public final class JalapenoPresentationTest {
             if(model.getBankPlants().size()==8){break;}
             if(plant!=PlantType.JALAPENO){model.toggleSeed(plant);}
         }
-        check(model.confirmSeeds(),"确认后卡片留在槽内");
+        check(pvz.SeedTestSupport.confirm(model),"确认后卡片留在槽内");
         for(int i=0;i<220;i++){model.update(.02);}
         click(panel,GamePanel.CARD_X+25,GamePanel.CARD_Y+30);
         click(panel,GamePanel.lawnViewX(4.5*GameConfig.CELL_WIDTH),GamePanel.lawnViewY(2.5*GameConfig.CELL_HEIGHT));

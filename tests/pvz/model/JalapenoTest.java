@@ -15,7 +15,7 @@ public final class JalapenoTest {
                 PlantType.SUNFLOWER,PlantType.TALL_NUT,PlantType.SQUASH,PlantType.CHERRY_BOMB,PlantType.MARIGOLD}){
             check(game.toggleSeed(type),"真实选卡");
         }
-        check(game.confirmSeeds(),"确认八张卡");
+        check(pvz.SeedTestSupport.confirm(game),"确认八张卡");
         step(game,4.4);
         check(game.getState()==GameState.RUNNING,"进入战斗");
         check(game.plant(PlantType.WALL_NUT,2,4) && game.placeLadder(game.getPlant(2,4)),"同排梯子");
@@ -60,7 +60,7 @@ public final class JalapenoTest {
                 PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.MARIGOLD}){
             check(pool.toggleSeed(type),"泳池选卡");
         }
-        check(pool.confirmSeeds(),"可带本体及复制卡");
+        check(pvz.SeedTestSupport.confirm(pool),"可带本体及复制卡");
         step(pool,4.4);
         check(!pool.canPlantAt(PlantType.JALAPENO,2,2),"水路需要莲叶");
         check(pool.plant(PlantType.LILY_PAD,2,2) && pool.plant(PlantType.IMITATER,2,2),"复制体种于莲叶");

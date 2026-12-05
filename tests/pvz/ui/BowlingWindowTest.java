@@ -160,13 +160,17 @@ public final class BowlingWindowTest {
 
     private static void verifyPrize(BowlingPanel panel,BowlingModel game,String suffix)throws Exception{
         var state=BowlingModel.class.getDeclaredField("state");state.setAccessible(true);state.set(game,GameState.WON);
+        var reward=new pvz.model.PuzzleReward(pvz.model.PuzzleReward.Kind.TROPHY,false);
+        var rewardField=BowlingModel.class.getDeclaredField("reward");rewardField.setAccessible(true);rewardField.set(game,reward);
         var updateButtons=BowlingPanel.class.getDeclaredMethod("updateButtons");updateButtons.setAccessible(true);
         updateButtons.invoke(panel);
-        check(button(panel,"返回解谜模式").getY()>viewY(panel.view(),
-                BowlingPanel.TROPHY.y+BowlingPanel.TROPHY.height+28),"返回主菜单按钮留在领奖文字下面");
+        check(find(panel,c->c instanceof JButton b && b.isShowing() && (b.getText().equals("再玩一次") || b.getText().equals("返回解谜模式")))==null,"领取前不显示结果按钮");
         capture(panel,"bowling-trophy"+suffix+".png");
-        click(panel,BowlingPanel.TROPHY.x+20,284,MouseEvent.BUTTON1);
-        check(button(panel,"再玩一次").isShowing(),"新版奖杯的边缘也可点击");
+        var art=BowlingPanel.class.getDeclaredField("rewardArt");art.setAccessible(true);
+        var hit=((PuzzleRewardArt)art.get(panel)).bounds(reward,new java.awt.geom.Point2D.Double(game.rewardX(),game.rewardY()),800,600);
+        click(panel,hit.x+2,(int)hit.getCenterY(),MouseEvent.BUTTON1);check(reward.collected(),"新版奖杯的边缘也可点击");
+        for(int i=0;i<400;i++){game.update();}updateButtons.invoke(panel);
+        check(button(panel,"再玩一次").isShowing() && button(panel,"返回解谜模式").getY()>viewY(panel.view(),500),"白光和奖励页淡入完成后，按钮显示在底部");
     }
 
     private static boolean equalPixels(BufferedImage a,BufferedImage b,Rectangle area){

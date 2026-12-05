@@ -1,0 +1,3 @@
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/images/Zombiefinalnote.png|resources/graphics/PuzzleAwards/Zombiefinalnote.png|sha256=236454d3f3a21e822818a2a76a3bb19410fca42f9499018577767a726750916b
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/images/ZombieFinalNoteBlack.png|resources/graphics/PuzzleAwards/ZombieFinalNoteBlack.png|sha256=55f0080675c37c024087276814e12d24b1735cdbdf6d707c0c51726858f2e742
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/images/ZombieNote_.png|resources/graphics/PuzzleAwards/ZombieNote_.png|sha256=4520f7501f50799747c7f6ecef48e378ac0f79ceaf99a9f74e0f95d84b4dbe0c

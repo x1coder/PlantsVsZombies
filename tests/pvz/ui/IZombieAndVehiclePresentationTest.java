@@ -24,7 +24,8 @@ public final class IZombieAndVehiclePresentationTest {
         var plantsField=GameModel.class.getDeclaredField("plants");plantsField.setAccessible(true);for(Plant[] row:(Plant[][])plantsField.get(game)){java.util.Arrays.fill(row,null);}
         for(int row=0;row<5;row++){game.addZombie(new NormalZombie(row,IZombieChallenge.BRAIN_X+30));}for(int i=0;i<60;i++){game.update(.02);}
         check(game.getState()==GameState.WON,"吃完五个脑子显示胜利");g=board.createGraphics();panel.paint(g);g.dispose();ImageIO.write(board,"png",dir.resolve("i-zombie-win.png").toFile());
-        click(panel,IZombieArt.PRIZE.x+80,IZombieArt.PRIZE.y+60);check(game.getIZombieChallenge().isClaimed(),"实际点击共用原奖杯领取");
+        Rectangle prize=panel.puzzleRewardArt().bounds(game.getPuzzleReward(),PuzzleRewardArt.origin(game),1160,680);
+        click(panel,(int)prize.getCenterX(),(int)prize.getCenterY());check(game.getIZombieChallenge().isClaimed(),"实际点击共用原奖杯领取");
         BufferedImage sheet=new BufferedImage(1920,1080,BufferedImage.TYPE_INT_RGB);g=sheet.createGraphics();g.setColor(new Color(103,139,77));g.fillRect(0,0,1920,1080);
         double[] times={0,.4,1.5,2.79,2.96,3.22};
         for(int row=0;row<3;row++){

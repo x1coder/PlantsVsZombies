@@ -1,0 +1,4 @@
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/images/waterparticle.png|resources/graphics/AquaticPlants/waterparticle.png|sha256=1472528ef0aa8fbc668de0e61d03dcc2f59e7df9e1e25acba90e3eff9563c26f
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/particles/Planting.xml|tools/planting-reference/Planting.xml|sha256=e135e4fae78c81eb118245d9a7fefe6be67e7ff1faa8d4ba606bf01bdd0102e5
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/particles/PlantingPool.xml|tools/planting-reference/PlantingPool.xml|sha256=3514b0ff2afd2a56f0a32443e09844f98ae9ccea166f5ce9b9516c7eb70c7583
+https://raw.githubusercontent.com/Patoke/re-plants-vs-zombies/main/Lawn/CursorObject.cpp|tools/planting-reference/CursorObject.cpp|sha256=aabb32c3c5f677b6c40da96db2e5f8456403e1fdb979211bb437e1aa1e383ba9

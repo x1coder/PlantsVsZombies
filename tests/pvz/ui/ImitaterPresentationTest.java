@@ -26,7 +26,7 @@ public final class ImitaterPresentationTest {
             Rectangle pea=ImitaterChooserArt.card(model.getImitaterChoices().indexOf(PlantType.PEASHOOTER));
             tap(panel,(int)pea.getCenterX(),(int)pea.getCenterY());check(model.getImitaterTarget()==PlantType.PEASHOOTER && model.getBankPlants().contains(PlantType.IMITATER),"弹窗选择目标且占一个槽");
             for(PlantType type:new PlantType[]{PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.LILY_PAD,PlantType.FUME_SHROOM,PlantType.POTATO_MINE}){model.toggleSeed(type);}
-            check(model.confirmSeeds(),"八卡确认");step(model,3.4);set(model,"sunshine",10000);set(model.getWaves(),"timer",100000.0);
+            check(pvz.SeedTestSupport.confirm(model),"八卡确认");step(model,3.4);set(model,"sunshine",10000);set(model.getWaves(),"timer",100000.0);
             tap(panel,GamePanel.CARD_X+25,25);tap(panel,panel.fieldViewX(141),panel.fieldViewY(205));Plant copy=model.getPlant(2,1);
             check(copy!=null && copy.isTransforming() && !(boolean)get(panel,"selected"),"实际点击部署且单次释放卡片");capture(panel,"imitater-planted-"+scale+".png");
             step(model,2.9);capture(panel,"imitater-morph-"+scale+".png");step(model,.4);check(!copy.isTransforming(),"完成变身");capture(panel,"imitater-copied-"+scale+".png");

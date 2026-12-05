@@ -19,7 +19,7 @@ public final class PumpkinTest {
                 PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.ICE_SHROOM)){
             check(game.toggleSeed(type),"生存可以选择南瓜头");
         }
-        check(game.confirmSeeds(),"确认八张牌");step(game,4);
+        check(pvz.SeedTestSupport.confirm(game),"确认八张牌");step(game,4);
         check(game.plant(PlantType.PUMPKIN,2,2) && game.plant(PlantType.PEASHOOTER,2,2),"可先放壳再种植物");
         check(game.getSunshine()==75 && game.getPlantCooldown(PlantType.PUMPKIN)==30,"花费125、冷却30秒");
         GameAssets assets=Boolean.getBoolean("pvz.assets.disabled")?null:new GameAssets();

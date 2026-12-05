@@ -13,7 +13,7 @@ public final class AquaticPlantsTest {
     private static GameModel board()throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.TANGLE_KELP,PlantType.SEA_SHROOM,PlantType.COFFEE_BEAN,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.PUFF_SHROOM,PlantType.PEASHOOTER}){check(game.toggleSeed(type),"直接选水生卡");}
-        check(game.chooseImitater(PlantType.SEA_SHROOM) && game.confirmSeeds(),"八张卡含水生模仿者");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);game.drainEvents();return game;
+        check(game.chooseImitater(PlantType.SEA_SHROOM) && pvz.SeedTestSupport.confirm(game),"八张卡含水生模仿者");step(game,3.4);set(game,"sunshine",10000);set(game.getWaves(),"timer",10000.0);game.drainEvents();return game;
     }
     private static void planting()throws Exception{
         GameModel game=board();int sun=game.getSunshine();

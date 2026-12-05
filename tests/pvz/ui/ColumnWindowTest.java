@@ -89,7 +89,7 @@ public final class ColumnWindowTest {
         click(panel,(int)hit.getCenterX(),(int)hit.getCenterY());
         var taken=ColumnPanel.class.getDeclaredField("trophyTaken");taken.setAccessible(true);
         check(taken.getBoolean(panel),"屋顶金杯可以从新画面的位置领取");
-        var claimAge=ColumnPanel.class.getDeclaredField("claimAge");claimAge.setAccessible(true);claimAge.setDouble(panel,1.6);
+        step(game,8);
         controls.invoke(panel);
         button(frame,"返回解谜模式").doClick(0);
         check(button(frame,"排山倒海").isShowing(),"退出回到两个小游戏选择页");
@@ -351,7 +351,7 @@ public final class ColumnWindowTest {
         click(panel,(int)hit.getCenterX(),(int)hit.getCenterY());
         var taken=ColumnPanel.class.getDeclaredField("trophyTaken");taken.setAccessible(true);
         check(taken.getBoolean(panel),"博士金杯可点击领取");
-        var finish=ColumnPanel.class.getDeclaredMethod("finishAward");finish.setAccessible(true);finish.invoke(panel);
+        step(replay,8);var finish=ColumnPanel.class.getDeclaredMethod("finishAward");finish.setAccessible(true);finish.invoke(panel);
         var ending=(CreditsPanel)find(frame,c->c instanceof CreditsPanel && c.isShowing());
         check(ending!=null,"博士奖杯白光结束后进入独立片尾");
         var prep=CreditsPanel.class.getDeclaredField("preparation");prep.setAccessible(true);

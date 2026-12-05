@@ -31,7 +31,7 @@ public enum PlantType {
     GARLIC("大蒜",Garlic.COST,Garlic.COOLDOWN),
     TWIN_SUNFLOWER("双子向日葵",TwinSunflower.COST,TwinSunflower.COOLDOWN),
     SPIKEWEED("地刺",Spikeweed.COST,Spikeweed.COOLDOWN),
-    SPIKEROCK("地刺王",125,50), CACTUS("仙人掌",125,7.5),
+    SPIKEROCK("地刺王",125,Spikeweed.COOLDOWN), CACTUS("仙人掌",125,7.5),
     THREEPEATER("三线射手",325,7.5),STARFRUIT("杨桃",125,7.5),
     HYPNO_SHROOM("魅惑菇",HypnoShroom.COST,HypnoShroom.COOLDOWN),BLOVER("三叶草",Blover.COST,Blover.COOLDOWN),
     TANGLE_KELP("缠绕海草",TangleKelp.COST,TangleKelp.COOLDOWN),SEA_SHROOM("海蘑菇",SeaShroom.COST,SeaShroom.COOLDOWN),

@@ -228,12 +228,17 @@ public final class PlantPlacementTest {
                 int plantPixel=plant.getRGB(x,y),actorPixel=actor.getRGB(x,y);
                 if((plantPixel>>>24)!=255 || (actorPixel>>>24)!=255 || plantPixel==actorPixel){continue;}
                 overlap++;
-                check(scene.getRGB(x,y)==(plantInFront?plantPixel:actorPixel),"重叠处应显示前面的角色："+name);
+                // 多层半透明原素材在不同底图上合成时实测会产生1色阶舍入差；保持逐像素检查，容许最多2色阶。
+                check(sameRenderedColor(scene.getRGB(x,y),plantInFront?plantPixel:actorPixel),"重叠处应显示前面的角色："+name+" xy="+x+","+y);
             }
         }
         return overlap;
     }
 
+    private static boolean sameRenderedColor(int actual,int expected){
+        for(int shift=0;shift<=24;shift+=8){if(Math.abs((actual>>>shift&255)-(expected>>>shift&255))>2){return false;}}
+        return true;
+    }
     private static BufferedImage drawEntities(GamePanel panel,java.lang.reflect.Method draw)throws Exception{
         var image=new BufferedImage(GameConfig.LAWN_WIDTH,GameConfig.LAWN_HEIGHT,BufferedImage.TYPE_INT_ARGB);
         Graphics2D g=image.createGraphics();

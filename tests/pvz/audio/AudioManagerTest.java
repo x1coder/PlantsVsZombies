@@ -17,7 +17,7 @@ public final class AudioManagerTest {
                 "bombarm", "explosion", "juicy", "defeat", "brainbite", "bite2", "dirt_rise", "potato_mine", "polevault","metalhit","iceshoot","frozen","bigchomp","paperhit","paperrip","paperrage","choose","seedremove","lobthrow","kernelhit","butterhit","melonhit","zamboni","crush","vehiclehit1","vehiclehit2","vehicleexplode",
                 "hit2","hit3","plastichit","plastichit2","ignite","ignite2","firepea","throw2","kernelhit2","melonhit2","bitesoft","cobload","coblaunch","cobboom","garglift","gargthump","gargswing","gargdeath","impthrow","impthrow2","jackpop","jacksurprise","jacksurprise2","jackloop","dancer","dancerrise"};
         names=java.util.stream.Stream.concat(java.util.Arrays.stream(names),java.util.stream.Stream.of(
-                "shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner",
+                "rain","thunder","diamond","lightfill","tap2","seedlift","shroomgrow","night","puff","pool","plant_water","zombie_entering_water","pool_cleaner",
                 "title","title_flower","title_zombie","adventure_laugh","bowling_music","bowling","bowlingimpact","bowlingimpact2",
                 "coin","moneyfalls","column_music","magnetshroom","siren","yuck","yuck2","blover","mindcontrolled",
                 "crazydaveshort1","crazydaveshort2","crazydaveshort3","crazydavelong1","crazydavelong2","crazydavelong3",

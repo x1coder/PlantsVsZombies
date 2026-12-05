@@ -17,7 +17,7 @@ public final class BowlingModel {
 
     public enum Nut { WALL_NUT, EXPLODE_O_NUT }
     public enum Event { PICK, ROLL, IMPACT, EXPLODE, VAULT, PAPER_RIP, PAPER_RAGE,
-        MOWER, COIN_DROP, COIN_PICK, HUGE, FINAL, LOST, WON }
+        MOWER, COIN_DROP, COIN_PICK, HUGE, FINAL, LOST, WON, REWARD_LIGHT }
     public enum MowerState { READY, MOVING, SPENT }
 
     public static final class Packet {
@@ -95,6 +95,11 @@ public final class BowlingModel {
     private double elapsed, waveClock=2, waveStarted, conveyorClock=4,waveHealth,warningUntil,finalUntil;
     private int wave,coinsCollected;
     private boolean warned;
+    private PuzzleReward reward;
+    private double rewardX=400,rewardY=290;
+    public PuzzleReward reward(){return reward;}
+    public double rewardX(){return rewardX;}
+    public double rewardY(){return rewardY;}
 
     public BowlingModel(){this(new Random().nextLong());}
     public BowlingModel(long seed){
@@ -166,6 +171,7 @@ public final class BowlingModel {
     }
 
     public void update(){
+        if(state==GameState.WON && reward!=null){if(reward.update(STEP)){events.add(Event.REWARD_LIGHT);}return;}
         if(state!=GameState.RUNNING){return;}
         elapsed+=STEP;
         updateConveyor();
@@ -195,14 +201,14 @@ public final class BowlingModel {
         boolean breached=zombies.stream().anyMatch(z->z.isAlive() && z.getX()<=-45);
         zombies.removeIf(z->{
             if(z.isAlive()){return false;}
-            deaths.add(new Death(z,elapsed));return true;
+            deaths.add(new Death(z,elapsed));rewardX=Math.max(90,Math.min(730,z.getX()));rewardY=laneY(z.getRow());return true;
         });
         deaths.removeIf(death->elapsed-death.start()>1.65);
         bursts.removeIf(burst->elapsed-burst.start()>.7);
         coins.removeIf(coin->{coin.age+=STEP;return coin.age>10;});
         if(breached){state=GameState.LOST;events.add(Event.LOST);}
         else if(wave==WAVES && zombies.isEmpty() && deaths.isEmpty()){
-            state=GameState.WON;events.add(Event.WON);
+            state=GameState.WON;reward=new PuzzleReward(PuzzleReward.Kind.TROPHY,false);events.add(Event.WON);
         }
     }
 

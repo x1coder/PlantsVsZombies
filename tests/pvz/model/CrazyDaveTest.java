@@ -49,7 +49,7 @@ public final class CrazyDaveTest {
             GameModel loaded=store.load().orElseThrow().model();check(loaded.hasSeenDave(DaveDialogue.Scene.BOWLING),"未开始冒险也能保存小游戏对话");
             check(loaded.beginDaveDialogue(DaveDialogue.Scene.BOWLING),"旧已读存档不会阻止新一局小游戏出场");
         }
-        System.out.println("PASS: Dave five scenes, native action timing, immediate advance, frozen battle, skip, real save/resume and old-save compatibility");
+        System.out.println("PASS: Dave six scenes, native action timing, immediate advance, frozen battle, skip, real save/resume and old-save compatibility");
     }
     private static void check(boolean condition,String message){if(!condition){throw new AssertionError(message);}}
 }

@@ -9,7 +9,7 @@ import javax.imageio.ImageIO;
 import pvz.model.*;
 import pvz.persistence.GameSaveStore;
 
-/** 泳池六行的点击、层叠规则、水路出怪与七十天完整结算。 */
+/** 泳池六行的点击、层叠规则、水路出怪与一百天完整结算。 */
 public final class PoolSurvivalTest {
     private static final List<PlantType> DECK=List.of(PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,
             PlantType.REPEATER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.TORCHWOOD,PlantType.GATLING_PEA);
@@ -18,7 +18,7 @@ public final class PoolSurvivalTest {
     public static void main(String[] args)throws Exception{
         if(args.length>0 && args[0].equals("natural")){naturalMatch(args.length>1?Long.parseLong(args[1]):42);return;}
         GameModel game=GameModel.poolSurvival(42);
-        check(game.isPool() && game.getBoardRows()==6 && game.getSurvivalRounds()==70,"独立六行七十天地图");
+        check(game.isPool() && game.getBoardRows()==6 && game.getSurvivalRounds()==100,"独立六行一百天地图");
         check(game.getMowers().size()==6 && game.isWaterRow(2) && game.isWaterRow(3),"中间两条水道，每行有清道车");
         GameAssets assets=new GameAssets();
         check(assets.pool.hasBackground() && assets.has(GameAssets.Key.LILY_CARD) && assets.pool.hasSwimmers(),"打包泳池和原版游泳素材");
@@ -32,6 +32,12 @@ public final class PoolSurvivalTest {
         for(PlantType type:DECK){
             var packet=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));
             tap(panel,packet.x+18,packet.y+23);
+        }
+        // 十槽版本需要补齐其余两张，继续通过真实鼠标选择，而非沿用旧八槽夹具。
+        for(PlantType extra:game.getSelectablePlants()){
+            if(game.getBankPlants().size()==game.getRequiredSeedCount()){break;}
+            if(extra==PlantType.IMITATER || game.getBankPlants().contains(extra)){continue;}
+            var packet=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(extra));tap(panel,packet.x+18,packet.y+23);
         }
         tap(panel,SeedChooserArt.START.x+65,SeedChooserArt.START.y+20);step(game,4);
         check(!game.plant(PlantType.LILY_PAD,5,0) && !game.plantPeashooter(2,0),"陆地拒绝莲叶，空水格拒绝射手");
@@ -83,9 +89,9 @@ public final class PoolSurvivalTest {
         finishRounds(game);
         migrateTenDaySave();
         cannonOnTwoLilyPads(assets);
-        // ui参数仅检查画面/完整70关状态流；无参数及natural参数仍运行普通资源通关挑战。
+        // ui参数仅检查画面/完整100关状态流；无参数及natural参数仍运行普通资源通关挑战。
         if(args.length==0 || !args[0].equals("ui")){naturalMatch(42);}
-        System.out.println("PASS: pool UI at 150%, aligned lanes, bottom shovel, swimming, layered plant and shot, old save, 70 days and one final flag");
+        System.out.println("PASS: pool UI at 150%, aligned lanes, bottom shovel, swimming, layered plant and shot, old save, 100 days and one final flag");
     }
 
     private static void cannonOnTwoLilyPads(GameAssets assets)throws Exception{
@@ -93,7 +99,7 @@ public final class PoolSurvivalTest {
         pool.startIntro();step(pool,3.6);
         for(PlantType type:List.of(PlantType.LILY_PAD,PlantType.KERNEL_PULT,PlantType.COB_CANNON,PlantType.PEASHOOTER,
                 PlantType.SUNFLOWER,PlantType.MELON_PULT,PlantType.WALL_NUT,PlantType.CHERRY_BOMB)){pool.toggleSeed(type);}
-        check(pool.confirmSeeds(),"选入莲叶、玉米投手和加农炮");step(pool,4);
+        check(pvz.SeedTestSupport.confirm(pool),"选入莲叶、玉米投手和加农炮");step(pool,4);
         set(pool,"sunshine",1800);
         GamePanel panel=new GamePanel(pool,assets,()->{});panel.setSize(1740,1020);
         for(int col=7;col<=8;col++){
@@ -118,12 +124,12 @@ public final class PoolSurvivalTest {
 
     private static void finishRounds(GameModel game){
         LilyPad keep=game.getLilyPad(3,2);
-        int finalWarnings=0,hugeWarnings=0,scheduled=0,previous=0;
+        int finalWarnings=0,hugeWarnings=0,clearNotices=0,scheduled=0,previous=0;
         boolean[] spawnedWater=new boolean[6];boolean[] spawnedLane=new boolean[6];
         for(int day=1;day<=game.getSurvivalRounds();day++){
             check(game.getSurvivalRound()==day && game.getLilyPad(3,2)==keep,"新一轮保留阵地");
             if(game.getState()==GameState.INTRO){
-                step(game,3.6);check(game.confirmSeeds(),"保留八张选卡");step(game,4);
+                step(game,3.6);check(pvz.SeedTestSupport.confirm(game),"保留八张选卡");step(game,4);
             }
             int count=game.getWaves().getTotalZombies();
             int baseline=java.util.Arrays.stream(GameModel.survivalWaveCounts(day)).sum();
@@ -144,13 +150,13 @@ public final class PoolSurvivalTest {
                     zombie.takeDamage(Double.MAX_VALUE);
                 }
                 game.update(.02);
-                var events=game.drainEvents();if(events.contains(GameEvent.FINAL_WAVE)){finalWarnings++;}if(events.contains(GameEvent.HUGE_WAVE)){hugeWarnings++;}
+                var events=game.drainEvents();if(events.contains(GameEvent.FINAL_WAVE)){finalWarnings++;}if(events.contains(GameEvent.HUGE_WAVE)){if(game.getWaves().isHugeWaveWarning()){hugeWarnings++;}else{clearNotices++;}}
             }
         }
         for(boolean spawned:spawnedLane){check(spawned,"六行都能出怪");}
         int expectedWarnings=java.util.stream.IntStream.rangeClosed(1,game.getSurvivalRounds()).map(GameModel::survivalHugeWaves).sum();
-        check(spawnedWater[2] && spawnedWater[3] && scheduled>6896 && hugeWarnings==expectedWarnings && finalWarnings==1 && game.isRewardPacketVisible()
-                && game.collectRewardPacket(),"第七十天独立奖杯与最终波，数量="+scheduled
+        check(spawnedWater[2] && spawnedWater[3] && scheduled>6896 && hugeWarnings==expectedWarnings && clearNotices==game.getSurvivalRounds() && finalWarnings==1 && game.isRewardPacketVisible()
+                && game.collectRewardPacket(),"第一百天独立奖杯与最终波，数量="+scheduled
                 +"，提示="+finalWarnings+"，状态="+game.getState()+"，生成="+game.getWaves().getSpawned());
     }
 
@@ -203,7 +209,7 @@ public final class PoolSurvivalTest {
                     }
                     for(PlantType card:cards){game.toggleSeed(card);}
                 }
-                check(game.confirmSeeds(),"正常资源挑战选卡");
+                check(pvz.SeedTestSupport.confirm(game),"正常资源挑战选卡");
                 step(game,4);continue;
             }
             for(Sun sun:game.getSuns().toArray(new Sun[0])){game.collectSun(sun.getX(),sun.getY());}
@@ -289,7 +295,7 @@ public final class PoolSurvivalTest {
             game.update(.02);game.drainEvents();
         }
         check(game.getState()==GameState.WON && game.getSurvivalRound()==game.getSurvivalRounds(),
-                "正常资源七十天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
+                "正常资源一百天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
         System.out.println("PASS: natural-resource pool survival, all forty days");
     }
     private static void useBacklineCannons(GameModel game){

@@ -36,12 +36,13 @@ final class ColumnPanel extends JPanel {
     private final GameButton menu=new GameButton("菜单"),resume=new GameButton("继续游戏");
     private final GameButton retry=new GameButton("再玩一次"),back=new GameButton("返回解谜模式");
     private final GameButton fullscreen=new GameButton("全屏 F11");
-    private final GameButton speed=new GameButton("速度 ×1"),survivalBossButton=new GameButton("挑战僵王博士");
+    private final GameButton speed=new GameButton("×1"),survivalBossButton=new GameButton("挑战僵王博士");
     private final RoofSurvivalHud survivalHud;
     private Runnable survivalSave=()->{},survivalBoss=()->{};
     private double saveAge;
     void setSurvivalActions(Runnable save,Runnable boss){survivalSave=save;survivalBoss=boss;}
     private boolean survival(){return game!=null && game.isSurvival() && game.isRoof();}
+    void selectBankSlot(int index){if(survival()){actors.selectBankSlot(index);repaint();}}
     private final Timer animation=new Timer(16,event->tick());
     private final FrameClock clock=new FrameClock();
     private final transient BattleSurface battleSurface=new BattleSurface(ColumnArt.WIDTH,ColumnArt.HEIGHT);
@@ -71,6 +72,7 @@ final class ColumnPanel extends JPanel {
         menu.addActionListener(event->pause());resume.addActionListener(event->pause());
         retry.addActionListener(event->{audio.play(AudioManager.Cue.CLICK);start();});back.addActionListener(event->onBack.run());
         fullscreen.addActionListener(event->onFullscreen.run());
+        speed.setFont(new Font("Microsoft YaHei",Font.BOLD,14));speed.setToolTipText("切换游戏速度（F）：1、2、3倍");
         speed.addActionListener(event->cycleSpeed());add(speed);
         survivalBossButton.addActionListener(event->survivalBoss.run());add(survivalBossButton);
         var input=new MouseAdapter(){
@@ -82,21 +84,23 @@ final class ColumnPanel extends JPanel {
         addMouseListener(input);addMouseMotionListener(input);
     }
 
-    void start(){if(survival()){game.reset();startSurvival(game);survivalSave.run();}else{start(game!=null && game.getBossBattle()!=null);}}
+    void start(){if(survival()){game.reset();startSurvival(game);survivalSave.run();}else{start(game!=null && game.getBossBattle()!=null,game!=null && game.getColumnChallenge().isRoofDefense(),game!=null && game.getColumnChallenge().isAdvanced());}}
     void startSurvival(GameModel model){
         game=model;storySuspended=false;shovel=false;saveAge=0;survivalHud.clear();
         if(game.getState()==GameState.READY){game.startIntro();}else if(game.getState()==GameState.PAUSED){game.togglePause();}
         trophyTaken=game.getState()==GameState.WON && !game.isRewardPacketVisible();claimAge=trophyTaken?1.6:0;
-        getAccessibleContext().setAccessibleName("屋顶生存");speed.setText("速度 ×"+game.getSpeedMultiplier());
+        getAccessibleContext().setAccessibleName("屋顶生存");speed.setText("×"+game.getSpeedMultiplier());
         clock.advance(System.nanoTime(),false);animation.start();audio.setScene(game.isChoosingSeeds()?AudioManager.Scene.CHOOSING:game.getState()==GameState.RUNNING?AudioManager.Scene.ROOF:AudioManager.Scene.STOPPED);controls();repaint();
     }
-    void cycleSpeed(){if(survival()){game.cycleSpeed();speed.setText("速度 ×"+game.getSpeedMultiplier());survivalSave.run();audio.play(AudioManager.Cue.CLICK);}}
+    void cycleSpeed(){if(survival()){game.cycleSpeed();speed.setText("×"+game.getSpeedMultiplier());survivalSave.run();audio.play(AudioManager.Cue.CLICK);}}
     void setSurvivalReturn(boolean survival){back.setText(survival?"返回生存模式":"返回解谜模式");}
-    void start(boolean boss){
+    void start(boolean boss){start(boss,false);}
+    void start(boolean boss,boolean roofDefense){start(boss,roofDefense,false);}
+    void start(boolean boss,boolean roofDefense,boolean advanced){
         storySuspended=false;
         long seed=new Random().nextLong();
-        game=boss?GameModel.bossChallenge(seed):GameModel.columnChallenge(seed);
-        getAccessibleContext().setAccessibleName(boss?"僵王博士":"排山倒海");
+        game=roofDefense?GameModel.roofConveyor(seed):boss?GameModel.bossChallenge(seed):GameModel.columnChallenge(seed,advanced);
+        getAccessibleContext().setAccessibleName(game.getColumnChallenge().name());
         game.startIntro();
         shovel=false;trophyTaken=false;claimAge=0;
         audio.setJackLoop(false);audio.setScene(AudioManager.Scene.STOPPED);
@@ -131,17 +135,19 @@ final class ColumnPanel extends JPanel {
             if(saveAge>=3 && !survivalHud.isSelecting() || choosing!=game.isChoosingSeeds() || day!=game.getSurvivalRound() || before!=game.getState()){saveAge=0;survivalSave.run();}
             if(choosing!=game.isChoosingSeeds() || day!=game.getSurvivalRound()){audio.setScene(game.isChoosingSeeds()?AudioManager.Scene.CHOOSING:AudioManager.Scene.STOPPED);}
         }
-        if(trophyTaken){
+        if(trophyTaken && survival()){
             double previous=claimAge;claimAge+=steps*GameConfig.TICK_SECONDS;
             if(previous<1.6 && claimAge>=1.6){
                 finishAward();
                 if(game.getBossBattle()!=null){return;}
             }
         }
+        if(trophyTaken && !survival() && game.isPuzzleRewardInteractive() && game.getBossBattle()!=null){stop();onCredits.run();return;}
         GameState now=game.getState();
         if(now!=before){
             if(now==GameState.RUNNING){audio.setScene(battleMusic());}
-            if(now==GameState.WON || now==GameState.LOST){audio.setScene(AudioManager.Scene.STOPPED);}
+            if(now==GameState.LOST){audio.setScene(AudioManager.Scene.STOPPED);}
+            if(now==GameState.WON){audio.setScene(AudioManager.Scene.STOPPED);}
             controls();
         }
         if(!lossInteractive && game.isLossInteractive() || !resultInteractive && game.isResultInteractive()){controls();}
@@ -151,7 +157,7 @@ final class ColumnPanel extends JPanel {
         audio.setJackLoop(now==GameState.RUNNING && game.getZombies().stream().anyMatch(z->z instanceof JackInTheBoxZombie jack
                 && jack.hasBox() && !jack.isOpening() && PlantPlacement.roofX(jack.getX())<ColumnArt.WIDTH));
         playSounds.accept(game);repaint();
-        if(game.isLossInteractive() || !survival() && trophyTaken && claimAge>=1.6){animation.stop();}
+        if(game.isLossInteractive() || !survival() && trophyTaken && game.isPuzzleRewardInteractive()){controls();animation.stop();}
     }
 
     private void finishAward(){
@@ -171,6 +177,13 @@ final class ColumnPanel extends JPanel {
     }
     private void click(int button){
         if(game==null){return;}
+        if(!survival() && button==MouseEvent.BUTTON1 && game.getState()==GameState.WON && game.getPuzzleReward()!=null){
+            var reward=game.getPuzzleReward();
+            if(!reward.collected() && actors.puzzleRewardArt().bounds(reward,PuzzleRewardArt.origin(game),800,600).contains(mouseX,mouseY)){
+                if(game.collectPuzzleReward()){trophyTaken=true;audio.setScene(AudioManager.Scene.STOPPED);playSounds.accept(game);}
+            }
+            controls();repaint();return;
+        }
         if(button==MouseEvent.BUTTON1 && game.getState()==GameState.WON && !trophyTaken && prize().contains(mouseX,mouseY)){
             if(survival()){game.collectRewardPacket();survivalSave.run();}
             trophyTaken=true;audio.play(AudioManager.Cue.CLICK);repaint();return;
@@ -193,7 +206,7 @@ final class ColumnPanel extends JPanel {
     }
     private void controls(){
         GameState state=game.getState();
-        boolean result=game.isLossInteractive() || claimAge>=1.6;
+        boolean result=game.isLossInteractive() || (survival()?claimAge>=1.6:game.isPuzzleRewardInteractive());
         menu.setVisible(state==GameState.RUNNING || state==GameState.INTRO);
         resume.setVisible(state==GameState.PAUSED);
         retry.setVisible(state==GameState.PAUSED || result);back.setVisible(state==GameState.PAUSED || result);
@@ -215,13 +228,15 @@ final class ColumnPanel extends JPanel {
             place(retry,v,314,302,172,43);place(back,v,314,358,172,43);
             place(survivalBossButton,v,292,467,216,36);
         }
+        if(game!=null && !survival() && game.getState()==GameState.WON){place(retry,v,230,525,160,41);place(back,v,410,525,160,41);}
         place(fullscreen,v,314,412,172,43);
-        place(speed,v,582,0,97,31);
+        place(speed,v,630,0,49,29);
     }
     private static void place(GameButton button,Rectangle v,int x,int y,int w,int h){
         button.setBounds(v.x+x*v.width/800,v.y+y*v.height/600,w*v.width/800,h*v.height/600);
     }
     private Rectangle prize(){
+        if(!survival() && game.getPuzzleReward()!=null){return actors.puzzleRewardArt().bounds(game.getPuzzleReward(),PuzzleRewardArt.origin(game),800,600);}
         double rawX=PlantPlacement.roofX(game.getRewardX());
         int x=(int)Math.max(76,Math.min(724,rawX));
         int row=(int)(game.getRewardY()/GameConfig.CELL_HEIGHT);
@@ -245,7 +260,8 @@ final class ColumnPanel extends JPanel {
         double lossTime=game.getLostTime();
         int scroll=lost?-(int)Math.round(220*smooth((lossTime-1.5)/2))
                 :preview && boss==null?(int)(246*smooth(Math.min((intro-.35)/1.3,(5.6-intro)/1.35))):0;
-        Graphics2D world=battleSurface.begin(g);
+        boolean opaqueGiants=BattleSurface.needsOpaqueCompositing(game);
+        Graphics2D world=battleSurface.begin(g,opaqueGiants);
         drawWorld(world,scroll,preview,intro,boss,lost);
         double iceAge=1;
         for(VisualEffect effect:game.getEffects()){
@@ -253,7 +269,7 @@ final class ColumnPanel extends JPanel {
         }
         IceShroomArt.flash(world,800,600,iceAge);
         battleSurface.finish(g,world);
-        if(battleSurface.isBuffered() && !lost && !game.isChoosingSeeds() && (!preview || intro>=5.6)){
+        if(battleSurface.isBuffered() && !opaqueGiants && !lost && !game.isChoosingSeeds() && (!preview || intro>=5.6)){
             // 战场可在原尺寸缓存；卡槽窄条按实际屏幕像素重绘，避免全屏时再次放大低清图标。
             Graphics2D sharp=(Graphics2D)g.create();sharp.clipRect(0,0,800,88);
             drawWorld(sharp,scroll,preview,intro,boss,lost);IceShroomArt.flash(sharp,800,600,iceAge);sharp.dispose();
@@ -276,8 +292,11 @@ final class ColumnPanel extends JPanel {
             WaveNotice notice=(survival()?game.getWaves().isHugeWaveWarning():game.getColumnChallenge().warning())?WaveNotice.HUGE:WaveNotice.FINAL;
             notice.draw(g,ColumnArt.WIDTH,ColumnArt.HEIGHT);
         }
-        if(state==GameState.WON){drawPrize(g);}
-        if(state==GameState.PAUSED || game.isLossInteractive() || claimAge>=1.6){drawResult(g,state);}
+        if(state==GameState.WON){
+            if(survival()){drawPrize(g);}
+            else if(game.getPuzzleReward()!=null){actors.puzzleRewardArt().draw(g,game.getPuzzleReward(),PuzzleRewardArt.origin(game),800,600);}
+        }
+        if(state==GameState.PAUSED || game.isLossInteractive() || survival() && claimAge>=1.6){drawResult(g,state);}
         g.dispose();
     }
     /** 战场与顶部清晰重绘共用相同层次，卡槽不会重新挡住僵尸或机甲手臂。 */
@@ -552,7 +571,7 @@ final class ColumnPanel extends JPanel {
         if(!assets.drawRegion(GameAssets.Key.FLAG_PARTS,g,head,572,25,25,0,0,25,25)){
             g.setColor(new Color(136,152,94));g.fillOval(head+1,574,22,22);
         }
-        ColumnArt.centered(g,"排山倒海",548,594,18,GOLD);
+        ColumnArt.centered(g,mode.name(),548,594,18,GOLD);
     }
     private void hand(Graphics2D g){
         if(game.getState()!=GameState.RUNNING || mouseX<0 || mouseY<0){return;}
@@ -560,9 +579,9 @@ final class ColumnPanel extends JPanel {
         var packet=game.getColumnChallenge().selected();if(packet==null){return;}
         int col=ColumnArt.colAt(mouseX), row=ColumnArt.rowAt(mouseY,col);
         if(game.canPlantAt(packet.type(),row,col)){
-            Graphics2D ghost=(Graphics2D)g.create();ghost.setComposite(AlphaComposite.SrcOver.derive(.57f));
+            Graphics2D ghost=(Graphics2D)g.create();ghost.setComposite(AlphaComposite.SrcOver.derive(100/255f));
             for(int lane=0;lane<5;lane++){
-                if(game.getBossBattle()!=null && lane!=row){continue;}
+                if(game.getColumnChallenge().singlePlant() && lane!=row){continue;}
                 if(!game.canPlantAt(packet.type(),lane,col)){continue;}
                 PlantType type=packet.type();
                 int x=PlantPlacement.roofPottedPlantX(type,col);
@@ -571,15 +590,12 @@ final class ColumnPanel extends JPanel {
                     actors.drawCoffee(ghost,x+8,hostY+35,.67,false);
                 }else{
                     int y=PlantPlacement.roofPottedPlantY(type,lane,col);
-                    if(type==PlantType.FLOWER_POT){art.pot(ghost,x,y+56,true,0);}
-                    else{actors.drawPlantAtTime(ghost,type,x,y,0);}
+                    actors.drawPlantPreviewPose(ghost,type,x,y,game);
                 }
             }
             ghost.dispose();
         }
-        if(!game.canPlantAt(packet.type(),row,col)){
-            art.plantPreview(g,packet.type(),(int)mouseX+17,(int)mouseY-16,actors);
-        }
+        actors.drawHeldPlant(g,packet.type(),mouseX,mouseY,game);
     }
     private void drawPrize(Graphics2D g){
         if(claimAge>=1.6){return;}
@@ -605,7 +621,7 @@ final class ColumnPanel extends JPanel {
         g.setColor(new Color(94,87,88));g.fillRoundRect(248,163,304,height,18,18);
         g.setColor(new Color(176,158,142));g.drawRoundRect(253,168,294,height-10,16,16);
         String title=state==GameState.PAUSED?"游戏暂停":state==GameState.LOST?"僵尸吃掉了你的脑子！"
-                :game.getBossBattle()!=null?"已击败僵王博士":"排山倒海通关";
+                :game.getBossBattle()!=null?"已击败僵王博士":game.getColumnChallenge().name()+"通关";
         ColumnArt.centered(g,title,400,221,27,GOLD);
     }
 }

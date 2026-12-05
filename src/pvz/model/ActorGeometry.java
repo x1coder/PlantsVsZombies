@@ -12,7 +12,7 @@ public final class ActorGeometry {
     public static double plantSize(PlantType type){return switch(type){
         // 这几种GIF先适配72像素画布，不能再沿用早期过小的二次缩放。
         case PEASHOOTER -> .96;case SUNFLOWER -> .98;case CHERRY_BOMB -> 1;
-        case WALL_NUT -> .91;case TALL_NUT -> 1;case SNOW_PEA -> .98;case CHOMPER -> .94;
+        case WALL_NUT -> .91;case TALL_NUT -> 1.08;case SNOW_PEA -> .98;case CHOMPER -> .94;
         case UMBRELLA_LEAF -> 1.14;case SQUASH -> 1.16;
         case REPEATER -> 1;case GATLING_PEA -> 1.08;case TORCHWOOD -> 1.14;
         case MELON_PULT -> .95;case WINTER_MELON -> .92;case COB_CANNON -> 1.19;
@@ -35,9 +35,9 @@ public final class ActorGeometry {
         if (z instanceof Zomboni) { return 1.05 * .92 / .90; }
         if (z instanceof BobsledZombie) { return .92 * 123.13 / 116; }
         if (z instanceof FootballZombie) { return 1; }
-        // 舞王按完整骨骼比例显示，伴舞保留各自的倍率。
-        if (z instanceof DancingZombie) { return .92 * 145.15 / 116; }
-        if (z instanceof BackupDancerZombie) { return .92 * .8 * 153.55 / 116; }
+        // 两份舞蹈图集在生成时已按普通僵尸的116像素身高校准。
+        // 不再把原骨骼身高乘回去，否则舞王会额外放大、伴舞却另用一套比例。
+        if (z instanceof DancingZombie || z instanceof BackupDancerZombie) { return 1; }
         return 1;
     }
     public static final int SWIM_DEPTH=29;

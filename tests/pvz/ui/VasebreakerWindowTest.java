@@ -31,17 +31,18 @@ public final class VasebreakerWindowTest {
         button(frame,"菜单").doClick(0);double time=game.getElapsed();step(game,.2);check(game.getState()==GameState.PAUSED && game.getElapsed()==time,"暂停冻结规则");button(frame,"继续游戏").doClick(0);
         key(frame,"sound");AudioManager audio=(AudioManager)get(frame,"audio");check(get(audio,"requestedScene")==AudioManager.Scene.VASE,"静音按钮不会切回大厅音乐");
         var before=List.copyOf(c.vases());key(frame,"restart");check(((CrazyDaveOverlay)frame.getGlassPane()).active(),"通关前重试仍出现戴夫");((CrazyDaveOverlay)frame.getGlassPane()).skip();game=(GameModel)get(panel,"game");panel.stop();check(game.getVaseChallenge().vases().size()==25 && !before.equals(game.getVaseChallenge().vases()),"R重新随机开局");
-        button(frame,"全屏 F11").doClick(0);frame.validate();panel.doLayout();check(frame.isFullscreen(),"小游戏全屏");
-        c=game.getVaseChallenge();v=c.vases().get(0);click(board,GamePanel.lawnViewX((v.col()+.5)*GameConfig.CELL_WIDTH),GamePanel.lawnViewY((v.row()+.5)*GameConfig.CELL_HEIGHT),MouseEvent.BUTTON1);step(game,.22);check(c.vases().size()==24,"全屏点击不偏移");button(frame,"窗口 F11").doClick(0);frame.validate();panel.doLayout();
+        button(frame,"菜单").doClick(0);button(frame,"全屏 F11").doClick(0);frame.validate();panel.doLayout();check(frame.isFullscreen(),"暂停菜单切换小游戏全屏");button(frame,"继续游戏").doClick(0);
+        c=game.getVaseChallenge();v=c.vases().get(0);click(board,GamePanel.lawnViewX((v.col()+.5)*GameConfig.CELL_WIDTH),GamePanel.lawnViewY((v.row()+.5)*GameConfig.CELL_HEIGHT),MouseEvent.BUTTON1);step(game,.22);check(c.vases().size()==24,"全屏点击不偏移");button(frame,"菜单").doClick(0);button(frame,"窗口 F11").doClick(0);frame.validate();panel.doLayout();button(frame,"继续游戏").doClick(0);
         for(var vase:List.copyOf(c.vases())){
             if(c.at(vase.row(),vase.col())==null){continue;}c.open(game,vase.row(),vase.col());step(game,.22);for(Zombie zombie:game.getZombies()){zombie.takeDamage(Double.MAX_VALUE);}step(game,.1);
         }
         for(int i=0;i<350;i++){for(Zombie zombie:game.getZombies()){zombie.takeDamage(Double.MAX_VALUE);}game.update(.02);}
         check(game.getState()==GameState.WON,"窗口清场后获胜");capture(frame.getRootPane(),"vase-live-trophy");
         call(panel,"tick");panel.stop();check(adventure.isVasebreakerCompleted(),"通关后记录原版介绍条件");
-        click(board,(int)VaseArt.PRIZE.getCenterX(),(int)VaseArt.PRIZE.getCenterY(),MouseEvent.BUTTON1);call(panel,"controls");check(c.claimed() && button(frame,"再玩一次").isShowing(),"实际点击原版共用奖杯");
+        var prize=board.puzzleRewardArt().bounds(game.getPuzzleReward(),PuzzleRewardArt.origin(game),1160,680);
+        click(board,(int)prize.getCenterX(),(int)prize.getCenterY(),MouseEvent.BUTTON1);step(game,8);call(panel,"controls");check(c.claimed() && button(frame,"再玩一次").isShowing(),"实际点击原版共用奖杯，过场完成后显示结果按钮");
         button(frame,"返回解谜模式").doClick(0);check(button(frame,"砸罐子").isShowing() && !((Boolean)get(frame,"playingVase")),"退出停止并回选择页");
-        button(frame,"砸罐子").doClick(0);check(!((CrazyDaveOverlay)frame.getGlassPane()).active(),"通关后进入不再重复戴夫介绍");
+        button(frame,"砸罐子").doClick(0);check(((CrazyDaveOverlay)frame.getGlassPane()).active(),"重新进入砸罐子仍按现有规则显示戴夫介绍");((CrazyDaveOverlay)frame.getGlassPane()).skip();
         check(adventure.getState()==GameState.READY && adventure.getLevel()==LevelConfig.FIRST,"小游戏不改变冒险进度");
     }
     private static void step(GameModel game,double seconds){for(int i=0;i<(int)Math.ceil(seconds/.02);i++){game.update(.02);}}

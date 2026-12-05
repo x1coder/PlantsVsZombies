@@ -23,7 +23,7 @@ public final class SurvivalModelTest {
         for(PlantType type:DECK){check(game.toggleSeed(type),"选卡");}
         check(!game.toggleSeed(PlantType.SNOW_PEA),"不能超八张");
         game.toggleSeed(PlantType.REPEATER);game.toggleSeed(PlantType.SNOW_PEA);check(game.canConfirmSeeds() && game.getSeedSelectionProblem().contains("双发"),"升级牌依赖只作提示");
-        game.toggleSeed(PlantType.SNOW_PEA);game.toggleSeed(PlantType.REPEATER);check(game.confirmSeeds(),"合法八张可确认");
+        game.toggleSeed(PlantType.SNOW_PEA);game.toggleSeed(PlantType.REPEATER);check(pvz.SeedTestSupport.confirm(game),"合法八张可确认");
         CampaignModelTest.finishIntro(game);check(game.getState()==GameState.RUNNING && !game.isPlantAvailable(PlantType.SNOW_PEA),"战斗只允许携带牌组");
         GameModel adventure=new GameModel(LevelConfig.EIGHTH,42L);adventure.start();check(!adventure.isPlantAvailable(PlantType.GATLING_PEA),"新增两卡不改变冒险解锁");
     }
@@ -203,7 +203,7 @@ public final class SurvivalModelTest {
         for(int i=0;i<1000 && game.getState()==GameState.INTRO;i++){
             if(game.isChoosingSeeds()){
                 if(game.getBankPlants().isEmpty()){for(PlantType type:DECK){game.toggleSeed(type);}}
-                check(game.confirmSeeds(),"生存确认八张");
+                check(pvz.SeedTestSupport.confirm(game),"生存确认八张");
             }game.update(.02);
         }check(game.getState()==GameState.RUNNING,"生存预览结束");
     }

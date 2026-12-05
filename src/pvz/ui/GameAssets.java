@@ -33,7 +33,8 @@ final class GameAssets {
         LADDER_ZOMBIE("Ladder/portrait.png"),LADDER_PLACED("Ladder/placed.png"),
         CATTAIL("Survival30/cattail-portrait.png"),CATTAIL_CARD("Cards/card_cattail.png"),BALLOON("Survival30/balloon-portrait.png"),DIGGER("Survival30/digger-portrait.png"),SPIKE("Survival30/spike.png"),
         LILY_PAD("Pool/lily.gif"), LILY_CARD("Cards/card_lily.png"), POOL_BACKGROUND("Pool/background3.jpg"),
-        POOL_WATER("Pool/pool_base.jpg"),
+        POOL_WATER("Pool/pool_base.jpg"), STORM_BACKGROUND("Credits/background4.jpg"),
+        POOL_NIGHT_WATER("Pool/pool_night.jpg"), STORM_RAIN("Pool/Rain.png"), PLANTING_WATER("AquaticPlants/waterparticle.png"),
         PUMPKIN("Pumpkin/portrait.gif"), PUMPKIN_CARD("Cards/card_pumpkin.png"),
         PUMPKIN_BACK("Pumpkin/back.gif"), PUMPKIN_FRONT("Pumpkin/front.gif"),
         PUMPKIN_DAMAGED("Pumpkin/damaged.gif"), PUMPKIN_CRACKED("Pumpkin/cracked.gif"),
@@ -339,6 +340,7 @@ final class GameAssets {
         g.dispose();
     }
     boolean drawIdleZombie(Graphics2D g, pvz.model.Zombie zombie, double baseline, double time, int index) {
+        if(zombie instanceof pvz.model.PogoZombie pogo){return bossArt.pogo(g,pogo,(int)zombie.getX(),(int)baseline);}
         if(poolDefense.zombie(g,zombie,baseline,time+index*.37,true)){return true;}
         if(roofArt.zombie(g,zombie,baseline,time+index*.37,true)){return true;}
         if(ladderArt.zombie(g,zombie,baseline,time+index*.37,true)){return true;}

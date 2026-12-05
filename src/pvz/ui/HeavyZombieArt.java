@@ -77,6 +77,7 @@ final class HeavyZombieArt {
         Sheet sheet=name.startsWith("jack-empty-")?emptyJack.computeIfAbsent(name,this::loadEmptyJack).orElse(null):states.get(name);
         if(sheet==null){return false;}
         Graphics2D g=(Graphics2D)graphics.create();g.translate(x-sheet.x,baseline-sheet.y);
+        // 原帧自带完整透明度；巨人场景由公共战场离屏合成，不再提交动态轮廓裁剪到屏幕。
         HeadPatch patch=sign?signClubs.get((red?"red-":"")+name):red?redHeads.get(name):null;
         if(patch==null){sheet.sprite.drawPhase(g,phase,chilled);}
         else{

@@ -53,6 +53,8 @@ final class GameStartup {
             opening.prepareEntrance(menuPixels.width,menuPixels.height);
             assets.menuSelector.backdropAt(menuPixels.width,menuPixels.height);
             BowlingArt bowling=new BowlingArt(assets);
+            // 高DPI草坪全景在加载线程准备，第一次点进昼夜传送带时无需阻塞界面拉伸底图。
+            battleArt.prepareLawnView(menuPixels.width,menuPixels.height);
             setProgress(96);
             return new Prepared(assets,battleArt,lawn,pool,saved,Progress.read(saves,"survival-"),
                     Progress.read(saves,"pool-"),opening,bowling,Progress.read(saves,"roof-"));

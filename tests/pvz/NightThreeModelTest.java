@@ -47,7 +47,7 @@ public final class NightThreeModelTest {
         List<PlantType> deck=List.of(PlantType.FUME_SHROOM,PlantType.GLOOM_SHROOM,PlantType.COFFEE_BEAN,
                 PlantType.SUNFLOWER,PlantType.PUFF_SHROOM,PlantType.WALL_NUT,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB);
         for(PlantType t:deck){check(game.toggleSeed(t),"未解锁也能带："+t);}
-        check(game.confirmSeeds(),"仍是八槽");step(game,3.6);
+        check(pvz.SeedTestSupport.confirm(game),"仍是八槽");step(game,3.6);
         set(game,"sunshine",500);
         check(!game.plant(PlantType.GLOOM_SHROOM,2,3) && !game.plant(PlantType.COFFEE_BEAN,2,3),"空地不能升级或喝咖啡");
         check(game.plant(PlantType.FUME_SHROOM,2,3),"种下底座");

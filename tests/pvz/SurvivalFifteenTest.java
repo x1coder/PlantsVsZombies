@@ -12,7 +12,7 @@ public final class SurvivalFifteenTest {
     private static void seeds(){
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);
         for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.SNOW_PEA,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.CHERRY_BOMB}){g.toggleSeed(type);}
-        check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("仍可"),"缺少底座仍可开战，但有提示");check(g.confirmSeeds(),"忽略升级提示");step(g,3.4);
+        check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("仍可"),"缺少底座仍可开战，但有提示");check(pvz.SeedTestSupport.confirm(g),"忽略升级提示");step(g,3.4);
         int sun=g.getSunshine();for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON}){check(g.getSeedDeck().contains(type) && !g.plant(type,2,2),"带入不等于可在空地种植");}check(g.getSunshine()==sun,"错误种植不扣阳光");
     }
     private static void muzzle(){

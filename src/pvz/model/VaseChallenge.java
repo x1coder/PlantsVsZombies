@@ -2,10 +2,10 @@ package pvz.model;
 
 import java.util.*;
 
-/** 砸罐子基础题与进阶混编题。罐子内容开局确定，存读档或点击不会重抽。 */
+/** 砸罐子1.0、2.0与3.0共用的混编题。罐子内容开局确定，存读档或点击不会重抽。 */
 public final class VaseChallenge implements java.io.Serializable {
     private static final long serialVersionUID=1L;
-    public enum Enemy { NORMAL, BUCKET, JACK, CONE, PAPER, POLE, FOOTBALL }
+    public enum Enemy { NORMAL, BUCKET, JACK, CONE, PAPER, POLE, FOOTBALL, DOOR, POGO, LADDER, BALLOON, DIGGER, GARGANTUAR }
     public record Vase(int row,int col,PlantType plant,Enemy enemy,boolean green) implements java.io.Serializable { }
     public static final class Packet implements java.io.Serializable {
         private static final long serialVersionUID=1L;
@@ -30,19 +30,34 @@ public final class VaseChallenge implements java.io.Serializable {
     private Vase malleting;
     private boolean claimed;
     private final boolean advanced;
-    public boolean isAdvanced(){return advanced;}
+    private final int version;
+    /** 老快照缺少version时，按原advanced字段恢复1.0或2.0。 */
+    public int version(){return version>0?version:advanced?2:1;}
+    public boolean isAdvanced(){return version()>=2;}
+    public String name(){return version()==1?"砸罐子":"砸罐子"+version()+".0";}
     public boolean claimed(){return claimed;}
-    public boolean claim(GameModel game){if(game.getState()!=GameState.WON || claimed){return false;}claimed=true;return true;}
+    public boolean claim(GameModel game){return !claimed && game.collectPuzzleReward();}
+    void markClaimed(){claimed=true;}
     private double hammerAge=10;private int hammerRow,hammerCol;
-    public VaseChallenge(long seed){this(seed,false);}
-    public VaseChallenge(long seed,boolean advanced){
-        this.advanced=advanced;
+    public VaseChallenge(long seed){this(seed,1);}
+    public VaseChallenge(long seed,boolean advanced){this(seed,advanced?2:1);}
+    public VaseChallenge(long seed,int version){
+        if(version<1 || version>3){throw new IllegalArgumentException("砸罐子版本必须为1、2或3");}
+        this.version=version;this.advanced=version>=2;
         Random random=new Random(seed);ArrayList<Integer> cells=new ArrayList<>();
-        for(int row=0;row<5;row++){for(int col=advanced?3:4;col<9;col++){cells.add(row*9+col);}}
+        for(int row=0;row<5;row++){for(int col=version==3?2:advanced?3:4;col<9;col++){cells.add(row*9+col);}}
         Collections.shuffle(cells,random);int index=0;
         List<PlantType> plants=new ArrayList<>();List<Enemy> enemies;
-        if(advanced){
-            // 免费掉落可直接部署的植物：不放入需要升级底座、咖啡或水面的卡，避免无用罐子。
+        if(version==3){
+            // 全部复用现有角色；新威胁有对应克制卡，不加入无水路或缺升级底座的废卡。
+            plants.addAll(Collections.nCopies(3,PlantType.MELON_PULT));
+            plants.addAll(Collections.nCopies(2,PlantType.KERNEL_PULT));plants.addAll(Collections.nCopies(2,PlantType.CABBAGE_PULT));
+            plants.addAll(List.of(PlantType.CACTUS,PlantType.SPLIT_PEA,PlantType.MAGNET_SHROOM,PlantType.TALL_NUT,
+                    PlantType.ICE_SHROOM,PlantType.DOOM_SHROOM,PlantType.JALAPENO,PlantType.JALAPENO,PlantType.BLOVER,
+                    PlantType.SQUASH,PlantType.CHERRY_BOMB,PlantType.FUME_SHROOM,PlantType.HYPNO_SHROOM,PlantType.THREEPEATER));
+            enemies=List.of(Enemy.NORMAL,Enemy.CONE,Enemy.BUCKET,Enemy.BUCKET,Enemy.PAPER,Enemy.POLE,Enemy.FOOTBALL,
+                    Enemy.JACK,Enemy.DOOR,Enemy.POGO,Enemy.LADDER,Enemy.BALLOON,Enemy.DIGGER,Enemy.GARGANTUAR);
+        }else if(advanced){
             plants.addAll(Collections.nCopies(4,PlantType.PEASHOOTER));plants.addAll(Collections.nCopies(3,PlantType.SNOW_PEA));plants.addAll(Collections.nCopies(3,PlantType.REPEATER));
             plants.addAll(Collections.nCopies(2,PlantType.THREEPEATER));plants.addAll(Collections.nCopies(2,PlantType.STARFRUIT));plants.addAll(Collections.nCopies(2,PlantType.SQUASH));plants.addAll(Collections.nCopies(2,PlantType.CHERRY_BOMB));plants.add(PlantType.FUME_SHROOM);plants.add(PlantType.HYPNO_SHROOM);
             enemies=List.of(Enemy.NORMAL,Enemy.NORMAL,Enemy.NORMAL,Enemy.CONE,Enemy.CONE,Enemy.BUCKET,Enemy.PAPER,Enemy.POLE,Enemy.FOOTBALL,Enemy.JACK);
@@ -83,6 +98,9 @@ public final class VaseChallenge implements java.io.Serializable {
         game.addZombie(switch(vase.enemy()){
             case NORMAL->new NormalZombie(vase.row(),x);case BUCKET->new BucketheadZombie(vase.row(),x);case JACK->new JackInTheBoxZombie(vase.row(),x);
             case CONE->new ConeheadZombie(vase.row(),x);case PAPER->new NewspaperZombie(vase.row(),x);case POLE->new PoleVaultingZombie(vase.row(),x);case FOOTBALL->new FootballZombie(vase.row(),x);
+            case DOOR->new ScreenDoorZombie(vase.row(),x);case POGO->new PogoZombie(vase.row(),x);
+            case LADDER->new LadderZombie(vase.row(),x);case BALLOON->new BalloonZombie(vase.row(),x);
+            case DIGGER->new DiggerZombie(vase.row(),x);case GARGANTUAR->new GargantuarZombie(vase.row(),x);
         });
     }
     /** 小丑炸开的罐子下一帧统一释放，避免遍历僵尸集合时向其中添加新僵尸。 */

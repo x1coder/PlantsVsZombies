@@ -15,8 +15,7 @@ final class SpriteBlitter {
     };
     private static final Map<BufferedImage,BufferedImage> WASHED=new WeakHashMap<>();
     private static final Map<BufferedImage,BufferedImage> COLD_PARTS=new WeakHashMap<>();
-    static BufferedImage washed(BufferedImage source){return washed(source,false);}
-    private static synchronized BufferedImage washed(BufferedImage source,boolean mild){
+    static synchronized BufferedImage washed(BufferedImage source){
         var cache=WASHED;
         BufferedImage known=cache.get(source);if(known!=null){return known;}
         BufferedImage copy=new BufferedImage(source.getWidth(),source.getHeight(),BufferedImage.TYPE_INT_ARGB_PRE);
@@ -47,8 +46,7 @@ final class SpriteBlitter {
         if(Boolean.TRUE.equals(g.getRenderingHint(HYPNOTIZED))){return hypnotized(source);}
         Object filter=g.getRenderingHint(IMITATED);
         if(filter instanceof pvz.model.PlantType type){
-            return washed(source,type==pvz.model.PlantType.SQUASH || type==pvz.model.PlantType.POTATO_MINE
-                    || type==pvz.model.PlantType.LILY_PAD);
+            return washed(source);
         }
         return Boolean.TRUE.equals(filter)?washed(source):source;
     }

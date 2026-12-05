@@ -35,6 +35,7 @@ final class BowlingPanel extends JPanel {
             new float[]{0,.62f,1},new Color[]{new Color(255,211,100,75),new Color(255,211,100,27),new Color(255,211,100,0)});
     @SuppressWarnings("serial") private final GameAssets assets;
     @SuppressWarnings("serial") private final BowlingArt art;
+    @SuppressWarnings("serial") private final PuzzleRewardArt rewardArt;
     @SuppressWarnings("serial") private final AudioManager audio;
     @SuppressWarnings("serial") private BowlingModel model;
     private final GameButton menu=new GameButton("菜单");
@@ -55,6 +56,7 @@ final class BowlingPanel extends JPanel {
 
     BowlingPanel(GameAssets assets,BowlingArt art,AudioManager audio,Runnable onExit,Runnable onFullscreen){
         this.assets=assets;this.art=art;this.audio=audio;
+        rewardArt=new PuzzleRewardArt(assets);
         setLayout(null);setBackground(Color.BLACK);setPreferredSize(new Dimension(WIDTH,HEIGHT));
         getAccessibleContext().setAccessibleName("坚果保龄球");
         menu.putClientProperty("stoneMenu",true);
@@ -69,7 +71,8 @@ final class BowlingPanel extends JPanel {
         MouseAdapter mouse=new MouseAdapter(){
             @Override public void mouseMoved(MouseEvent event){
                 point(event);
-                boolean prize=model!=null && model.state()==GameState.WON && !trophyTaken && TROPHY.contains(mouseX,mouseY);
+                boolean prize=model!=null && model.state()==GameState.WON && model.reward()!=null && !trophyTaken
+                        && rewardArt.bounds(model.reward(),rewardOrigin(),800,600).contains(mouseX,mouseY);
                 setCursor(Cursor.getPredefinedCursor(prize?Cursor.HAND_CURSOR:Cursor.DEFAULT_CURSOR));
                 repaint();
             }
@@ -79,8 +82,9 @@ final class BowlingPanel extends JPanel {
                 if(model==null){return;}
                 if(event.getButton()==MouseEvent.BUTTON3){model.cancelSelection();repaint();return;}
                 if(event.getButton()!=MouseEvent.BUTTON1){return;}
-                if(model.state()==GameState.WON && !trophyTaken && TROPHY.contains(mouseX,mouseY)){
-                    trophyTaken=true;setCursor(Cursor.getDefaultCursor());audio.play(AudioManager.Cue.CLICK);updateButtons();
+                if(model.state()==GameState.WON && !trophyTaken && rewardArt.bounds(model.reward(),rewardOrigin(),800,600).contains(mouseX,mouseY)){
+                    trophyTaken=model.reward().collect();setCursor(Cursor.getDefaultCursor());audio.setScene(AudioManager.Scene.STOPPED);
+                    audio.play(AudioManager.Cue.AWARD_GEM);audio.play(AudioManager.Cue.WIN);updateButtons();
                 }else if(!model.select(mouseX,mouseY) && !model.collect(mouseX,mouseY)){
                     model.launch(mouseX,mouseY);
                 }
@@ -127,15 +131,16 @@ final class BowlingPanel extends JPanel {
         GameState before=model.state();
         for(int i=0;i<steps;i++){model.update();}
         if(model.state()!=before){
-            animation.stop();
-            audio.setScene(AudioManager.Scene.STOPPED);
+            if(model.state()==GameState.LOST){animation.stop();audio.setScene(AudioManager.Scene.STOPPED);}
             updateButtons();
         }
+        if(trophyTaken){updateButtons();}
         playSounds();repaint();
     }
 
     private void playSounds(){
         for(BowlingModel.Event event:model.drainEvents()){
+            if(event==BowlingModel.Event.WON){continue;}
             AudioManager.Cue cue=switch(event){
                 case PICK->AudioManager.Cue.SEED_PICK;
                 case ROLL->AudioManager.Cue.BOWLING_ROLL;
@@ -151,6 +156,7 @@ final class BowlingPanel extends JPanel {
                 case FINAL->AudioManager.Cue.FINAL_WAVE;
                 case LOST->AudioManager.Cue.DEFEAT;
                 case WON->AudioManager.Cue.WIN;
+                case REWARD_LIGHT->AudioManager.Cue.AWARD_LIGHT;
             };
             if(event==BowlingModel.Event.EXPLODE){audio.play(AudioManager.Cue.EXPLOSION);}
             audio.play(cue);
@@ -161,8 +167,9 @@ final class BowlingPanel extends JPanel {
         GameState state=model.state();
         menu.setVisible(state==GameState.RUNNING);
         resume.setVisible(state==GameState.PAUSED);
-        retry.setVisible(state==GameState.PAUSED || state==GameState.LOST || trophyTaken);
-        exit.setVisible(state!=GameState.RUNNING);
+        boolean awarded=state==GameState.WON && model.reward()!=null && model.reward().interactive();
+        retry.setVisible(state==GameState.PAUSED || state==GameState.LOST || awarded);
+        exit.setVisible(state==GameState.PAUSED || state==GameState.LOST || awarded);
         fullscreen.setVisible(state==GameState.PAUSED);
         doLayout();
     }
@@ -182,6 +189,7 @@ final class BowlingPanel extends JPanel {
         int exitY=model!=null && model.state()==GameState.WON && !trophyTaken?432:371;
         place(exit,v,318,exitY,164,42);
         place(fullscreen,v,318,423,164,42);
+        if(model!=null && model.state()==GameState.WON){place(retry,v,230,525,160,41);place(exit,v,410,525,160,41);}
     }
 
     private static void place(GameButton button,Rectangle v,int x,int y,int w,int h){
@@ -219,13 +227,14 @@ final class BowlingPanel extends JPanel {
         if(model.state()==GameState.RUNNING && model.wave()==0){
             center(g,"从传送带取坚果，在红线左边投球",400,560,18,CREAM);
         }
-        if(model.state()==GameState.PAUSED || model.state()==GameState.LOST || trophyTaken){
+        if(model.state()==GameState.PAUSED || model.state()==GameState.LOST){
             drawResult(g);
         }else if(model.state()==GameState.WON){
-            drawPrize(g);
+            rewardArt.draw(g,model.reward(),rewardOrigin(),800,600);
         }
         g.dispose();
     }
+    private java.awt.geom.Point2D.Double rewardOrigin(){return new java.awt.geom.Point2D.Double(model.rewardX(),model.rewardY());}
 
     private void drawRowActors(Graphics2D g){
         visibleZombies.clear();

@@ -23,8 +23,9 @@ public final class BakePottedAnchors {
             int bottom=-1;for(int y=0;y<600;y++){for(int x=0;x<600;x++){if((image.getRGB(x,y)>>>24)>200){bottom=Math.max(bottom,y);}}}
             if(bottom<0){throw new IllegalStateException("Missing original plant "+type);}
             var nativeRoot=PlantPlacement.originalContact(type);double artX=type==PlantType.COB_CANNON?PlantPlacement.ROOF_CELL_WIDTH/2.0:PlantPlacement.artworkContact(type).x();
-            double flowerLift=type==PlantType.CHOMPER?-10:-5;
-            double x=soilX+(nativeRoot.x()-nativeX)*scale-artX;
+            double flowerLift=type==PlantType.CHOMPER?-15:-5;
+            // 大嘴花的动作图集已经包含侧向偏移；按根部对齐盆中心，不能再叠加旧GIF的左移。
+            double x=type==PlantType.CHOMPER?soilX-artX:soilX+(nativeRoot.x()-nativeX)*scale-artX;
             double y=soilY+(nativeRoot.y()+flowerLift-nativeY)*scale-(bottom-300);
             data.setProperty(type+".x",String.format(Locale.ROOT,"%.5f",x));data.setProperty(type+".y",String.format(Locale.ROOT,"%.5f",y));data.setProperty(type+".rootY",""+(bottom-300));
             System.out.printf(Locale.ROOT,"%s: root=%d, potOffset=(%.1f,%.1f)%n",type,bottom-300,x,y);

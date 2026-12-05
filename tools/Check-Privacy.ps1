@@ -36,6 +36,8 @@ foreach ($relative in $Files) {
     $path = [IO.Path]::GetFullPath((Join-Path $rootPath $relative))
     if (!$path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'A file escapes the project directory.' }
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+    # 输出报告不是待扫描输入，重复执行时保持扫描数量和报告稳定。
+    if ($ReportFile -and $path -eq [IO.Path]::GetFullPath($ReportFile)) { continue }
     if ($relative -match '(^|/)(\.git|save|out|\.idea|\.vscode|\.aws|\.ssh|\.codex|\.agents)/|(^|/)\.env(?:\.|$)|(^|/)\.(?:gitconfig|git-credentials|npmrc|pypirc|netrc|envrc|history)$|(^|/)ConsoleHost_history\.txt$|\.(?:pem|key|p12|pfx|jks|keystore|iml|sav|save|dmp)$') {
         $findings.Add([pscustomobject]@{ File=$relative; Line=0; Kind='PrivateOrGeneratedFile' })
         continue

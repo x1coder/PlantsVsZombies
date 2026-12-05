@@ -14,7 +14,7 @@ public final class PurpleUpgradeTest {
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && EnumSet.copyOf(g.getSelectablePlants()).equals(EnumSet.allOf(PlantType.class)) && g.getRequiredSeedCount()==8,"生存所有植物选8；显示顺序另由原版选卡顺序测试检查");
         PlantType[] deck={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WINTER_MELON,PlantType.COB_CANNON};
         for(PlantType p:deck){check(g.toggleSeed(p),"选卡");}check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("提示"),"缺底座只提示");
-        check(g.confirmSeeds() && g.getSeedDeck().contains(PlantType.WINTER_MELON) && g.getSeedDeck().contains(PlantType.COB_CANNON),"可以忽略提示带入紫卡");
+        check(pvz.SeedTestSupport.confirm(g) && g.getSeedDeck().contains(PlantType.WINTER_MELON) && g.getSeedDeck().contains(PlantType.COB_CANNON),"可以忽略提示带入紫卡");
     }
     private static void upgrades()throws Exception{
         GameModel g=fixture();int sun=g.getSunshine();check(!g.plant(PlantType.WINTER_MELON,2,2) && !g.plant(PlantType.COB_CANNON,2,3) && g.getSunshine()==sun,"空地升级失败不扣款");

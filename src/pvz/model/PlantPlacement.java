@@ -6,6 +6,8 @@ public final class PlantPlacement {
     public static final int LAWN_SOURCE_TOP = 85, LAWN_SOURCE_BOTTOM = 575;
     // 初代正常对局只显示背景的220..1020，右侧木围栏属于开场巡视区域。
     public static final int POOL_SOURCE_LEFT = 220, POOL_SOURCE_WIDTH = 800;
+    // 右看时展示原背景最右侧的街道；木围栏在1020..1150，候场身体不能站在围栏上。
+    public static final int POOL_PREVIEW_SOURCE_LEFT=600,POOL_STREET_SOURCE_LEFT=1160;
     public static final int POOL_SOURCE_TOP = 85, POOL_SOURCE_NEAR = 263, POOL_SOURCE_FAR = 448;
     public static final int BACKGROUND_HEIGHT = 600;
     public static final int LAWN_VIEW_LEFT = 96, POOL_VIEW_LEFT = 58;
@@ -21,6 +23,9 @@ public final class PlantPlacement {
     private static final int ORIGINAL_COLUMN_WIDTH = 80;
 
     private PlantPlacement() { }
+    public static double poolWorldX(double backgroundX){
+        return ((backgroundX-POOL_SOURCE_LEFT)*VIEW_WIDTH/POOL_SOURCE_WIDTH-POOL_VIEW_LEFT)/POOL_VIEW_SCALE_X;
+    }
 
     public static double roofX(double worldX){
         return ROOF_LEFT+worldX*ROOF_CELL_WIDTH/GameConfig.CELL_WIDTH;

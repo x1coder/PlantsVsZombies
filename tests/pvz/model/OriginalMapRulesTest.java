@@ -10,7 +10,7 @@ public final class OriginalMapRulesTest {
                     PlantType.SPIKEWEED,PlantType.SPIKEROCK,PlantType.CACTUS,PlantType.SUNFLOWER,PlantType.UMBRELLA_LEAF}){
                 if(type==PlantType.IMITATER){game.chooseImitater(PlantType.LILY_PAD);}else{game.toggleSeed(type);}
             }
-            check(game.confirmSeeds(),"地图选卡");step(game,3.4);
+            check(pvz.SeedTestSupport.confirm(game),"地图选卡");step(game,3.4);
             set(game,"sunshine",10000);set(game.getWaves(),"timer",999.0);
             int row=pool?5:2;check(game.plant(PlantType.WALL_NUT,row,0),"同路种植投篮目标");
             Plant target=game.getPlant(row,0);CatapultZombie car=new CatapultZombie(row,GameConfig.LAWN_WIDTH+50);game.addZombie(car);

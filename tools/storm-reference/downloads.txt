@@ -1,0 +1,4 @@
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/particles/Rain.png|resources/graphics/Pool/Rain.png|sha256=05931019afc939547c05a4d8499b93f36aa0cab1822fe82d65a44070d0f06d4e
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/sounds/rain.ogg|tools/storm-reference/rain.ogg|sha256=b1f88c38635f2d8bd780185b477c76da848ff6abe599a201bcde352b4205d45f
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/sounds/thunder.ogg|tools/storm-reference/thunder.ogg|sha256=e8b843d590aad621a3d5b83879fa52332ce05482aae7bdf134bcea52fa8b2180
+https://raw.githubusercontent.com/FregD156/PvZ_Assets/main/images/pool_night.jpg|resources/graphics/Pool/pool_night.jpg|sha256=154d64ae4c65c11c805edef6edd59e2cc905d59561e2ea99bf048f108945bac9

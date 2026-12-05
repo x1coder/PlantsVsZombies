@@ -35,9 +35,28 @@ public final class RoofPlantConsistencyTest {
                 int checked=0;for(int py=0;py<600;py++){for(int px=0;px<800;px++){if((body.getRGB(px,py)>>>24)==255){check(with.getRGB(px,py)==without.getRGB(px,py),"两个花盆必须都在炮身后方："+row+","+px+","+py);checked++;}}}check(checked>500,"完整炮身参与遮挡检查");
             }
             capture(panel,"roof-cannons-potted");
-            cactusMouths(actors);
+            cactusMouths(actors);chomperRoots(assets);
         }
         System.out.println("PASS: actual roof renderer shows all legal ground imitater targets as the shared original imitater, copied pots/pumpkins, full cannon body above both pots on left/middle/flat roof");
+    }
+    private static void chomperRoots(GameAssets assets)throws Exception{
+        BufferedImage gallery=new BufferedImage(960,600,BufferedImage.TYPE_INT_RGB);Graphics2D gg=gallery.createGraphics();gg.setColor(new Color(49,65,47));gg.fillRect(0,0,960,600);
+        for(int map=0;map<6;map++){
+            GameModel game=switch(map){case 1->GameModel.poolSurvival(42);case 2->GameModel.roofSurvival(42);case 3->GameModel.columnChallenge(42);case 4->GameModel.bossChallenge(42);case 5->GameModel.roofConveyor(42);default->GameModel.survival(42);};
+            game.start();set(game,"seedDeck",new java.util.ArrayList<>(java.util.Arrays.asList(PlantType.values())));set(game,"sunshine",10000);
+            if(game.getFlowerPot(1,2)==null){check(game.plant(PlantType.FLOWER_POT,1,2),"公共地面花盆");}check(game.plant(PlantType.CHOMPER,1,2),"公共大嘴花");
+            double dx=game.isRoof()?PlantPlacement.roofPottedPlantX(PlantType.CHOMPER,2)-PlantPlacement.roofX(2.5*GameConfig.CELL_WIDTH):game.plantVisualX(PlantType.CHOMPER,1,2)-game.plantVisualX(PlantType.FLOWER_POT,1,2);
+            check(Math.abs(dx-4*(game.isRoof()?1:game.actorWidthScale()))<1.1,"盆栽连接点在六个玩法共用");
+            GamePanel painter=new GamePanel(game,assets,()->{});Chomper plant=(Chomper)game.getPlant(1,2);
+            int stateIndex=0;for(Chomper.State state:Chomper.State.values()){
+                set(plant,"state",state);set(plant,"age",.35);
+                BufferedImage body=new BufferedImage(260,220,BufferedImage.TYPE_INT_ARGB_PRE);Graphics2D bg=body.createGraphics();painter.drawPlantPose(bg,plant,134,93);bg.dispose();
+                long sum=0;int count=0;
+                for(int y=116;y<128;y++){for(int x=80;x<180;x++){int pixel=body.getRGB(x,y),r=pixel>>16&255,g=pixel>>8&255,b=pixel&255;if((pixel>>>24)>180 && g>65 && g>r*1.2 && g>b*1.1){sum+=x;count++;}}}
+                check(count>20 && Math.abs(sum/(double)count-130)<7,"待机、吞咬、消化、吞咽的根部保持在盆口："+map+" "+state);
+                Graphics2D cell=(Graphics2D)gg.create();cell.translate(stateIndex*240,map*100);cell.setClip(0,0,240,100);painter.drawSupportPot(cell,game.getFlowerPot(1,2),120,40,false);painter.drawPlantPose(cell,plant,124,33);cell.setColor(Color.WHITE);cell.setFont(new Font(Font.SANS_SERIF,Font.PLAIN,11));cell.drawString(map+" "+state,4,14);cell.dispose();stateIndex++;
+            }
+        }gg.dispose();ImageIO.write(gallery,"png",Path.of("out/chomper-pot-states.png").toFile());
     }
     private static void cactusMouths(GamePanel actors)throws Exception{
         BufferedImage image=new BufferedImage(600,280,BufferedImage.TYPE_INT_RGB);Graphics2D g=image.createGraphics();g.setColor(new Color(100,151,59));g.fillRect(0,0,600,280);

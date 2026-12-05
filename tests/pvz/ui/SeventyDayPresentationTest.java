@@ -13,7 +13,7 @@ public final class SeventyDayPresentationTest {
         shot(panel,"seventy-chooser");
         for(PlantType type:new PlantType[]{PlantType.CACTUS,PlantType.SPIKEWEED,PlantType.SPIKEROCK,
                 PlantType.SUNFLOWER,PlantType.THREEPEATER,PlantType.STARFRUIT,PlantType.LILY_PAD}){model.toggleSeed(type);}
-        model.chooseImitater(PlantType.CACTUS);check(model.confirmSeeds(),"选择新卡和模仿仙人掌");step(model,3.4);
+        model.chooseImitater(PlantType.CACTUS);check(pvz.SeedTestSupport.confirm(model),"选择新卡和模仿仙人掌");step(model,3.4);
         set(model,"sunshine",10000);set(model.getWaves(),"timer",999.0);
         check(model.plant(PlantType.SPIKEWEED,1,3) && model.plant(PlantType.SPIKEROCK,1,3),"绘制升级陷阱");
         check(model.plant(PlantType.CACTUS,2,2) && model.plant(PlantType.IMITATER,3,2),"绘制原株和复制株");

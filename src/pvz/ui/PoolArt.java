@@ -18,7 +18,7 @@ final class PoolArt {
     static final double FIELD_SCALE = PlantPlacement.POOL_VIEW_SCALE;
     static final int SWIM_DEPTH = pvz.model.ActorGeometry.SWIM_DEPTH;
     private static final int DUCK_WIDTH = 144, DUCK_HEIGHT = 146;
-    private final BufferedImage backdrop;
+    private final BufferedImage backdrop,nightBackdrop;
     private final Sprite walk = atlas("duck-walk.png",160), swim = atlas("duck-swim.png",320), eat = atlas("duck-eat.png",160);
     private final Sprite death = atlas("duck-waterdeath.png",64);
     private final BufferedImage[] pads=lilyFrames();
@@ -27,15 +27,18 @@ final class PoolArt {
 
     PoolArt(GameAssets assets) {
         this.assets = assets;
-        BufferedImage yard = assets.image(GameAssets.Key.POOL_BACKGROUND);
-        BufferedImage water = assets.image(GameAssets.Key.POOL_WATER);
-        if (yard == null || water == null) { backdrop = null; return; }
-        backdrop = new BufferedImage(yard.getWidth(), yard.getHeight(), BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = backdrop.createGraphics();
+        backdrop=compose(assets.image(GameAssets.Key.POOL_BACKGROUND),assets.image(GameAssets.Key.POOL_WATER));
+        nightBackdrop=compose(assets.image(GameAssets.Key.STORM_BACKGROUND),assets.image(GameAssets.Key.POOL_NIGHT_WATER));
+    }
+    private static BufferedImage compose(BufferedImage yard,BufferedImage water){
+        if(yard==null || water==null){return null;}
+        BufferedImage result=new BufferedImage(yard.getWidth(),yard.getHeight(),BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = result.createGraphics();
         g.drawImage(yard, 0, 0, null);
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g.drawImage(water, 249, 275, 978, 443, 8, 6, water.getWidth()-7, water.getHeight(), null);
         g.dispose();
+        return result;
     }
 
     private static BufferedImage load(String file) {
@@ -55,6 +58,8 @@ final class PoolArt {
     }
 
     boolean hasBackground() { return backdrop != null; }
+    BufferedImage backdrop(){return backdrop;}
+    BufferedImage nightBackdrop(){return nightBackdrop;}
     boolean hasSwimmers() { return walk != null && swim != null && eat != null; }
 
     boolean background(Graphics2D g, int width, int height, int pan) {
