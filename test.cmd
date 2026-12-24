@@ -17,6 +17,16 @@ if /i "%~1"=="polish" goto polish_checks
 if /i "%~1"=="source" goto source_checks
 if not exist "resources\graphics\" goto source_checks
 if not exist "resources\audio\" goto source_checks
+java -Djava.awt.headless=true -cp out pvz.garden.GardenTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.garden.CanalTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.garden.GardenStoreTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.ui.NurseryPresentationTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NurseryPresentationTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.AssetLoaderTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.BattleInteractionTest
@@ -321,6 +331,8 @@ if /i "%~1"=="ui" java -cp out pvz.UiSmokeTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.BattleControlsWindowTest
 if errorlevel 1 exit /b 1
+if /i "%~1"=="ui" java -cp out pvz.ui.NurseryWindowTest
+if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.BowlingWindowTest
 if errorlevel 1 exit /b 1
 if /i "%~1"=="ui" java -cp out pvz.ui.ColumnWindowTest
@@ -385,6 +397,14 @@ exit /b 0
 
 :source_checks
 rem These checks run with only the Java source files and the JDK.
+java -Djava.awt.headless=true -cp out pvz.garden.GardenTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.garden.CanalTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -cp out pvz.garden.GardenStoreTest
+if errorlevel 1 exit /b 1
+java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.NurseryPresentationTest
+if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -cp out pvz.ui.AssetLoaderTest
 if errorlevel 1 exit /b 1
 java -Djava.awt.headless=true -Dpvz.assets.disabled=true -cp out pvz.ui.BattleInteractionTest

@@ -23,6 +23,9 @@ import pvz.model.GameModel;
 import pvz.model.GameState;
 import pvz.model.DaveDialogue;
 import pvz.persistence.GameSaveStore;
+import pvz.persistence.GardenStore;
+import pvz.garden.BattleRewards;
+import pvz.garden.Garden;
 
 /** 用 CardLayout 切换开始菜单和战斗界面，同时协调输入、计时与声音。 */
 public final class GameFrame extends JFrame {
@@ -42,6 +45,8 @@ public final class GameFrame extends JFrame {
     private final GameAssets assets;
     private final GamePanel gamePanel;
     private final MenuPanel menuPanel;
+    @SuppressWarnings("serial") private final GardenStore gardenStore;
+    private GardenPanel gardenPanel;
     private final SurvivalMapPanel survivalMaps;
     private final BowlingPanel bowlingPanel;
     private final ColumnPanel columnPanel;
@@ -117,13 +122,25 @@ public final class GameFrame extends JFrame {
         survivalModel=prepared.survival().model();
         poolModel=prepared.poolProgress().model();
         roofSaves=prepared.roofProgress().store();roofModel=prepared.roofProgress().model();
+        gardenStore=new GardenStore(saves);
+        for (GameModel saved : new GameModel[]{adventureModel,survivalModel,poolModel,roofModel}) {
+            BattleRewards.record(gardenStore.garden(),saved);
+        }
+        gardenStore.save();
         gamePanel=new GamePanel(model, assets, () -> audio.play(AudioManager.Cue.SELECT),prepared.battleArt());
         menuPanel=new MenuPanel(assets,this::startAdventure,this::showGuide,()->showGuide(2),this::toggleSound,this::exitWithSound,()->audio.play(AudioManager.Cue.GRAVE),this::showLevelSelection);
         menuPanel.setSurvivalAction(this::chooseSurvivalMap);
         menuPanel.setPuzzleAction(()->choosePuzzle(false));
         menuPanel.setCreditsAction(()->showCredits(true));
+        menuPanel.setGardenAction(this::enterGarden);
         bowlingPanel=new BowlingPanel(assets,prepared.bowling(),audio,this::choosePuzzle,this::togglePuzzleFullscreen);
-        columnPanel=new ColumnPanel(assets,prepared.bowling(),gamePanel,audio,this::dispatchSounds,this::leaveRoof,
+        bowlingPanel.setWinAction(()->{
+            if (gardenStore.garden().clearPuzzle(Garden.Challenge.BOWLING)) { gardenStore.save(); }
+        });
+        bowlingPanel.setCoinAction(value->{
+            if (gardenStore.garden().collectBowlingCoins(value)) { gardenStore.save(); }
+        });
+        columnPanel=new ColumnPanel(assets,prepared.bowling(),gamePanel,audio,this::dispatchGameEvents,this::leaveRoof,
                 this::togglePuzzleFullscreen,()->showCredits(false));
         puzzleMenu=new PuzzleMenuPanel(assets,this::enterBowling,()->enterRoof(false),()->enterRoof(false,false,true),()->enterRoof(true),this::enterVase,()->enterVase(true),()->enterVase(3),this::enterIZombie,()->enterIZombie(2),()->enterIZombie(3),this::enterLawn,()->enterLawn(true),()->enterLawn(false,true),()->enterLawn(true,true),()->enterRoof(false,true),this::closePuzzle,this::togglePuzzleFullscreen);
         credits=new CreditsPanel(audio,gamePanel,this::leaveCredits);
@@ -213,6 +230,7 @@ public final class GameFrame extends JFrame {
                     .put(KeyStroke.getKeyStroke("NUMPAD" + digit), actions[index]);
         }
         bindKey("S", "shovel-tool", this::selectShovel);
+        bindKey("G", "garden", this::enterGarden);
         bindKey("BACK_SPACE", "undo-seed", () -> {
             if (gamePanel.isVisible() || playingRoofSurvival) {
                 gamePanel.undoSeed();
@@ -237,6 +255,7 @@ public final class GameFrame extends JFrame {
         bindKey("R", "restart", () -> { if(playingLawn){lawnPanel.start();}else if(playingIZombie){iZombiePanel.start();}else if(playingVase){vasePanel.start();}else if(playingBowling){bowlingPanel.start();}else if(playingColumn && !playingRoofSurvival){columnPanel.start();}else if(playingRoofSurvival || gamePanel.isVisible()){requestRestart();} });
         bindKey("M", "sound", this::toggleSound);
         bindKey("ESCAPE", "menu", () -> {
+            if (inGarden()) { leaveGarden(); return; }
             if (playingCredits) { leaveCredits(); return; }
             if (choosingPuzzle) { closePuzzle(); return; }
             if (choosingSurvivalMap) { closeSurvivalMaps(); return; }
@@ -296,7 +315,7 @@ public final class GameFrame extends JFrame {
                 updateJackLoop();
                 if(running || !showingMenu && steps>0){gamePanel.repaint();}
             }
-            dispatchSounds(model);
+            dispatchGameEvents(model);
             if(!showingMenu){autosaveTime+=steps*GameConfig.TICK_SECONDS;if(autosaveTime>=3 && !gamePanel.isSeedSelectionAnimating()){saveProgress();}}
         });
         menuStatus=new Timer(250,event->refreshMenuStatus());
@@ -381,7 +400,7 @@ public final class GameFrame extends JFrame {
     }
 
     private void startAdventure(){
-        if(!showingMenu || choosingSurvivalMap || choosingPuzzle || playingLawn || playingBowling || playingVase || playingIZombie || playingColumn || playingCredits || menuPanel.opening()){return;}
+        if(!showingMenu || !menuPanel.isVisible() || choosingSurvivalMap || choosingPuzzle || playingLawn || playingBowling || playingVase || playingIZombie || playingColumn || playingCredits || menuPanel.opening()){return;}
         if(adventureModel.getState()==GameState.READY && openingArt!=null){
             menuPanel.playAdventureOpening(openingArt,()->audio.play(AudioManager.Cue.ADVENTURE_LAUGH),this::enterGame);
             audio.setScene(AudioManager.Scene.ADVENTURE_OPENING);
@@ -413,6 +432,29 @@ public final class GameFrame extends JFrame {
         refresh();
     }
 
+    private boolean inGarden() { return gardenPanel != null && gardenPanel.isVisible(); }
+
+    private void enterGarden() {
+        if (!showingMenu || !menuPanel.isVisible() || menuPanel.opening()) { return; }
+        if (gardenPanel == null) {
+            gardenPanel = new GardenPanel(assets,gardenStore,this::leaveGarden,()->audio.play(AudioManager.Cue.CLICK));
+            screens.add(gardenPanel,"garden");
+        }
+        timer.stop();
+        menuStatus.stop();
+        getRootPane().setDefaultButton(null);
+        cards.show(screens,"garden");
+        screens.getParent().doLayout();
+        gardenPanel.open();
+        audio.play(AudioManager.Cue.CLICK);
+    }
+
+    private void leaveGarden() {
+        if (!inGarden()) { return; }
+        gardenPanel.stop();
+        showLobby();
+    }
+
     private void enterBowling(){
         audio.play(AudioManager.Cue.CLICK);
         choosingPuzzle=false;
@@ -433,7 +475,7 @@ public final class GameFrame extends JFrame {
         audio.play(AudioManager.Cue.CLICK);
         choosingPuzzle=false;playingLawn=true;timer.stop();menuStatus.stop();getRootPane().setDefaultButton(null);
         if(lawnPanel==null){
-            lawnPanel=new LawnPanel(assets,conveyorArt,battleArt,audio,this::dispatchSounds,this::choosePuzzle,this::togglePuzzleFullscreen);
+            lawnPanel=new LawnPanel(assets,conveyorArt,battleArt,audio,this::dispatchGameEvents,this::choosePuzzle,this::togglePuzzleFullscreen);
             lawnPanel.setStartAction(game->{if(game.getLawnChallenge().isStormNight()){showDave(game,DaveDialogue.Scene.STORM);}});
             screens.add(lawnPanel,"lawn");
         }
@@ -447,7 +489,7 @@ public final class GameFrame extends JFrame {
     private void enterVase(int version){
         audio.play(AudioManager.Cue.CLICK);
         choosingPuzzle=false;playingVase=true;menuStatus.stop();timer.stop();getRootPane().setDefaultButton(null);
-        if(vasePanel==null){vasePanel=new VasePanel(assets,audio,this::dispatchSounds,this::choosePuzzle,this::togglePuzzleFullscreen);
+        if(vasePanel==null){vasePanel=new VasePanel(assets,audio,this::dispatchGameEvents,this::choosePuzzle,this::togglePuzzleFullscreen);
             vasePanel.setStoryActions(()->showDave(adventureModel,DaveDialogue.Scene.VASE),()->{adventureModel.completeVasebreaker();saveDaveProgress(adventureModel);});screens.add(vasePanel,"vase");}
         vasePanel.setFullscreen(fullScreen);cards.show(screens,"vase");screens.getParent().doLayout();vasePanel.doLayout();vasePanel.start(version);
     }
@@ -455,7 +497,7 @@ public final class GameFrame extends JFrame {
     private void enterIZombie(int version){
         audio.play(AudioManager.Cue.CLICK);
         choosingPuzzle=false;playingIZombie=true;menuStatus.stop();timer.stop();getRootPane().setDefaultButton(null);
-        if(iZombiePanel==null){iZombiePanel=new IZombiePanel(assets,audio,this::dispatchSounds,this::choosePuzzle,this::togglePuzzleFullscreen);screens.add(iZombiePanel,"izombie");}
+        if(iZombiePanel==null){iZombiePanel=new IZombiePanel(assets,audio,this::dispatchGameEvents,this::choosePuzzle,this::togglePuzzleFullscreen);screens.add(iZombiePanel,"izombie");}
         iZombiePanel.setFullscreen(fullScreen);cards.show(screens,"izombie");screens.getParent().doLayout();iZombiePanel.doLayout();iZombiePanel.start(version);
     }
 
@@ -655,6 +697,11 @@ public final class GameFrame extends JFrame {
 
     private void toggleSound() {
         audio.setMuted(!audio.isMuted());
+        if (inGarden()) {
+            gardenPanel.notifyPlayer(audio.getStatus());
+            if (!audio.isMuted()) { audio.play(AudioManager.Cue.CLICK); }
+            return;
+        }
         if(!playingLawn && !playingBowling && !playingVase && !playingIZombie && !playingColumn && !choosingPuzzle && !playingCredits){refresh();}
         if (!audio.isMuted()) { audio.play(AudioManager.Cue.CLICK); }
         saveProgress();
@@ -713,6 +760,10 @@ public final class GameFrame extends JFrame {
     }
 
     private void refreshMenuStatus(){
+        Garden garden = gardenStore.garden();
+        String note = garden.battleBonus() > 0 ? "收入 +" + garden.battleBonus() :
+                garden.availableBadges() > 0 ? "可领奖" : "按 G 进入";
+        menuPanel.setGardenStatus(garden.balance()+" 金币  ·  "+note);
         menuPanel.setAudioText(audio.getStatus());
         menuPanel.setSaveStatus(saves.getStatus());
         menuPanel.setCampaignCompleted(adventureModel.isCampaignCompleted());
@@ -742,7 +793,11 @@ public final class GameFrame extends JFrame {
         audio.setJackLoop(false);
     }
 
-    private void dispatchSounds(GameModel current) {
+    private void dispatchGameEvents(GameModel current) {
+        if ((current.getState()==GameState.WON || current.isSurvivalTransition())
+                && BattleRewards.record(gardenStore.garden(),current)) {
+            gardenStore.save();
+        }
         for (GameEvent event : current.drainEvents()) {
             if(event==GameEvent.STORM_THUNDER){audio.play(AudioManager.Cue.THUNDER);continue;}
             if(event==GameEvent.WIN && current.getPuzzleReward()!=null && !current.getPuzzleReward().collected()){continue;}
@@ -879,6 +934,7 @@ public final class GameFrame extends JFrame {
     }
 
     private void selectNumber(int index) {
+        if (inGarden()) { gardenPanel.shortcut(index); return; }
         if (playingIZombie) { iZombiePanel.select(index); return; }
         if (playingLawn && index == 2) { lawnPanel.selectShovel(); return; }
         if (!gamePanel.isVisible() && !playingRoofSurvival) { return; }
@@ -951,6 +1007,7 @@ public final class GameFrame extends JFrame {
         if (timer != null) { timer.stop(); }
         if(menuStatus!=null){menuStatus.stop();}
         if(menuPanel!=null){menuPanel.stopAnimation();}
+        if(gardenPanel!=null){gardenPanel.stop();}
         if(bowlingPanel!=null){bowlingPanel.stop();}
         if(vasePanel!=null){vasePanel.stop();}
         if(lawnPanel!=null){lawnPanel.stop();}
@@ -958,6 +1015,7 @@ public final class GameFrame extends JFrame {
         if(columnPanel!=null){columnPanel.stop();}
         if(credits!=null){credits.stop();}
         if(activated){saveProgress();}
+        gardenStore.close();
         saves.close();survivalSaves.close();poolSaves.close();roofSaves.close();
         if (audio != null) { audio.close(); }
         super.dispose();

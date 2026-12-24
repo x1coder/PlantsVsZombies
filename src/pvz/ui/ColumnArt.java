@@ -40,7 +40,7 @@ final class ColumnArt {
     }
 
     static BufferedImage load(String name){return loadResource("/graphics/Column/"+name);}
-    private static BufferedImage loadResource(String path){
+    static BufferedImage loadResource(String path){
         if(Boolean.getBoolean("pvz.assets.disabled")){return null;}
         var url=ColumnArt.class.getResource(path);
         if(url==null){return null;}

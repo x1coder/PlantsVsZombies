@@ -25,6 +25,13 @@ public final class MenuPanel extends JPanel {
     private final MenuButton sound;
     private final MenuButton levelSelect;
     private final MenuButton survivalButton;
+    private final MenuButton gardenButton;
+    private String gardenStatus = "按 G 进入";
+    @SuppressWarnings("serial") private Runnable onGarden=()->{};
+    void setGardenAction(Runnable action){onGarden=action;}
+    void setGardenStatus(String status) {
+        if (!gardenStatus.equals(status)) { gardenStatus=status; gardenButton.repaint(); }
+    }
     @SuppressWarnings("serial") private Runnable onSurvival=()->{};
     @SuppressWarnings("serial") private Runnable onPuzzle=()->{};
     @SuppressWarnings("serial") private Runnable onCredits=()->{};
@@ -96,6 +103,8 @@ public final class MenuPanel extends JPanel {
         entry(CREDITS_TITLE, MenuSelectorArt.Entry.CREDITS, () -> {
             onCredits.run();
         }).setToolTipText("播放向日葵演唱的片尾动画");
+        gardenButton=entry("四季花房",MenuSelectorArt.Entry.GARDEN,()->onGarden.run());
+        gardenButton.setToolTipText("种植、集市、引水渠和成就簿（G）");
         sound=entry("选项",MenuSelectorArt.Entry.OPTIONS,onSound);
         entry("帮助",MenuSelectorArt.Entry.HELP,onHelp);
         entry("退出",MenuSelectorArt.Entry.EXIT,onExit);
@@ -377,7 +386,9 @@ public final class MenuPanel extends JPanel {
         }
 
         private void prepareCache(AffineTransform display,int state){
-            String label=entry==MenuSelectorArt.Entry.ADVENTURE?getText()+adventureLevel:getText();
+            String detail=entry==MenuSelectorArt.Entry.GARDEN?gardenStatus:adventureLevel;
+            String label=entry==MenuSelectorArt.Entry.ADVENTURE || entry==MenuSelectorArt.Entry.GARDEN
+                    ? getText()+detail : getText();
             var pixels=new RasterSize(getWidth(),getHeight(),display);
             if(appearance!=null && !label.equals(cachedLabel)){appearance=null;}
             if(appearance==null){
@@ -389,7 +400,7 @@ public final class MenuPanel extends JPanel {
             Graphics2D g=renderTo(appearance[state],getWidth(),getHeight());
             g.translate(placedView.x-getX(),placedView.y-getY());
             g.scale(placedView.width/(double)MenuSelectorArt.WIDTH,placedView.height/(double)MenuSelectorArt.HEIGHT);
-            assets.menuSelector.control(g,entry,getText(),adventureLevel,state!=0);
+            assets.menuSelector.control(g,entry,getText(),detail,state!=0);
             g.dispose();
         }
     }

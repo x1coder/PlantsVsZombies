@@ -45,6 +45,7 @@ public final class GameSaveStore implements AutoCloseable {
         worker=Executors.newSingleThreadExecutor(task->{Thread thread=new Thread(task,"pvz-save");thread.setDaemon(true);return thread;});
     }
     public Path getFile() { return file; }
+    boolean isEnabled() { return enabled; }
     public String getStatus() { return status; }
     public Optional<SavedGame> load() {
         if(!enabled){return Optional.empty();}
@@ -146,26 +147,16 @@ public final class GameSaveStore implements AutoCloseable {
 
     /** 主文件和备份都先写到同目录的独立暂存文件。保留 V1 格式及原有校验范围。 */
     private static void replace(Path target, Payload data) throws IOException {
-        Path temporary = Files.createTempFile(target.getParent(), target.getFileName() + ".", ".tmp");
-        try {
+        SaveFiles.replace(target, out -> {
             CRC32 crc = new CRC32();
             crc.update(data.bytes());
-            try (var out = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(temporary)))) {
-                out.writeInt(MAGIC);
-                out.writeInt(VERSION);
-                out.writeBoolean(data.muted());
-                out.writeInt(data.bytes().length);
-                out.writeLong(crc.getValue());
-                out.write(data.bytes());
-            }
-            try {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException unsupported) {
-                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(temporary);
-        }
+            out.writeInt(MAGIC);
+            out.writeInt(VERSION);
+            out.writeBoolean(data.muted());
+            out.writeInt(data.bytes().length);
+            out.writeLong(crc.getValue());
+            out.write(data.bytes());
+        });
     }
     /** 关闭窗口前先save，再close，保证最后一次快照落盘；不等待游戏计时器。 */
     @Override public synchronized void close() {
