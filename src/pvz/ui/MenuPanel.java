@@ -35,7 +35,7 @@ public final class MenuPanel extends JPanel {
         String title=value?"继续生存":"生存模式";
         if(!title.equals(survivalButton.getText())){
             survivalButton.setText(title);
-            survivalButton.setToolTipText(value?"选择地图，继续已有的生存进度":"选择白天草坪或白天泳池，各有独立进度");
+            survivalButton.setToolTipText(value?"选择地图，继续已有的生存进度":"草坪、泳池和屋顶分别保存进度");
         }
     }
     private boolean levelSelectionUnlocked;
@@ -87,11 +87,11 @@ public final class MenuPanel extends JPanel {
         levelSelect.setToolTipText("首次冒险需要按顺序通关");
         entry("解谜模式", MenuSelectorArt.Entry.PUZZLE, () -> {
             onPuzzle.run();
-        }).setToolTipText("坚果保龄球、排山倒海、僵王博士");
+        }).setToolTipText("传送带、保龄球、砸罐子、我是僵尸和僵王战");
         survivalButton=entry("生存模式", MenuSelectorArt.Entry.SURVIVAL, () -> {
             onSurvival.run();
         });
-        survivalButton.setToolTipText("选择白天草坪或白天泳池，各有独立进度");
+        survivalButton.setToolTipText("草坪、泳池和屋顶分别保存进度");
         entry("图鉴", MenuSelectorArt.Entry.ALMANAC, onAlmanac);
         entry(CREDITS_TITLE, MenuSelectorArt.Entry.CREDITS, () -> {
             onCredits.run();

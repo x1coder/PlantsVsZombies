@@ -129,7 +129,7 @@ public final class PoolSurvivalTest {
         for(int day=1;day<=game.getSurvivalRounds();day++){
             check(game.getSurvivalRound()==day && game.getLilyPad(3,2)==keep,"新一轮保留阵地");
             if(game.getState()==GameState.INTRO){
-                step(game,3.6);check(pvz.SeedTestSupport.confirm(game),"保留八张选卡");step(game,4);
+                step(game,3.6);check(pvz.SeedTestSupport.confirm(game),"保留十张选卡");step(game,4);
             }
             int count=game.getWaves().getTotalZombies();
             int baseline=java.util.Arrays.stream(GameModel.survivalWaveCounts(day)).sum();
@@ -176,174 +176,10 @@ public final class PoolSurvivalTest {
         try(GameSaveStore store=new GameSaveStore(file,true)){store.save(game,false);}
         try(GameSaveStore store=new GameSaveStore(file,true)){return store.load().orElseThrow().model();}
     }
-    private static void naturalMatch(long seed){
-        GameModel game=GameModel.poolSurvival(seed);game.startIntro();
-        for(int tick=0;tick<2000000 && game.getState()!=GameState.WON && game.getState()!=GameState.LOST;tick++){
-            if(game.getState()==GameState.INTRO){
-                step(game,3.6);
-                if(game.getBankPlants().isEmpty()){for(PlantType type:DECK){game.toggleSeed(type);}}
-                if(game.getSurvivalRound()==8){game.toggleSeed(PlantType.PEASHOOTER);game.toggleSeed(PlantType.SUNFLOWER);game.toggleSeed(PlantType.MELON_PULT);game.toggleSeed(PlantType.WINTER_MELON);}
-                if(game.getSurvivalRound()==14){game.toggleSeed(PlantType.WALL_NUT);game.toggleSeed(PlantType.CATTAIL);}
-                if(game.getSurvivalRound()>=14){
-                    boolean plainMelon=false;for(int row=0;row<6;row++){plainMelon|=game.getPlant(row,4) instanceof MelonPult;}
-                    for(PlantType type:game.getBankPlants().toArray(new PlantType[0])){game.toggleSeed(type);}
-                    // 每天按现有阵地换卡：补西瓜底座与升级冰瓜分日进行，始终只带八张。
-                    int day=game.getSurvivalRound();
-                    boolean artillery=day%3!=0;
-                    boolean restoreAirDefense=java.util.stream.IntStream.range(2,4)
-                            .anyMatch(row->!(game.getPlant(row,3) instanceof Cattail));
-                    PlantType[] cards;
-                    if(day>=22 && (day-22)%5==0){
-                        cards=new PlantType[]{PlantType.LILY_PAD,PlantType.KERNEL_PULT,PlantType.COB_CANNON,
-                                PlantType.TALL_NUT,PlantType.MELON_PULT,PlantType.WINTER_MELON,
-                                PlantType.JALAPENO,restoreAirDefense?PlantType.CATTAIL:PlantType.REPEATER};
-                    }else if(day>=WaveManager.CONTINUOUS_HORDE_DAY){
-                        cards=new PlantType[]{PlantType.LILY_PAD,restoreAirDefense?PlantType.CATTAIL:PlantType.REPEATER,PlantType.WINTER_MELON,
-                                PlantType.JALAPENO,PlantType.TALL_NUT,PlantType.MELON_PULT,
-                                PlantType.DOOM_SHROOM,PlantType.COFFEE_BEAN};
-                    }else{
-                        cards=new PlantType[]{PlantType.LILY_PAD,PlantType.REPEATER,PlantType.GATLING_PEA,
-                                PlantType.CATTAIL,PlantType.TALL_NUT,plainMelon?PlantType.WINTER_MELON:PlantType.MELON_PULT,
-                                artillery?PlantType.DOOM_SHROOM:PlantType.TORCHWOOD,
-                                artillery?PlantType.COFFEE_BEAN:PlantType.CHERRY_BOMB};
-                    }
-                    for(PlantType card:cards){game.toggleSeed(card);}
-                }
-                check(pvz.SeedTestSupport.confirm(game),"正常资源挑战选卡");
-                step(game,4);continue;
-            }
-            for(Sun sun:game.getSuns().toArray(new Sun[0])){game.collectSun(sun.getX(),sun.getY());}
-            boolean dense=game.getSurvivalRound()>=WaveManager.CONTINUOUS_HORDE_DAY;
-            useBacklineCannons(game);
-            pvz.SurvivalModelTest.deployDoom(game);
-            if(game.isPlantAvailable(PlantType.JALAPENO) && game.getPlantCooldown(PlantType.JALAPENO)==0){
-                Zombie urgent=game.getZombies().stream().filter(z->z.isAlive() && !z.isUnderground() && z.getX()<220
-                        && (z.getHealth()>300 || z.getX()<75)).min(java.util.Comparator.comparingDouble(Zombie::getX)).orElse(null);
-                if(urgent!=null){
-                    for(int col=8;col>=0;col--){if(supportedPlant(game,PlantType.JALAPENO,urgent.getRow(),col)){break;}}
-                }
-            }
-            for(PlacedLadder ladder:game.getLadders().toArray(new PlacedLadder[0])){
-                if(game.getPlantCooldown(PlantType.CHERRY_BOMB)==0 && game.getSunshine()>=CherryBomb.COST && supportedPlant(game,PlantType.CHERRY_BOMB,ladder.getRow(),8)){break;}
-                if(game.getSurvivalRound()>=20 && game.getPlantCooldown(PlantType.TALL_NUT)==0 && game.getSunshine()>=TallNut.COST){game.shovel(ladder.getRow(),ladder.getCol());supportedPlant(game,PlantType.TALL_NUT,ladder.getRow(),ladder.getCol());}
-            }
-            Zombie threat=game.getZombies().stream().filter(z->z.isAlive() && z.getX()<570)
-                    .min(java.util.Comparator.comparingDouble(Zombie::getX)).orElse(null);
-            if(threat!=null && game.getPlantCooldown(PlantType.CHERRY_BOMB)==0){
-                int col=Math.max(0,Math.min(8,(int)(threat.getX()/GameConfig.CELL_WIDTH)));
-                for(int at=col;at>=Math.max(0,col-1);at--){
-                    if(supportedPlant(game,PlantType.CHERRY_BOMB,threat.getRow(),at)){break;}
-                }
-            }
-            for(int offset=0;offset<6;offset++){
-                // 修补从不同的行开始，不能让全局冷却一直被上面几行抢走。
-                int row=(offset+tick/37)%6;final int lane=row;
-                if(game.getSurvivalRound()>=14 && game.isWaterRow(row)){
-                    if(game.getPlant(row,1) instanceof Peashooter){game.shovel(row,1);}
-                    supportedPlant(game,PlantType.CATTAIL,row,1);
-                }
-                if(game.getSurvivalRound()>=18 && game.isWaterRow(row)){
-                    if(game.getPlant(row,3) instanceof Torchwood){game.shovel(row,3);}
-                    supportedPlant(game,PlantType.CATTAIL,row,3);
-                    if(game.getSurvivalRound()>=20){
-                        if(game.getPlant(row,0) instanceof Sunflower){game.shovel(row,0);}
-                        supportedPlant(game,PlantType.CATTAIL,row,0);
-                    }
-                }
-                if(game.getZombies().stream().noneMatch(z->z.isAlive() && z.getRow()==lane && z.getX()<100)){
-                    supportedPlant(game,PlantType.SUNFLOWER,row,0);
-                }
-                if(game.getSurvivalRound()>=14 && !game.isWaterRow(row)){
-                    if(game.getPlant(row,0) instanceof Sunflower && game.getPlantCooldown(PlantType.TALL_NUT)==0 && game.getSunshine()>=TallNut.COST){game.shovel(row,0);}
-                    supportedPlant(game,PlantType.TALL_NUT,row,0);
-                }
-                supportedPlant(game,PlantType.PEASHOOTER,row,1);
-                supportedPlant(game,PlantType.REPEATER,row,2);
-                if(game.getSunshine()>=225){supportedPlant(game,PlantType.TORCHWOOD,row,3);}
-                if(game.getSunshine()>=450){
-                    if(game.getSurvivalRound()<8){supportedPlant(game,PlantType.REPEATER,row,4);}
-                    if(game.getPlant(row,2) instanceof Repeater){game.plant(PlantType.GATLING_PEA,row,2);}
-                }
-                if(game.getSurvivalRound()>=5 && game.getSunshine()>=650){
-                    if(!dense){supportedPlant(game,PlantType.REPEATER,row,5);}
-                    supportedPlant(game,PlantType.TORCHWOOD,row,6);
-                    for(int col:new int[]{4,5}){
-                        if(game.getPlant(row,col) instanceof Repeater){game.plant(PlantType.GATLING_PEA,row,col);}
-                    }
-                    supportedPlant(game,PlantType.WALL_NUT,row,7);
-                }
-                if(game.getSurvivalRound()>=8){
-                    if(game.getSunshine()>=500 && game.getPlantCooldown(PlantType.MELON_PULT)==0 && (game.getPlant(row,4) instanceof Peashooter || game.getPlant(row,4) instanceof Repeater || game.getPlant(row,4) instanceof GatlingPea)){game.shovel(row,4);}
-                    supportedPlant(game,PlantType.MELON_PULT,row,4);
-                    if(game.getPlant(row,4) instanceof MelonPult){game.plant(PlantType.WINTER_MELON,row,4);}
-                }
-                if(dense && game.getSunshine()>=800){
-                    // 扎实的范围火力比单条豌豆射线更能扛住新的混编大队。
-                    for(int col:new int[]{1,5,6}){
-                        if(col==1 && game.isWaterRow(row)){continue;}
-                        Plant base=game.getPlant(row,col);
-                        if(base instanceof Repeater && game.getPlantCooldown(PlantType.MELON_PULT)==0){game.shovel(row,col);}
-                        supportedPlant(game,PlantType.MELON_PULT,row,col);
-                        if(game.getPlant(row,col) instanceof MelonPult){game.plant(PlantType.WINTER_MELON,row,col);}
-                    }
-                }
-                if(game.getSurvivalRound()>=20 && java.util.stream.IntStream.range(0,6).filter(r->!game.isWaterRow(r)).allMatch(r->game.getPlant(r,0) instanceof TallNut)){
-                    if(game.getPlant(row,7) instanceof WallNut && game.getPlantCooldown(PlantType.TALL_NUT)==0 && game.getSunshine()>=TallNut.COST){game.shovel(row,7);}
-                    supportedPlant(game,PlantType.TALL_NUT,row,7);
-                }
-            }
-            game.update(.02);game.drainEvents();
-        }
-        check(game.getState()==GameState.WON && game.getSurvivalRound()==game.getSurvivalRounds(),
-                "正常资源一百天通关，状态="+game.getState()+"，第"+game.getSurvivalRound()+"天，remaining="+game.getZombies().stream().filter(z->z.getX()<150).map(z->z.getClass().getSimpleName()+":"+z.getRow()+"@"+z.getX()+"/"+z.getHealth()).toList()+", board="+java.util.stream.IntStream.range(0,6).mapToObj(row->java.util.stream.IntStream.range(0,9).mapToObj(col->game.getPlant(row,col)==null?"-":game.getPlant(row,col).getType().name()).toList()).toList());
-        System.out.println("PASS: natural-resource pool survival, all forty days");
+    private static void naturalMatch(long seed) {
+        new pvz.SurvivalPlaythrough(GameModel.poolSurvival(seed)).run();
     }
-    private static void useBacklineCannons(GameModel game){
-        if(game.getSurvivalRound()<22){return;}
-        boolean preparing=game.isPlantAvailable(PlantType.COB_CANNON);
-        for(int row=2;row<=3;row++){
-            Plant plant=game.getPlant(row,0);
-            if(plant instanceof CobCannon cannon){
-                if(cannon.isReady() && game.getCobProjectiles().isEmpty()){
-                    fireAtMostUrgentCluster(game,cannon);
-                }
-            }else if(preparing && game.getSunshine()>1000){
-                for(int col=0;col<=1;col++){
-                    if(game.getPlant(row,col) instanceof Cattail && game.getPlantCooldown(PlantType.KERNEL_PULT)==0){
-                        game.shovel(row,col);
-                    }
-                    supportedPlant(game,PlantType.KERNEL_PULT,row,col);
-                }
-                if(game.getPlant(row,0) instanceof KernelPult && game.getPlant(row,1) instanceof KernelPult){
-                    game.plant(PlantType.COB_CANNON,row,0);
-                }
-            }
-        }
-    }
-    private static void fireAtMostUrgentCluster(GameModel game,CobCannon cannon){
-        var threats=game.getZombies().stream().filter(z->z.isAlive() && !z.isUnderground() && z.getX()<590).toList();
-        Zombie target=null;
-        double best=2.5;
-        for(Zombie candidate:threats){
-            double score=candidate.getX()<180?3:candidate.getX()<320?1:0;
-            for(Zombie other:threats){
-                if(Math.abs(other.getRow()-candidate.getRow())<=1 && Math.abs(other.getX()-candidate.getX())<112){
-                    score+=other instanceof GargantuarZombie?2.2:other instanceof FootballZombie?1.3:.65;
-                }
-            }
-            if(score>best){target=candidate;best=score;}
-        }
-        if(target!=null){
-            double x=Math.max(0,target.getX()-(target.isEating()?0:target.getMovementSpeed()*1.8));
-            game.fireCobCannon(cannon,x,(target.getRow()+.5)*GameConfig.CELL_HEIGHT);
-        }
-    }
-    private static boolean supportedPlant(GameModel game,PlantType type,int row,int col){
-        if(game.getPlant(row,col)!=null || game.getPlantCooldown(type)>0){return false;}
-        if(game.isWaterRow(row) && game.getLilyPad(row,col)==null
-                && (game.getSunshine()<type.getCost()+LilyPad.COST || !game.plant(PlantType.LILY_PAD,row,col))){return false;}
-        return game.plant(type,row,col);
-    }
+
     private static void capture(GamePanel panel)throws Exception{
         ImageIO.write(render(panel),"png",Path.of("out/pool-survival.png").toFile());
     }

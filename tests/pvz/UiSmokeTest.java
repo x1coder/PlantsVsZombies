@@ -147,10 +147,10 @@ public final class UiSmokeTest {
                         tabs.setSelectedIndex(1);
                         javax.swing.JList<?> list = (javax.swing.JList<?>) find((Container) tabs.getSelectedComponent(),
                                 component -> component instanceof javax.swing.JList<?>);
-                        check(list.getModel().getSize() == 28, "图鉴包含二十八种僵尸");
+                        check(list.getModel().getSize() == 31, "图鉴包含三十一种僵尸");
                         java.util.Set<String> names=new java.util.HashSet<>();
                         for(int i=0;i<list.getModel().getSize();i++){names.add(list.getModel().getElementAt(i).toString());}
-                        check(names.containsAll(java.util.Set.of("投石车僵尸","蹦极僵尸","扶梯僵尸","气球僵尸","矿工僵尸","僵王博士","跳跳僵尸")),"新旧僵尸介绍都在独立图鉴，不依赖排列顺序");
+                        check(names.containsAll(java.util.Set.of("投石车僵尸","蹦极僵尸","扶梯僵尸","气球僵尸","矿工僵尸","僵王博士","跳跳僵尸","高坚果僵尸","告示牌伽刚特尔僵尸","告示牌红眼伽刚特尔僵尸")),"新旧僵尸介绍都在独立图鉴，不依赖排列顺序");
                         list.setSelectedIndex(0);
                         saveWindow(window, Boolean.getBoolean("pvz.assets.disabled")
                                 ? "almanac-fallback.png" : "almanac.png");

@@ -97,8 +97,9 @@ public final class SurvivalPresentationTest {
         }
     }
     private static void window(GameAssets assets)throws Exception{
-        Path directory=Files.createDirectories(Path.of("out/survival-ui-"+System.nanoTime()));System.setProperty("pvz.save.file",directory.resolve("adventure.dat").toAbsolutePath().toString());System.setProperty("pvz.audio.disabled","true");
+        Path directory=Files.createDirectories(Path.of("out/survival-ui-"+System.nanoTime()));System.setProperty("pvz.save.disabled","false");System.setProperty("pvz.save.file",directory.resolve("adventure.dat").toAbsolutePath().toString());System.setProperty("pvz.audio.disabled","true");
         final GameFrame[] ref={null};
+        try {
         SwingUtilities.invokeAndWait(()->{
             ref[0]=new GameFrame(assets);ref[0].setVisible(true);button(ref[0],"冒险模式").doClick(0);pvz.CampaignModelTest.finishIntro(model(ref[0]));model(ref[0]).plantPeashooter(2,0);
             button(ref[0],"菜单").doClick(0);button(ref[0],"返回菜单").doClick(0);
@@ -114,8 +115,8 @@ public final class SurvivalPresentationTest {
             map(ref[0],"继续生存","白天泳池");
             GameModel pool=model(ref[0]);check(pool.isPool() && pool.getBoardRows()==6,"同一石碑可选择泳池");
             step(pool,3.6);pool.toggleSeed(PlantType.LILY_PAD);
-            for(int i=0;i<7;i++){pool.toggleSeed(DECK[i]);}
-            check(pvz.SeedTestSupport.confirm(pool),"泳池选八张");step(pool,4);
+            for(int i=0;i<9;i++){pool.toggleSeed(DECK[i]);}
+            check(pool.confirmSeeds(),"泳池选十张");step(pool,4);
             check(pool.plant(PlantType.LILY_PAD,3,1) && pool.plantPeashooter(3,1),"实际泳池存档建立两层植物");
             button(ref[0],"菜单").doClick(0);button(ref[0],"返回菜单").doClick(0);
             button(ref[0],"继续游戏").doClick(0);check(!model(ref[0]).isSurvival() && model(ref[0]).getPlant(2,0) instanceof Peashooter,"冒险阵地没有被生存覆盖");
@@ -129,6 +130,7 @@ public final class SurvivalPresentationTest {
                     && model(ref[0]).getPlant(3,1) instanceof Peashooter,"泳池独立存档可续玩");
             button(ref[0],"菜单").doClick(0);button(ref[0],"返回菜单").doClick(0);button(ref[0],"继续游戏").doClick(0);check(model(ref[0]).getPlant(2,0) instanceof Peashooter,"重开窗口恢复冒险");ref[0].dispose();
         });
+        } finally { if (ref[0] != null) { SwingUtilities.invokeAndWait(ref[0]::dispose); } }
         System.out.println("PASS: real Swing survival map picker and independent adventure/lawn/pool saves across window reopen");
     }
     private static void map(GameFrame frame,String menu,String name){
@@ -136,9 +138,10 @@ public final class SurvivalPresentationTest {
         JButton choice=button(frame,name);
         check(choice.isShowing(),"地图卡可见");
         choice.doClick(0);
+        if (frame.getGlassPane() instanceof CrazyDaveOverlay dave && dave.active()) { dave.skip(); }
     }
-    private static JButton button(Container parent,String label){for(Component c:parent.getComponents()){if(c instanceof JButton b && b.getText().equals(label)){return b;}if(c instanceof Container container){JButton b=find(container,label);if(b!=null){return b;}}}throw new AssertionError("missing button "+label);}
-    private static JButton find(Container parent,String label){for(Component c:parent.getComponents()){if(c instanceof JButton b && b.getText().equals(label)){return b;}if(c instanceof Container container){JButton b=find(container,label);if(b!=null){return b;}}}return null;}
+    private static JButton button(Container parent,String label){for(Component c:parent.getComponents()){if(c instanceof JButton b && b.isShowing() && b.getText().equals(label)){return b;}if(c instanceof Container container){JButton b=find(container,label);if(b!=null){return b;}}}throw new AssertionError("missing button "+label);}
+    private static JButton find(Container parent,String label){for(Component c:parent.getComponents()){if(c instanceof JButton b && b.isShowing() && b.getText().equals(label)){return b;}if(c instanceof Container container){JButton b=find(container,label);if(b!=null){return b;}}}return null;}
     private static GameModel model(GameFrame f){try{var v=GameFrame.class.getDeclaredField("model");v.setAccessible(true);return (GameModel)v.get(f);}catch(Exception e){throw new IllegalStateException(e);}}
     private static GamePanel panel(GameFrame f){try{var v=GameFrame.class.getDeclaredField("gamePanel");v.setAccessible(true);return (GamePanel)v.get(f);}catch(Exception e){throw new IllegalStateException(e);}}
     private static void pick(GamePanel panel,GameModel game,PlantType type){int index=game.getSeedDeck().indexOf(type);click(panel,GamePanel.CARD_X+index*GamePanel.CARD_SPACING+20,GamePanel.CARD_Y+25);}

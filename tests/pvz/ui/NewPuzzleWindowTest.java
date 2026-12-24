@@ -2,11 +2,15 @@ package pvz.ui;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import pvz.model.BowlingModel;
+import pvz.model.GameModel;
+import pvz.model.GameState;
 
 /** 实际系统窗口：原生最大化方框、十五个小游戏的公共F11、状态和布局保持。 */
 public final class NewPuzzleWindowTest {
@@ -22,7 +26,7 @@ public final class NewPuzzleWindowTest {
                 GameFrame f=ref.get();check(f.isFullscreen() && f.isUndecorated(),"点击系统最大化同样进入无边框全屏");f.toggleFullscreen();check(f.getBounds().equals(bounds.get()),"最大化退出后恢复原位置大小");
                 try{verifyOrdinarySpeed(f);verifyPuzzles(f);}catch(Exception e){throw new IllegalStateException(e);}
             });
-            System.out.println("PASS: native Windows maximize square enters shared fullscreen; all fifteen puzzles retain model/state/layout, F11 restores window, correct basic/advanced vases, day/night/pool conveyors and fifteen reward pickup/fade/pages, I-Zombie paused controls and fifteen visible menu entries");
+            System.out.println("PASS: maximize and F11 restore, repeated minimization pauses all fifteen puzzles, state and reward flows");
         }finally{SwingUtilities.invokeAndWait(()->{if(ref.get()!=null){ref.get().dispose();}});}
     }
     private static void verifyOrdinarySpeed(GameFrame frame)throws Exception{
@@ -37,6 +41,23 @@ public final class NewPuzzleWindowTest {
         }
         board.setSize(original);layout.invoke(frame);
     }
+    private static GameState state(Object model) {
+        return model instanceof BowlingModel bowling ? bowling.state() : ((GameModel) model).getState();
+    }
+
+    private static void verifyMinimize(GameFrame frame, Object model, String name) {
+        GameState before = state(model);
+        check(before == GameState.RUNNING || before == GameState.INTRO, name + "已开局");
+        for (int i = 0; i < 2; i++) {
+            frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_ICONIFIED));
+            check(state(model) == GameState.PAUSED, name + "重复最小化仍暂停");
+        }
+        frame.dispatchEvent(new WindowEvent(frame, WindowEvent.WINDOW_DEICONIFIED));
+        check(state(model) == GameState.PAUSED, name + "返回窗口时等待手动继续");
+        frame.getRootPane().getActionMap().get("toggle").actionPerformed(new ActionEvent(frame, 0, "SPACE"));
+        check(state(model) == before, name + "按空格回到原状态");
+    }
+
     private static void verifyPuzzles(GameFrame f)throws Exception{
         for(String name:new String[]{"坚果保龄球","排山倒海","排山倒海2.0","僵王博士","砸罐子","砸罐子2.0","砸罐子3.0","我是僵尸","我是僵尸2.0","我是僵尸3.0","草坪","黑夜草坪","泳池","黑夜泳池","屋顶"}){
             var choose=GameFrame.class.getDeclaredMethod("choosePuzzle");choose.setAccessible(true);choose.invoke(f);button(f,name).doClick(0);
@@ -45,8 +66,10 @@ public final class NewPuzzleWindowTest {
             if(conveyor){check(dave.active()==name.equals("黑夜泳池"),"只有原4-10有专门的暴风雨戴夫对话");}
             if(dave.active()){dave.skip();}
             String panelName=conveyor?"lawnPanel":name.startsWith("我是僵尸")?"iZombiePanel":name.contains("砸罐子")?"vasePanel":name.equals("坚果保龄球")?"bowlingPanel":"columnPanel";
-            var p=GameFrame.class.getDeclaredField(panelName);p.setAccessible(true);Object panel=p.get(f);var stop=panel.getClass().getDeclaredMethod("stop");stop.setAccessible(true);stop.invoke(panel);
+            var p=GameFrame.class.getDeclaredField(panelName);p.setAccessible(true);Object panel=p.get(f);var stop=panel.getClass().getDeclaredMethod("stop");stop.setAccessible(true);
             var m=panel.getClass().getDeclaredField(name.equals("坚果保龄球")?"model":"game");m.setAccessible(true);Object original=m.get(panel);Rectangle old=f.getBounds();
+            verifyMinimize(f, original, name);
+            stop.invoke(panel);
             if(conveyor){
                 var lawn=(pvz.model.GameModel)original;check(lawn.getLawnChallenge()!=null && !lawn.isRoof() && lawn.getState()==pvz.model.GameState.INTRO,"草坪进入标准草坪预览");
                 check(lawn.isNight()==name.startsWith("黑夜") && lawn.getLawnChallenge().isNight()==lawn.isNight(),"进入正确的昼夜地图与阵容");

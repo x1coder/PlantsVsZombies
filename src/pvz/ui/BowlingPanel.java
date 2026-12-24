@@ -113,6 +113,7 @@ final class BowlingPanel extends JPanel {
 
     void stop(){animation.stop();}
 
+    GameState battleState() { return model == null ? GameState.READY : model.state(); }
     void togglePause(){
         if(model==null){return;}
         if(model.state()==GameState.LOST || model.state()==GameState.WON){return;}

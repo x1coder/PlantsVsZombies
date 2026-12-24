@@ -47,7 +47,7 @@ public final class NightThreeModelTest {
         List<PlantType> deck=List.of(PlantType.FUME_SHROOM,PlantType.GLOOM_SHROOM,PlantType.COFFEE_BEAN,
                 PlantType.SUNFLOWER,PlantType.PUFF_SHROOM,PlantType.WALL_NUT,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB);
         for(PlantType t:deck){check(game.toggleSeed(t),"未解锁也能带："+t);}
-        check(pvz.SeedTestSupport.confirm(game),"仍是八槽");step(game,3.6);
+        check(pvz.SeedTestSupport.confirm(game),"选满当前卡槽");step(game,3.6);
         set(game,"sunshine",500);
         check(!game.plant(PlantType.GLOOM_SHROOM,2,3) && !game.plant(PlantType.COFFEE_BEAN,2,3),"空地不能升级或喝咖啡");
         check(game.plant(PlantType.FUME_SHROOM,2,3),"种下底座");
@@ -70,7 +70,7 @@ public final class NightThreeModelTest {
         GameModel restored=copy(old);restored.prepareToResume();
         check(restored.getSurvivalRound()==16 && restored.getState()==GameState.PAUSED && restored.getPlant(2,2)!=null,"15日老存档保留阵地续到16");
         int scheduled=restored.getWaves().getTotalZombies();
-        check(restored.getWaves().getHugeWaveCount()==4 && scheduled>=153 && scheduled<=156,
+        check(restored.getWaves().getHugeWaveCount()==4 && scheduled>=211 && scheduled<=214,
                 "进入新的一天时采用四面旗帜和随机总量");
         restored.prepareToResume();check(restored.getSurvivalRound()==16,"只迁移一次");
         GameModel night=new GameModel(LevelConfig.TENTH,42L);

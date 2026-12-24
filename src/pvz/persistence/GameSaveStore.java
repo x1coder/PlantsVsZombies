@@ -2,6 +2,7 @@ package pvz.persistence;
 
 import java.io.*;
 import java.nio.file.*;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.concurrent.*;
 import java.util.zip.CRC32;
@@ -57,14 +58,25 @@ public final class GameSaveStore implements AutoCloseable {
         }
         return Optional.empty();
     }
-    public void save(GameModel model,boolean muted) {
+    public synchronized void save(GameModel model,boolean muted) {
         // 尚未开始冒险也可能先玩小游戏；此时仍需保存戴夫的已读/未读对话。
         if(!enabled || closed || model.getState()==GameState.READY && model.getDaveDialogue()==null && !model.isVasebreakerCompleted()){return;}
         try {
             // 此处不把仍会变化的model引用交给后台，而是先取得不可变字节快照。
             byte[] snapshot=encode(model);
-            worker.execute(()->{try{write(snapshot,muted);status="进度已保存";}catch(IOException error){status="存档失败："+error.getMessage();System.err.println(status);}});
-        } catch(IOException error) {status="存档失败："+error.getMessage();System.err.println(status);}
+            worker.execute(() -> {
+                try {
+                    write(new Payload(snapshot, muted));
+                    status = "进度已保存";
+                } catch (IOException | RuntimeException error) {
+                    saveFailed(error);
+                }
+            });
+        } catch (IOException error) { saveFailed(error); }
+    }
+    private void saveFailed(Exception error) {
+        status = "存档失败：" + error.getMessage();
+        System.err.println(status);
     }
     private static byte[] encode(GameModel model)throws IOException {
         ByteArrayOutputStream body=new ByteArrayOutputStream(8192);
@@ -101,29 +113,62 @@ public final class GameSaveStore implements AutoCloseable {
             return new SavedGame(model,payload.muted());
         }
     }
-    private void write(byte[] snapshot,boolean muted)throws IOException {
-        Files.createDirectories(file.getParent());Path temporary=file.resolveSibling(file.getFileName()+".tmp");
-        // 界面线程只捕获一致快照。校验和封包写入由后台线程完成，文件格式与旧版相同。
-        CRC32 crc=new CRC32();crc.update(snapshot);
-        try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(temporary)))) {
-            out.writeInt(MAGIC);out.writeInt(VERSION);out.writeBoolean(muted);out.writeInt(snapshot.length);
-            out.writeLong(crc.getValue());out.write(snapshot);
+    private Payload previousCheckpoint() {
+        if (!Files.isRegularFile(file)) { return null; }
+        try {
+            Payload previous = readPayload(file);
+            // 写入线程自己生成的快照也要复验磁盘校验和，但无须再次反序列化整个战场。
+            if (!Arrays.equals(previous.bytes(), lastWrittenPayload)) { decode(previous); }
+            return previous;
+        } catch (ClassNotFoundException | IOException | RuntimeException invalid) {
+            // 损坏的主文件不能覆盖可恢复的备份。
+            return null;
         }
-        if(Files.isRegularFile(file)) {
-            try{
-                Payload previous=readPayload(file);
-                // 对同一写入线程刚生成的快照复验校验和，避免每次存档都重建上一局的实体。
-                if(!java.util.Arrays.equals(previous.bytes(),lastWrittenPayload)){decode(previous);}
-                Files.copy(file,backup,StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private void write(Payload next) throws IOException {
+        Files.createDirectories(file.getParent());
+        Payload previous = previousCheckpoint();
+        if (previous != null) {
+            boolean sameBoard = Arrays.equals(previous.bytes(), next.bytes());
+            if (!sameBoard || !Files.isRegularFile(backup)) {
+                // 先确保上一份有效进度落盘，写失败时保留原主文件。
+                replace(backup, previous);
             }
-            catch(ClassNotFoundException|IOException ignored){/* 损坏的主文件不能覆盖完好的备份。 */}
+            if (sameBoard && previous.muted() == next.muted()) {
+                lastWrittenPayload = next.bytes();
+                return;
+            }
         }
-        try{Files.move(temporary,file,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
-        catch(AtomicMoveNotSupportedException ignored){Files.move(temporary,file,StandardCopyOption.REPLACE_EXISTING);}
-        lastWrittenPayload=snapshot;
+        replace(file, next);
+        lastWrittenPayload = next.bytes();
+    }
+
+    /** 主文件和备份都先写到同目录的独立暂存文件。保留 V1 格式及原有校验范围。 */
+    private static void replace(Path target, Payload data) throws IOException {
+        Path temporary = Files.createTempFile(target.getParent(), target.getFileName() + ".", ".tmp");
+        try {
+            CRC32 crc = new CRC32();
+            crc.update(data.bytes());
+            try (var out = new DataOutputStream(new BufferedOutputStream(Files.newOutputStream(temporary)))) {
+                out.writeInt(MAGIC);
+                out.writeInt(VERSION);
+                out.writeBoolean(data.muted());
+                out.writeInt(data.bytes().length);
+                out.writeLong(crc.getValue());
+                out.write(data.bytes());
+            }
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
     /** 关闭窗口前先save，再close，保证最后一次快照落盘；不等待游戏计时器。 */
-    @Override public void close() {
+    @Override public synchronized void close() {
         if(closed){return;}closed=true;worker.shutdown();
         try{if(!worker.awaitTermination(5,TimeUnit.SECONDS)){status="存档写入仍未结束";}}
         catch(InterruptedException error){Thread.currentThread().interrupt();}

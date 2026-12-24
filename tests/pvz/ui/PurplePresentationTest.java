@@ -14,7 +14,7 @@ public final class PurplePresentationTest {
         GameAssets assets=new GameAssets();assets.prepareGameplay();
         SwingUtilities.invokeAndWait(()->{try{for(double scale:new double[]{1,.75,1.5}){clicks(assets,scale);}if(!Boolean.getBoolean("pvz.assets.disabled")){gallery(assets);}}catch(Exception e){throw new IllegalStateException(e);}});
         if(args.length>0 && args[0].equals("ui")){window(assets);}
-        System.out.println("PASS: compact 20-card native wood chooser, fixed eight slots, actual ice-melon/cannon upgrades and two-cell aiming/cancel/shovel at 75/100/150%, paused render, native red-paper damage/lost-arm/death and purple animation gallery");
+        System.out.println("PASS: wooden seed chooser, ten slots, actual ice-melon/cannon upgrades and two-cell aiming/cancel/shovel at 75/100/150%, paused render, native red-paper damage/lost-arm/death and purple animation gallery");
     }
     private static GameModel choose(GameAssets assets,double scale)throws Exception{
         GameModel game=GameModel.survival(42L);game.startIntro();step(game,3.6);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
@@ -24,9 +24,9 @@ public final class PurplePresentationTest {
     }
     private static void clicks(GameAssets assets,double scale)throws Exception{
         GameModel game=choose(assets,scale);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
-        PlantType[] deck={PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.SNOW_PEA};
+        PlantType[] deck={PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.JALAPENO,PlantType.CHOMPER};
         for(PlantType type:deck){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+25,1);step(game,.22);render(panel);}
-        check(game.getBankPlants().size()==8 && game.canConfirmSeeds(),"实际选择八张并校验升级底座");if(scale==1){capture(panel,"purple-seeds-selected.png");}
+        check(game.getBankPlants().size()==10 && game.canConfirmSeeds(),"实际选择十张并校验升级底座");if(scale==1){capture(panel,"purple-seeds-selected.png");}
         tap(panel,SeedChooserArt.START.x+40,SeedChooserArt.START.y+20,1);step(game,3.4);check(game.getState()==GameState.RUNNING,"确认后回到草坪");set(game,"sunshine",20000);
         card(panel,1);cell(panel,2,0);card(panel,2);cell(panel,2,0);check(game.getPlant(2,0) instanceof WinterMelon,"点击紫卡升级西瓜");
         card(panel,0);cell(panel,3,1);step(game,7.52);card(panel,0);cell(panel,3,2);card(panel,3);cell(panel,3,2);check(game.getPlant(3,1) instanceof CobCannon && game.getPlant(3,2)==game.getPlant(3,1),"点击右底座生成两格炮");

@@ -59,7 +59,7 @@ public final class SeedSelectionAndPotTest {
                 int y=280+actualY-potY;
                 if(plant instanceof Pumpkin shell){painter.drawPumpkinLayer(g,shell,240,y,true);painter.drawPumpkinLayer(g,shell,240,y,false);}else{painter.drawPlantPose(g,plant,240,y);}g.dispose();
                 int bottom=-1;for(int py=0;py<600;py++){for(int px=0;px<600;px++){if((image.getRGB(px,py)>>>24)>200){bottom=Math.max(bottom,py);}}}
-                double target=280+soilY+(PlantPlacement.originalContact(type).y()+(type==PlantType.CHOMPER?-10:-5)-nativeY)*scale;
+                double target=280+soilY+(PlantPlacement.originalContact(type).y()+(type==PlantType.CHOMPER?-15:-5)-nativeY)*scale;
                 check(Math.abs(bottom-target)<1.6,"植物根部贴合原盆口接点："+map+","+type+","+bottom+"/"+target);
                 if(map<2){double offset=PlantPlacement.pottedOffset(type).x()+(type==PlantType.COB_CANNON?(PlantPlacement.ROOF_CELL_WIDTH-GameConfig.CELL_WIDTH)/2.0:0);double expected=game.plantVisualX(PlantType.FLOWER_POT,col)+offset*game.actorWidthScale();check(Math.abs(game.plantVisualX(type,row,col)-expected)<=.51,"平地花盆与屋顶共用根部横偏移："+type);}
             }

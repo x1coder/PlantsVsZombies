@@ -7,12 +7,12 @@ import java.util.*;
 /** 紫卡规则、两格占位、定点炮击、范围受寒、强化读报与中途保存。 */
 public final class PurpleUpgradeTest {
     private PurpleUpgradeTest(){ }
-    public static void main(String[] args)throws Exception{selection();upgrades();winter();cannon();red();spawnGate();save();System.out.println("PASS: all plants choose 8 with upgrade bases, 200/500 purple upgrades, single two-cell cannon ownership/contact/shovel, manual aim/load/reload/2700 blast/pause, 80/26 ice splash through shields, red paper 450/body 2700/rage and day-10 gate, saved cannon/flight/red variant");}
+    public static void main(String[] args)throws Exception{selection();upgrades();winter();cannon();red();spawnGate();save();System.out.println("PASS: all plants choose 10 with upgrade bases, 200/500 purple upgrades, single two-cell cannon ownership/contact/shovel, manual aim/load/reload/2700 blast/pause, 80/26 ice splash through shields, red paper 450/body 2700/rage and day-10 gate, saved cannon/flight/red variant");}
     private static GameModel fixture()throws Exception{GameModel g=GameModel.survival(42L);g.start();set(g,"sunshine",20000);set(g,"seedDeck",new ArrayList<>(List.of(PlantType.values())));return g;}
     private static Plant[][] plants(GameModel g)throws Exception{var f=GameModel.class.getDeclaredField("plants");f.setAccessible(true);return (Plant[][])f.get(g);}
     private static void selection(){
-        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && EnumSet.copyOf(g.getSelectablePlants()).equals(EnumSet.allOf(PlantType.class)) && g.getRequiredSeedCount()==8,"生存所有植物选8；显示顺序另由原版选卡顺序测试检查");
-        PlantType[] deck={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WINTER_MELON,PlantType.COB_CANNON};
+        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && EnumSet.copyOf(g.getSelectablePlants()).equals(EnumSet.allOf(PlantType.class)) && g.getRequiredSeedCount()==10,"生存所有植物选10，显示顺序另由原版选卡顺序测试检查");
+        PlantType[] deck={PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.JALAPENO,PlantType.CHOMPER};
         for(PlantType p:deck){check(g.toggleSeed(p),"选卡");}check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("提示"),"缺底座只提示");
         check(pvz.SeedTestSupport.confirm(g) && g.getSeedDeck().contains(PlantType.WINTER_MELON) && g.getSeedDeck().contains(PlantType.COB_CANNON),"可以忽略提示带入紫卡");
     }

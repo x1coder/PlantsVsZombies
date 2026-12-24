@@ -14,9 +14,9 @@ public final class HypnoBloverPresentationTest {
         System.setProperty("pvz.graphics.dir","out/no-external-graphics");
         GameAssets assets=new GameAssets();GameModel game=GameModel.survival(9);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize(1740,1020);
         game.startIntro();step(game,3.6);check(game.getSelectablePlants().containsAll(java.util.List.of(PlantType.HYPNO_SHROOM,PlantType.BLOVER)),"生存无需冒险解锁即可选两种新植物");
-        for(int i=0;i<game.getSelectablePlants().size();i++){check(SeedChooserArt.gridBounds(i).getMaxY()<519,"43张卡均在说明和开始按钮上方");}
+        for(int i=0;i<game.getSelectablePlants().size();i++){check(SeedChooserArt.gridBounds(i).getMaxY()<519,"全部卡均在说明和开始按钮上方");}
         capture(panel,"hypno-blover-chooser");
-        for(PlantType type:new PlantType[]{PlantType.HYPNO_SHROOM,PlantType.BLOVER,PlantType.COFFEE_BEAN,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB}){
+        for(PlantType type:new PlantType[]{PlantType.HYPNO_SHROOM,PlantType.BLOVER,PlantType.COFFEE_BEAN,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.JALAPENO,PlantType.CHOMPER}){
             Rectangle bounds=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,bounds.x+10,bounds.y+10);
         }
         game.chooseImitater(PlantType.HYPNO_SHROOM);tap(panel,SeedChooserArt.START.x+50,SeedChooserArt.START.y+20);step(game,3.4);

@@ -15,7 +15,7 @@ if($uploadRoot -eq $projectRoot -or $uploadRoot.StartsWith($projectRoot+$separat
     throw '上传目录必须与开发项目分开。请在开发项目中运行此脚本，不能覆盖自身或其父子目录。'
 }
 $allowedRoots=@('src','tests','resources','docs','tools')
-$allowedFiles=@('README.md','HISTORY.md','build.cmd','run.cmd','test.cmd','.gitignore','.gitattributes')
+$allowedFiles=@('README.md','HISTORY.md','build.cmd','run.cmd','test.cmd','pvz.sh','.gitignore','.gitattributes')
 function Safe-FilePath([string]$root,[string]$relative){
     $path=[IO.Path]::GetFullPath((Join-Path $root $relative))
     if(!$path.StartsWith($root+$separator,[StringComparison]::OrdinalIgnoreCase)){throw '文件路径越出指定目录。'}

@@ -22,14 +22,14 @@ public final class SurvivalSeedOrderPresentationTest {
                 for(int j=0;j<i;j++){check(!bounds.intersects(SeedChooserArt.gridBounds(j)),"卡片不能重叠");}
             }
             capture(panel,pool?"survival-original-card-order-pool":"survival-original-card-order-lawn");
-            List<PlantType> wanted=List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.COFFEE_BEAN,PlantType.SEA_SHROOM,PlantType.LILY_PAD,PlantType.GATLING_PEA,PlantType.CATTAIL,PlantType.COB_CANNON);
+            List<PlantType> wanted=List.of(PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.COFFEE_BEAN,PlantType.SEA_SHROOM,PlantType.LILY_PAD,PlantType.GATLING_PEA,PlantType.CATTAIL,PlantType.COB_CANNON,PlantType.JALAPENO,PlantType.CHOMPER);
             for(PlantType type:wanted){Rectangle r=SeedChooserArt.gridBounds(types.indexOf(type));tap(panel,r.x+r.width/2,r.y+r.height/2);check(game.getBankPlants().get(game.getBankPlants().size()-1)==type,"新位置点击命中正确植物");}
-            check(game.getBankPlants().equals(wanted),"显示排序不能改写玩家自己选定的八槽顺序");
+            check(game.getBankPlants().equals(wanted),"显示排序不能改写玩家自己选定的十槽顺序");
             tap(panel,GamePanel.CARD_X+5*GamePanel.CARD_SPACING+15,GamePanel.CARD_Y+20);check(!game.getBankPlants().contains(PlantType.GATLING_PEA),"点击顶部紫卡正确放回");
-            Rectangle r=SeedChooserArt.gridBounds(types.indexOf(PlantType.GATLING_PEA));tap(panel,r.x+10,r.y+10);check(game.getBankPlants().get(7)==PlantType.GATLING_PEA,"放回后仍可从末排重新选择");
-            tap(panel,SeedChooserArt.START.x+30,SeedChooserArt.START.y+20);step(game,3.4);check(game.getState()==GameState.RUNNING && game.getBankPlants().size()==8,"普通/紫卡可以混选并正常开局");
+            Rectangle r=SeedChooserArt.gridBounds(types.indexOf(PlantType.GATLING_PEA));tap(panel,r.x+10,r.y+10);check(game.getBankPlants().get(9)==PlantType.GATLING_PEA,"放回后仍可从末排重新选择");
+            tap(panel,SeedChooserArt.START.x+30,SeedChooserArt.START.y+20);step(game,3.4);check(game.getState()==GameState.RUNNING && game.getBankPlants().size()==10,"普通/紫卡可以混选并正常开局");
         }
-        System.out.println("PASS: original ordered full-roster lawn/pool screens, all purple cards on last row, real 150% mouse hits/remove/reselect/start and chosen eight-slot order preserved");
+        System.out.println("PASS: original ordered full-roster lawn/pool screens, all purple cards on last row, real 150% mouse hits/remove/reselect/start and chosen ten-slot order preserved");
     }
     private static void capture(GamePanel panel,String name)throws Exception{BufferedImage image=new BufferedImage(panel.getWidth(),panel.getHeight(),BufferedImage.TYPE_INT_RGB);Graphics2D g=image.createGraphics();panel.paint(g);g.dispose();ImageIO.write(image,"png",Path.of("out",name+".png").toFile());}
     private static void tap(GamePanel panel,int x,int y){panel.dispatchEvent(new MouseEvent(panel,MouseEvent.MOUSE_PRESSED,0,0,x*panel.getWidth()/1160,y*panel.getHeight()/680,1,false,MouseEvent.BUTTON1));}

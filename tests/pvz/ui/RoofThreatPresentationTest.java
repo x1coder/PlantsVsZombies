@@ -24,10 +24,10 @@ public final class RoofThreatPresentationTest {
     private static void battle(GameAssets assets,double scale)throws Exception{
         GameModel g=GameModel.survival(81);g.startIntro();step(g,3.6);GamePanel panel=new GamePanel(g,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
         for(int i=0;i<g.getSelectablePlants().size();i++){Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && !r.intersects(SeedChooserArt.START),"所有卡片在框中");}
-        for(PlantType type:new PlantType[]{PlantType.UMBRELLA_LEAF,PlantType.SQUASH,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.WALL_NUT}){
+        for(PlantType type:new PlantType[]{PlantType.UMBRELLA_LEAF,PlantType.SQUASH,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.WALL_NUT,PlantType.JALAPENO,PlantType.CHOMPER}){
             Rectangle r=SeedChooserArt.gridBounds(g.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+25);
         }
-        check(g.canConfirmSeeds(),"带新卡后仍选八张");tap(panel,SeedChooserArt.START.x+60,SeedChooserArt.START.y+25);step(g,3.4);set(g,"sunshine",20000);set(g.getWaves(),"timer",100000.0);
+        check(g.canConfirmSeeds(),"带新卡后选满十张");tap(panel,SeedChooserArt.START.x+60,SeedChooserArt.START.y+25);step(g,3.4);set(g,"sunshine",20000);set(g.getWaves(),"timer",100000.0);
         tap(panel,GamePanel.CARD_X+20,30);cell(panel,1,1);tap(panel,GamePanel.CARD_X+GamePanel.CARD_SPACING+20,30);cell(panel,3,3);
         check(g.getPlant(1,1) instanceof UmbrellaLeaf && g.getPlant(3,3) instanceof Squash,"两张新牌通过真实鼠标种植");
         g.plant(PlantType.SUNFLOWER,0,0);g.addZombie(new CatapultZombie(0,CatapultZombie.STOP_X));BungeeZombie bungee=new BungeeZombie(0,950);g.addZombie(bungee);g.addZombie(new BucketheadZombie(3,400));

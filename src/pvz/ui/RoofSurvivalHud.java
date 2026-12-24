@@ -11,6 +11,13 @@ final class RoofSurvivalHud {
     private CobCannon aiming;
     RoofSurvivalHud(GameAssets assets,GamePanel actors){this.assets=assets;this.actors=actors;}
     void clear(){aiming=null;actors.clearSelection();}
+    void afterBattleStep(GameModel game, int previousDay) {
+        actors.afterBattleStep(previousDay);
+        if (aiming != null && (previousDay != game.getSurvivalRound() || !game.canAimCobCannon(aiming))) {
+            aiming = null;
+        }
+    }
+    void cancelAim(){aiming=null;}
     boolean isSelecting(){return actors.isSeedSelectionAnimating();}
     void hover(GameModel game,double x,double y){if(game.isChoosingSeeds()){actors.seedHover((int)(x/UI_SCALE),(int)(y/UI_SCALE));}}
     static double worldY(double x,double y){return PlantPlacement.roofWorldY(PlantPlacement.roofWorldX(x),y);}
@@ -19,8 +26,8 @@ final class RoofSurvivalHud {
         if(button==java.awt.event.MouseEvent.BUTTON3){clear();return;}
         if(button!=java.awt.event.MouseEvent.BUTTON1){return;}
         if(game.isChoosingSeeds()){actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
-        if(game.getState()!=GameState.RUNNING){return;}
-        if(aiming!=null && (!aiming.isReady() || game.getPlant(aiming.getRow(),aiming.getCol())!=aiming)){aiming=null;}
+        if(game.getState()!=GameState.RUNNING || game.isSurvivalTransition()){return;}
+        if(aiming!=null && !game.canAimCobCannon(aiming)){aiming=null;}
         if(y<90*UI_SCALE && x<(GamePanel.SHOVEL_X+GamePanel.SHOVEL_WIDTH+8)*UI_SCALE){aiming=null;actors.seedClick((int)(x/UI_SCALE),(int)(y/UI_SCALE));return;}
         if(aiming!=null && y>=90*UI_SCALE && y<600 && x>=0 && x<800){
             double targetX=Math.max(0,Math.min(GameConfig.LAWN_WIDTH-.01,PlantPlacement.roofWorldX(x)));
@@ -37,7 +44,17 @@ final class RoofSurvivalHud {
     }
     void bank(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.scale(UI_SCALE,UI_SCALE);actors.drawRoofBank(ui);ui.dispose();}
     void chooser(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.scale(UI_SCALE,UI_SCALE);actors.drawRoofChooser(ui);ui.dispose();}
-    void progress(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.translate(0,594-680*UI_SCALE);ui.scale(UI_SCALE,UI_SCALE);actors.drawWaveProgress(ui);ui.dispose();}
+    void progress(Graphics2D g, double mouseX, double mouseY) {
+        Graphics2D ui = (Graphics2D) g.create();
+        ui.translate(0, 600 - GamePanel.HEIGHT * UI_SCALE);
+        ui.scale(UI_SCALE, UI_SCALE);
+        int col = ColumnArt.colAt(mouseX);
+        int row = col < 0 || col >= GameConfig.COLS ? -1 : ColumnArt.rowAt(mouseY, col);
+        actors.drawBattleHud(ui, (int) (mouseX / UI_SCALE), (int) (mouseY / UI_SCALE),
+                row >= GameConfig.ROWS ? -1 : row, col, aiming != null);
+        actors.drawWaveProgress(ui);
+        ui.dispose();
+    }
     void result(Graphics2D g){Graphics2D ui=(Graphics2D)g.create();ui.scale(800.0/1160,600.0/680);actors.drawLevelResult(ui);ui.dispose();}
     void suns(Graphics2D g,GameModel game){
         for(Sun sun:game.getSuns()){

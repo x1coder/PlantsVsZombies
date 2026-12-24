@@ -28,7 +28,7 @@ public final class SurvivalThreePlantsPresentationTest {
         Scene s=new Scene(game,root,map==2);step(game,3.6);check(game.isChoosingSeeds(),"真实巡视后选卡");
         for(int i=0;i<game.getSelectablePlants().size();i++){Rectangle r=SeedChooserArt.gridBounds(i);check(r.getMaxY()<519 && r.getMaxX()<500,"48卡都在原面板内并避开说明");}
         capture(s,"map"+map+"-chooser");
-        for(PlantType type:List.of(PlantType.SCAREDY_SHROOM,PlantType.PLANTERN,PlantType.SPLIT_PEA,PlantType.LILY_PAD,PlantType.COFFEE_BEAN,PlantType.SUNFLOWER,PlantType.TORCHWOOD)){
+        for(PlantType type:List.of(PlantType.SCAREDY_SHROOM,PlantType.PLANTERN,PlantType.SPLIT_PEA,PlantType.LILY_PAD,PlantType.COFFEE_BEAN,PlantType.SUNFLOWER,PlantType.TORCHWOOD,PlantType.JALAPENO,PlantType.CHOMPER)){
             Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));ui(s,r.getCenterX(),r.getCenterY());check(game.getBankPlants().contains(type),"真实选卡："+type);
         }
         Rectangle imitater=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(PlantType.IMITATER));ui(s,imitater.getCenterX(),imitater.getCenterY());

@@ -14,7 +14,7 @@ public final class SurvivalExpansionPresentationTest {
         check(assets.survivalStateCount()==(disabled?0:8) && assets.blackStateCount()==(disabled?0:15),"两投手三档冰车与完整黑橄榄球图集");
         for(double scale:new double[]{1,.75,1.5}){clickThrough(assets,scale);}
         if(!disabled){nativeStates(assets);}
-        System.out.println("PASS: 15 candidate cards within panel, actual corn/melon slot/plant clicks at 75/100/150%, native pult arcs/butter poses, 3 Zomboni damage states, opaque black football lost-arm states, full-sized fire core, ice and paused render");
+        System.out.println("PASS: candidate cards within panel, actual corn/melon slot/plant clicks at 75/100/150%, native pult arcs/butter poses, 3 Zomboni damage states, opaque black football lost-arm states, full-sized fire core, ice and paused render");
     }
     private static void clickThrough(GameAssets assets,double scale)throws Exception{
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);GamePanel panel=new GamePanel(g,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));

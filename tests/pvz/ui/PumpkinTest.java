@@ -9,7 +9,7 @@ import javax.imageio.ImageIO;
 import pvz.model.*;
 import pvz.persistence.GameSaveStore;
 
-/** 从八卡牌组实际种下两层植物，检查伤害、换壳、铲除和序列化。 */
+/** 从十卡牌组实际种下两层植物，检查伤害、换壳、铲除和序列化。 */
 public final class PumpkinTest {
     private PumpkinTest() { }
 
@@ -19,15 +19,16 @@ public final class PumpkinTest {
                 PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.ICE_SHROOM)){
             check(game.toggleSeed(type),"生存可以选择南瓜头");
         }
-        check(pvz.SeedTestSupport.confirm(game),"确认八张牌");step(game,4);
+        check(pvz.SeedTestSupport.confirm(game),"确认十张牌");step(game,4);
         check(game.plant(PlantType.PUMPKIN,2,2) && game.plant(PlantType.PEASHOOTER,2,2),"可先放壳再种植物");
         check(game.getSunshine()==75 && game.getPlantCooldown(PlantType.PUMPKIN)==30,"花费125、冷却30秒");
         GameAssets assets=Boolean.getBoolean("pvz.assets.disabled")?null:new GameAssets();
         if(assets!=null){capture(assets,game,"pumpkin-battle");}
         Pumpkin shell=game.getPumpkin(2,2);Plant pea=game.getPlant(2,2);
+        check(!game.canPlantAt(PlantType.PUMPKIN,2,2),"完整外壳不能叠加");
         game.addZombie(new NormalZombie(2,shell.getX()+30));step(game,.02);
         check(shell.getHealth()==4000-NormalZombie.BITE_DAMAGE && pea.getHealth()==pea.getMaxHealth(),"先咬外壳");
-        check(!game.canPlantAt(PlantType.PUMPKIN,2,2),"完整外壳不能叠加");
+        check(game.canPlantAt(PlantType.PUMPKIN,2,2),"咬伤后即可补种");
         shell.takeDamage(1500);check(shell.getDamageStage()==1 && game.canPlantAt(PlantType.PUMPKIN,2,2),"轻度破损可换壳");
         shell.takeDamage(1600);check(shell.getDamageStage()==2,"重度破损");
 

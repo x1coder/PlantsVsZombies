@@ -132,7 +132,7 @@ final class GameAssets {
     private final Map<Key, Sprite> sprites = new EnumMap<>(Key.class);
     private final Map<Key,BufferedImage> smallShots=new EnumMap<>(Key.class);
     private final Map<Key, BufferedImage> lawnPatches = new EnumMap<>(Key.class);
-    final LocalCharacterArt localCharacters=new LocalCharacterArt();
+    final LocalCharacterArt localCharacters;
     private final ZombieArt zombieArt;
     private final StageArt stageArt;
     private final RewardArt rewardArt;
@@ -140,7 +140,7 @@ final class GameAssets {
     private final ScreenDoorArt doorArt;
     private final AdvancedArt advancedArt;
     private final SurvivalArt survivalArt;
-    private final VehicleDeathArt vehicleDeaths=new VehicleDeathArt();
+    private final VehicleDeathArt vehicleDeaths;
     private final PlantMotion plantMotion;
     private final UpgradeArt upgradeArt;
     private final HeavyZombieArt heavyArt;
@@ -155,8 +155,8 @@ final class GameAssets {
     final LadderArt ladderArt;
     final CrazyDaveArt crazyDaveArt;
     final VaseArt vaseArt;
-    final MenuSelectorArt menuSelector=new MenuSelectorArt();
-    private final SunArt sunArt=new SunArt();
+    final MenuSelectorArt menuSelector;
+    private final SunArt sunArt;
     boolean drawPuff(Graphics2D g,pvz.model.PuffShroom plant,int x,int y){return nightTwoArt.puff(g,plant,x,y);}
     boolean drawPuffPreview(Graphics2D g,int x,int y,double time){return nightTwoArt.puffPose(g,x,y,time,-1,false);}
     boolean drawSunShroom(Graphics2D g,pvz.model.SunShroom plant,int x,int y){return nightArt.mushroom(g,plant,x,y);}
@@ -169,7 +169,7 @@ final class GameAssets {
     BufferedImage plantFrame(Key key,double time){BufferedImage smooth=plantMotion.frame(key,time);Sprite sprite=sprites.get(key);return smooth!=null?smooth:sprite==null?null:sprite.frameAt(time);}
     int survivalStateCount(){return survivalArt.stateCount();}
     int blackStateCount(){return advancedArt.blackStateCount();}
-    final BossArt bossArt=new BossArt();
+    final BossArt bossArt;
     boolean drawPult(Graphics2D g,pvz.model.PlantType type,int x,int y,double time,double action,boolean butter){
         if(type==pvz.model.PlantType.CABBAGE_PULT){return bossArt.cabbage(g,x,y,time,action);}
         return type==pvz.model.PlantType.WINTER_MELON?upgradeArt.winter(g,x,y,time,action):survivalArt.pult(g,type,x,y,time,action,butter);
@@ -191,7 +191,7 @@ final class GameAssets {
         BufferedImage trophy=sprite.canvasAt(0,false);
         g.drawImage(trophy,x,y,x+width,y+height,0,0,trophy.getWidth()/2,trophy.getHeight(),null);return true;
     }
-    private final Map<BufferedImage, Double> jumpAnchors = new java.util.IdentityHashMap<>();
+    private final Map<BufferedImage, Double> jumpAnchors = new java.util.WeakHashMap<>();
 
     final FumeArt fumes;
     final MagnetShroomArt magnetArt;
@@ -203,30 +203,60 @@ final class GameAssets {
     GameAssets() { this(value -> { }); }
 
     GameAssets(java.util.function.IntConsumer progress) {
-        zombieArt=new ZombieArt();
-        stageArt=new StageArt();
-        rewardArt=new RewardArt();
-        bucketArt=new BucketArt();
-        doorArt=new ScreenDoorArt();
-        progress.accept(27);
-        advancedArt=new AdvancedArt();
-        survivalArt=new SurvivalArt();
-        plantMotion=new PlantMotion();
-        upgradeArt=new UpgradeArt();
-        progress.accept(37);
-        heavyArt=new HeavyZombieArt();
-        gardenArt=new GardenArt();
-        nightArt=new NightArt();
-        nightTwoArt=new NightTwoArt();
-        progress.accept(46);
-        thirtyArt=new SurvivalThirtyArt();
-        imitaterArt=new ImitaterArt();
-        roofArt=new RoofThreatArt();
-        poolDefense=new PoolDefenseArt();
-        ladderArt=new LadderArt();
-        crazyDaveArt=new CrazyDaveArt();
-        vaseArt=new VaseArt();
-        progress.accept(57);
+        // 大图集先入队，短任务填补空闲线程。依赖主素材表的构造留到批次结束后。
+        try (AssetLoader loader = new AssetLoader(progress)) {
+            var heavyArtTask = loader.submit(HeavyZombieArt::new);
+            var thirtyArtTask = loader.submit(SurvivalThirtyArt::new);
+            var localCharactersTask = loader.submit(LocalCharacterArt::new);
+            var zombieArtTask = loader.submit(ZombieArt::new);
+            var advancedArtTask = loader.submit(AdvancedArt::new);
+            var ladderArtTask = loader.submit(LadderArt::new);
+            var roofArtTask = loader.submit(RoofThreatArt::new);
+            var survivalArtTask = loader.submit(SurvivalArt::new);
+            var upgradeArtTask = loader.submit(UpgradeArt::new);
+            var gardenArtTask = loader.submit(GardenArt::new);
+            var nightArtTask = loader.submit(NightArt::new);
+            var nightTwoArtTask = loader.submit(NightTwoArt::new);
+            var poolDefenseTask = loader.submit(PoolDefenseArt::new);
+            var vehicleDeathsTask = loader.submit(VehicleDeathArt::new);
+            var bossArtTask = loader.submit(BossArt::new);
+            var stageArtTask = loader.submit(StageArt::new);
+            var rewardArtTask = loader.submit(RewardArt::new);
+            var bucketArtTask = loader.submit(BucketArt::new);
+            var doorArtTask = loader.submit(ScreenDoorArt::new);
+            var plantMotionTask = loader.submit(PlantMotion::new);
+            var imitaterArtTask = loader.submit(ImitaterArt::new);
+            var crazyDaveArtTask = loader.submit(CrazyDaveArt::new);
+            var vaseArtTask = loader.submit(VaseArt::new);
+            var menuSelectorTask = loader.submit(MenuSelectorArt::new);
+            var sunArtTask = loader.submit(SunArt::new);
+
+            zombieArt = loader.take(zombieArtTask);
+            advancedArt = loader.take(advancedArtTask);
+            ladderArt = loader.take(ladderArtTask);
+            roofArt = loader.take(roofArtTask);
+            survivalArt = loader.take(survivalArtTask);
+            upgradeArt = loader.take(upgradeArtTask);
+            thirtyArt = loader.take(thirtyArtTask);
+            localCharacters = loader.take(localCharactersTask);
+            gardenArt = loader.take(gardenArtTask);
+            nightArt = loader.take(nightArtTask);
+            nightTwoArt = loader.take(nightTwoArtTask);
+            poolDefense = loader.take(poolDefenseTask);
+            vehicleDeaths = loader.take(vehicleDeathsTask);
+            bossArt = loader.take(bossArtTask);
+            stageArt = loader.take(stageArtTask);
+            rewardArt = loader.take(rewardArtTask);
+            bucketArt = loader.take(bucketArtTask);
+            doorArt = loader.take(doorArtTask);
+            plantMotion = loader.take(plantMotionTask);
+            imitaterArt = loader.take(imitaterArtTask);
+            crazyDaveArt = loader.take(crazyDaveArtTask);
+            vaseArt = loader.take(vaseArtTask);
+            menuSelector = loader.take(menuSelectorTask);
+            sunArt = loader.take(sunArtTask);
+            heavyArt = loader.take(heavyArtTask);
+        }
         loadSprites(progress);
         fumes=new FumeArt(image(Key.PUFF_BALL));
         magnetArt=new MagnetShroomArt();
@@ -241,7 +271,7 @@ final class GameAssets {
         if (Boolean.getBoolean("pvz.assets.disabled")) { return; }
         Key[] keys=Key.values();
         for (Key key : keys) {
-            progress.accept(57 + 26 * key.ordinal() / keys.length);
+            progress.accept(72 + 11 * key.ordinal() / keys.length);
             if(key.path==null){continue;}
             Sprite suppliedCard=localCharacters.card(key);
             if(suppliedCard!=null){sprites.put(key,suppliedCard);continue;}
@@ -273,7 +303,7 @@ final class GameAssets {
         for(Key key:new Key[]{Key.POLE_JUMP,Key.POLE_LAND}){
             Sprite sprite=sprites.get(key);
             if(sprite==null){continue;}
-            for(BufferedImage frame:sprite.preparationFrames()){jumpAnchors.computeIfAbsent(frame,this::poleTorsoX);}
+            for(BufferedImage frame:sprite.preparationFrames()){poleAnchor(frame, ZOMBIE_SCALE, ZOMBIE_SCALE);}
         }
         for(Key key:new Key[]{Key.ONE_ROW_LAWN,Key.THREE_ROW_LAWN}){
             Sprite sprite=sprites.get(key);if(sprite!=null){lawnPatches.put(key,LawnPatch.soften(sprite.canvasAt(0,false)));}
@@ -564,7 +594,8 @@ final class GameAssets {
         BufferedImage frame = sprite.canvasPhase(jump >= 0 ? Math.min(.99999, jump < .42 ? jump / .42 : (jump - .42) / .58) : phase);
         if (jump >= 0) {
             // 原GIF两段跳跃带有横移，横移已由模型负责。用球衣中心抵消素材自身位移，避免叠加或接段回跳。
-            double anchor = jumpAnchors.computeIfAbsent(frame, this::poleTorsoX);
+            var transform = graphics.getTransform();
+            double anchor = poleAnchor(frame, ZOMBIE_SCALE * transform.getScaleX(), ZOMBIE_SCALE * transform.getScaleY());
             var pose = new java.awt.geom.AffineTransform();
             pose.translate(x - anchor * ZOMBIE_SCALE, baseline - 200 * ZOMBIE_SCALE);
             // 球衣中心仍跟随每帧变化，动画帧缩放后的像素可以在不同僵尸之间复用。
@@ -572,6 +603,16 @@ final class GameAssets {
         } else { drawPoleCanvas(graphics, chilled?sprite.cold(frame):frame, x, baseline); }
         return true;
     }
+    private double poleAnchor(BufferedImage frame, double sx, double sy) {
+        if (sx <= 0 || sy <= 0 || sx > 4 || sy > 4 || Boolean.getBoolean("pvz.render.cache.disabled")) {
+            return jumpAnchors.computeIfAbsent(frame, this::poleTorsoX);
+        }
+        // 双线性采样会改变轮廓边缘。用最终像素测量锚点，避免换帧时球衣左右抖动。
+        var rendered = SpriteBlitter.scaled(frame, sx, sy);
+        double center = jumpAnchors.computeIfAbsent(rendered.image(), this::poleTorsoX);
+        return (rendered.left() + center) / sx;
+    }
+
     private double poleTorsoX(BufferedImage frame) {
         int width=frame.getWidth(),height=frame.getHeight();
         int[] pixels=frame.getRGB(0,0,width,height,null,0,width);

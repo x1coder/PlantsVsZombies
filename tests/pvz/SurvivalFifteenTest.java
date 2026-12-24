@@ -6,12 +6,12 @@ import java.util.*;
 /** 十五天门槛、提示式紫卡、炮口连接、砸击/投掷/开盒及中途恢复。 */
 public final class SurvivalFifteenTest {
     private SurvivalFifteenTest(){ }
-    public static void main(String[] args)throws Exception{seeds();muzzle();giant();jack();waves();save();legacy();System.out.println("PASS: 20 days/1856 scheduled spawns, gradual giant/jack gates, optional purple-base warning with real planting guard, native cannon muzzle/angle/size, giant crush/one thrown imp/landing, jack fuse/pop/area blast/early kill/butter pause, saved special actions and legacy day-11 continuation");}
+    public static void main(String[] args)throws Exception{seeds();muzzle();giant();jack();waves();save();legacy();System.out.println("PASS: 70 days/66195 scheduled spawns, gradual giant/jack gates, optional purple-base warning with real planting guard, native cannon muzzle/angle/size, giant crush/one thrown imp/landing, jack fuse/pop/area blast/early kill/butter pause, saved special actions and legacy day-11 continuation");}
     private static GameModel game(){GameModel g=GameModel.survival(42L);g.start();return g;}
     private static Plant[][] plants(GameModel g)throws Exception{var f=GameModel.class.getDeclaredField("plants");f.setAccessible(true);return (Plant[][])f.get(g);}
     private static void seeds(){
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);
-        for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.SNOW_PEA,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.CHERRY_BOMB}){g.toggleSeed(type);}
+        for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.SNOW_PEA,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.CHERRY_BOMB,PlantType.JALAPENO,PlantType.CHOMPER}){g.toggleSeed(type);}
         check(g.canConfirmSeeds() && g.getSeedSelectionProblem().contains("仍可"),"缺少底座仍可开战，但有提示");check(pvz.SeedTestSupport.confirm(g),"忽略升级提示");step(g,3.4);
         int sun=g.getSunshine();for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON}){check(g.getSeedDeck().contains(type) && !g.plant(type,2,2),"带入不等于可在空地种植");}check(g.getSunshine()==sun,"错误种植不扣阳光");
     }
@@ -33,7 +33,7 @@ public final class SurvivalFifteenTest {
         GameModel killed=game();JackInTheBoxZombie early=new JackInTheBoxZombie(2,500,.03);killed.addZombie(early);step(killed,.04);early.takeDamage(500);step(killed,1.5);check(!early.hasExploded() && killed.getEffects().stream().noneMatch(e->e.getKind()==VisualEffect.Kind.JACK_EXPLOSION),"击败可阻止爆炸");
     }
     private static void waves()throws Exception{
-        int total=0;for(int day=1;day<=GameModel.SURVIVAL_ROUNDS;day++){total+=java.util.Arrays.stream(GameModel.survivalWaveCounts(day)).sum();}check(total==1856 && GameModel.SURVIVAL_ROUNDS==20,"二十天递增配置");
+        int total=0;for(int day=1;day<=GameModel.SURVIVAL_ROUNDS;day++){total+=java.util.Arrays.stream(GameModel.survivalWaveCounts(day)).sum();}check(total==66195 && GameModel.SURVIVAL_ROUNDS==70,"七十天递增配置");
         for(int day:new int[]{6,9,15}){GameModel g=game();set(g,"survivalRound",day);WaveManager wave=new WaveManager(LevelConfig.EIGHTH,42L,new int[]{GameModel.survivalPrelude(day),GameModel.survivalHorde(day)});for(int n=0;n<26000 && !wave.isFinished();n++){wave.update(.02,g);}check(wave.isFinished(),"完整生成");boolean garg=g.getZombies().stream().anyMatch(z->z instanceof GargantuarZombie),jack=g.getZombies().stream().anyMatch(z->z instanceof JackInTheBoxZombie);check(day==6?!garg && !jack:garg && jack,"舞王之后逐渐解锁小丑与巨人");}
     }
     private static void save()throws Exception{

@@ -27,8 +27,34 @@ final class IZombiePanel extends JPanel {
     void stop(){timer.stop();audio.setJackLoop(false);}
     void select(int index){var available=game.getIZombieChallenge().cards();if(index<0 || index>=available.size()){return;}if(game.getIZombieChallenge().select(available.get(index),game)){audio.play(AudioManager.Cue.SEED_PICK);}board.repaint();}
     void setFullscreen(boolean enabled){fullscreen.setText(enabled?"窗口 F11":"全屏 F11");}
-    void pause(){if(game.getState()!=GameState.RUNNING && game.getState()!=GameState.PAUSED){return;}game.togglePause();clock.advance(System.nanoTime(),false);audio.setScene(game.getState()==GameState.PAUSED?AudioManager.Scene.PAUSED:AudioManager.Scene.VASE);audio.play(AudioManager.Cue.PAUSE);controls();board.repaint();}
-    private void tick(){GameState before=game.getState();int steps=clock.advance(System.nanoTime(),true);for(int i=0;i<steps;i++){game.update(.02);}if(before!=game.getState() && game.getState()==GameState.LOST){audio.setScene(AudioManager.Scene.STOPPED);}/* 先停背景乐，再播放本帧的胜利声，避免停场景时把它一起关掉。 */audio.setJackLoop(game.getState()==GameState.RUNNING && game.getZombies().stream().anyMatch(z->z instanceof JackInTheBoxZombie jack && jack.isAlive() && jack.hasBox() && !jack.isOpening()));sounds.accept(game);board.setRenderFraction(game.getState()==GameState.RUNNING?clock.renderFraction():1);controls();board.repaint();}
+    GameState battleState() { return game.getState(); }
+    void pause() {
+        if (game.getState() != GameState.RUNNING && game.getState() != GameState.PAUSED) { return; }
+        game.togglePause();
+        clock.advance(System.nanoTime(), false);
+        boolean paused = game.getState() == GameState.PAUSED;
+        if (paused) { stop(); } else { timer.start(); }
+        audio.setScene(paused ? AudioManager.Scene.PAUSED : AudioManager.Scene.VASE);
+        audio.play(AudioManager.Cue.PAUSE);
+        controls();
+        board.repaint();
+    }
+    private void tick() {
+        GameState before = game.getState();
+        int steps = clock.advance(System.nanoTime(), true);
+        for (int i = 0; i < steps; i++) { game.update(GameConfig.TICK_SECONDS); }
+        GameState state = game.getState();
+        // 先停背景乐，再派发本帧的胜利事件，避免停场景时关掉刚播放的音效。
+        if (before != state && (state == GameState.LOST || state == GameState.WON)) {
+            audio.setScene(AudioManager.Scene.STOPPED);
+        }
+        audio.setJackLoop(state == GameState.RUNNING && game.getZombies().stream()
+                .anyMatch(z -> z instanceof JackInTheBoxZombie jack && jack.isAlive() && jack.hasBox() && !jack.isOpening()));
+        sounds.accept(game);
+        board.setRenderFraction(state == GameState.RUNNING ? clock.renderFraction() : 1);
+        controls();
+        board.repaint();
+    }
     private void controls(){boolean paused=game.getState()==GameState.PAUSED,result=game.getState()==GameState.LOST || game.isPuzzleRewardInteractive();menu.setVisible(game.getState()==GameState.RUNNING);resume.setVisible(paused);retry.setVisible(paused || result);back.setVisible(paused || result);fullscreen.setVisible(paused);if(result){doLayout();}}
     @Override public void doLayout(){board.setBounds(0,0,getWidth(),getHeight());double x=getWidth()/1160.0,y=getHeight()/680.0;menu.setBounds((int)(1010*x),0,(int)(144*x),(int)(48*y));resume.setBounds((int)(450*x),(int)(260*y),(int)(260*x),(int)(44*y));retry.setBounds((int)(450*x),(int)(315*y),(int)(260*x),(int)(44*y));back.setBounds((int)(450*x),(int)(370*y),(int)(260*x),(int)(44*y));fullscreen.setBounds((int)(450*x),(int)(425*y),(int)(260*x),(int)(44*y));if(game.getState()==GameState.WON){retry.setBounds((int)(334*x),(int)(595*y),(int)(232*x),(int)(46*y));back.setBounds((int)(595*x),(int)(595*y),(int)(232*x),(int)(46*y));}}
 }

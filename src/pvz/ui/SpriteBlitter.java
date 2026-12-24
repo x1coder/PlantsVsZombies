@@ -61,7 +61,10 @@ final class SpriteBlitter {
     private static long pixels;
     private static final Map<BufferedImage,Rectangle> BOUNDS=new WeakHashMap<>();
     private record Key(BufferedImage source,int sx,int sy,int offsetX,int offsetY,boolean chilled) { }
-    private record Raster(BufferedImage image,double left,double top) { }
+    record Raster(BufferedImage image,double left,double top) { }
+    static Raster scaled(BufferedImage frame, double sx, double sy) {
+        return raster(frame, sx, sy, 0, 0, false);
+    }
     private static final LinkedHashMap<Key,Raster> CACHE=new LinkedHashMap<>(128,.75f,true);
     private static final boolean LEGACY_TINT=Boolean.getBoolean("pvz.tint.legacy");
     private static final int[] COLD_RED=new int[65536],COLD_GREEN=new int[65536],COLD_BLUE=new int[65536];

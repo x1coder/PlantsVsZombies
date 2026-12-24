@@ -131,10 +131,10 @@ final class SeedBankArt {
     void draw(Graphics2D g,GameModel model,PlantType selected){
         refreshImitater(model);
         drawBank(g);
-        g.setColor(new Color(249,242,195));g.fillRect(17,65,58,19);g.setFont(new Font("Serif",Font.BOLD,21));g.setColor(new Color(28,29,16));
-        String value=Integer.toString(model.getSunshine());g.drawString(value,46-g.getFontMetrics().stringWidth(value)/2,82);
-        for(int i=0;i<model.getBankPlants().size();i++){
-            PlantType type=model.getBankPlants().get(i);int x=GamePanel.CARD_X+i*GamePanel.CARD_SPACING,y=GamePanel.CARD_Y;
+        drawSunshine(g, model.getSunshine());
+        var bankPlants = model.getBankPlants();
+        for(int i=0;i<bankPlants.size();i++){
+            PlantType type=bankPlants.get(i);int x=GamePanel.CARD_X+i*GamePanel.CARD_SPACING,y=GamePanel.CARD_Y;
             if(model.isChoosingSeeds() && inFlight.contains(type)){continue;}
             double cooldown=model.getPlantCooldown(type);BufferedImage[] images=packets.get(type);boolean affordable=model.getSunshine()>=model.getPlantCost(type);
             boolean choosing=model.isChoosingSeeds();drawCardImage(g,images[choosing || affordable?0:1],x,y,GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT);
@@ -144,8 +144,27 @@ final class SeedBankArt {
                 Graphics2D mask=(Graphics2D)g.create();mask.clipRect(x,y,GamePanel.CARD_WIDTH,h);
                 drawCardImage(mask,images[2],x,y,GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT);mask.dispose();
             }
+            if (model.getState() == GameState.RUNNING || choosing && BattleKeys.ACTIVE == BattleKeys.SLOTS) {
+                BattleHud.badge(g, BattleKeys.ACTIVE.label(model, i), x - 7, y + 1, selected == type);
+            }
             if(selected==type){g.setColor(new Color(245,239,153));g.setStroke(new BasicStroke(1.3f));g.drawRect(x-1,y-1,GamePanel.CARD_WIDTH+1,GamePanel.CARD_HEIGHT+1);}
         }
+    }
+    private static final Font SUN_FONT = new Font("Serif", Font.BOLD, 21);
+
+    /** 长局累计阳光可超过五位，数字始终留在计数框内。 */
+    private static void drawSunshine(Graphics2D g, int sunshine) {
+        g.setColor(new Color(249, 242, 195));
+        g.fillRect(17, 65, 58, 19);
+        g.setFont(SUN_FONT);
+        String value = Integer.toString(sunshine);
+        int width = g.getFontMetrics().stringWidth(value);
+        if (width > 56) {
+            g.setFont(SUN_FONT.deriveFont((float) Math.floor(21.0 * 56 / width)));
+            width = g.getFontMetrics().stringWidth(value);
+        }
+        g.setColor(new Color(28, 29, 16));
+        g.drawString(value, 46 - width / 2, 82 - (21 - g.getFont().getSize()) / 3);
     }
     private void drawBank(Graphics2D g){
         var transform=g.getTransform();double sx=transform.getScaleX(),sy=transform.getScaleY();

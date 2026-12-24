@@ -16,7 +16,10 @@ final class SeedChooserArt {
     private final java.awt.image.BufferedImage skin;
     private PlantType hover;
     private boolean startHovered;
+    private WaveManager previewWaves;
+    private String previewStage, previewDetail;
     void setHover(PlantType type){hover=type;}
+    PlantType hoveredCard() { return hover; }
     void setStartHovered(boolean value){startHovered=value;}
     boolean isAnimating(GameModel model){for(Flight f:flights.values()){double age=model.getPreviewTime()-f.start();if(age>=0 && age<.20){return true;}}return false;}
     void update(GameModel model){var iterator=flights.values().iterator();while(iterator.hasNext()){Flight f=iterator.next();double age=model.getPreviewTime()-f.start();if(!model.isChoosingSeeds() || age>=.20 || age<0){packets.setInFlight(f.type(),false);iterator.remove();}}}
@@ -30,17 +33,33 @@ final class SeedChooserArt {
         g.dispose();
     }
     static Rectangle gridBounds(int index){return new Rectangle(X+(index%COLUMNS)*STEP_X,Y+(index/COLUMNS)*STEP_Y,W,H);}
-    static PlantType cardAt(GameModel model,int x,int y){
-        for(int i=0;i<model.getSelectablePlants().size();i++){
-            if(gridBounds(i).contains(x,y)){return model.getSelectablePlants().get(i);}
-        }return null;
+    static PlantType cardAt(GameModel model, int x, int y) {
+        int dx = x - X, dy = y - Y;
+        if (dx < 0 || dy < 0 || dx >= COLUMNS * STEP_X || dx % STEP_X >= W || dy % STEP_Y >= H) { return null; }
+        int index = dy / STEP_Y * COLUMNS + dx / STEP_X;
+        var choices = model.getSelectablePlants();
+        return index < choices.size() ? choices.get(index) : null;
     }
+
+    void reset() {
+        for (PlantType type : flights.keySet()) { packets.setInFlight(type, false); }
+        flights.clear();
+        previewWaves = null;
+        hover = null;
+        startHovered = false;
+    }
+
     void animate(GameModel model,PlantType type,int previousIndex){
-        Rectangle grid=gridBounds(model.getSelectablePlants().indexOf(type));
-        int index=previousIndex>=0?previousIndex:model.getBankPlants().indexOf(type);
-        Rectangle bank=new Rectangle(GamePanel.CARD_X+index*GamePanel.CARD_SPACING,GamePanel.CARD_Y,GamePanel.CARD_WIDTH,GamePanel.CARD_HEIGHT);
-        flights.put(type,new Flight(type,previousIndex>=0?bank:grid,previousIndex>=0?grid:bank,model.getPreviewTime()));
+        int currentIndex = model.getBankPlants().indexOf(type);
+        Rectangle from = position(model, type, previousIndex);
+        Rectangle to = position(model, type, currentIndex);
+        flights.put(type, new Flight(type, from, to, model.getPreviewTime()));
         packets.setInFlight(type,true);
+    }
+    private static Rectangle position(GameModel model, PlantType type, int slot) {
+        if (slot < 0) { return gridBounds(model.getSelectablePlants().indexOf(type)); }
+        return new Rectangle(GamePanel.CARD_X + slot * GamePanel.CARD_SPACING, GamePanel.CARD_Y,
+                GamePanel.CARD_WIDTH, GamePanel.CARD_HEIGHT);
     }
     void draw(Graphics2D g,GameModel model){
         g.setColor(new Color(0,0,0,45));g.fillRoundRect(PANEL.x+5,PANEL.y+7,PANEL.width,PANEL.height,24,24);g.drawImage(skin,PANEL.x,PANEL.y,null);
@@ -52,7 +71,12 @@ final class SeedChooserArt {
             if(type==hover){g.setStroke(new BasicStroke(1.3f));g.setColor(new Color(255,239,182));g.drawRoundRect(r.x-3,r.y-3,r.width+5,r.height+5,5,5);}
         }
         g.setColor(new Color(143,89,47,100));g.drawLine(34,519,476,519);
-        String detail="已选 "+model.getBankPlants().size()+" / "+model.getRequiredSeedCount()+"  ·  点击顶部卡片放回";
+        String action = hover != null && BattleKeys.ACTIVE == BattleKeys.SLOTS && !model.getBankPlants().isEmpty()
+                ? model.getBankPlants().contains(hover) ? "按数字键调换位置" : "按数字键替换卡槽"
+                : "点击顶栏放回";
+        if (hover == PlantType.IMITATER && model.getImitaterTarget() == null) { action = "点击选择复制目标"; }
+        String detail = "已选 " + model.getBankPlants().size() + " / " + model.getRequiredSeedCount()
+                + "   ·   " + action + "   ·   退格移除末张   ·   回车开始";
         String title=hover==null?"挑选你的防守阵容":hover==PlantType.IMITATER && model.getImitaterTarget()==null?"变身茄子 · 先选择复制目标":hover.getName()+"  ·  "+model.getPlantCost(hover)+" 阳光"+(model.isSurvival() && hover.isMushroom()?" · 白天睡眠":"");
         centered(g,title,255,538,16,new Color(248,223,166));
         String hint=hover==null?"鼠标移到卡片上查看用途，点击即可携带。":description(hover);
@@ -64,8 +88,7 @@ final class SeedChooserArt {
         }
         centered(g,"一起摇滚吧！",256,611,22,new Color(45,25,15));centered(g,"一起摇滚吧！",255,609,22,ready?new Color(255,238,180):new Color(173,164,136));
         centered(g,model.getSeedSelectionProblem(),255,628,11,new Color(240,208,151));
-        centered(g,model.isSurvival()?model.getStageName():"冒险模式 · "+model.getLevel().getName(),899,135,20,new Color(251,238,182));
-        centered(g,"看看这次会遇到谁",899,164,15,new Color(245,234,189));
+        drawPreviewSummary(g, model);
         var iterator=flights.values().iterator();
         while(iterator.hasNext()){
             Flight f=iterator.next();double p=Math.min(1,(model.getPreviewTime()-f.start())/.20);
@@ -123,5 +146,28 @@ final class SeedChooserArt {
         default->"向同一行前方的僵尸发射豌豆。";
     };}
     private static int mix(int a,int b,double t){return (int)Math.round(a+(b-a)*t);}
+    /** 展示预览名单中的种类数，不计入战斗中额外召唤的单位。 */
+    private void drawPreviewSummary(Graphics2D graphics, GameModel model) {
+        if (previewWaves != model.getWaves()) {
+            previewWaves = model.getWaves();
+            previewStage = model.isSurvival() ? model.getStageName() : "冒险模式 · " + model.getStageName();
+            long types = model.getPreviewZombies().stream().map(Zombie::getName).distinct().count();
+            int waves = previewWaves.getHugeWaveCount();
+            previewDetail = (waves > 0 ? waves + " 大波   ·   " : "") + "预览 " + types + " 种僵尸";
+        }
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.translate(PANEL.x + PANEL.width + 16, PANEL.y);
+        g.setColor(new Color(16, 25, 19, 85));
+        g.fillRoundRect(2, 4, 280, 70, 18, 18);
+        g.setColor(new Color(29, 47, 37, 232));
+        g.fillRoundRect(0, 0, 280, 70, 18, 18);
+        g.setColor(new Color(195, 165, 99));
+        g.setStroke(new BasicStroke(1.2f));
+        g.drawRoundRect(3, 3, 274, 64, 14, 14);
+        centered(g, previewStage, 140, 30, 18, new Color(255, 236, 183));
+        centered(g, previewDetail, 140, 53, 14, new Color(211, 236, 183));
+        g.dispose();
+    }
+
     private static void centered(Graphics2D g,String s,int x,int y,int size,Color color){g.setFont(new Font("Microsoft YaHei",Font.BOLD,size));g.setColor(color);g.drawString(s,x-g.getFontMetrics().stringWidth(s)/2,y);}
 }

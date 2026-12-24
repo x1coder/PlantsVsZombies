@@ -44,7 +44,7 @@ public final class NightThreePresentationTest {
         game.startIntro();
         step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.FUME_SHROOM,PlantType.COFFEE_BEAN,PlantType.PEASHOOTER,
-                PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.GLOOM_SHROOM,PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM}){
+                PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.GLOOM_SHROOM,PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM,PlantType.JALAPENO,PlantType.CHOMPER}){
             game.toggleSeed(type);
         }
         if(!game.confirmSeeds()){throw new AssertionError("携带咖啡豆进入生存模式");}

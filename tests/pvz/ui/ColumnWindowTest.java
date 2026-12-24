@@ -137,11 +137,12 @@ public final class ColumnWindowTest {
         step(game,3.6);
         capture(field,"survival-late-chooser");
         for(PlantType type:java.util.List.of(PlantType.SUNFLOWER,PlantType.TWIN_SUNFLOWER,PlantType.GARLIC,
-                PlantType.SPIKEWEED,PlantType.LILY_PAD,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.PEASHOOTER)){
+                PlantType.SPIKEWEED,PlantType.LILY_PAD,PlantType.GRAVE_BUSTER,PlantType.WALL_NUT,PlantType.PEASHOOTER,
+                PlantType.SNOW_PEA,PlantType.PUMPKIN)){
             var box=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));
             clickBattle(field,box.getCenterX(),box.getCenterY());
         }
-        check(game.canConfirmSeeds(),"新增的三张卡可以在窗口中选取，仍为八槽");
+        check(game.canConfirmSeeds(),"新增的三张卡可以在窗口中选取并填满十槽");
         clickBattle(field,SeedChooserArt.START.getCenterX(),SeedChooserArt.START.getCenterY());
         step(game,3.4);
         set(game,"sunshine",500);
@@ -181,7 +182,7 @@ public final class ColumnWindowTest {
                 "素材里的repeaterpea文件用于双发射手的整张卡片");
         long fullCards=java.util.Arrays.stream(PlantType.values()).filter(type->art.card(type)!=null).count();
         long portraits=java.util.Arrays.stream(PlantType.values()).filter(type->art.plantPortrait(type)!=null).count();
-        check(fullCards==15 && portraits==31,"完整卡片与其余头像均已对应到现有植物");
+        check(fullCards==19 && portraits==38,"完整卡片与其余头像均已对应到现有植物");
         for(GameAssets.Key key:new GameAssets.Key[]{GameAssets.Key.ZOMBIE_WALK,GameAssets.Key.CONE_WALK,
                 GameAssets.Key.BUCKET1,GameAssets.Key.FLAG_WALK,GameAssets.Key.POLE_RUN,GameAssets.Key.DOOR1,
                 GameAssets.Key.FOOTBALL_HELMET,GameAssets.Key.PAPER_ICON,GameAssets.Key.DANCER,

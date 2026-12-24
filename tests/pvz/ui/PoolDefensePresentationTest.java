@@ -20,14 +20,14 @@ public final class PoolDefensePresentationTest {
         for(String name:new String[]{"dolphin_appears","dolphin_before_jumping","bonk"}){
             try(var stream=AudioSystem.getAudioInputStream(PoolDefensePresentationTest.class.getResource("/audio/"+name+".wav"))){check(stream.getFormat().getSampleSizeInBits()==16 && stream.getFrameLength()>1000,"原声PCM可解码 "+name);}
         }
-        System.out.println("PASS: 31 packets remain inside chooser/eight slots, actual Tall-nut on lily at 75/100/150%, native/fallback Dolphin entry/ride/jump/swim/eat, three crack states, visible proportional Bungee target, distinct vehicle explosion/charred death, enlarged umbrella/squash and original sound decoding");
+        System.out.println("PASS: all packets remain inside chooser/ten slots, actual Tall-nut on lily at 75/100/150%, native/fallback Dolphin entry/ride/jump/swim/eat, three crack states, visible proportional Bungee target, distinct vehicle explosion/charred death, enlarged umbrella/squash and original sound decoding");
     }
     private static void battle(GameAssets assets,double scale)throws Exception {
         GameModel model=GameModel.poolSurvival(55);model.startIntro();step(model,3.6);GamePanel panel=new GamePanel(model,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
         for(int i=0;i<model.getSelectablePlants().size();i++){Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && !r.intersects(SeedChooserArt.START),"全部29张牌在选卡木框内");}
-        for(PlantType type:new PlantType[]{PlantType.LILY_PAD,PlantType.TALL_NUT,PlantType.UMBRELLA_LEAF,PlantType.SQUASH,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.PUMPKIN,PlantType.CHERRY_BOMB}){
+        for(PlantType type:new PlantType[]{PlantType.LILY_PAD,PlantType.TALL_NUT,PlantType.UMBRELLA_LEAF,PlantType.SQUASH,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.PUMPKIN,PlantType.CHERRY_BOMB,PlantType.JALAPENO,PlantType.CHOMPER}){
             Rectangle r=SeedChooserArt.gridBounds(model.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+20);
-        }check(model.canConfirmSeeds(),"选足八张");tap(panel,SeedChooserArt.START.x+50,SeedChooserArt.START.y+25);step(model,3.4);set(model,"sunshine",50000);set(model.getWaves(),"timer",100000.0);
+        }check(model.canConfirmSeeds(),"选足十张");tap(panel,SeedChooserArt.START.x+50,SeedChooserArt.START.y+25);step(model,3.4);set(model,"sunshine",50000);set(model.getWaves(),"timer",100000.0);
         tap(panel,GamePanel.CARD_X+20,30);cell(panel,2,4);tap(panel,GamePanel.CARD_X+GamePanel.CARD_SPACING+20,30);cell(panel,2,4);
         check(model.getPlant(2,4) instanceof TallNut && model.getLilyPad(2,4)!=null,"真实鼠标在莲叶上种高坚果");
         model.plant(PlantType.UMBRELLA_LEAF,0,3);model.plant(PlantType.SQUASH,4,0);model.plant(PlantType.SUNFLOWER,1,1);

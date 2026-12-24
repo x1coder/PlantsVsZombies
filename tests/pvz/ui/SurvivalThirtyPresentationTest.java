@@ -36,12 +36,12 @@ public final class SurvivalThirtyPresentationTest {
     private static void clicks(GameAssets assets,double scale)throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
         for(int i=0;i<game.getSelectablePlants().size();i++){
-            Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && r.y+r.height<469,"所有卡片都在木框与说明区之间");
+            Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && r.y+r.height<519,"所有卡片都在木框与说明区之间");
         }
-        for(PlantType type:new PlantType[]{PlantType.CATTAIL,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.KERNEL_PULT,PlantType.COB_CANNON,PlantType.WALL_NUT}){
+        for(PlantType type:new PlantType[]{PlantType.CATTAIL,PlantType.LILY_PAD,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.CHERRY_BOMB,PlantType.KERNEL_PULT,PlantType.COB_CANNON,PlantType.WALL_NUT,PlantType.JALAPENO,PlantType.CHOMPER}){
             Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+r.width/2,r.y+r.height/2);
         }
-        check(game.getBankPlants().size()==8 && game.getBankPlants().get(0)==PlantType.CATTAIL,"第四行猫尾草确实响应鼠标");
+        check(game.getBankPlants().size()==10 && game.getBankPlants().get(0)==PlantType.CATTAIL,"最后一行猫尾草确实响应鼠标");
         if(scale==1){capture(panel,"out/survival30-seed-chooser.png");}
         tap(panel,SeedChooserArt.START.x+90,SeedChooserArt.START.y+25);CampaignModelTest.finishIntro(game);set(game,"sunshine",2000);
         tap(panel,GamePanel.CARD_X+GamePanel.CARD_SPACING+20,GamePanel.CARD_Y+25);

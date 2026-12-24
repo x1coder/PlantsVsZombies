@@ -1,13 +1,39 @@
 package pvz.model;
 import java.util.*;
+import java.util.function.ToIntFunction;
 /** 生存自己的解锁表，不再借用冒险第八关的全种类阵容。 */
 public final class SurvivalRoster {
     public enum Kind { NORMAL,CONE,BUCKET,POLE,PAPER,DOOR,FOOTBALL,DANCER,JACK,ZOMBONI,GARGANTUAR,RED_PAPER,BLACK_FOOTBALL,WALL_NUT,BOBSLED,RED_GARGANTUAR,BALLOON,DIGGER,LADDER,CATAPULT,BUNGEE,DOLPHIN,TALL_NUT,POGO,SNORKEL,SIGN_GARGANTUAR,RED_SIGN_GARGANTUAR }
     private static final List<Kind> BASE=List.of(Kind.NORMAL,Kind.CONE,Kind.BUCKET);
     private static final List<Kind> ORDER=List.of(Kind.POLE,Kind.PAPER,Kind.DOOR,Kind.FOOTBALL,Kind.DANCER,Kind.JACK,Kind.ZOMBONI,Kind.GARGANTUAR,Kind.RED_PAPER,Kind.BLACK_FOOTBALL,Kind.WALL_NUT,Kind.BOBSLED,Kind.RED_GARGANTUAR,Kind.BALLOON,Kind.DIGGER,Kind.LADDER,Kind.CATAPULT,Kind.BUNGEE,Kind.DOLPHIN);
+    // 解锁表只随地图和天数变化。缓存最后一次解锁之前的各天，权重仍按实际天数计算。
+    private record Roster(List<Kind> all, List<Kind> withoutSled, List<Kind> swimmers,
+                          List<Kind> landReserve, List<Kind> waterReserve) { }
+    private static final int LAST_UNLOCK = Arrays.stream(Kind.values()).mapToInt(SurvivalRoster::unlockDay).max().orElseThrow();
+    private static final List<Roster> LAWN = rosters(false);
+    private static final List<Roster> POOL = rosters(true);
+
     private SurvivalRoster(){ }
+
+    private static List<Roster> rosters(boolean pool) {
+        List<Roster> result = new ArrayList<>(LAST_UNLOCK);
+        for (int day = 1; day <= LAST_UNLOCK; day++) {
+            List<Kind> all = buildRoster(day, pool);
+            result.add(new Roster(all,
+                    all.stream().filter(kind -> kind != Kind.BOBSLED).toList(),
+                    all.stream().filter(SurvivalRoster::canSwim).toList(),
+                    reserve(all, false), reserve(all, true)));
+        }
+        return List.copyOf(result);
+    }
+
+    private static Roster roster(int day, boolean pool) {
+        return (pool ? POOL : LAWN).get(Math.min(LAST_UNLOCK, Math.max(1, day)) - 1);
+    }
+
     public static List<Kind> unlocked(int day){return unlocked(day,false);}
-    public static List<Kind> unlocked(int day,boolean pool){
+    public static List<Kind> unlocked(int day,boolean pool){ return roster(day, pool).all(); }
+    private static List<Kind> buildRoster(int day,boolean pool){
         List<Kind> result=new ArrayList<>(BASE);
         result.addAll(ORDER.subList(0,Math.min(ORDER.size(),Math.max(0,day-1))));
         if(!pool){result.remove(Kind.DOLPHIN);}
@@ -16,7 +42,7 @@ public final class SurvivalRoster {
         if(pool && day>=unlockDay(Kind.SNORKEL)){result.add(Kind.SNORKEL);}
         if(day>=unlockDay(Kind.SIGN_GARGANTUAR)){result.add(Kind.SIGN_GARGANTUAR);}
         if(day>=unlockDay(Kind.RED_SIGN_GARGANTUAR)){result.add(Kind.RED_SIGN_GARGANTUAR);}
-        return Collections.unmodifiableList(result);
+        return List.copyOf(result);
     }
     public static Kind newest(int day){return day>=2 && day<=ORDER.size()+1?ORDER.get(day-2):null;}
     public static int unlockDay(Kind kind){
@@ -47,7 +73,7 @@ public final class SurvivalRoster {
     }
     /** 大群的开头优先混入不同类型；后续继续有放回抽取，仍允许同类成群。 */
     static Zombie spawn(int day,int wave,int index,int row,double x,Random random,boolean water,boolean poolMap,boolean iceReady,EnumSet<Kind> varied){
-        List<Kind> pool=unlocked(day,poolMap);Kind chosen;
+        Kind chosen;
         Kind debut=newest(day);
         if(debut==Kind.DOLPHIN && !poolMap){debut=Kind.TALL_NUT;}
         if(wave==0 && index<3){chosen=BASE.get(index);}
@@ -56,47 +82,51 @@ public final class SurvivalRoster {
         else if(wave==0 && index==4 && day==unlockDay(Kind.POGO)){chosen=Kind.POGO;}
         else if(wave==0 && index==4 && poolMap && day==unlockDay(Kind.SNORKEL)){chosen=Kind.SNORKEL;}
         else{
-            int total=0;
-            boolean waterGroup=water && day>=WaveManager.CONTINUOUS_HORDE_DAY;
-            boolean preferNew=varied!=null && varied.size()<8 && pool.stream().anyMatch(kind->eligible(kind,iceReady,waterGroup) && !varied.contains(kind));
-            for(Kind kind:pool){if(eligible(kind,iceReady,waterGroup) && (!preferNew || !varied.contains(kind))){total+=weight(kind,day);}}
-            int ticket=random.nextInt(total);
-            chosen=Kind.NORMAL;
-            for(Kind kind:pool){
-                if(!eligible(kind,iceReady,waterGroup) || preferNew && varied.contains(kind)){continue;}
-                ticket-=weight(kind,day);
-                if(ticket<0){chosen=kind;break;}
-            }
+            Roster roster = roster(day, poolMap);
+            List<Kind> candidates = water && day >= WaveManager.CONTINUOUS_HORDE_DAY
+                    ? roster.swimmers() : iceReady ? roster.all() : roster.withoutSled();
+            boolean mix = varied != null && varied.size() < 8;
+            chosen = draw(candidates, random, mix ? varied : null, kind -> weight(kind, day));
         }
         if(varied!=null){varied.add(chosen);}
         // 混入不同类型后继续有放回抽取，同一种可多次出现，不按图鉴轮流点名。
         return create(chosen,waterOnly(chosen)?water?row:2+random.nextInt(2):water && !canSwim(chosen)?landLane(random):row,x,random);
     }
-    private static boolean eligible(Kind kind,boolean iceReady,boolean waterGroup){
-        return (iceReady || kind!=Kind.BOBSLED) && (!waterGroup || canSwim(kind));
+    private static List<Kind> reserve(List<Kind> all, boolean water) {
+        return all.stream().filter(kind -> switch (kind) {
+            case NORMAL, CONE, BUCKET, BALLOON -> true;
+            case POLE, PAPER, DOOR, FOOTBALL, LADDER -> !water;
+            case DOLPHIN, SNORKEL -> water;
+            default -> false;
+        }).toList();
     }
-    static Zombie reinforcement(int day,int row,double x,Random random,boolean water,boolean pool,
-                                EnumSet<Kind> used){
-        // 预警前优先让不同类型同行。按所在路挑选，避免几个陆地单位被改道到同一格。
-        List<Kind> available=unlocked(day,pool).stream()
-                .filter(kind->switch(kind){
-                    case NORMAL, CONE, BUCKET, BALLOON -> true;
-                    case POLE, PAPER, DOOR, FOOTBALL, LADDER -> !water;
-                    case DOLPHIN, SNORKEL -> water;
-                    default -> false;
-                }).toList();
-        int weightLeft=0;
-        for(Kind kind:available){if(!used.contains(kind)){weightLeft+=weight(kind);}}
-        boolean canVary=weightLeft>0;
-        int total=canVary?weightLeft:available.stream().mapToInt(SurvivalRoster::weight).sum();
-        int ticket=random.nextInt(total);
-        for(Kind kind:available){
-            if(canVary && used.contains(kind)){continue;}
-            ticket-=weight(kind);
-            if(ticket<0){used.add(kind);return create(kind,row,x,random);}
+
+    static Zombie reinforcement(int day, int row, double x, Random random, boolean water, boolean pool,
+                                EnumSet<Kind> used) {
+        Roster roster = roster(day, pool);
+        Kind kind = draw(water ? roster.waterReserve() : roster.landReserve(), random, used, SurvivalRoster::weight);
+        used.add(kind);
+        return create(kind, row, x, random);
+    }
+
+    /** 优先抽未出现的种类，用完后回到全表。保持原有顺序，每次只消耗一个随机数。 */
+    private static Kind draw(List<Kind> candidates, Random random, EnumSet<Kind> used, ToIntFunction<Kind> weight) {
+        int total = 0;
+        int unused = 0;
+        for (Kind kind : candidates) {
+            int value = weight.applyAsInt(kind);
+            total += value;
+            if (used != null && !used.contains(kind)) { unused += value; }
         }
-        throw new IllegalStateException("生存援兵没有可用类型");
+        int ticket = random.nextInt(unused > 0 ? unused : total);
+        for (Kind kind : candidates) {
+            if (unused > 0 && used.contains(kind)) { continue; }
+            ticket -= weight.applyAsInt(kind);
+            if (ticket < 0) { return kind; }
+        }
+        throw new IllegalStateException("生存阵容没有可用类型");
     }
+
     // 红眼巨人仍较少见，权重比原先提高四倍，同一波可以抽中多次。
     private static int weight(Kind kind,int day){
         int progress=Math.max(0,Math.min(69,day-1));
