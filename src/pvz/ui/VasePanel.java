@@ -35,16 +35,27 @@ final class VasePanel extends JPanel {
     void start(){storySuspended=false;winReported=false;game=GameModel.vasebreaker(new java.util.Random().nextLong(),version);getAccessibleContext().setAccessibleName(game.getVaseChallenge().name());board.setModel(game);board.clearSelection();clock.advance(System.nanoTime(),false);audio.setScene(AudioManager.Scene.VASE);audio.setJackLoop(false);audio.setDiggerLoop(false);timer.start();controls();repaint();onStart.run();}
     void stop(){timer.stop();audio.setJackLoop(false);audio.setDiggerLoop(false);}
     void setFullscreen(boolean enabled){fullscreen.setText(enabled?"窗口 F11":"全屏 F11");}
-    void pause(){
-        if(game.getState()!=GameState.RUNNING && game.getState()!=GameState.PAUSED){return;}
-        game.togglePause();clock.advance(System.nanoTime(),false);audio.setScene(game.getState()==GameState.PAUSED?AudioManager.Scene.PAUSED:AudioManager.Scene.VASE);audio.play(AudioManager.Cue.PAUSE);controls();
+    void selectShovel(){board.selectShovel();}
+    GameState battleState() { return game.getState(); }
+    void pause() {
+        if (game.getState() != GameState.RUNNING && game.getState() != GameState.PAUSED) { return; }
+        game.togglePause();
+        clock.advance(System.nanoTime(), false);
+        boolean paused = game.getState() == GameState.PAUSED;
+        if (paused) { stop(); } else { timer.start(); }
+        audio.setScene(paused ? AudioManager.Scene.PAUSED : AudioManager.Scene.VASE);
+        audio.play(AudioManager.Cue.PAUSE);
+        controls();
+        board.repaint();
     }
     private void tick(){
         if(storySuspended){return;}
         GameState previous=game.getState();
         int steps=clock.advance(System.nanoTime(),true);for(int i=0;i<steps;i++){game.update(GameConfig.TICK_SECONDS);}
         board.setRenderFraction(game.getState()==GameState.RUNNING?clock.renderFraction():1);
-        if(game.getState()!=previous && game.getState()==GameState.LOST){audio.setScene(AudioManager.Scene.STOPPED);}
+        if (game.getState() != previous && (game.getState() == GameState.LOST || game.getState() == GameState.WON)) {
+            audio.setScene(AudioManager.Scene.STOPPED);
+        }
         audio.setJackLoop(game.getState()==GameState.RUNNING && game.getZombies().stream().anyMatch(z->z instanceof JackInTheBoxZombie jack && jack.isAlive() && jack.hasBox() && !jack.isOpening()));
         audio.setDiggerLoop(game.getState()==GameState.RUNNING && game.getZombies().stream().anyMatch(z->z instanceof DiggerZombie d && d.isAlive() && d.isUnderground()));
         sounds.accept(game);controls();board.repaint();

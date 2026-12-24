@@ -29,15 +29,15 @@ final class WaveProgressView {
         int head=right-(int)Math.round(progress*(right-left))-11;
         if(!assets.drawRegion(GameAssets.Key.FLAG_PARTS,g,head,TOP+3,24,25,0,0,24,24)) {g.setColor(new Color(146,161,115));g.fillOval(head,TOP+3,24,24);}
         String label=label(model);
-        g.setFont(new Font("Microsoft YaHei",Font.BOLD,11));int tx=x-10-g.getFontMetrics().stringWidth(label);
+        g.setFont(new Font(Font.DIALOG,Font.BOLD,13));int tx=x-10-g.getFontMetrics().stringWidth(label);
         Color light=new Color(255,246,196),dark=new Color(39,39,35);
-        g.setColor(model.isPool()?dark:light);g.drawString(label,tx+1,y+17);
-        g.setColor(model.isPool()?light:dark);g.drawString(label,tx,y+16);
+        g.setColor(dark);g.drawString(label,tx+1,y+17);
+        g.setColor(light);g.drawString(label,tx,y+16);
     }
     static String label(GameModel model){
         if(model.getLawnChallenge()!=null){var c=model.getLawnChallenge();return c.name()+" · 第 "+c.wave()+"/"+c.waveCount()+" 批 · "+c.flagCount()+"面旗帜";}
         int huge=model.getWaves().getHugeWaveNumber(),total=model.getWaves().getHugeWaveCount();
-        if(model.isSurvival()){return model.getStageName()+(huge==0?" · 前奏 · ":" · 大波 "+huge+"/")+total;}
+        if(model.isSurvival()){return model.getStageName() + (huge==0 ? " · 共 "+total+" 大波" : " · 大波 "+huge+"/"+total);}
         return "关卡"+model.getLevel().getName()+(total==0?" · 入门":huge==0?" · 前奏 · "+total+"大波":" · 大波 "+huge+"/"+total);
     }
 }

@@ -20,14 +20,14 @@ public final class ImitaterTest {
         GameModel cherry=game(PlantType.CHERRY_BOMB,false);cherry.plant(PlantType.IMITATER,2,1);step(cherry,3);check(cherry.getPlant(2,1).isTransforming(),"复制炸弹不提前点火");step(cherry,1.4);check(cherry.getPlant(2,1)==null,"变身后正常引爆");
         for(PlantType t:PlantType.values()){check(t.canBeImitated()==(t!=PlantType.IMITATER && t.upgradeBase()==null),"排除紫卡和自己");}
         GameModel alone=GameModel.survival(11);alone.startIntro();step(alone,3.6);alone.chooseImitater(PlantType.SUNFLOWER);
-        for(PlantType t:new PlantType[]{PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.FUME_SHROOM,PlantType.COFFEE_BEAN}){alone.toggleSeed(t);}
+        for(PlantType t:new PlantType[]{PlantType.PEASHOOTER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.FUME_SHROOM,PlantType.COFFEE_BEAN,PlantType.JALAPENO,PlantType.CHOMPER}){alone.toggleSeed(t);}
         check(pvz.SeedTestSupport.confirm(alone),"可只带模仿卡，不带目标原卡");CampaignModelTest.finishIntro(alone);check(!alone.getSeedDeck().contains(PlantType.SUNFLOWER) && alone.plant(PlantType.IMITATER,2,0),"种植只检查模仿卡的携带资格");
         System.out.println("PASS: Imitater choice/price/separate cooldown/3.2s transform/pause/save/damage; real subclass, lily, pumpkin, coffee, cherry, upgrade exclusions");
     }
     private static GameModel game(PlantType target,boolean pool)throws Exception{
         GameModel g=pool?GameModel.poolSurvival(91):GameModel.survival(91);g.startIntro();step(g,3.6);check(!g.chooseImitater(PlantType.GATLING_PEA) && !g.chooseImitater(PlantType.IMITATER),"拒绝紫卡和自己");check(g.chooseImitater(target),"选择复制目标");
-        for(PlantType t:new PlantType[]{target,PlantType.PEASHOOTER,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.FUME_SHROOM,PlantType.SUNFLOWER,PlantType.COFFEE_BEAN,PlantType.WALL_NUT,PlantType.POTATO_MINE}){if(g.getBankPlants().size()==8){break;}if(!g.getBankPlants().contains(t)){g.toggleSeed(t);}}
-        check(pvz.SeedTestSupport.confirm(g),"确认八卡");CampaignModelTest.finishIntro(g);set(g,"sunshine",10000);set(g.getWaves(),"timer",100000.0);return g;
+        for(PlantType t:new PlantType[]{target,PlantType.PEASHOOTER,PlantType.LILY_PAD,PlantType.PUMPKIN,PlantType.FUME_SHROOM,PlantType.SUNFLOWER,PlantType.COFFEE_BEAN,PlantType.WALL_NUT,PlantType.POTATO_MINE}){if(g.getBankPlants().size()==g.getRequiredSeedCount()){break;}if(!g.getBankPlants().contains(t)){g.toggleSeed(t);}}
+        check(pvz.SeedTestSupport.confirm(g),"确认十卡");CampaignModelTest.finishIntro(g);set(g,"sunshine",10000);set(g.getWaves(),"timer",100000.0);return g;
     }
     private static GameModel roundTrip(GameModel g)throws Exception{var bytes=new ByteArrayOutputStream();try(var stream=new ObjectOutputStream(bytes)){stream.writeObject(g);}try(var stream=new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))){return (GameModel)stream.readObject();}}
     private static void step(GameModel g,double seconds){for(int i=0;i<Math.round(seconds/.02);i++){g.update(.02);}}

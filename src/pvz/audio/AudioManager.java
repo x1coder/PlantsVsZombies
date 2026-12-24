@@ -110,6 +110,7 @@ public final class AudioManager implements AutoCloseable {
     private Scene activeScene = Scene.STOPPED;
     private volatile boolean muted = Boolean.getBoolean("pvz.audio.muted");
     private volatile boolean ready;
+    private final boolean disabled = Boolean.getBoolean("pvz.audio.disabled");
     private volatile boolean available;
     private volatile Clip currentMusic;
     private volatile boolean closed;
@@ -141,7 +142,7 @@ public final class AudioManager implements AutoCloseable {
     public AudioManager(Scene initialScene,boolean initiallyMuted) {
         requestedScene=initialScene;
         muted=initiallyMuted;
-        if (Boolean.getBoolean("pvz.audio.disabled")) { ready = true; return; }
+        if (disabled) { ready = true; return; }
         if(initialScene==Scene.TITLE){
             worker.execute(()->{
                 loadMusic(Scene.TITLE,"title");
@@ -204,16 +205,17 @@ public final class AudioManager implements AutoCloseable {
     }
 
     private void loadMusic(Scene scene, String name) {
+        if (disabled) { return; }
         Clip clip = open(name, scene==Scene.COLUMN || scene==Scene.BOSS || scene==Scene.CREDITS?-14:-20);
         if (clip != null) { music.put(scene, clip); }
     }
 
     /** 进入博士关或打开片尾时再加载长曲。 */
     public void prepareCredits(){
-        if(!closed && !Boolean.getBoolean("pvz.audio.disabled")){worker.execute(this::loadCredits);}
+        if(!closed && !disabled){worker.execute(this::loadCredits);}
     }
     private void loadCredits(){
-        if(creditsLoadAttempted || Boolean.getBoolean("pvz.audio.disabled")){return;}
+        if(creditsLoadAttempted || disabled){return;}
         creditsLoadAttempted=true;
         loadMusic(Scene.CREDITS,"credits");
         creditsMusic=music.get(Scene.CREDITS);

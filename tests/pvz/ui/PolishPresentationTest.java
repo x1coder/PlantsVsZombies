@@ -35,7 +35,7 @@ public final class PolishPresentationTest {
                     item.dispatchEvent(new MouseEvent(item,MouseEvent.MOUSE_PRESSED,0,0,px,py,1,false,MouseEvent.BUTTON1));
                     item.dispatchEvent(new MouseEvent(item,MouseEvent.MOUSE_RELEASED,0,0,px,py,1,false,MouseEvent.BUTTON1));
                 }
-                check(actions[1]==5,"模式石牌和片尾按钮按下即触发对应声音");
+                check(actions[1]==4,"四块模式石牌各触发一次音效，片尾使用独立的点击声");
                 for(int i=2;i<7;i++){check(actions[i]==1,"图鉴、帮助、选项、退出和片尾都即时执行且不重复");}
                 ImageIO.write(surface,"png",new File("out/native-stone-menu.png"));
                 verifyFooterFeedback(menu);

@@ -14,9 +14,9 @@ public final class GardenPresentationTest {
     }
     private static void clicks(GameAssets assets,double scale)throws Exception{
         GameModel game=GameModel.survival(42L);game.startIntro();step(game,3.6);GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));for(int i=0;i<game.getSelectablePlants().size();i++){check(SeedChooserArt.PANEL.contains(SeedChooserArt.gridBounds(i)),"全部卡片均在框里");}
-        PlantType[] deck={PlantType.MARIGOLD,PlantType.SUNFLOWER,PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.WALL_NUT,PlantType.CHERRY_BOMB};
+        PlantType[] deck={PlantType.MARIGOLD,PlantType.SUNFLOWER,PlantType.KERNEL_PULT,PlantType.MELON_PULT,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.JALAPENO,PlantType.CHOMPER};
         for(PlantType type:deck){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+25,scale);}
-        check(game.canConfirmSeeds(),"快速选八张");if(scale==1){step(game,.22);capture(panel,"garden-chooser.png");}
+        check(game.canConfirmSeeds(),"快速选十张");if(scale==1){step(game,.22);capture(panel,"garden-chooser.png");}
         tap(panel,SeedChooserArt.START.x+40,SeedChooserArt.START.y+20,scale);step(game,3.4);render(panel);
         var field=GamePanel.class.getDeclaredField("seedBankArt");field.setAccessible(true);Object bank=field.get(panel);var mask=SeedBankArt.class.getDeclaredField("inFlight");mask.setAccessible(true);check(((java.util.Set<?>)mask.get(bank)).isEmpty(),"快速开战不会遗留隐藏卡牌");
         tap(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20,scale);tap(panel,GamePanel.lawnViewX(235),GamePanel.lawnViewY(205),scale);check(game.getPlant(2,2) instanceof Marigold,"点击真实卡片种金盏花");

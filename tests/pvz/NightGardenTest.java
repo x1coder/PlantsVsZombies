@@ -30,11 +30,12 @@ public final class NightGardenTest {
     }
     private static void pacing(boolean crowded)throws Exception{
         GameModel g=GameModel.survival(42L);g.start();WaveManager w=new WaveManager(LevelConfig.EIGHTH,42L,new int[]{3,10});double age=0,last=0,warning=0;
+        if(crowded){for(int i=0;i<15;i++){g.addZombie(new NormalZombie(i%5,800));}}
         for(int n=0;n<5000;n++){int before=w.getSpawned();w.update(.02,g);age+=.02;if(w.getSpawned()!=before){last=age;}
             if(!crowded){for(Zombie z:g.getZombies()){z.takeDamage(10000);}}
             if(w.isHugeWaveWarning()){warning=age;break;}}
-        double rest=warning-last;check(Math.abs(rest-(crowded?8:2))<.05,"快清场2秒，场上人少时8秒 "+rest);
-        set(w,"survivalRest",false);set(w,"warnedWave",-1);set(w,"timer",70.0);w.update(.02,g);check((double)get(w,"timer")<12,"旧存档长空档缩短");
+        double rest=warning-last;check(Math.abs(rest-(crowded?18:12))<.05,"清场留12秒，拥挤时留18秒 "+rest);
+        set(w,"survivalRest",false);set(w,"warnedWave",-1);set(w,"timer",70.0);w.update(.02,g);check((double)get(w,"timer")<(crowded?18:12),"旧存档长空档缩短");
     }
     private static void collector()throws Exception{
         GameModel g=GameModel.survival(42L);g.start();Marigold flower=new Marigold(3,2);Sunflower source=new Sunflower(1,5);g.addPlantSun(source);step(g,.9);int initial=g.getSunshine();

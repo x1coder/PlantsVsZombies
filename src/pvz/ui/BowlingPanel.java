@@ -52,6 +52,10 @@ final class BowlingPanel extends JPanel {
     private boolean storySuspended;
     @SuppressWarnings("serial") private Runnable onStart=()->{};
     void setStartAction(Runnable action){onStart=java.util.Objects.requireNonNull(action);}
+    @SuppressWarnings("serial") private Runnable onWin=()->{};
+    void setWinAction(Runnable action){onWin=java.util.Objects.requireNonNull(action);}
+    @SuppressWarnings("serial") private java.util.function.IntConsumer onCoins=value->{};
+    void setCoinAction(java.util.function.IntConsumer action){onCoins=java.util.Objects.requireNonNull(action);}
     void setStorySuspended(boolean suspended){storySuspended=suspended;clock.advance(System.nanoTime(),false);if(suspended){animation.stop();}else{animation.start();audio.setScene(AudioManager.Scene.BOWLING);}}
 
     BowlingPanel(GameAssets assets,BowlingArt art,AudioManager audio,Runnable onExit,Runnable onFullscreen){
@@ -85,8 +89,10 @@ final class BowlingPanel extends JPanel {
                 if(model.state()==GameState.WON && !trophyTaken && rewardArt.bounds(model.reward(),rewardOrigin(),800,600).contains(mouseX,mouseY)){
                     trophyTaken=model.reward().collect();setCursor(Cursor.getDefaultCursor());audio.setScene(AudioManager.Scene.STOPPED);
                     audio.play(AudioManager.Cue.AWARD_GEM);audio.play(AudioManager.Cue.WIN);updateButtons();
-                }else if(!model.select(mouseX,mouseY) && !model.collect(mouseX,mouseY)){
-                    model.launch(mouseX,mouseY);
+                }else if(!model.select(mouseX,mouseY)){
+                    int before = model.coinsCollected();
+                    if (model.collect(mouseX,mouseY)) { onCoins.accept(model.coinsCollected()-before); }
+                    else { model.launch(mouseX,mouseY); }
                 }
                 playSounds();repaint();
             }
@@ -113,6 +119,7 @@ final class BowlingPanel extends JPanel {
 
     void stop(){animation.stop();}
 
+    GameState battleState() { return model == null ? GameState.READY : model.state(); }
     void togglePause(){
         if(model==null){return;}
         if(model.state()==GameState.LOST || model.state()==GameState.WON){return;}
@@ -131,6 +138,7 @@ final class BowlingPanel extends JPanel {
         GameState before=model.state();
         for(int i=0;i<steps;i++){model.update();}
         if(model.state()!=before){
+            if(model.state()==GameState.WON){onWin.run();}
             if(model.state()==GameState.LOST){animation.stop();audio.setScene(AudioManager.Scene.STOPPED);}
             updateButtons();
         }

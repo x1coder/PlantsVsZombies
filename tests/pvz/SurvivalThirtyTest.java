@@ -10,12 +10,12 @@ public final class SurvivalThirtyTest {
     private SurvivalThirtyTest(){ }
     public static void main(String[] args)throws Exception{
         upgrade();spikes();balloon();miner();waves();save();
-        System.out.println("PASS: cattail upgrade/homing/flying priority; balloon pop/fall/drown/mower; digger tunnel/turn/rear bite; 40 pool days/130 huge waves/6896 baseline enemies; saved tracking and legacy day-21/day-31 continuation");
+        System.out.println("PASS: cattail upgrade/homing/flying priority; balloon pop/fall/drown/mower; digger tunnel/turn/rear bite; 100 pool days/1021 huge waves/161535 baseline enemies; saved tracking and legacy day-21/day-31 continuation");
     }
     private static GameModel game()throws Exception{
         GameModel game=GameModel.poolSurvival(42);game.startIntro();step(game,3.6);
         for(PlantType type:new PlantType[]{PlantType.LILY_PAD,PlantType.CATTAIL,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.PUMPKIN,PlantType.ICE_SHROOM}){check(game.toggleSeed(type),"携带新卡");}
-        check(pvz.SeedTestSupport.confirm(game),"八张确认");CampaignModelTest.finishIntro(game);set(game,"sunshine",10000);set(game.getWaves(),"timer",100000.0);return game;
+        check(pvz.SeedTestSupport.confirm(game),"十张确认");CampaignModelTest.finishIntro(game);set(game,"sunshine",10000);set(game.getWaves(),"timer",100000.0);return game;
     }
     private static void upgrade()throws Exception{
         GameModel g=game();check(!g.plant(PlantType.CATTAIL,2,2) && !g.canPlantAt(PlantType.CATTAIL,0,2),"猫尾草不能凭空或陆地种植");
@@ -24,7 +24,7 @@ public final class SurvivalThirtyTest {
         check(g.getPlantCooldown(PlantType.CATTAIL)==50 && g.plant(PlantType.PUMPKIN,2,2),"升级冷却与外壳");
         check(g.shovel(2,2,false) && g.getLilyPad(2,2)!=null && g.getPumpkin(2,2)!=null,"铲除时保留外壳所需底座");
         GameModel hint=GameModel.poolSurvival(43);hint.startIntro();step(hint,3.6);
-        for(PlantType p:new PlantType[]{PlantType.CATTAIL,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.PUMPKIN,PlantType.ICE_SHROOM,PlantType.WALL_NUT}){hint.toggleSeed(p);}
+        for(PlantType p:new PlantType[]{PlantType.CATTAIL,PlantType.SUNFLOWER,PlantType.PEASHOOTER,PlantType.CHERRY_BOMB,PlantType.POTATO_MINE,PlantType.PUMPKIN,PlantType.ICE_SHROOM,PlantType.WALL_NUT,PlantType.JALAPENO,PlantType.CHOMPER}){hint.toggleSeed(p);}
         check(hint.canConfirmSeeds() && hint.getSeedSelectionProblem().contains("莲叶"),"缺底座仅作提示，不阻止带入");
     }
     private static void spikes()throws Exception{
@@ -63,16 +63,16 @@ public final class SurvivalThirtyTest {
         int total=0,flags=0,last=0;
         for(int day=1;day<=GameModel.POOL_SURVIVAL_ROUNDS;day++){
             int[] counts=GameModel.survivalWaveCounts(day);int now=Arrays.stream(counts).sum();
-            check(counts.length-1==Math.min(4,1+(day-1)/5) && now>last,"波数与数量逐日递增");last=now;total+=now;flags+=counts.length-1;
+            check(counts.length-1==Math.min(15,1+(day-1)/5+(day>=25?1:0)) && now>last,"波数与数量逐日递增");last=now;total+=now;flags+=counts.length-1;
         }
-        check(total==6896 && flags==130 && GameModel.poolSurvival(1).getSurvivalRounds()==40,"四十天完整计划");
+        check(total==161535 && flags==1021 && GameModel.poolSurvival(1).getSurvivalRounds()==100,"泳池一百天完整计划");
         check(!SurvivalRoster.unlocked(14).contains(SurvivalRoster.Kind.BALLOON) && SurvivalRoster.newest(15)==SurvivalRoster.Kind.BALLOON && SurvivalRoster.newest(16)==SurvivalRoster.Kind.DIGGER,"新类型只在生存15/16天加入");
-        GameModel g=game();set(g,"survivalRound",40);WaveManager wave=new WaveManager(LevelConfig.EIGHTH,42,GameModel.survivalWaveCounts(40));set(g,"waves",wave);int huge=0,fin=0;
+        GameModel g=game();set(g,"survivalRound",100);WaveManager wave=new WaveManager(LevelConfig.EIGHTH,42,GameModel.survivalWaveCounts(100));set(g,"waves",wave);int huge=0,fin=0,cleared=0;
         for(int i=0;i<90000 && g.getState()==GameState.RUNNING;i++){
             for(Zombie z:g.getZombies()){z.takeDamage(Double.MAX_VALUE);}g.update(.02);
-            for(GameEvent event:g.drainEvents()){if(event==GameEvent.HUGE_WAVE){huge++;}if(event==GameEvent.FINAL_WAVE){fin++;}}
+            for(GameEvent event:g.drainEvents()){if(event==GameEvent.HUGE_WAVE){if(g.isSurvivalTransition()){cleared++;}else{huge++;}}if(event==GameEvent.FINAL_WAVE){fin++;}}
         }
-        check(g.getState()==GameState.WON && wave.getSpawned()==328 && huge==4 && fin==1 && g.isRewardPacketVisible(),"第40天四次旗帜、一次最后波，清场后领奖");
+        check(g.getState()==GameState.WON && wave.getSpawned()==3734 && huge==15 && fin==1 && cleared==1 && g.isRewardPacketVisible(),"第100天十五次旗帜、一次最后波，清场后领奖 "+g.getState()+"/"+huge+"/"+fin+"/"+cleared+"/"+wave.getSpawned());
     }
     private static void save()throws Exception{
         GameModel g=game();g.plant(PlantType.LILY_PAD,2,1);g.plant(PlantType.CATTAIL,2,1);g.addZombie(new BalloonZombie(1,700));g.addZombie(new DiggerZombie(0,600));step(g,.4);

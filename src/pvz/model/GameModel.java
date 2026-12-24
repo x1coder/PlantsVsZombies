@@ -389,6 +389,19 @@ public final class GameModel implements java.io.Serializable {
         if(seedChoices.size()>=SEED_CAPACITY){message="卡槽已满，请先点击上方卡片移除。";return false;}
         seedChoices.add(type);message="已选择"+type.getName();return true;
     }
+
+    /** 直接替换一个卡槽。已携带的卡片只调换顺序，不会生成重复卡或改变冷却。 */
+    public boolean placeSeedInSlot(PlantType type, int slot) {
+        if (!isChoosingSeeds() || type == null || slot < 0 || slot >= getRequiredSeedCount()
+                || slot > seedChoices.size() || !getSelectablePlants().contains(type)) { return false; }
+        int previous = seedChoices.indexOf(type);
+        if (previous == slot || type == PlantType.IMITATER && imitaterTarget == null) { return false; }
+        if (slot == seedChoices.size()) { return previous < 0 && toggleSeed(type); }
+        if (previous < 0) { seedChoices.set(slot, type); }
+        else { Collections.swap(seedChoices, previous, slot); }
+        message = type.getName() + "已放入第 " + (slot + 1) + " 槽";
+        return true;
+    }
     public boolean canConfirmSeeds(){
         if(!isChoosingSeeds() || seedChoices.size()!=getRequiredSeedCount() || seedChoices.contains(PlantType.IMITATER) && imitaterTarget==null){return false;}
         return true;
@@ -566,7 +579,9 @@ public final class GameModel implements java.io.Serializable {
         for (int i = 0; i < steps; i++) { update(realSeconds);if (state != GameState.RUNNING) { break; } }
     }
     public boolean isRowActive(int row) { return pool?row>=0 && row<getBoardRows():level.isRowActive(row); }
-    public boolean isPlantAvailable(PlantType type) { return getSeedDeck().contains(type); }
+    public boolean isPlantAvailable(PlantType type) {
+        return type != null && (seedDeck == null ? level.getPlants() : seedDeck).contains(type);
+    }
     /** 雾层可直接查询原版路灯范围；当前三张生存地图无浓雾，不额外制造雾或伤害。 */
     public boolean isCellIlluminated(int row,int col){if(!isInside(row,col)){return false;}for(Plant[] lane:plants){for(Plant p:lane){if(p instanceof Plantern lantern && lantern.illuminates(row,col)){return true;}}}return false;}
     public boolean isSunflowerUnlocked() { return unlocked.contains(PlantType.SUNFLOWER); }
@@ -852,8 +867,13 @@ public final class GameModel implements java.io.Serializable {
     }
     public List<CobProjectile> getCobProjectiles(){return cobProjectiles==null?List.of():Collections.unmodifiableList(cobProjectiles);}
     public void addCobProjectile(CobProjectile projectile){if(cobProjectiles==null){cobProjectiles=new ArrayList<>();}cobProjectiles.add(projectile);}
+    public boolean canAimCobCannon(CobCannon cannon) {
+        return state == GameState.RUNNING && !isSurvivalTransition() && cannon != null
+                && cannon.isReady() && isInside(cannon.getRow(), cannon.getCol())
+                && getPlant(cannon.getRow(), cannon.getCol()) == cannon;
+    }
     public boolean fireCobCannon(CobCannon cannon,double x,double y){
-        if(state!=GameState.RUNNING || cannon==null || getPlant(cannon.getRow(),cannon.getCol())!=cannon || !cannon.aim(x,y,getBoardHeight())){return false;}
+        if(!canAimCobCannon(cannon) || !cannon.aim(x,y,getBoardHeight())){return false;}
         message="玉米加农炮已瞄准，炮弹即将落下。";return true;
     }
     public List<Zombie> getZombies() { return Collections.unmodifiableList(zombies); }
@@ -1031,31 +1051,18 @@ public final class GameModel implements java.io.Serializable {
         if (state != GameState.RUNNING || isSurvivalTransition()) { message = "请先开始或继续游戏。"; return false; }
         if(vaseChallenge!=null && (vaseChallenge.selected()==null || vaseChallenge.selected().type()!=type)){return false;}
         if(lawnChallenge!=null && (lawnChallenge.selected()==null || lawnChallenge.selected().type()!=type)){return false;}
-        if (!isPlantAvailable(type)) { message = "本关尚未解锁这种植物。";return false; }
-        type=effectivePlant(card);
-        if(type==null){message="请先在选卡界面指定复制植物。";return false;}
-        if (!isInside(row, col)) { message = "请点击草坪内的格子。"; return false; }
-        if (hasCraterAt(row, col)) { message = "弹坑还没有恢复，暂时不能种植。"; return false; }
-        if(type.isAquatic() && !isWaterRow(row)){message=type.getName()+"只能种在泳池水格。";return false;}
-        if((type==PlantType.TANGLE_KELP || type==PlantType.SEA_SHROOM) && getLilyPad(row,col)!=null){message=type.getName()+"直接种在空水格，不能叠在莲叶上。";return false;}
-        if(isWaterRow(row) && !type.isAquatic() && getLilyPad(row,col)==null && !(getPlant(row,col) instanceof Cattail && (type==PlantType.PUMPKIN || type==PlantType.CATTAIL))
-                && !(getPlant(row,col) instanceof SeaShroom && type==PlantType.COFFEE_BEAN)){
-            message="先在水格放一片莲叶。";return false;
+        if (!isPlantAvailable(card)) { message = "本关未携带这张卡片"; return false; }
+        String problem = getPlantingProblem(card, row, col);
+        if (!problem.isEmpty()) { message = problem; return false; }
+        type = effectivePlant(card);
+        col = upgradeColumn(type, row, col);
+        if (!isConveyor() && vaseChallenge == null) {
+            if (getPlantCooldown(card) > 0) { message = "卡片正在冷却"; return false; }
+            if (sunshine < type.getCost()) { message = "还差 " + (type.getCost() - sunshine) + " 阳光"; return false; }
         }
-        if((type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK) && (isWaterRow(row) || getFlowerPot(row,col)!=null)){
-            message="地刺只能种在裸露的陆地草坪上。";return false;
-        }
-        if(type==PlantType.TWIN_SUNFLOWER && !(getPlant(row,col) instanceof Sunflower) && !canReplant(getPlant(row,col),type)){
-            message="先种一株向日葵，再用双子向日葵升级。";return false;
-        }
-        if(isWaterRow(row) && type==PlantType.POTATO_MINE){message="土豆地雷只能种在陆地上。";return false;}
-        if(!canPlantAt(type,row,col)){message=type==PlantType.GRAVE_BUSTER?"墓碑吞噬者只能种在空着的墓碑上。":hasGraveAt(row,col)?"这里有墓碑，先用墓碑吞噬者清理。":type==PlantType.PUMPKIN?"南瓜头受伤后可以换新；玉米炮不能套壳。":type==PlantType.GATLING_PEA?"机枪豌豆需要双发射手底座，或替换受伤的同种植物。":type==PlantType.WINTER_MELON?"冰西瓜需要西瓜投手底座，或替换受伤的同种植物。":type==PlantType.COB_CANNON?"玉米加农炮需要相邻两株无外壳的玉米投手，也可补种受伤炮身的任意一格。":type==PlantType.GLOOM_SHROOM?"忧郁菇需要大喷菇底座，或替换受伤的同种植物。":type==PlantType.COFFEE_BEAN?"咖啡豆只能种在还没喝过咖啡的睡眠蘑菇上。":"这里已有植物或冰道；受伤植物只能用同种卡牌补种。";return false;}
-        col=upgradeColumn(type,row,col);
-        if (!isConveyor() && vaseChallenge==null && getPlantCooldown(card) > 0) { message = "这张植物卡片正在冷却，请稍等。"; return false; }
-        if (!isConveyor() && vaseChallenge==null && sunshine < type.getCost()) { message = "阳光不足，需要 " + type.getCost() + " 阳光。"; return false; }
         // 僵尸不占植物格子：空格且资源充足就允许种植，重叠由啃食碰撞处理。
         Plant base=plants[row][col];
-        boolean replanting=canReplant(base,type);
+        boolean replanting = base != null && base.getType() == type && base.canReplace();
         // 活动海草被换掉时也要结束旧绑定，避免僵尸永远挂在已移除的海草上。
         if(replanting && base instanceof TangleKelp kelp){kelp.finishGrab();}
         Plant placed;
@@ -1102,56 +1109,20 @@ public final class GameModel implements java.io.Serializable {
         if(type==PlantType.COB_CANNON && isInside(row,col) && getPlant(row,col) instanceof CobCannon cannon){return cannon.getCol();}
         if(type==PlantType.COB_CANNON && !kernelPair(row,col) && col>0 && kernelPair(row,col-1)){return col-1;}return col;
     }
-    private static boolean canReplant(Plant existing,PlantType type){return existing!=null && existing.getType()==type && existing.canReplace();}
-    private boolean kernelPair(int row,int col){return isInside(row,col) && col+1<GameConfig.COLS && plants[row][col] instanceof KernelPult && plants[row][col+1] instanceof KernelPult && !plants[row][col].isTransforming() && !plants[row][col+1].isTransforming() && !plants[row][col].isOffGround() && !plants[row][col+1].isOffGround()
-            && (!isWaterRow(row) || hasLiveLily(row,col) && hasLiveLily(row,col+1))
-            && getPumpkin(row,col)==null && getPumpkin(row,col+1)==null;}
-    private boolean hasLiveLily(int row,int col){
-        LilyPad pad=getLilyPad(row,col);
-        return pad!=null && pad.isAlive() && !pad.isTransforming() && !pad.isOffGround();
-    }
-    public boolean canPlantAt(PlantType type,int row,int col){
-        type=effectivePlant(type);if(type==null){return false;}
-        if(!isInside(row,col)){return false;}int start=upgradeColumn(type,row,col);
-        if(vaseChallenge!=null && vaseChallenge.at(row,col)!=null){return false;}
-        if((type==PlantType.SPIKEWEED || type==PlantType.SPIKEROCK) && (isWaterRow(row) || getFlowerPot(row,col)!=null)){return false;}
-        if(getBossBattle()!=null && start>=8){return false;}
-        if(hasCraterAt(row,start) || isIced(row,start)
-                || type==PlantType.COB_CANNON && (start+1>=GameConfig.COLS || isIced(row,start+1) || hasCraterAt(row,start+1))){return false;}
-        Plant existing=getPlant(row,start);
-        FlowerPot pot=getFlowerPot(row,start);
-        if(type==PlantType.FLOWER_POT){return (columnChallenge!=null || survival) && !isWaterRow(row)
-                && !hasGraveAt(row,start) && (pot!=null?canReplant(pot,type):existing==null && getPumpkin(row,start)==null);}
-        if(pot!=null && pot.isTransforming()){return false;}
-        if(isRoof() && (pot==null || !pot.isAlive())){return false;}
-        // 已被蹦极吊起的植物仍保留对象以支持救回，但不能再给它升级或喂咖啡。
-        if(existing!=null && existing.isCarried()){return false;}
-        LilyPad pad=getLilyPad(row,start);
-        if(type==PlantType.LILY_PAD){return isWaterRow(row) && (pad!=null?canReplant(pad,type):existing==null);}
-        if(type==PlantType.TANGLE_KELP || type==PlantType.SEA_SHROOM){return isWaterRow(row) && pad==null && (existing==null || canReplant(existing,type)) && getPumpkin(row,start)==null;}
-        if(type==PlantType.CATTAIL){return isWaterRow(row) && (canReplant(existing,type) || hasLiveLily(row,start) && existing==null);}
-        if(isWaterRow(row) && (pad==null || !pad.isAlive() || pad.isTransforming() || pad.isOffGround() || type==PlantType.POTATO_MINE) && !(existing instanceof Cattail && type==PlantType.PUMPKIN)
-                && !(existing instanceof SeaShroom && type==PlantType.COFFEE_BEAN)){return false;}
-        boolean grave=hasGraveAt(row,start);
-        if(type==PlantType.GRAVE_BUSTER){return grave && (existing==null || canReplant(existing,type));}
-        if(grave){return false;}
-        if(type==PlantType.PUMPKIN){
-            Pumpkin shell=getPumpkin(row,start);
-            return !(existing instanceof CobCannon) && (shell==null || !shell.isOffGround() && !shell.isTransforming() && shell.canReplace());
-        }
-        if(existing!=null && existing.getType()==type){
-            if(type==PlantType.COB_CANNON){
-                if(getPumpkin(row,start)!=null || getPumpkin(row,start+1)!=null){return false;}
-                if(isWaterRow(row) && (!hasLiveLily(row,start) || !hasLiveLily(row,start+1))){return false;}
-                FlowerPot rightPot=getFlowerPot(row,start+1);
-                if(isRoof() && (rightPot==null || !rightPot.isAlive() || rightPot.isTransforming() || rightPot.isHeldByBungee())){return false;}
-            }
-            return canReplant(existing,type);
-        }
-        return switch(type){case SPIKEROCK->existing instanceof Spikeweed && !(existing instanceof Spikerock) && existing.isAlive() && !existing.isTransforming();case GATLING_PEA->existing instanceof Repeater && !existing.isTransforming();case WINTER_MELON->existing instanceof MelonPult && !existing.isTransforming();case COB_CANNON->kernelPair(row,start);case GLOOM_SHROOM->existing instanceof FumeShroom && !existing.isTransforming();case TWIN_SUNFLOWER->existing instanceof Sunflower && existing.isAlive() && !existing.isTransforming();case COFFEE_BEAN->existing!=null && !existing.isTransforming() && existing.getType().isMushroom() && existing.isAlive() && existing.sleepsIn(this) && existing.getCoffee()==null;default->existing==null;};
+    private boolean kernelPair(int row, int col) {
+        return PlantingRules.kernelPair(this, row, col);
     }
 
-    private boolean isInside(int row, int col) {
+    /** 预览和实际种植使用同一个判断。这里不修改消息、冷却、资源或随机状态。 */
+    public String getPlantingProblem(PlantType card, int row, int col) {
+        return PlantingRules.problem(this, card, row, col);
+    }
+
+    public boolean canPlantAt(PlantType card, int row, int col) {
+        return getPlantingProblem(card, row, col).isEmpty();
+    }
+
+    boolean isInside(int row, int col) {
         return isRowActive(row) && col >= 0 && col < GameConfig.COLS;
     }
 

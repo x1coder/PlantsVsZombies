@@ -50,12 +50,16 @@ final class LawnPanel extends JPanel {
         clock.advance(System.nanoTime(),false);audio.setJackLoop(false);audio.setDiggerLoop(false);
         audio.setScene(battleScene());timer.start();controls();repaint();onStart.accept(game);
     }
-    void stop(){timer.stop();clock.advance(System.nanoTime(),false);}
-    void selectShovel(){game.getLawnChallenge().cancel();board.selectShovel();}
+    void stop(){timer.stop();clock.advance(System.nanoTime(),false);audio.setJackLoop(false);audio.setDiggerLoop(false);}
+    void selectShovel(){board.selectShovel();}
+    GameState battleState() { return game.getState(); }
     void pause(){
         if(game.getState()!=GameState.RUNNING && game.getState()!=GameState.INTRO && game.getState()!=GameState.PAUSED){return;}
         game.togglePause();clock.advance(System.nanoTime(),false);
-        audio.setScene(game.getState()==GameState.PAUSED && !(night && pool)?AudioManager.Scene.PAUSED:battleScene());
+        // 暴风雨的天气和环境声在暂停时继续，其余关卡停止空转。
+        boolean freeze = game.getState() == GameState.PAUSED && !(night && pool);
+        if (freeze) { stop(); } else { timer.start(); }
+        audio.setScene(freeze ? AudioManager.Scene.PAUSED : battleScene());
         audio.play(AudioManager.Cue.PAUSE);controls();board.repaint();
     }
     void setFullscreen(boolean enabled){fullscreen.setText(enabled?"窗口 F11":"全屏 F11");}

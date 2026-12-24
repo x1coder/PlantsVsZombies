@@ -29,7 +29,6 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import javax.swing.JPanel;
 import pvz.model.GameConfig;
-import pvz.model.GameEvent;
 import pvz.model.GameModel;
 import pvz.model.GameState;
 import pvz.model.Peashooter;
@@ -93,6 +92,7 @@ public final class GamePanel extends JPanel {
     @SuppressWarnings("serial") private Runnable onSeedStart=()->{};
     @SuppressWarnings("serial")
     private final Runnable onSelect;
+    private final transient BattleHud hud = new BattleHud();
     private boolean selected;
     private boolean shovelSelected;
     private int pointerX, pointerY;
@@ -199,6 +199,7 @@ public final class GamePanel extends JPanel {
             @Override public void mouseExited(MouseEvent event) {
                 pointerInView=false;
                 seedChooserArt.setHover(null);
+                seedChooserArt.setStartHovered(false);
                 hoverRow = -1;
                 hoverCol = -1;
                 repaint();
@@ -216,10 +217,15 @@ public final class GamePanel extends JPanel {
     public void selectSnowPea(){selectPlant(PlantType.SNOW_PEA);}
     public void selectChomper(){selectPlant(PlantType.CHOMPER);}
     public void selectRepeater(){selectPlant(PlantType.REPEATER);}
-    /** 第十槽用0键选择，原1至9键与3键铲子继续保留。 */
-    void selectBankSlot(int index){if(index>=0 && index<model.getBankPlants().size()){selectPlant(model.getBankPlants().get(index));}}
+    void selectBankSlot(int index) {
+        var bank = model.getBankPlants();
+        if (index >= 0 && index < bank.size()) { selectPlant(bank.get(index)); }
+    }
     public void selectShovel() {
-        if (model.getState() != GameState.RUNNING) { return; }
+        if (model.getState() != GameState.RUNNING || model.isSurvivalTransition()) { return; }
+        if (model.getLawnChallenge() != null) { model.getLawnChallenge().cancel(); }
+        if (model.getVaseChallenge() != null) { model.getVaseChallenge().cancel(); }
+        hud.clear();
         shovelSelected = !shovelSelected;selected = false;aimedCannon=null;
         if (shovelSelected) { model.pickShovel(); }
         repaint();
@@ -231,12 +237,32 @@ public final class GamePanel extends JPanel {
         if(lawnConveyorArt==null){setLawnConveyor(new BowlingArt(assets));}return lawnConveyorArt;
     }
     boolean dismissImitaterChooser(){if(!imitaterChooserOpen){return false;}imitaterChooserOpen=false;onSelect.run();repaint();return true;}
-    void setModel(GameModel value){model=value;shotHeights.clear();sceneryPan=Integer.MIN_VALUE;clearSelection();}
+    void setModel(GameModel value) {
+        model = value;
+        shotHeights.clear();
+        sceneryPan = Integer.MIN_VALUE;
+        resetBattleInput();
+    }
+    private void resetBattleInput() {
+        pointerInView = false;
+        seedChooserArt.reset();
+        clearSelection();
+    }
+    void afterBattleStep(int previousDay) {
+        if (previousDay != model.getSurvivalRound()) { resetBattleInput(); }
+        else if (model.isSurvivalTransition()) { clearSelection(); }
+        else if (aimedCannon != null && !model.canAimCobCannon(aimedCannon)) { aimedCannon = null; }
+    }
     void setSeedActions(Runnable pick,Runnable start){onSeedPick=pick;onSeedStart=start;}
     void selectPlant(PlantType type) {
-        if(model.getLawnChallenge()!=null){return;}
-        if (model.getState()!=GameState.RUNNING || !model.isPlantAvailable(type)
-                || model.getPlantCooldown(type)>0 || model.getSunshine()<model.getPlantCost(type)) { return; }
+        if (model.isConveyor() || model.getVaseChallenge() != null || model.isSurvivalTransition()
+                || model.getState() != GameState.RUNNING || !model.isPlantAvailable(type)) { return; }
+        if (model.getPlantCooldown(type) > 0 || model.getSunshine() < model.getPlantCost(type)) {
+            hud.unavailable(type);
+            repaint();
+            return;
+        }
+        hud.clear();
         selected = !selected || selectedType != type;
         selectedType = type;
         aimedCannon=null;
@@ -244,15 +270,82 @@ public final class GamePanel extends JPanel {
         onSelect.run();
         repaint();
     }
-    public void clearSelection() { imitaterChooserOpen=false; selected = false; shovelSelected = false; aimedCannon=null;selectedType = PlantType.PEASHOOTER; hoverRow = -1; hoverCol = -1; }
+    public void clearSelection() { hud.clear();imitaterChooserOpen=false; selected = false; shovelSelected = false; aimedCannon=null;selectedType = PlantType.PEASHOOTER; hoverRow = -1; hoverCol = -1; }
     public boolean isPlantSelected(){return selected;}
     PlantType selectedPlant(){return selectedType;}
-    void seedClick(int x,int y){handleClick(new MouseEvent(this,MouseEvent.MOUSE_PRESSED,0,0,x*Math.max(1,getWidth())/WIDTH,y*Math.max(1,getHeight())/HEIGHT,1,false,MouseEvent.BUTTON1));}
+    /** 屋顶已换算到工具栏坐标，避免经过不可见战场二次缩放。 */
+    void seedClick(int x, int y) {
+        if (model.isChoosingSeeds()) { chooseSeed(x, y); }
+        else if (insideShovel(x, y)) { selectShovel(); }
+        else { selectBankSlot(slotAt(x, y)); }
+    }
+
+    private void chooseSeed(int x, int y) {
+        if (imitaterChooserOpen) {
+            PlantType target = ImitaterChooserArt.cardAt(model, x, y);
+            if (target != null && model.chooseImitater(target)) {
+                imitaterChooserOpen = false;
+                seedBankArt.refreshImitater(model);
+                seedChooserArt.animate(model, PlantType.IMITATER, -1);
+                onSeedPick.run();
+            } else if (ImitaterChooserArt.CLOSE.contains(x, y)) { dismissImitaterChooser(); }
+        } else if (SeedChooserArt.START.contains(x, y)) {
+            confirmSeeds();
+        } else {
+            PlantType type = cardAt(x, y);
+            if (type == null) { type = SeedChooserArt.cardAt(model, x, y); }
+            if (type != null) { toggleSeed(type); }
+        }
+        repaint();
+    }
+
+    private void toggleSeed(PlantType type) {
+        int previous = model.getBankPlants().indexOf(type);
+        if (type == PlantType.IMITATER && previous < 0 && model.getBankPlants().size() < model.getRequiredSeedCount()) {
+            imitaterChooserOpen = true;
+            onSelect.run();
+        } else if (model.toggleSeed(type)) {
+            seedChooserArt.animate(model, type, previous);
+            onSeedPick.run();
+        }
+    }
+
+    void placeHoveredSeed(int slot) {
+        if (!model.isChoosingSeeds() || imitaterChooserOpen || slot < 0) { return; }
+        PlantType type = seedChooserArt.hoveredCard();
+        if (type == null) { return; }
+        var bank = model.getBankPlants();
+        PlantType displaced = slot < bank.size() ? bank.get(slot) : null;
+        int previous = bank.indexOf(type);
+        if (!model.placeSeedInSlot(type, slot)) { return; }
+        if (displaced != null) { seedChooserArt.animate(model, displaced, slot); }
+        seedChooserArt.animate(model, type, previous);
+        onSeedPick.run();
+        repaint();
+    }
+
+    void undoSeed() {
+        if (!model.isChoosingSeeds() || dismissImitaterChooser()) { return; }
+        var bank = model.getBankPlants();
+        if (!bank.isEmpty()) { toggleSeed(bank.get(bank.size() - 1)); repaint(); }
+    }
+
+    void confirmSeeds() {
+        if (model.isChoosingSeeds() && !imitaterChooserOpen && model.confirmSeeds()) {
+            clearSelection();
+            onSeedStart.run();
+            repaint();
+        }
+    }
+
     void seedHover(int x,int y){seedChooserArt.setHover(SeedChooserArt.cardAt(model,x,y));seedChooserArt.setStartHovered(SeedChooserArt.START.contains(x,y));}
-    void drawRoofBank(Graphics2D g){drawDashboard(g);}
+    void drawRoofBank(Graphics2D g) {
+        seedChooserArt.update(model);
+        drawDashboard(g);
+    }
     boolean isSeedSelectionAnimating(){return model.isChoosingSeeds() && seedChooserArt.isAnimating(model);}
     boolean drawConveyorPacket(Graphics2D g,PlantType type,int x,int y,int width,int height){return seedBankArt.drawConveyorPacket(g,type,x,y,width,height);}
-    void drawRoofChooser(Graphics2D g){seedChooserArt.update(model);seedChooserArt.draw(g,model);if(imitaterChooserOpen){ImitaterChooserArt.draw(g,model,seedBankArt);}}
+    void drawRoofChooser(Graphics2D g){seedChooserArt.draw(g,model);if(imitaterChooserOpen){ImitaterChooserArt.draw(g,model,seedBankArt);}}
     public static int lawnViewX(double x) { return LAWN_X + (int) Math.round(x * FIELD_SCALE_X); }
     public static int lawnViewY(double y) { return LAWN_Y + (int) Math.round(y * FIELD_SCALE_Y); }
     private int fieldLeft(){return model.isPool()?PoolArt.FIELD_LEFT:LAWN_X;}
@@ -273,14 +366,18 @@ public final class GamePanel extends JPanel {
     private int logicalY(int y) { return (int) (y * (double) HEIGHT / Math.max(1, getHeight())); }
 
     private boolean insideCard(int x, int y) { return cardAt(x, y) != null; }
+    static int slotAt(int x, int y) {
+        int offset = x - CARD_X;
+        if (offset < 0 || offset >= GameModel.SEED_CAPACITY * CARD_SPACING || offset % CARD_SPACING >= CARD_WIDTH
+                || y < CARD_Y || y >= CARD_Y + CARD_HEIGHT) { return -1; }
+        return offset / CARD_SPACING;
+    }
+
     private PlantType cardAt(int x, int y) {
-        for (int i = 0; i < model.getBankPlants().size(); i++) {
-            int left = CARD_X + i * CARD_SPACING;
-            if (x >= left && x < left + CARD_WIDTH && y >= CARD_Y && y < CARD_Y + CARD_HEIGHT) {
-                return model.getBankPlants().get(i);
-            }
-        }
-        return null;
+        int index = slotAt(x, y);
+        if (index < 0) { return null; }
+        var bank = model.getBankPlants();
+        return index < bank.size() ? bank.get(index) : null;
     }
 
     private boolean insideLawn(double x, double y) {
@@ -310,29 +407,12 @@ public final class GamePanel extends JPanel {
         if (event.getButton() != MouseEvent.BUTTON1) { return; }
         int viewX = logicalX(event.getX());
         int viewY = logicalY(event.getY());
-        if(model.isChoosingSeeds()){
-            if(imitaterChooserOpen){
-                PlantType target=ImitaterChooserArt.cardAt(model,viewX,viewY);
-                if(target!=null && model.chooseImitater(target)){
-                    imitaterChooserOpen=false;seedBankArt.refreshImitater(model);seedChooserArt.animate(model,PlantType.IMITATER,-1);onSeedPick.run();
-                }else if(ImitaterChooserArt.CLOSE.contains(viewX,viewY)){imitaterChooserOpen=false;onSelect.run();}
-                repaint();return;
-            }
-            PlantType type=cardAt(viewX,viewY);
-            if(type==null){type=SeedChooserArt.cardAt(model,viewX,viewY);}
-            if(type!=null){int previous=model.getBankPlants().indexOf(type);
-                if(type==PlantType.IMITATER && previous<0 && model.getBankPlants().size()<GameModel.SEED_CAPACITY){imitaterChooserOpen=true;onSelect.run();repaint();return;}
-                if(model.toggleSeed(type)){seedChooserArt.animate(model,type,previous);onSeedPick.run();}repaint();return;}
-            if(SeedChooserArt.START.contains(viewX,viewY)){
-                if(model.confirmSeeds()){onSeedStart.run();clearSelection();}repaint();return;
-            }
-            return;
-        }
+        if (model.isChoosingSeeds()) { chooseSeed(viewX, viewY); return; }
         if (model.isRewardPacketVisible() && rewardBounds().contains(viewX, viewY)) {
             model.collectRewardPacket();clearSelection();repaint();return;
         }
-        if (model.getState() != GameState.RUNNING) { return; }
-        if(aimedCannon!=null && (!aimedCannon.isReady() || model.getPlant(aimedCannon.getRow(),aimedCannon.getCol())!=aimedCannon)){aimedCannon=null;}
+        if (model.getState() != GameState.RUNNING || model.isSurvivalTransition()) { return; }
+        if (aimedCannon != null && !model.canAimCobCannon(aimedCannon)) { aimedCannon = null; }
         double x = (viewX - fieldLeft() - getCameraPan()) / fieldScaleX();
         double y = (viewY - fieldTop()) / fieldScaleY();
         if (insideShovel(viewX, viewY)) { selectShovel();return; }
@@ -351,7 +431,8 @@ public final class GamePanel extends JPanel {
             if(model.fireCobCannon(aimedCannon,targetX,targetY)){aimedCannon=null;onSelect.run();}repaint();return;
         }
         if (model.collectSun(x, y)) { repaint(); return; }
-        if (insideCard(viewX, viewY)) { selectPlant(cardAt(viewX, viewY)); return; }
+        PlantType card = cardAt(viewX, viewY);
+        if (card != null) { selectPlant(card); return; }
         pvz.model.CobCannon cannon=selected || shovelSelected?null:readyCannonAt(model,x,y);
         if(cannon!=null){
             aimedCannon=cannon;aimX=x;aimY=y;onSelect.run();repaint();return;
@@ -374,7 +455,7 @@ public final class GamePanel extends JPanel {
         int vx=logicalX(event.getX()),vy=logicalY(event.getY());
         if(model.getState()!=GameState.RUNNING){return;}
         double x=(vx-fieldLeft())/fieldScaleX(),y=(vy-fieldTop())/fieldScaleY();
-        if(insideShovel(vx,vy)){challenge.cancel();selectShovel();}
+        if(insideShovel(vx,vy)){selectShovel();}
         else if(challenge.pick(LawnConveyorArt.beltX(vx),LawnConveyorArt.beltY(vy))){
             selected=true;selectedType=challenge.selected().type();shovelSelected=false;onSelect.run();
         }else if(insideLawn(x,y)){
@@ -393,7 +474,7 @@ public final class GamePanel extends JPanel {
         int vx=logicalX(event.getX()),vy=logicalY(event.getY());
         if(model.getState()!=GameState.RUNNING){return;}
         double x=(vx-fieldLeft())/fieldScaleX(),y=(vy-fieldTop())/fieldScaleY();
-        if(insideShovel(vx,vy)){challenge.cancel();selected=false;shovelSelected=!shovelSelected;model.recordEvent(GameEvent.SHOVEL_PICK);}
+        if(insideShovel(vx,vy)){selectShovel();}
         else if(shovelSelected){
             var vase=challenge.hit(x,y);boolean used=vase!=null?challenge.open(model,vase.row(),vase.col()):insideLawn(x,y) && model.shovel((int)y/GameConfig.CELL_HEIGHT,(int)x/GameConfig.CELL_WIDTH);
             if(used){shovelSelected=false;}
@@ -418,12 +499,27 @@ public final class GamePanel extends JPanel {
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         boolean opaqueGiants=BattleSurface.needsOpaqueCompositing(model);
         Graphics2D world=battleSurface.begin(g,opaqueGiants);
-        drawBattleWorld(world);
-        battleSurface.finish(g,world);
-        if(battleSurface.isBuffered() && !opaqueGiants && model.getIZombieChallenge()==null && model.getVaseChallenge()==null && !model.isChoosingSeeds()){
+        boolean sharpHeader = battleSurface.isBuffered() && !opaqueGiants && model.getIZombieChallenge() == null
+                && model.getVaseChallenge() == null && !model.isChoosingSeeds();
+        // 留两像素给爆炸震动和非整数缩放接缝。高清卡槽只在最终显示层绘制一次。
+        if (sharpHeader) { world.clipRect(0, BANK_HEIGHT - 2, WIDTH, HEIGHT); }
+        drawBattleWorld(world, !sharpHeader);
+        if (battleSurface.usesLogicalBuffer()) {
+            // 高清卡槽和底部提示条会完全覆盖相应区域。保留一行重叠避免非整数缩放留缝。
+            int top = sharpHeader ? BANK_HEIGHT - 1 : 0;
+            boolean footer = model.getLawnChallenge() == null && model.getVaseChallenge() == null
+                    && model.getIZombieChallenge() == null && !model.isResultRevealed();
+            Graphics2D visible = (Graphics2D) g.create();
+            visible.clipRect(0, top, WIDTH, (footer ? WaveProgressView.TOP + 1 : HEIGHT) - top);
+            battleSurface.finish(visible, world);
+            visible.dispose();
+        } else {
+            battleSurface.finish(g,world);
+        }
+        if(sharpHeader){
             // 只重绘顶部狭条；角色仍在卡槽前面，卡图按屏幕分辨率采样。
             Graphics2D header=(Graphics2D)g.create();header.clipRect(0,0,WIDTH,BANK_HEIGHT);
-            drawBattleWorld(header);header.dispose();
+            drawBattleWorld(header, true);header.dispose();
         }
         if(model.getLawnChallenge()!=null && model.getLawnChallenge().isStormNight()
                 && model.getState()!=GameState.INTRO && model.getState()!=GameState.READY && model.getState()!=GameState.WON){
@@ -454,13 +550,8 @@ public final class GamePanel extends JPanel {
         drawSunPickups(g);
         drawWaveNotice(g);
         if (!model.isResultRevealed()) {
-            text(g, aimedCannon!=null ? "选择炮弹落点 · 点击草坪开火 · 右键取消瞄准" : shovelSelected ? "选择植物铲除 · 右键取消" : model.isPool()?"普通植物需莲叶，水生植物直接种水中 · F11全屏":model.isNight()?"夜间没有天空阳光 · 大波留意墓碑伏兵 · F11全屏":model.isPlantAvailable(PlantType.REPEATER)
-                ? "1射手 2向日葵 3铲子 4樱桃 5地雷 6坚果 7寒冰 8大嘴花 9双发 0第十槽 F11全屏" : model.isPlantAvailable(PlantType.SNOW_PEA)
-                ? "1 射手  2 向日葵  3 铲子  4 樱桃  5 地雷  6 坚果  7 寒冰  F11全屏" : model.isPlantAvailable(PlantType.WALL_NUT)
-                ? "1 射手  2 向日葵  3 铲子  4 樱桃  5 地雷  6 坚果  空格暂停" : model.isPlantAvailable(PlantType.POTATO_MINE)
-                ? "1 射手  2 向日葵  3 铲子  4 樱桃  5 地雷  空格暂停" : model.isPlantAvailable(PlantType.CHERRY_BOMB)
-                ? "1 射手  2 向日葵  3 铲子  4 樱桃炸弹  空格暂停" : model.isPlantAvailable(PlantType.SUNFLOWER)
-                ? "1 射手  2 向日葵  3 铲子  空格暂停" : "1 射手  3 铲子  空格暂停  Esc菜单", 20, 672, 12, (model.isNight() || model.isPool())?new Color(244,236,187):new Color(65, 56, 32), true);
+            drawBattleHud(g, pointerInView ? pointerX : -1, pointerInView ? pointerY : -1,
+                    hoverRow, hoverCol, aimedCannon != null);
             drawWaveProgress(g);
         }
         drawStateOverlay(g);
@@ -477,7 +568,7 @@ public final class GamePanel extends JPanel {
     }
 
     /** 战斗工具栏先画、角色后画；顶部高清重绘也复用这个顺序。 */
-    private void drawBattleWorld(Graphics2D world){
+    private void drawBattleWorld(Graphics2D world, boolean includeBank){
         double explosionAge=1,iceAge=1,doomFlash=0;
         for(VisualEffect effect:model.getEffects()){
             if(effect.getKind()==VisualEffect.Kind.EXPLOSION){explosionAge=Math.min(explosionAge,effect.getAge());}
@@ -492,7 +583,7 @@ public final class GamePanel extends JPanel {
                     Math.cos(explosionAge * 105) * 1.5 * (1-explosionAge/.18));
         }
         drawScenery(world);
-        if(model.getIZombieChallenge()==null && model.getVaseChallenge()==null && !model.isChoosingSeeds()){drawDashboard(world);}
+        if(includeBank && model.getIZombieChallenge()==null && model.getVaseChallenge()==null && !model.isChoosingSeeds()){drawDashboard(world);}
         // 先裁剪战场，再平移到草坪坐标；模型坐标不需要知道界面留了多少边距。
         Graphics2D field = (Graphics2D) world.create();
         field.translate(fieldLeft() + getCameraPan(), fieldTop());
@@ -559,6 +650,9 @@ public final class GamePanel extends JPanel {
             rounded(g, SHOVEL_X, SHOVEL_Y, SHOVEL_WIDTH, SHOVEL_HEIGHT, 5, new Color(118, 67, 31));
         }
         drawShovel(g, SHOVEL_X + 5, SHOVEL_Y + 3, 54, 68);
+        if (model.getState() == GameState.RUNNING) {
+            BattleHud.badge(g, "S", SHOVEL_X + 1, SHOVEL_Y + 1, shovelSelected);
+        }
         if (shovelSelected) {
             g.setColor(new Color(255, 232, 116));g.setStroke(new BasicStroke(3));
             g.drawRoundRect(SHOVEL_X, SHOVEL_Y, SHOVEL_WIDTH, SHOVEL_HEIGHT, 6, 6);
@@ -622,6 +716,10 @@ public final class GamePanel extends JPanel {
         }
     }
 
+    void drawBattleHud(Graphics2D g, int x, int y, int row, int col, boolean aiming) {
+        hud.draw(g, model, cardAt(x, y), selected ? selectedType : null, row, col, shovelSelected, aiming);
+    }
+
     void drawWaveProgress(Graphics2D g) {
         WaveProgressView.draw(g, assets, model);
     }
@@ -657,9 +755,11 @@ public final class GamePanel extends JPanel {
         if(Math.abs(transform.getShearX())>1e-7 || Math.abs(transform.getShearY())>1e-7 || sx<=0 || sy<=0){g.drawImage(scenery,0,0,null);return;}
         // 原尺寸战场直接用底图；不能与高清卡槽交替覆盖同一个缩放缓存。
         if(sx==1 && sy==1){g.drawImage(scenery,0,0,null);return;}
-        // 全屏/DPI缩放后的整幅背景只生成一次；每帧双线性拉伸百万像素会拖慢战斗。
-        if(deviceScenery==null || sx!=sceneryScaleX || sy!=sceneryScaleY){
-            deviceScenery=new java.awt.image.BufferedImage(Math.max(1,(int)Math.ceil(WIDTH*sx)),Math.max(1,(int)Math.ceil(HEIGHT*sy)),java.awt.image.BufferedImage.TYPE_INT_RGB);
+        // 大窗口的战场已在逻辑尺寸绘制，高清层只需保存顶栏及震动余量。
+        int visibleHeight = battleSurface.usesLogicalBuffer() ? BANK_HEIGHT + 4 : HEIGHT;
+        int deviceHeight = Math.max(1, (int) Math.ceil(visibleHeight * sy));
+        if(deviceScenery==null || sx!=sceneryScaleX || sy!=sceneryScaleY || deviceScenery.getHeight()!=deviceHeight){
+            deviceScenery=new java.awt.image.BufferedImage(Math.max(1,(int)Math.ceil(WIDTH*sx)),deviceHeight,java.awt.image.BufferedImage.TYPE_INT_RGB);
             sceneryScaleX=sx;sceneryScaleY=sy;sceneryDirty=true;
         }
         if(sceneryDirty){

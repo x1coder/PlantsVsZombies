@@ -30,6 +30,7 @@ final class MenuSelectorArt {
         ALMANAC(327,427,100,103, polygon(350,434,423,453,402,526,332,506)),
         CREDITS(405,467,130,89, polygon(461,492,485,473,530,468,533,514,493,520,
                 470,515,463,524,446,528,408,552,426,527,435,506,451,501)),
+        GARDEN(28,432,213,106,polygon(35,469,50,449,172,449,212,433,232,459,237,514,224,528,35,528)),
         OPTIONS(548,425,103,112, polygon(579,474,603,466,619,473,627,482,639,492,645,503,
                 639,515,624,524,607,531,588,530,571,524,561,512,559,502,566,488)),
         HELP(635,410,84,152, polygon(654,478,680,473,693,478,691,492,703,516,706,535,
@@ -54,7 +55,7 @@ final class MenuSelectorArt {
 
     MenuSelectorArt(){
         for(Entry entry:Entry.values()){
-            if(entry.stone() || entry.pot()){continue;}
+            if(entry.stone() || entry.pot() || entry==Entry.GARDEN){continue;}
             BufferedImage image=load(entry.name().toLowerCase(Locale.ROOT));
             if(image!=null){controls.put(entry,image);}
         }
@@ -95,6 +96,15 @@ final class MenuSelectorArt {
     }
 
     void control(Graphics2D g,Entry entry,String title,String level,boolean hovered){
+        if (entry == Entry.GARDEN) {
+            if (signs != null) {
+                g.drawImage(signs,30,452,238,520,0,258,571,353,null);
+                g.drawImage(flower3,186,432,39,45,null);
+            } else { fallback(g,entry,title,hovered); return; }
+            center(g,title,134,483,HAND.deriveFont(22f),hovered?new Color(217,255,111):new Color(255,238,185),155,true);
+            center(g,level,134,503,STATUS.deriveFont(Font.BOLD,12f),new Color(245,230,193),175,true);
+            return;
+        }
         if(entry.stone()){
             MenuStoneArt.draw(g,entry,title,level,hovered,backdrop);
             return;

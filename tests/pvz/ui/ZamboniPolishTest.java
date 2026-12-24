@@ -17,7 +17,9 @@ public final class ZamboniPolishTest {
     }
     private static GameModel game(){GameModel g=new GameModel(LevelConfig.EIGHTH,42L);g.start();return g;}
     private static void crush()throws Exception{
-        GameModel g=game();check(g.plantSunflower(2,5),"种植向日葵");Zomboni car=new Zomboni(2,580);g.addZombie(car);step(g,.02);
+        GameModel g=game();check(g.plantSunflower(2,5),"种植向日葵");double front = VehicleGeometry.front(new Zomboni(2,0),g);
+        double contact = g.getPlant(2,5).getContactX() + 25;
+        Zomboni car=new Zomboni(2,contact-18-front);g.addZombie(car);step(g,.02);
         check(g.getPlant(2,5)!=null,"尚未重叠20像素不能提前压扁");step(g,.6);
         check(g.getPlant(2,5)==null && !car.isEating(),"重叠后直接碾压，不啃食");
         VisualEffect flat=g.getEffects().stream().filter(e->e.getKind()==VisualEffect.Kind.CRUSHED_PLANT).findFirst().orElseThrow();
@@ -71,14 +73,17 @@ public final class ZamboniPolishTest {
         check(opaque>5000,"原生冰面与端帽均有内容");
     }
     private static void flatRender(GameAssets assets)throws Exception{
-        GameModel game=game();check(game.plantSunflower(2,5),"压扁绘图样本");GamePanel panel=new GamePanel(game,assets,()->{});
+        GameModel game=game();
+        // 单独测量植株轮廓，不把刚种下的泥土粒子计入压扁后的高度。
+        plants(game)[2][5]=new Sunflower(2,5);
+        GamePanel panel=new GamePanel(game,assets,()->{});
         var draw=GamePanel.class.getDeclaredMethod("drawEntities",Graphics2D.class);draw.setAccessible(true);Rectangle[] bounds=new Rectangle[2];
         for(int i=0;i<2;i++){
             BufferedImage image=new BufferedImage(846,410,BufferedImage.TYPE_INT_ARGB);Graphics2D g=image.createGraphics();draw.invoke(panel,g);g.dispose();
             int left=600,right=0,top=410,bottom=0;for(int y=90;y<290;y++){for(int x=440;x<590;x++){if((image.getRGB(x,y)>>>24)>100){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}}}
             bounds[i]=new Rectangle(left,top,right-left+1,bottom-top+1);if(i==0){game.crushPlants(new Zomboni(2,570),570);}
         }
-        check(bounds[1].height<=bounds[0].height*.35 && bounds[1].height>=bounds[0].height*.18,"实际残骸图约四分之一高度");
+        check(bounds[1].height<=bounds[0].height*.35 && bounds[1].height>=bounds[0].height*.18,"实际残骸图约四分之一高度 "+java.util.Arrays.toString(bounds));
         check(Math.abs(bounds[1].width-bounds[0].width)<=3,"压扁不能横向膨胀");check(Math.abs(bounds[1].getMaxY()-bounds[0].getMaxY())<=5,"压扁脚底仍在原地面（GIF透明边与统一脚底锚点至多5像素）");
     }
     private static void gallery(GameAssets assets)throws Exception{

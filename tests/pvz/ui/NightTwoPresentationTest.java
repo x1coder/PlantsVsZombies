@@ -6,25 +6,25 @@ import java.nio.file.*;
 import javax.imageio.ImageIO;
 import pvz.model.*;
 
-/** 全部十七张卡实际点击、原生四人车队各状态、夜间2-2与新奖励页面。 */
+/** 全部卡片实际点击、原生四人车队各状态、夜间2-2与新奖励页面。 */
 public final class NightTwoPresentationTest {
     private NightTwoPresentationTest(){ }
     public static void main(String[] args)throws Exception{
         GameAssets assets=new GameAssets();assets.prepareGameplay();
         for(double scale:new double[]{.75,1,1.5}){choices(assets,scale);}
         gallery(assets);battle(assets);
-        System.out.println("PASS: all current packets contained/non-overlapping and actually selectable at 75/100/150%, eight-slot day sleeping mushrooms, native sled push/board/ride/crash/walk/arm/death/ash, nut shoulder seam and night 2-2 puff/reward presentation or fallback");
+        System.out.println("PASS: all current packets contained/non-overlapping and actually selectable at 75/100/150%, ten-slot day sleeping mushrooms, native sled push/board/ride/crash/walk/arm/death/ash, nut shoulder seam and night 2-2 puff/reward presentation or fallback");
     }
     private static void choices(GameAssets assets,double scale)throws Exception{
         GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);GamePanel panel=new GamePanel(g,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
-        check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()),"生存植物全部可选");
+        check(g.getSelectablePlants().size()==PlantType.values().length && java.util.EnumSet.copyOf(g.getSelectablePlants()).equals(java.util.EnumSet.allOf(PlantType.class)),"生存植物全部可选");
         for(int i=0;i<g.getSelectablePlants().size();i++){
             Rectangle r=SeedChooserArt.gridBounds(i);check(SeedChooserArt.PANEL.contains(r) && !r.intersects(SeedChooserArt.START),"卡片都在木框内，不盖按钮");for(int j=0;j<i;j++){check(!r.intersects(SeedChooserArt.gridBounds(j)),"种子袋不重叠");}
             tap(panel,r.x+20,r.y+25,scale);
             if(g.getSelectablePlants().get(i)==PlantType.IMITATER){tap(panel,348,260,scale);}
             check(g.getBankPlants().contains(g.getSelectablePlants().get(i)),"每张卡真的可选 "+i);tap(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20,scale);check(g.getBankPlants().isEmpty(),"点击槽位放回");
         }
-        for(PlantType t:new PlantType[]{PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM,PlantType.GATLING_PEA,PlantType.COB_CANNON,PlantType.WINTER_MELON,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE}){Rectangle r=SeedChooserArt.gridBounds(g.getSelectablePlants().indexOf(t));tap(panel,r.x+20,r.y+25,scale);}
+        for(PlantType t:new PlantType[]{PlantType.PUFF_SHROOM,PlantType.SUN_SHROOM,PlantType.GATLING_PEA,PlantType.COB_CANNON,PlantType.WINTER_MELON,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.JALAPENO,PlantType.CHOMPER}){Rectangle r=SeedChooserArt.gridBounds(g.getSelectablePlants().indexOf(t));tap(panel,r.x+20,r.y+25,scale);}
         check(g.canConfirmSeeds(),"未解锁和缺底座的牌也能携带");if(scale==1){step(g,.25);capture(panel,"night2-all-seeds.png");}tap(panel,SeedChooserArt.START.x+40,SeedChooserArt.START.y+20,scale);step(g,3.4);
         tap(panel,GamePanel.CARD_X+20,GamePanel.CARD_Y+20,scale);tap(panel,GamePanel.lawnViewX(235),GamePanel.lawnViewY(205),scale);check(g.getPlant(2,2) instanceof PuffShroom,"真实槽位种小喷菇");step(g,.02);check(((PuffShroom)g.getPlant(2,2)).isAsleep(),"白天睡觉");
     }

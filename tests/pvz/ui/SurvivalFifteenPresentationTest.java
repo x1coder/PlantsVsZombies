@@ -36,8 +36,8 @@ public final class SurvivalFifteenPresentationTest {
     private static void selections(GameAssets assets,boolean nativeArt)throws Exception{
         for(double scale:new double[]{.75,1,1.5}){
             GameModel game=GameModel.survival(42L);game.startIntro();for(int n=0;n<180;n++){game.update(.02);}GamePanel panel=new GamePanel(game,assets,()->{});panel.setSize((int)(1160*scale),(int)(680*scale));
-            for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE}){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+25,scale);for(int n=0;n<12;n++){game.update(.02);}}
-            check(game.canConfirmSeeds() && game.getSeedSelectionProblem().contains("仍可"),"实际点击八牌，升级仅提示");
+            for(PlantType type:new PlantType[]{PlantType.GATLING_PEA,PlantType.WINTER_MELON,PlantType.COB_CANNON,PlantType.SUNFLOWER,PlantType.SNOW_PEA,PlantType.CHERRY_BOMB,PlantType.WALL_NUT,PlantType.POTATO_MINE,PlantType.JALAPENO,PlantType.CHOMPER}){Rectangle r=SeedChooserArt.gridBounds(game.getSelectablePlants().indexOf(type));tap(panel,r.x+20,r.y+25,scale);for(int n=0;n<12;n++){game.update(.02);}}
+            check(game.canConfirmSeeds() && game.getSeedSelectionProblem().contains("仍可"),"实际点击十张牌，升级仅提示");
             if(scale==1){BufferedImage image=new BufferedImage(1160,680,BufferedImage.TYPE_INT_RGB);Graphics2D g=image.createGraphics();panel.paint(g);panel.paint(g);g.dispose();ImageIO.write(image,"png",Path.of("out/fifteen-purple-warning"+(nativeArt?"":"-fallback")+".png").toFile());}
             tap(panel,SeedChooserArt.START.x+40,SeedChooserArt.START.y+20,scale);for(int n=0;n<170;n++){game.update(.02);}check(game.getState()==GameState.RUNNING && game.getSeedDeck().contains(PlantType.COB_CANNON),"实际按钮可忽略底座警告开战");
         }

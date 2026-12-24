@@ -39,19 +39,30 @@ public final class NightTwoModelTest {
     private static void pairing()throws Exception{
         boolean paired=false;
         for(long seed=1;seed<=32;seed++){
-            GameModel g=GameModel.survival(seed);set(g,"survivalRound",13);set(g,"waves",new WaveManager(LevelConfig.EIGHTH,seed,new int[]{4,12}));g.start();BobsledZombie team=null;
-            for(int i=0;i<2200 && team==null && g.getState()==GameState.RUNNING;i++){g.update(.02);team=(BobsledZombie)g.getZombies().stream().filter(BobsledZombie.class::isInstance).findFirst().orElse(null);}
-            if(team!=null){check(g.getIceRemaining(team.getRow())>0 && g.getZombies().stream().anyMatch(z->z instanceof Zomboni && z.getRow()==teamRow(g)),"随机波次的车队只进入冰车铺好的同行");paired=true;}
+            GameModel g=GameModel.survival(seed);set(g,"survivalRound",13);set(g,"waves",new WaveManager(LevelConfig.EIGHTH,seed,GameModel.survivalWaveCounts(13)));g.start();BobsledZombie team=null;
+            // 冰道可在铺路的冰车离场后继续存在。记录曾经铺冰的道路，核验每辆车队入场时的冰面。
+            boolean[] icy = new boolean[g.getBoardRows()];
+            for (int i=0; i<6500 && team==null && g.getState()==GameState.RUNNING; i++) {
+                g.update(.02);
+                for (Zombie zombie : g.getZombies()) {
+                    if (zombie instanceof Zomboni) { icy[zombie.getRow()] = true; }
+                    if (zombie instanceof BobsledZombie sled) {
+                        team = sled;
+                        check(icy[team.getRow()] && g.getIceRemaining(team.getRow()) > 0
+                                && g.getIceStartX(team.getRow()) < GameConfig.LAWN_WIDTH-40, "雪橇必须沿冰车铺好的有效冰道进场");
+                        paired = true;
+                    }
+                }
+            }
         }
         check(paired,"多组随机波次能实际生成冰车与雪橇配合，不要求每一小波固定出雪橇");
     }
-    private static int teamRow(GameModel g){return g.getZombies().stream().filter(BobsledZombie.class::isInstance).findFirst().orElseThrow().getRow();}
     private static void legacy()throws Exception{
         GameModel old=new GameModel(LevelConfig.NINTH,42L);set(old,"campaignRevision",9);set(old,"state",GameState.WON);set(old,"campaignCompleted",true);set(old,"rewardCollected",true);set(old,"victoryTime",7.0);
         GameModel loaded=copy(old);loaded.prepareToResume();check(loaded.isCampaignCompleted() && loaded.isUnlocked(PlantType.PUFF_SHROOM),"旧夜间通关保留奖杯并补发小喷菇");check(loaded.advanceLevel() && loaded.getLevel()==LevelConfig.TENTH,"旧结算可进入2-2");
     }
     private static void selection(){
-        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().equals(java.util.Arrays.stream(PlantType.values()).toList()) && g.getSelectablePlants().containsAll(List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM)),"生存植物无需冒险解锁");
+        GameModel g=GameModel.survival(42L);g.startIntro();step(g,3.6);check(g.getSelectablePlants().size()==PlantType.values().length && java.util.EnumSet.copyOf(g.getSelectablePlants()).equals(java.util.EnumSet.allOf(PlantType.class)),"生存植物无需冒险解锁");
         for(PlantType type:List.of(PlantType.SUN_SHROOM,PlantType.PUFF_SHROOM,PlantType.PEASHOOTER,PlantType.SUNFLOWER,PlantType.WALL_NUT,PlantType.CHERRY_BOMB,PlantType.SNOW_PEA,PlantType.POTATO_MINE)){check(g.toggleSeed(type),"可携带 "+type);}
         check(pvz.SeedTestSupport.confirm(g),"蘑菇可以带入白天");step(g,3.4);check(g.plant(PlantType.SUN_SHROOM,2,0) && g.plant(PlantType.PUFF_SHROOM,2,1),"蘑菇可种");step(g,.1);check(((SunShroom)g.getPlant(2,0)).isAsleep() && ((PuffShroom)g.getPlant(2,1)).isAsleep(),"仍保留原版昼夜区别");
     }

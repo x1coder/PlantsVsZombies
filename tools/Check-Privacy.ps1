@@ -13,7 +13,7 @@ if ($Files.Count -eq 0) {
         $_.FullName.Substring($prefix.Length).Replace('\', '/')
     } | Where-Object { $_ -notmatch '(^|/)(\.git|out|save|\.idea|\.vscode|github-upload[^/]*)/' })
 }
-$textExtensions = @('.java','.md','.txt','.ps1','.cmd','.bat','.xml','.json','.properties','.cjs','.js',
+$textExtensions = @('.java','.md','.txt','.ps1','.cmd','.bat','.sh','.xml','.json','.properties','.cjs','.js',
     '.yml','.yaml','.nuspec','.psmdcp','.reanim','.cpp','.h','.c','.conf','.config','.ini','.html','.css','.csv')
 $rules = [ordered]@{
     LocalPath = '(?i)(?<![A-Za-z])[A-Z]:[\\/]|/(?:Users|home)/[^\s/]+|[f]ile://'
